@@ -1,15 +1,35 @@
+@php
+    $isArabic = app()->getLocale() === 'ar';
+
+    $navLinks = [
+        '#features' => __('welcome.nav.features'),
+        '#how-it-works' => __('welcome.nav.how_it_works'),
+        '#about' => __('welcome.nav.about'),
+    ];
+
+    $features = [
+        'guides' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        'workspace' => '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+        'assistant' => '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/>',
+        'templates' => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+        'resume' => '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+        'deploy' => '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+    ];
+
+    $dashboardUrl = auth()->user()?->dashboardUrl();
+@endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aurie — Learn Front-End Development by Building</title>
+    <title>{{ __('welcome.meta_title') }}</title>
+    <x-favicons />
 
-    {{-- Tailwind (utility classes) --}}
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -23,11 +43,38 @@
             --darkBg: #2A1630;
             --cardBg: #3D2143;
             --border: #6B3F6E;
+            --ink: #2B1730;
+            --muted: #6E5B70;
+            --line: #ECE4DC;
         }
 
         body {
-            font-family: 'Inter', 'Segoe UI', sans-serif;
-            color: #2B1730;
+            font-family: 'Inter', 'Tajawal', 'Segoe UI', sans-serif;
+            color: var(--ink);
+        }
+
+        .text-ink {
+            color: var(--ink);
+        }
+
+        .text-muted {
+            color: var(--muted);
+        }
+
+        .border-line {
+            border-color: var(--line);
+        }
+
+        .hover-ivory:hover {
+            background: var(--ivory);
+        }
+
+        [dir="rtl"] body {
+            font-family: 'Tajawal', 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        [x-cloak] {
+            display: none !important;
         }
 
         .btn-primary {
@@ -37,7 +84,7 @@
         }
 
         .btn-primary:hover {
-            background: #3f2244;
+            background: var(--cardBg);
             transform: translateY(-1px);
         }
 
@@ -69,6 +116,180 @@
 
         .bg-brand-ivory {
             background: var(--ivory);
+        }
+
+        .panel-dark {
+            background: radial-gradient(120% 120% at 0% 0%, var(--cardBg) 0%, var(--darkBg) 60%);
+        }
+
+        /* Closing section: the finished website, one block per stage */
+        .build-window {
+            background: #FFFFFF;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 30px 60px -30px rgba(80, 45, 85, 0.35);
+            overflow: hidden;
+        }
+
+        .build-chrome {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--line);
+            background: var(--ivory);
+        }
+
+        .build-chrome > span:not(.build-file) {
+            width: 9px;
+            height: 9px;
+            border-radius: 9999px;
+            background: var(--line);
+        }
+
+        .build-chrome > span:first-child {
+            background: var(--mauve);
+        }
+
+        .build-chrome > span:nth-child(2) {
+            background: var(--peach);
+        }
+
+        .build-file {
+            margin-inline-start: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .build-page {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 26px 18px 18px;
+        }
+
+        .build-block {
+            position: relative;
+            border: 1px dashed transparent;
+            border-radius: 12px;
+            padding: 18px 14px 12px;
+            background-color: var(--ivory);
+        }
+
+        .build-footer {
+            background-color: var(--deep);
+        }
+
+        .build-tag {
+            position: absolute;
+            top: -11px;
+            inset-inline-start: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding-block: 2px;
+            padding-inline: 3px 10px;
+            border: 1px solid var(--line);
+            border-radius: 9999px;
+            background: #FFFFFF;
+            font-size: 11px;
+            font-weight: 600;
+            line-height: 16px;
+            color: var(--ink);
+            white-space: nowrap;
+        }
+
+        .build-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 9999px;
+            background: var(--deep);
+            color: var(--ivory);
+            font-size: 10px;
+        }
+
+        .build-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 20px;
+        }
+
+        .wf-line {
+            display: block;
+            height: 6px;
+            border-radius: 9999px;
+            background: var(--peach);
+        }
+
+        .wf-strong {
+            background: var(--deep);
+        }
+
+        .wf-thick {
+            height: 10px;
+        }
+
+        .wf-light {
+            background: rgba(248, 244, 233, 0.45);
+        }
+
+        .wf-pill {
+            display: block;
+            width: 56px;
+            height: 16px;
+            border-radius: 9999px;
+            background: var(--mauve);
+        }
+
+        .wf-circle {
+            width: 36px;
+            height: 36px;
+            flex-shrink: 0;
+            border-radius: 9999px;
+            background: var(--peach);
+        }
+
+        .wf-tile {
+            height: 38px;
+            border-radius: 8px;
+            background: var(--peach);
+        }
+
+        .wf-field {
+            display: block;
+            height: 18px;
+            border-radius: 6px;
+            border: 1px solid var(--line);
+            background: #FFFFFF;
+        }
+
+        /* Build animation: slots start as dashed outlines, then fill in stage order */
+        .build-preview.is-armed .build-block,
+        .build-preview.is-armed .build-body {
+            transition: opacity .45s ease, transform .45s ease, border-color .45s ease, background-color .45s ease;
+            transition-delay: calc(var(--step) * 170ms);
+        }
+
+        .build-preview.is-pending .build-block {
+            border-color: rgba(147, 80, 115, 0.45);
+            background-color: transparent;
+        }
+
+        .build-preview.is-pending .build-body {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .build-preview .build-block,
+            .build-preview .build-body {
+                transition: none !important;
+            }
         }
 
         .feature-icon {
@@ -113,168 +334,306 @@
 <body class="bg-white antialiased">
 
     {{-- ══════════════ NAVBAR ══════════════ --}}
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-gray-100">
-        <div class="max-w-7xl mx-auto px-6 lg:px-10 h-18 py-4 flex items-center justify-between">
-            <a href="{{ url('/') }}" class="flex items-center gap-2 text-brand font-extrabold text-xl">
-                <span aria-hidden="true">♦</span> Aurie
-            </a>
+    <x-site-header x-data="{ open: false }" x-on:keydown.escape.window="open = false">
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
+            @foreach ($navLinks as $href => $label)
+                <a href="{{ $href }}" class="hover:text-brand transition">{{ $label }}</a>
+            @endforeach
+        </nav>
 
-            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
-                <a href="#features" class="hover:text-brand transition">Features</a>
-                <a href="#how-it-works" class="hover:text-brand transition">How It Works</a>
-                <a href="#about" class="hover:text-brand transition">About</a>
-            </nav>
+        <x-slot:end>
+            <x-language-switcher class="hidden md:flex" />
 
-            <div class="flex items-center gap-3">
-                <a href="{{ route('login') }}" class="btn-ghost text-sm font-semibold px-3 py-2">Log In</a>
-                <a href="{{ route('register') }}" class="btn-primary text-sm font-semibold px-5 py-2.5 rounded-lg">Get
-                    Started</a>
+            @guest
+                <div class="hidden md:flex items-center gap-3">
+                    <a href="{{ route('login') }}" class="btn-ghost text-sm font-semibold px-3 py-2">
+                        {{ __('welcome.nav.log_in') }}
+                    </a>
+                    <a href="{{ route('register') }}" class="btn-primary text-sm font-semibold px-5 py-2.5 rounded-lg">
+                        {{ __('welcome.nav.get_started') }}
+                    </a>
+                </div>
+            @endguest
+
+            <x-user-menu />
+
+            {{-- Mobile menu toggle --}}
+            <button
+                type="button"
+                x-on:click="open = ! open"
+                x-bind:aria-expanded="open.toString()"
+                aria-controls="mobile-menu"
+                class="md:hidden inline-flex items-center justify-center rounded-lg p-2 text-brand hover-ivory transition"
+            >
+                <span class="sr-only" x-text="open ? @js(__('welcome.nav.close_menu')) : @js(__('welcome.nav.open_menu'))">
+                    {{ __('welcome.nav.open_menu') }}
+                </span>
+                <svg x-show="! open" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+                </svg>
+                <svg x-show="open" x-cloak class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+                </svg>
+            </button>
+        </x-slot:end>
+
+        {{-- Mobile menu panel --}}
+        <x-slot:after>
+            <div
+                id="mobile-menu"
+                x-show="open"
+                x-cloak
+                x-transition.opacity
+                x-on:click.outside="open = false"
+                class="md:hidden border-t border-line bg-white px-6 pb-6 pt-4"
+            >
+                <nav class="flex flex-col gap-1 text-sm font-medium text-ink">
+                    @foreach ($navLinks as $href => $label)
+                        <a href="{{ $href }}" x-on:click="open = false" class="rounded-lg px-3 py-2.5 hover-ivory hover:text-brand transition">
+                            {{ $label }}
+                        </a>
+                    @endforeach
+                </nav>
+
+                <div class="mt-4 flex flex-col gap-3">
+                    @guest
+                        <a href="{{ route('register') }}" class="btn-primary text-center text-sm font-semibold px-5 py-3 rounded-lg">
+                            {{ __('welcome.nav.get_started') }}
+                        </a>
+                        <a href="{{ route('login') }}" class="btn-outline text-center text-sm font-semibold px-5 py-3 rounded-lg">
+                            {{ __('welcome.nav.log_in') }}
+                        </a>
+                    @endguest
+
+                    <x-language-switcher class="self-start px-3 py-1" />
+                </div>
             </div>
-        </div>
-    </header>
+        </x-slot:after>
+    </x-site-header>
 
     {{-- ══════════════ HERO ══════════════ --}}
     <section class="bg-brand-ivory relative overflow-hidden">
         <div class="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24 grid lg:grid-cols-2 gap-14 lg:gap-20 items-center">
 
             <div class="max-w-xl">
-                <h1
-                    class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.1] tracking-tight text-gray-900">
-                    Learn to code <span class="text-brand">by actually building</span>
+                <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.15] tracking-tight text-ink">
+                    {{ __('welcome.hero.title') }}
+                    <span class="text-brand">{{ __('welcome.hero.title_highlight') }}</span>
                 </h1>
 
-                <p class="mt-6 text-lg text-gray-600 max-w-lg leading-8">
-                    Aurie teaches HTML, CSS, and JavaScript one stage at a time.
-                    Read a short lesson, write real code, and see your own website take shape.
+                <p class="mt-6 text-lg text-muted max-w-lg leading-8">
+                    {{ __('welcome.hero.subtitle') }}
                 </p>
 
                 <div class="mt-8 flex flex-wrap gap-4">
-                    <a href="{{ route('register') }}" class="btn-primary px-7 py-3.5 rounded-xl font-semibold text-sm
-                              shadow-lg shadow-purple-900/10
-                              transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl">
-                        Get Started
-                    </a>
+                    @auth
+                        <a href="{{ $dashboardUrl }}" class="btn-primary px-7 py-3.5 rounded-xl font-semibold text-sm shadow-lg shadow-[#502D55]/10 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl">
+                            {{ __('welcome.hero.continue') }}
+                        </a>
+                    @else
+                        <a href="{{ route('register') }}" class="btn-primary px-7 py-3.5 rounded-xl font-semibold text-sm shadow-lg shadow-[#502D55]/10 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl">
+                            {{ __('welcome.hero.get_started') }}
+                        </a>
+                    @endauth
 
-                    <a href="#how-it-works" class="btn-outline px-7 py-3.5 rounded-xl font-semibold text-sm
-                              transition-all duration-200 hover:-translate-y-0.5">
-                        How It Works
+                    <a href="#how-it-works" class="btn-outline px-7 py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5">
+                        {{ __('welcome.hero.how_it_works') }}
                     </a>
                 </div>
             </div>
 
-            {{-- Right: code window mockup — Aurie's Stage 1 workspace, split code / live preview --}}
-            <div id="demo" class="code-window overflow-hidden rounded-2xl shadow-2xl shadow-purple-900/10
-            border border-black/4">
-            <x-code-workspace />
+            {{-- Code window mockup: the editor always reads left-to-right --}}
+            <div id="demo" dir="ltr" class="code-window overflow-hidden rounded-2xl shadow-2xl shadow-[#502D55]/10 border border-[#502D55]/10">
+                <x-code-workspace />
             </div>
         </div>
     </section>
 
     {{-- ══════════════ FEATURES ══════════════ --}}
-    <section id="features" class="max-w-7xl mx-auto px-6 lg:px-10 py-16 text-center">
-        <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">What's inside</h2>
-        <p class="mt-3 text-gray-500 max-w-xl mx-auto">Everything you need to go from a blank page to a finished
-            website.</p>
+    <section id="features" class="scroll-mt-20 max-w-7xl mx-auto px-6 lg:px-10 py-16 text-center">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-ink">{{ __('welcome.features.heading') }}</h2>
+        <p class="mt-3 text-muted max-w-xl mx-auto">{{ __('welcome.features.subheading') }}</p>
 
-        <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-left">
-            @foreach ([
-                    [
-                        'title' => 'Stage Guides',
-                        'text' => 'A short lesson before every stage — just the concept you need, nothing extra.',
-                        'icon' => '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-                    ],
-                    [
-                        'title' => 'Live Workspace',
-                        'text' => 'Write HTML, CSS, and JavaScript with a preview that updates as you type.',
-                        'icon' => '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
-                    ],
-                    [
-                        'title' => 'AI Assistant',
-                        'text' => 'Ask for an explanation, a hint, or a check on your work — never the full answer.',
-                        'icon' => '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/>',
-                    ],
-                    [
-                        'title' => 'Two Templates',
-                        'text' => 'Build a Portfolio or a Landing Page, section by section — Navbar to Footer.',
-                        'icon' => '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
-                    ],
-                    [
-                        'title' => 'Save & Resume',
-                        'text' => 'Your progress saves automatically, so you can pick up right where you left off.',
-                        'icon' => '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
-                    ],
-                    [
-                        'title' => 'Deploy Your Site',
-                        'text' => 'Finish every stage, then see your project live as a real deployed website.',
-                        'icon' => '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
-                    ],
-                ] as $f)
-                <div class="rounded-2xl border border-gray-100 p-6 hover:shadow-lg hover:-translate-y-0.5 transition">
+        <div class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-start">
+            @foreach ($features as $key => $icon)
+                <div class="rounded-2xl border border-line p-6 hover:shadow-lg hover:-translate-y-0.5 transition">
                     <div class="feature-icon">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                            stroke-linecap="round" stroke-linejoin="round">{!! $f['icon'] !!}</svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icon !!}</svg>
                     </div>
-                    <h3 class="mt-4 font-semibold text-gray-900">{{ $f['title'] }}</h3>
-                    <p class="mt-1.5 text-sm text-gray-500 leading-relaxed">{{ $f['text'] }}</p>
+                    <h3 class="mt-4 font-semibold text-ink">{{ __("welcome.features.{$key}.title") }}</h3>
+                    <p class="mt-1.5 text-sm text-muted leading-relaxed">{{ __("welcome.features.{$key}.text") }}</p>
                 </div>
             @endforeach
         </div>
     </section>
 
     {{-- ══════════════ STATS BAR ══════════════ --}}
-    <section class="bg-brand-deep">
-    <div class="max-w-4xl mx-auto px-6 lg:px-10 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center text-white">
-        @foreach ([
-            ['value' => '2', 'label' => 'Project templates'],
-            ['value' => '3', 'label' => 'AI assistant modes'],
-            ['value' => '6', 'label' => 'Stages per project'],
-        ] as $s)
-            <div>
-                <div class="text-3xl sm:text-4xl font-extrabold">
-                    {{ $s['value'] }}
+    <section class="panel-dark">
+        <dl class="max-w-4xl mx-auto px-6 lg:px-10 py-10 grid grid-cols-1 sm:grid-cols-3 gap-8 text-center text-white">
+            @foreach ($stats as $key => $value)
+                <div class="flex flex-col-reverse">
+                    <dt class="mt-1 text-sm text-white/70">{{ __("welcome.stats.{$key}") }}</dt>
+                    <dd class="text-3xl sm:text-4xl font-extrabold" dir="ltr">{{ $value }}</dd>
                 </div>
+            @endforeach
+        </dl>
+    </section>
 
-                <div class="mt-1 text-sm text-white/70">
-                    {{ $s['label'] }}
-                </div>
-            </div>
-        @endforeach
-    </div>
-</section>
-
-    {{-- ══════════════ LEARNING PATHWAY ══════════════ --}}
-    <section id="how-it-works" class="bg-brand-ivory">
+    {{-- ══════════════ HOW IT WORKS ══════════════ --}}
+    <section id="how-it-works" class="scroll-mt-20 bg-brand-ivory">
         <div class="max-w-5xl mx-auto px-6 lg:px-10 py-16 text-center">
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-gray-900">How it works</h2>
-            <p class="mt-3 text-gray-500">Three steps, from first tag to finished site.</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-ink">{{ __('welcome.how.heading') }}</h2>
+            <p class="mt-3 text-muted">{{ __('welcome.how.subheading') }}</p>
 
-            <div class="mt-12 grid md:grid-cols-3 gap-10">
-                @foreach ([
-                        ['num' => '1', 'title' => 'Pick a project', 'text' => 'Choose Portfolio or Landing Page. Aurie sets up the stages for you.'],
-                        ['num' => '2', 'title' => 'Learn, then build', 'text' => 'Read the guide, then write the code yourself with AI support close by.'],
-                        ['num' => '3', 'title' => 'Ship it', 'text' => 'Pass each stage, then deploy your finished project as a live site.'],
-                    ] as $step)
-                    <div class="flex flex-col items-center">
-                        <div class="step-circle">{{ $step['num'] }}</div>
-                        <h3 class="mt-4 font-semibold text-gray-900">{{ $step['title'] }}</h3>
-                        <p class="mt-1.5 text-sm text-gray-500 leading-relaxed max-w-xs">{{ $step['text'] }}</p>
-                    </div>
+            <ol class="mt-12 grid md:grid-cols-3 gap-10">
+                @foreach (['pick', 'build', 'ship'] as $step)
+                    <li class="flex flex-col items-center">
+                        <div class="step-circle" aria-hidden="true">{{ $loop->iteration }}</div>
+                        <h3 class="mt-4 font-semibold text-ink">{{ __("welcome.how.{$step}.title") }}</h3>
+                        <p class="mt-1.5 text-sm text-muted leading-relaxed max-w-xs">{{ __("welcome.how.{$step}.text") }}</p>
+                    </li>
                 @endforeach
-            </div>
+            </ol>
         </div>
     </section>
 
-    {{-- ══════════════ CTA ══════════════ --}}
-    <section id="about" class="bg-brand-deep">
-        <div class="max-w-2xl mx-auto px-6 lg:px-10 py-16 text-center text-white">
-            <h2 class="text-3xl sm:text-4xl font-extrabold">Ready to build something?</h2>
-            <p class="mt-3 text-white/70">Start free. No experience, no credit card.</p>
-            <a href="{{ route('register') }}"
-                class="inline-block mt-7 bg-white text-brand font-semibold px-7 py-3.5 rounded-lg hover:bg-gray-100 transition">
-                Create Free Account
-            </a>
+    {{-- ══════════════ ABOUT ══════════════ --}}
+    <section id="about" class="scroll-mt-20 panel-dark">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 py-16 text-center">
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-white">{{ __('welcome.about.heading') }}</h2>
+            <p class="mt-3 text-white/70 max-w-2xl mx-auto leading-8">{{ __('welcome.about.text') }}</p>
+
+            <ul class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-start">
+                @foreach (['beginners', 'bilingual', 'practice'] as $point)
+                    <li class="rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 hover:-translate-y-0.5 transition">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"/>
+                            </svg>
+                        </span>
+                        <h3 class="mt-4 font-semibold text-white">{{ __("welcome.about.points.{$point}.title") }}</h3>
+                        <p class="mt-1.5 text-sm text-white/70 leading-relaxed">{{ __("welcome.about.points.{$point}.text") }}</p>
+                    </li>
+                @endforeach
+            </ul>
         </div>
     </section>
+
+    {{-- ══════════════ CTA — the finished website, assembled stage by stage ══════════════ --}}
+    @php
+        $buildStages = ['navbar', 'hero', 'about', 'projects', 'contact', 'footer'];
+    @endphp
+    <section id="get-started" class="bg-brand-ivory">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 py-20 lg:py-24 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-14 lg:gap-20 items-center">
+
+            <div class="max-w-lg">
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15] text-ink">
+                    @auth
+                        {{ __('welcome.cta.heading_auth') }}
+                    @else
+                        {{ __('welcome.cta.heading') }}
+                    @endauth
+                </h2>
+
+                <p class="mt-5 text-lg leading-8 text-muted">
+                    @auth
+                        {{ __('welcome.cta.text_auth') }}
+                    @else
+                        {{ __('welcome.cta.text') }}
+                    @endauth
+                </p>
+
+                <div class="mt-8 flex flex-wrap gap-4">
+                    @auth
+                        <a href="{{ $dashboardUrl }}" class="btn-primary px-7 py-3.5 rounded-xl font-semibold text-sm shadow-lg shadow-[#502D55]/10">
+                            {{ __('welcome.cta.button_auth') }}
+                        </a>
+                    @else
+                        <a href="{{ route('register') }}" class="btn-primary px-7 py-3.5 rounded-xl font-semibold text-sm shadow-lg shadow-[#502D55]/10">
+                            {{ __('welcome.cta.button') }}
+                        </a>
+                        <a href="{{ route('login') }}" class="btn-outline px-7 py-3.5 rounded-xl font-semibold text-sm">
+                            {{ __('welcome.nav.log_in') }}
+                        </a>
+                    @endauth
+                </div>
+            </div>
+
+            {{-- The portfolio a learner ends up with: one labelled block per stage --}}
+            <figure class="build-preview" data-build aria-label="{{ __('welcome.cta.preview_label') }}">
+                <div class="build-window">
+                    <div class="build-chrome">
+                        <span></span><span></span><span></span>
+                        <span class="build-file" dir="ltr">index.html</span>
+                    </div>
+
+                    <ol class="build-page">
+                        @foreach ($buildStages as $stage)
+                            <li class="build-block build-{{ $stage }}" style="--step: {{ $loop->index }}">
+                                <span class="build-tag">
+                                    <span class="build-num">{{ $loop->iteration }}</span>
+                                    {{ __("catalog.stages.{$stage}") }}
+                                </span>
+
+                                <div class="build-body" aria-hidden="true">
+                                    @switch($stage)
+                                        @case('navbar')
+                                            <span class="wf-line wf-strong w-14"></span>
+                                            <span class="flex gap-2"><span class="wf-line w-8"></span><span class="wf-line w-8"></span><span class="wf-line w-8"></span></span>
+                                            @break
+                                        @case('hero')
+                                            <span class="flex flex-1 flex-col gap-2">
+                                                <span class="wf-line wf-strong wf-thick w-3/4"></span>
+                                                <span class="wf-line w-1/2"></span>
+                                                <span class="wf-pill mt-1"></span>
+                                            </span>
+                                            @break
+                                        @case('about')
+                                            <span class="wf-circle"></span>
+                                            <span class="flex flex-1 flex-col gap-2"><span class="wf-line w-full"></span><span class="wf-line w-5/6"></span><span class="wf-line w-2/3"></span></span>
+                                            @break
+                                        @case('projects')
+                                            <span class="grid flex-1 grid-cols-3 gap-2"><span class="wf-tile"></span><span class="wf-tile"></span><span class="wf-tile"></span></span>
+                                            @break
+                                        @case('contact')
+                                            <span class="wf-field flex-1"></span>
+                                            <span class="wf-pill"></span>
+                                            @break
+                                        @case('footer')
+                                            <span class="wf-line wf-light w-16"></span>
+                                            <span class="flex gap-2"><span class="wf-line wf-light w-6"></span><span class="wf-line wf-light w-6"></span></span>
+                                            @break
+                                    @endswitch
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
+            </figure>
+        </div>
+    </section>
+
+    <script>
+        // One orchestrated moment: the six stages fill in, in order, when the preview scrolls into view.
+        document.addEventListener('DOMContentLoaded', () => {
+            const preview = document.querySelector('[data-build]');
+
+            if (! preview || ! ('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+
+            preview.classList.add('is-pending');
+            void preview.offsetWidth;
+            preview.classList.add('is-armed');
+
+            new IntersectionObserver((entries, observer) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    preview.classList.remove('is-pending');
+                    observer.disconnect();
+                }
+            }, { threshold: 0.35 }).observe(preview);
+        });
+    </script>
 
     {{-- ══════════════ FOOTER ══════════════ --}}
     <x-footer />

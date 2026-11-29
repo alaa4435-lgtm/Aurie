@@ -2,16 +2,92 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Stage extends Model
 {
-    protected $fillable = ['template_id', 'title', 'slug', 'order', 'description', 'is_global'];
+    public const KIND_GUIDE = 'guide';
 
-    protected $casts = ['is_global' => 'boolean'];
+    public const KIND_BUILD = 'build';
+
+    protected $fillable = ['template_id', 'title', 'slug', 'kind', 'pair_id', 'order', 'description', 'is_global'];
+
+    protected function casts(): array
+    {
+        return [
+            'is_global' => 'boolean',
+            'order' => 'integer',
+            'pair_id' => 'integer',
+        ];
+    }
 
     public function template()
     {
         return $this->belongsTo(Template::class);
+    }
+
+    /**
+     * For a build step: the guide step that must be completed first.
+     */
+    public function pair()
+    {
+        return $this->belongsTo(Stage::class, 'pair_id');
+    }
+
+    /**
+     * For a guide step: the build step that follows it.
+     */
+    public function build(): HasOne
+    {
+        return $this->hasOne(Stage::class, 'pair_id');
+    }
+
+    public function scopeGuides(Builder $query): void
+    {
+        $query->where('kind', self::KIND_GUIDE);
+    }
+
+    public function scopeBuilds(Builder $query): void
+    {
+        $query->where('kind', self::KIND_BUILD);
+    }
+
+    /**
+     * Roadmap order: the global Stage 0 steps first, then the template steps.
+     * Stage 0 and the template both start their own numbering, so `order` alone is not unique.
+     */
+    public function scopeInRoadmapOrder(Builder $query): void
+    {
+        $query->orderByDesc('is_global')->orderBy('order')->orderBy('id');
+    }
+
+    public function isGuide(): bool
+    {
+        return $this->kind === self::KIND_GUIDE;
+    }
+
+    public function isBuild(): bool
+    {
+        return $this->kind === self::KIND_BUILD;
+    }
+
+    /**
+     * The part this step belongs to, e.g. "navbar" for "navbar-guide" / "navbar-build".
+     */
+    public function partSlug(): string
+    {
+        return preg_replace('/-(guide|build)$/', '', $this->slug);
+    }
+
+    public function guide()
+    {
+        return $this->hasOne(StageGuide::class);
+    }
+
+    public function resources()
+    {
+        return $this->hasMany(StageResource::class)->orderBy('sort_order');
     }
 }

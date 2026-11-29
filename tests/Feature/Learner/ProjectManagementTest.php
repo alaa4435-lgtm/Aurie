@@ -3,10 +3,10 @@
 use App\ActivityAction;
 use App\Models\ActivityLog;
 use App\Models\Project;
-use App\Models\StageProgress;
 use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
+use App\Services\ProjectProgressService;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
 
@@ -150,14 +150,11 @@ it('creates a project, initializes stages, and logs the activity', function () {
     $response->assertRedirect(route('projects.show', $project))
         ->assertSessionMissing('status');
 
-    // Stage 0 العامة + 6 مراحل بورتفوليو = 7
-    $progressRecords = StageProgress::where('project_id', $project->id)
-        ->with('stage')
-        ->get()
-        ->sortBy('stage.order')
-        ->values();
+    // Stage 0 (guide + build) + 6 portfolio parts × (guide + build) = 14 rows
+    $progressRecords = app(ProjectProgressService::class)->orderedSteps($project);
 
-    expect($progressRecords)->toHaveCount(7)
+    expect($progressRecords)->toHaveCount(14)
+        ->and($progressRecords->first()->stage->slug)->toBe('intro-web-dev-guide')
         ->and($progressRecords->first()->status)->toBe('in_progress')
         ->and($project->current_stage_id)->toBe($progressRecords->first()->stage_id);
 

@@ -16,6 +16,12 @@ return new class extends Migration
                 ->cascadeOnDelete(); // NULL = Stage 0 العامة لكل القوالب
             $table->string('title');
             $table->string('slug');
+            // Each stage is a guide step (read) then a build step (code)
+            $table->enum('kind', ['guide', 'build'])->default('build');
+            $table->foreignId('pair_id')
+                ->nullable()
+                ->constrained('stages')
+                ->cascadeOnDelete(); // build step → its guide step
             $table->unsignedInteger('order');
             $table->text('description')->nullable();
             $table->boolean('is_global')->default(false);
@@ -23,6 +29,7 @@ return new class extends Migration
 
             $table->unique(['template_id', 'slug']);
             $table->index(['template_id', 'order']);
+            $table->index(['template_id', 'kind', 'order']);
         });
     }
 

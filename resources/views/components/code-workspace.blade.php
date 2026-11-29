@@ -8,9 +8,9 @@
 <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
 <span class="w-2.5 h-2.5 rounded-full bg-green-400"></span>
 
-<h1 class="ms-3 text-xs sm:text-sm font-semibold text-white font-mono tracking-wide">
-    Stage 1 · Navigation Bar
-</h1>
+<p class="ms-3 text-xs sm:text-sm font-semibold text-white font-mono tracking-wide">
+    {{ __('workspace.demo_stage', ['number' => 1, 'name' => __('catalog.stages.navbar')]) }}
+</p>
 
 </div>
 
@@ -81,7 +81,7 @@
     <div
         class="px-4 pt-4 text-[10px] font-mono uppercase tracking-[0.12em] text-gray-400"
     >
-        Preview
+        {{ __('workspace.live_preview') }}
     </div>
 
     <div
@@ -124,20 +124,20 @@
     <span
         class="text-[11px] font-medium px-3 py-1.5 rounded-lg text-gray-200 bg-white/10"
     >
-        Explain
+        {{ __('workspace.explain') }}
     </span>
 
     <span
         class="text-[11px] font-medium px-3 py-1.5 rounded-lg text-gray-200 bg-white/10"
     >
-        Hint
+        {{ __('workspace.hint') }}
     </span>
 
     <span
         class="text-[11px] font-medium px-3 py-1.5 rounded-lg shadow-sm"
         style="background: var(--mauve); color:#fff;"
     >
-        Check My Work
+        {{ __('workspace.check_my_work') }}
     </span>
 
 </div>

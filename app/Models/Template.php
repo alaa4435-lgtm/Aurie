@@ -22,15 +22,14 @@ class Template extends Model
     }
 
     /**
-     * المراحل اللي يمر بها المشروع بالترتيب:
-     * Stage 0 العامة + مراحل القالب نفسه.
+     * Every step a project goes through, guide and build steps alike:
+     * the global Stage 0 steps first, then the template's own steps by `order`.
      */
     public function projectStages(): Collection
     {
         return Stage::query()
-            ->where('is_global', true)
-            ->orWhere('template_id', $this->id)
-            ->orderBy('order')
+            ->where(fn ($query) => $query->where('is_global', true)->orWhere('template_id', $this->id))
+            ->inRoadmapOrder()
             ->get();
     }
 }

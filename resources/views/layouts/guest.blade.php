@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{{ config('app.name', 'Laravel') }}</title>
+    <x-favicons />
 
     {{-- Tailwind --}}
     <script src="https://cdn.tailwindcss.com"></script>
@@ -226,16 +227,7 @@
 
                     {{-- Mobile Logo --}}
 
-                    <a href="{{ url('/') }}"
-                        class="lg:hidden flex items-center gap-2 text-brand font-extrabold text-lg mb-10">
-
-                        <span aria-hidden="true">
-                            ♦
-                        </span>
-
-                        {{ config('app.name', 'Laravel') }}
-
-                    </a>
+                    <x-application-logo class="lg:hidden text-brand mb-10" />
 
 
                     {{-- Auth Page Content --}}
@@ -249,9 +241,6 @@
         </div>
 
     </div>
-    @if (request()->routeIs('terms', 'privacy'))
-            <x-footer />
-    @endif
     </div>
     
 

@@ -1,11 +1,15 @@
 <?php
 
+use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\Learner\DashboardController;
 use App\Http\Controllers\Learner\ProjectController;
+use App\Http\Controllers\Learner\StageGuideController;
+use App\Http\Controllers\Learner\StageProgressController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'))->name('welcome');
+Route::get('/', WelcomeController::class)->name('welcome');
 
 Route::get('/language/{locale}', function (string $locale) {
     if (! in_array($locale, ['en', 'ar'], true)) {
@@ -45,6 +49,10 @@ Route::middleware('auth')->group(function () {
 
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
+Route::view('/contact', 'legal.contact')->name('contact');
+Route::post('/contact', [ContactMessageController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('contact.store');
 
 require __DIR__.'/auth.php';
 
@@ -56,4 +64,13 @@ Route::middleware(['auth', 'verified', 'active', 'learner'])->group(function () 
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+
+    // Stage steps (Phase 4): guide page; completing a step unlocks the next one
+    Route::get('/projects/{project}/stages/{stage}/guide', [StageGuideController::class, 'show'])
+        ->name('stage-guide.show');
+    Route::post('/stage-progress/{stageProgress}/complete', [StageProgressController::class, 'complete'])
+        ->name('stage-progress.complete');
+    Route::post('/stage-progress/{stageProgress}/tries', [StageProgressController::class, 'recordTry'])
+        ->middleware('throttle:60,1')
+        ->name('stage-progress.tries');
 });

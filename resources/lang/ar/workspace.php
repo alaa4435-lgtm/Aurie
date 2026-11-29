@@ -21,4 +21,5 @@ return [
     'stage_requirements' => 'متطلبات المرحلة',
     'validation_passed' => 'تم التحقق بنجاح! ✓',
     'validation_failed' => 'لم يجتز الكود عملية التحقق. يرجى مراجعة ما يلي:',
+    'demo_stage' => 'المرحلة :number · :name',
 ];

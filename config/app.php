@@ -86,6 +86,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Contact Email
+    |--------------------------------------------------------------------------
+    |
+    | Public contact details shown on the Contact page. Each one is only
+    | shown when it is set, so nothing placeholder ever reaches visitors.
+    |
+    */
+
+    'contact_email' => env('CONTACT_EMAIL'),
+
+    'contact_phone' => env('CONTACT_PHONE'),
+
+    'contact_address' => env('CONTACT_ADDRESS'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |

@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\StageProgress;
+use App\Services\ProjectProgressService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +46,14 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Run every "Try it yourself" challenge of a guide step, so the guide can be completed.
+ */
+function tryEveryChallenge(StageProgress $progress): void
 {
-    // ..
+    $service = app(ProjectProgressService::class);
+
+    foreach ($service->requiredTries($progress->fresh()) as $lesson) {
+        $service->recordTry($progress->fresh(), $lesson);
+    }
 }

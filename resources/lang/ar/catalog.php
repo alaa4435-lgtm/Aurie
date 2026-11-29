@@ -27,6 +27,10 @@ return [
         'cta' => 'دعوة لاتخاذ إجراء',
     ],
 
+    'steps' => [
+        'parts_label' => 'المراحل المكتملة',
+    ],
+
     'stage_descriptions' => [
         'intro-web-dev' => 'تعرّف على أساسيات HTML و CSS و JavaScript قبل البدء بالمشروع.',
     ],

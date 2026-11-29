@@ -4,6 +4,8 @@ return [
     'terms_title' => 'Terms of Service',
     'back_to_register' => 'Back to registration',
     'last_updated' => 'Last updated',
+    'on_this_page' => 'On this page',
+    'breadcrumb' => 'Breadcrumb',
     'agree_terms' => 'I agree to the',
     'and' => 'and',
 

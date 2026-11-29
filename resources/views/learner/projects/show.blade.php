@@ -4,17 +4,27 @@
 @section('back', route('projects.index'))
 
 @php
-    $done = $stages->where('status', 'completed')->count();
-    $total = $stages->count();
+    // A part = guide step + build step. Stage 0 is shown but not counted.
+    $countedParts = $parts->where('is_intro', false);
+    $done = $countedParts->where('status', 'completed')->count();
+    $total = $countedParts->count();
     $templateName = __('catalog.templates.' . $project->template->slug . '.name');
 @endphp
 
+{{-- Next to the logo: "Active project | My Portfolio Website" --}}
+@section('header_start')
+    <p class="flex min-w-0 items-center gap-2 text-sm" data-active-project>
+        <span class="shrink-0 text-slate-400">{{ __('project.active_project') }}</span>
+        <span class="text-slate-300" aria-hidden="true">|</span>
+        <span class="truncate font-semibold text-ink">{{ $project->title }}</span>
+    </p>
+@endsection
+
 @section('header_end')
-    <div class="text-end leading-tight">
-        <div class="text-[10px] font-semibold uppercase tracking-[0.15em] text-slate-400">{{ __('project.active_project') }}</div>
-        <div class="text-sm font-semibold text-ink">{{ $project->title }}</div>
+    <div class="font-serif text-lg font-semibold text-deep" title="{{ __('catalog.steps.parts_label') }}">
+        <span class="sr-only">{{ __('catalog.steps.parts_label') }}:</span>
+        <span data-parts-counter>{{ $done }}/{{ $total }}</span>
     </div>
-    <div class="font-serif text-lg font-semibold text-deep">{{ $done }}/{{ $total }}</div>
 @endsection
 
 @section('content')
@@ -26,71 +36,96 @@
 
     <div class="relative mt-12">
         {{-- الخط العمودي --}}
-        <div class="absolute bottom-6 top-6 w-0.5 bg-slate-200 start-5"></div>
+        <div class="absolute bottom-6 top-6 w-0.5 bg-slate-200 start-5" aria-hidden="true"></div>
 
-        @foreach ($stages as $progress)
+        <ol>
+
+        @foreach ($parts as $part)
             @php
-                $stage = $progress->stage;
-                $titleKey = 'catalog.stages.' . $stage->slug;
-                $descKey = 'catalog.stage_descriptions.' . $stage->slug;
-                $stageTitle = Lang::has($titleKey) ? __($titleKey) : $stage->title;
-                $stageDesc = Lang::has($descKey) ? __($descKey) : $stage->description;
-                $guideUrl = Route::has('stage-guide.show') ? route('stage-guide.show', [$project, $stage]) : null;
+                $titleKey = 'catalog.stages.' . $part['slug'];
+                $descKey = 'catalog.stage_descriptions.' . $part['slug'];
+                $firstStage = ($part['guide'] ?? $part['build'])->stage;
+                $partTitle = Lang::has($titleKey) ? __($titleKey) : $firstStage->title;
+                $partDesc = Lang::has($descKey) ? __($descKey) : $firstStage->description;
+                $isCurrent = $part['status'] === 'in_progress';
+                $isDone = $part['status'] === 'completed';
             @endphp
 
-            <div class="relative pb-10 ps-16">
-                @if ($progress->status === 'completed')
-                    <span class="absolute start-0 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 text-white shadow">
+            <li class="relative pb-10 ps-16" data-part="{{ $part['slug'] }}">
+                {{-- Marker --}}
+                @if ($isDone)
+                    <span class="absolute start-0 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500 text-white shadow" aria-hidden="true">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     </span>
-                    <div class="rounded-2xl border border-slate-100 bg-white/60 p-5">
-                        <div class="flex items-start justify-between gap-4">
-                            <h2 class="font-serif text-lg text-slate-500">{{ $stage->order }}. {{ $stageTitle }}</h2>
-                            <span class="rounded bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600">{{ __('project.stage_completed') }}</span>
-                        </div>
-                        <p class="mt-1 text-sm text-slate-400">{{ $stageDesc }}</p>
-                    </div>
-
-                @elseif ($progress->status === 'in_progress')
-                    <span class="absolute start-[-4px] top-4 flex h-12 w-12 items-center justify-center rounded-full bg-deep text-sm font-semibold text-white ring-8 ring-mauve/25">
-                        {{ $stage->order }}
+                @elseif ($isCurrent)
+                    <span class="absolute start-[-4px] top-4 flex h-12 w-12 items-center justify-center rounded-full bg-deep text-sm font-semibold text-white ring-8 ring-mauve/25" aria-hidden="true">
+                        {{ $part['number'] }}
                     </span>
-                    <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-lg">
-                        <div class="flex items-start justify-between gap-4">
-                            <h2 class="font-serif text-2xl text-ink">{{ $stageTitle }}</h2>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-deep">{{ __('project.stage_current') }}</span>
-                        </div>
-                        <p class="mt-2 text-sm text-slate-500">{{ $stageDesc }}</p>
-
-                        <div class="mt-6 flex items-center gap-4">
-                            @if ($guideUrl)
-                                <a href="{{ $guideUrl }}" class="inline-flex items-center gap-2 rounded-xl bg-deep px-6 py-3 text-sm font-semibold text-white hover:bg-deep/90">
-                                    {{ __('project.enter_guide') }}
-                                    <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                                </a>
-                            @else
-                                <span title="{{ __('project.guide_unavailable') }}" class="inline-flex cursor-not-allowed items-center gap-2 rounded-xl bg-deep/50 px-6 py-3 text-sm font-semibold text-white">
-                                    {{ __('project.enter_guide') }}
-                                </span>
-                            @endif
-                            <span class="flex items-center gap-1 text-xs text-slate-400">
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                                {{ __('project.time_estimate', ['minutes' => 45]) }}
-                            </span>
-                        </div>
-                    </div>
-
                 @else
-                    <span class="absolute start-0 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                    <span class="absolute start-0 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-400" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V6z"/></svg>
                     </span>
-                    <div class="rounded-2xl border border-slate-100 bg-white/40 p-5 opacity-60">
-                        <h2 class="font-serif text-lg text-slate-500">{{ $stage->order }}. {{ $stageTitle }}</h2>
-                        <p class="mt-1 text-sm text-slate-400">{{ $stageDesc }}</p>
-                    </div>
                 @endif
-            </div>
+
+                <div @class([
+                    'border border-slate-100',
+                    'rounded-3xl bg-white p-6 shadow-lg' => $isCurrent,
+                    'rounded-2xl bg-white/60 p-5' => $isDone,
+                    'rounded-2xl bg-white/40 p-5 opacity-70' => ! $isCurrent && ! $isDone,
+                ])>
+                    <div class="flex items-start justify-between gap-4">
+                        <h2 @class(['font-serif', 'text-2xl text-ink' => $isCurrent, 'text-lg text-slate-500' => ! $isCurrent])>
+                            {{ $part['number'] }}. {{ $partTitle }}
+                        </h2>
+                        @if ($isDone)
+                            <span class="rounded bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600">{{ __('project.stage_completed') }}</span>
+                        @elseif ($isCurrent)
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-deep">{{ __('project.stage_current') }}</span>
+                        @endif
+                    </div>
+
+                    @if ($partDesc)
+                        <p class="mt-1 text-sm text-slate-500">{{ $partDesc }}</p>
+                    @endif
+
+                    {{--
+                        One stage in the UI. Guide not finished yet → the button opens the stage guide.
+                        Guide finished → the button opens the workspace; from then on the guide is reached
+                        only from the workspace, never from this list.
+                    --}}
+                    @if ($isCurrent && $part['guide'] && ! $part['guide']->isCompleted())
+                        <div class="mt-6 flex flex-wrap items-center gap-4">
+                            <a href="{{ route('stage-guide.show', [$project, $part['guide']->stage]) }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-deep px-6 py-3 text-sm font-semibold text-white hover:bg-deep/90" data-roadmap-action="guide">
+                                {{ __('project.enter_guide') }}
+                                <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                            </a>
+                            @if ($minutes = $part['guide']->stage->guide?->estimated_minutes)
+                                <span class="flex items-center gap-1 text-xs text-slate-400">
+                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                    {{ __('project.time_estimate', ['minutes' => $minutes]) }}
+                                </span>
+                            @endif
+                        </div>
+                    @elseif ($isCurrent && $part['build'])
+                        <div class="mt-6 flex flex-wrap items-center gap-4">
+                            @if (Route::has('workspace.show'))
+                                <a href="{{ route('workspace.show', [$project, $part['build']->stage]) }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-deep px-6 py-3 text-sm font-semibold text-white hover:bg-deep/90" data-roadmap-action="workspace">
+                                    {{ __('stages.continue_to_workspace') }}
+                                    <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                                </a>
+                            @else
+                                {{-- The workspace (Phase 5) is not built yet --}}
+                                <span class="inline-flex min-h-[44px] cursor-not-allowed items-center gap-2 rounded-xl bg-deep/50 px-6 py-3 text-sm font-semibold text-white" data-roadmap-action="workspace" data-workspace-soon>
+                                    {{ __('stages.continue_to_workspace') }}
+                                </span>
+                                <span class="text-xs text-slate-400">{{ __('stages.guide_page.workspace_soon') }}</span>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+            </li>
         @endforeach
+        </ol>
     </div>
 </div>
 @endsection

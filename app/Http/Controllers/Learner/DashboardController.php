@@ -14,8 +14,9 @@ class DashboardController extends Controller
         $projects = $user->projects()
             ->with('template')
             ->withCount([
-                'stageProgress',
-                'stageProgress as completed_stages_count' => fn ($query) => $query->where('status', 'completed'),
+                // Counted in parts (guide + build), so only the template's build steps count.
+                'stageProgress' => fn ($query) => $query->countsAsPart(),
+                'stageProgress as completed_stages_count' => fn ($query) => $query->countsAsPart()->where('status', 'completed'),
             ])
             ->latest()
             ->get();

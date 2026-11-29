@@ -27,6 +27,10 @@ return [
         'cta' => 'Call to Action',
     ],
 
+    'steps' => [
+        'parts_label' => 'Stages completed',
+    ],
+
     'stage_descriptions' => [
         'intro-web-dev' => 'Learn the basics of HTML, CSS, and JavaScript before starting the project.',
     ],

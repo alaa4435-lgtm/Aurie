@@ -21,4 +21,5 @@ return [
     'stage_requirements' => 'Stage Requirements',
     'validation_passed' => 'Validation Passed! ✓',
     'validation_failed' => 'Validation Failed. Please check:',
+    'demo_stage' => 'Stage :number · :name',
 ];

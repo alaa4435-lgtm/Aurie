@@ -15,6 +15,8 @@ return new class extends Migration
             $table->longText('html_code')->nullable();
             $table->longText('css_code')->nullable();
             $table->longText('js_code')->nullable();
+            // Guide steps: indexes of the lessons whose "Try it yourself" challenge the learner ran
+            $table->json('tried_lessons')->nullable();
             $table->enum('status', ['locked', 'in_progress', 'completed'])->default('locked');
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();

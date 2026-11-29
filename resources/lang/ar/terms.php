@@ -4,6 +4,8 @@ return [
     'terms_title' => 'شروط الخدمة',
     'back_to_register' => 'العودة إلى التسجيل',
     'last_updated' => 'آخر تحديث',
+    'on_this_page' => 'في هذه الصفحة',
+    'breadcrumb' => 'مسار التنقل',
     'agree_terms' => 'أوافق على',
     'and' => 'و',
     'terms_sections' => [

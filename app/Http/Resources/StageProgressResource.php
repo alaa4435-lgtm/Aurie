@@ -13,6 +13,7 @@ class StageProgressResource extends JsonResource
             'id' => $this->id,
             'stage_id' => $this->stage_id,
             'title' => $this->stage?->title,
+            'kind' => $this->stage?->kind,
             'order' => $this->stage?->order,
             'status' => $this->status,
             'completed_at' => $this->completed_at?->toIso8601String(),

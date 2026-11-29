@@ -8,4 +8,6 @@ return [
     'get_started' => 'Get started',
     'log_in' => 'Log in',
     'rights' => 'All rights reserved.',
+    'dashboard' => 'Dashboard',
+    'contact' => 'Contact',
 ];

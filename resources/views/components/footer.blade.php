@@ -6,13 +6,7 @@
 
             {{-- Brand --}}
             <div class="max-w-xs">
-                <a
-                    href="{{ url('/') }}"
-                    class="inline-flex text-[#F8F4E9]"
-                    aria-label="{{ config('app.name', 'Aurie') }}"
-                >
-                    <x-application-logo />
-                </a>
+                <x-application-logo class="text-[#F8F4E9]" />
 
                 <p class="mt-4 text-sm leading-relaxed">
                     {{ __('footer.description') }}
@@ -27,8 +21,13 @@
 
                 <ul class="mt-4 space-y-3 text-sm">
                     <li><a href="{{ url('/') }}" class="transition-colors hover:text-[#F8F4E9]">{{ __('footer.home') }}</a></li>
-                    <li><a href="{{ route('register') }}" class="transition-colors hover:text-[#F8F4E9]">{{ __('footer.get_started') }}</a></li>
-                    <li><a href="{{ route('login') }}" class="transition-colors hover:text-[#F8F4E9]">{{ __('footer.log_in') }}</a></li>
+                    @auth
+                        <li><a href="{{ auth()->user()->dashboardUrl() }}" class="transition-colors hover:text-[#F8F4E9]">{{ __('footer.dashboard') }}</a></li>
+                    @else
+                        <li><a href="{{ route('register') }}" class="transition-colors hover:text-[#F8F4E9]">{{ __('footer.get_started') }}</a></li>
+                        <li><a href="{{ route('login') }}" class="transition-colors hover:text-[#F8F4E9]">{{ __('footer.log_in') }}</a></li>
+                    @endauth
+                    <li><a href="{{ route('contact') }}" class="transition-colors hover:text-[#F8F4E9]">{{ __('footer.contact') }}</a></li>
                 </ul>
             </nav>
 

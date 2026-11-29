@@ -10,6 +10,8 @@ use App\Models\Project;
 use App\Models\Template;
 use App\Services\ActivityLogService;
 use App\Services\ProjectGeneratorService;
+use App\Services\ProjectProgressService;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 
 class ProjectController extends Controller
@@ -17,6 +19,7 @@ class ProjectController extends Controller
     public function __construct(
         private ProjectGeneratorService $generator,
         private ActivityLogService $activityLog,
+        private ProjectProgressService $progress,
     ) {}
 
     /**
@@ -28,8 +31,9 @@ class ProjectController extends Controller
             ->projects()
             ->with('template')
             ->withCount([
-                'stageProgress',
-                'stageProgress as completed_stages_count' => fn ($query) => $query->where('status', 'completed'),
+                // Counted in parts (guide + build), so only the template's build steps count.
+                'stageProgress' => fn ($query) => $query->countsAsPart(),
+                'stageProgress as completed_stages_count' => fn ($query) => $query->countsAsPart()->where('status', 'completed'),
             ])
             ->latest()
             ->get();
@@ -42,7 +46,10 @@ class ProjectController extends Controller
      */
     public function create()
     {
-        $templates = Template::active()->withCount('stages')->get();
+        // One stage = a guide + build pair, so only build steps are counted.
+        $templates = Template::active()
+            ->withCount(['stages' => fn ($query) => $query->builds()])
+            ->get();
 
         return view('learner.projects.create', compact('templates'));
     }
@@ -80,13 +87,14 @@ class ProjectController extends Controller
     {
         $this->authorize('view', $project);
 
-        $project->load(['template', 'stageProgress.stage']);
+        $project->load('template');
 
-        $stages = $project->stageProgress
-            ->sortBy('stage.order')
-            ->values();
+        $parts = $this->progress->roadmapParts($project);
 
-        return view('learner.projects.show', compact('project', 'stages'));
+        // Guide content (reading time) for the guide steps, in one query
+        EloquentCollection::make($parts->pluck('guide')->filter()->values())->loadMissing('stage.guide');
+
+        return view('learner.projects.show', compact('project', 'parts'));
     }
 
     /**

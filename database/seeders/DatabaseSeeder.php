@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             TemplateSeeder::class,
             StageSeeder::class,
+            StageGuideSeeder::class,
         ]);
     }
 }
