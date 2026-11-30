@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             TemplateSeeder::class,
             StageSeeder::class,
             StageGuideSeeder::class,
+            StageBuildSeeder::class,
         ]);
     }
 }

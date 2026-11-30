@@ -26,7 +26,7 @@ class StageGuideController extends Controller
 
         $this->authorize('open', $progress);
 
-        $stage->load(['guide', 'resources', 'build']);
+        $stage->load(['guide', 'resources', 'build.buildSpec']);
         $progress->setRelation('stage', $stage);
         $project->load('template');
 

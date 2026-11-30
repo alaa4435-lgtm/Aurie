@@ -9,11 +9,11 @@ use App\Services\ProjectGeneratorService;
 use App\Services\ProjectProgressService;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
-use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
     $this->withoutVite();
     $this->seed([TemplateSeeder::class, StageSeeder::class]);
+    giveBuildStepsAWorkspace();
 });
 
 function unlockLearner(): User
@@ -141,7 +141,7 @@ it('unlocks the build step when its guide is completed', function () {
 
     $this->actingAs($user)
         ->post(route('stage-progress.complete', $guide))
-        ->assertRedirect(route('stage-guide.show', [$project, $guide->stage]));
+        ->assertRedirect(route('workspace.show', [$project, stepFor($project, 'intro-web-dev-build')->stage]));
 
     $build = stepFor($project, 'intro-web-dev-build');
 
@@ -263,31 +263,38 @@ it('switches the stage button to the workspace once the guide is finished', func
         ->assertDontSee('href="'.$guideUrl.'"', false);
 });
 
-it('shows the workspace button as coming soon while the workspace route does not exist', function () {
+it('shows the workspace button as coming soon while the build step has no workspace', function () {
     $user = unlockLearner();
     $project = unlockProject($user);
     completeStepsBefore($project, 'intro-web-dev-build');
-
-    expect(Route::has('workspace.show'))->toBeFalse();
+    stepFor($project, 'intro-web-dev-build')->stage->buildSpec()->delete();
 
     $this->actingAs($user)->get(route('projects.show', $project))
         ->assertSee('data-workspace-soon', false)
-        ->assertSee(__('stages.guide_page.workspace_soon'));
+        ->assertSee(__('stages.guide_page.workspace_soon'))
+        ->assertDontSee(route('workspace.show', [$project, stepFor($project, 'intro-web-dev-build')->stage]), false);
 });
 
-it('never links a finished guide from the roadmap', function () {
+it('links a completed part to its workspace and its guide, and never links a locked part', function () {
     $user = unlockLearner();
     $project = unlockProject($user);
     completeStepsBefore($project, 'navbar-guide');
 
     $response = $this->actingAs($user)->get(route('projects.show', $project));
 
-    $response->assertDontSee('href="'.route('stage-guide.show', [$project, stepFor($project, 'intro-web-dev-guide')->stage]).'"', false)
-        // the current stage (navbar) has not read its guide yet, so it still links to it
+    $response->assertSee('href="'.route('workspace.show', [$project, stepFor($project, 'intro-web-dev-build')->stage]).'"', false)
+        ->assertSee('href="'.route('stage-guide.show', [$project, stepFor($project, 'intro-web-dev-guide')->stage]).'"', false)
+        ->assertSee(__('workspace.open_workspace'))
+        ->assertSee(__('workspace.review_guide'))
+        // the current stage (navbar) has not read its guide yet, so it links to it
         ->assertSee('href="'.route('stage-guide.show', [$project, stepFor($project, 'navbar-guide')->stage]).'"', false)
-        ->assertDontSee('href="'.route('stage-guide.show', [$project, stepFor($project, 'hero-guide')->stage]).'"', false);
+        // locked stages have no links
+        ->assertDontSee('href="'.route('stage-guide.show', [$project, stepFor($project, 'hero-guide')->stage]).'"', false)
+        ->assertDontSee(route('workspace.show', [$project, stepFor($project, 'hero-build')->stage]), false)
+        ->assertDontSee(route('workspace.show', [$project, stepFor($project, 'navbar-build')->stage]), false);
 
-    expect(substr_count($response->getContent(), 'data-roadmap-action='))->toBe(1);
+    expect(substr_count($response->getContent(), 'data-roadmap-action='))->toBe(1)
+        ->and(substr_count($response->getContent(), 'data-roadmap-review='))->toBe(2);
 });
 
 it('counts a part as completed only when its build step is done', function () {

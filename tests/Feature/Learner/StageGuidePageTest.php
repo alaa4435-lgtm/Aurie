@@ -7,6 +7,7 @@ use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
 use App\Services\ProjectProgressService;
+use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
@@ -14,7 +15,7 @@ use Illuminate\Support\Arr;
 
 beforeEach(function () {
     $this->withoutVite();
-    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class]);
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class, StageBuildSeeder::class]);
 });
 
 function guideLearner(): User
@@ -95,8 +96,7 @@ it('numbers template parts on the guide page', function () {
     $service = app(ProjectProgressService::class);
 
     foreach ($service->orderedSteps($project)->take(2) as $step) {
-        tryEveryChallenge($step);
-        $service->completeStage($step->fresh());
+        finishStep($step);
     }
 
     $this->actingAs($user)
@@ -183,19 +183,21 @@ it('finishes the guide, unlocks the build step and shows the guide as done', fun
 
     tryEveryChallenge($progress);
 
+    $buildStage = guideStage($project, 'intro-web-dev-build');
+
     $this->actingAs($user)
         ->post(route('stage-progress.complete', $progress))
-        ->assertRedirect(route('stage-guide.show', [$project, $stage]));
+        ->assertRedirect(route('workspace.show', [$project, $buildStage]));
 
-    expect($project->stageProgress()->where('stage_id', guideStage($project, 'intro-web-dev-build')->id)->value('status'))
+    expect($project->stageProgress()->where('stage_id', $buildStage->id)->value('status'))
         ->toBe('in_progress');
 
     $this->actingAs($user)
         ->get(guideUrl($project, 'intro-web-dev-guide'))
         ->assertSuccessful()
         ->assertSee(__('stages.guide_page.unlocked'))
-        ->assertSee(__('stages.guide_page.workspace_soon'))
-        ->assertSee('data-workspace-soon', false)
+        ->assertSee('href="'.route('workspace.show', [$project, $buildStage]).'"', false)
+        ->assertDontSee('data-workspace-soon', false)
         ->assertSee(__('stages.guide_page.back_to_roadmap'))
         ->assertDontSee(route('stage-progress.complete', $progress), false);
 });
@@ -240,7 +242,7 @@ it('links the roadmap to the open guide with its reading time', function () {
         ->assertSuccessful()
         ->assertSee('href="'.guideUrl($project, 'intro-web-dev-guide').'"', false)
         ->assertDontSee('href="'.guideUrl($project, 'navbar-guide').'"', false)
-        ->assertSee(__('project.time_estimate', ['minutes' => 45]));
+        ->assertSee(__('project.time_estimate', ['minutes' => 30]));
 });
 
 it('has every guide page translation key in both locales', function () {

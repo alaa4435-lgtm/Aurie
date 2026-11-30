@@ -20,6 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
             SetLocale::class,
         ]);
 
+        // Workspace code is stored exactly as typed: no trimming, and '' stays ''
+        $isWorkspaceCode = fn (Request $request): bool => $request->is('stage-progress/*/code', 'stage-progress/*/verify');
+        $middleware->trimStrings(except: [$isWorkspaceCode]);
+        $middleware->convertEmptyStringsToNull(except: [$isWorkspaceCode]);
+
         $middleware->alias([
             'admin' => EnsureIsAdmin::class,
             'learner' => EnsureIsLearner::class,

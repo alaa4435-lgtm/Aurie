@@ -5,6 +5,7 @@ use App\Http\Controllers\Learner\DashboardController;
 use App\Http\Controllers\Learner\ProjectController;
 use App\Http\Controllers\Learner\StageGuideController;
 use App\Http\Controllers\Learner\StageProgressController;
+use App\Http\Controllers\Learner\WorkspaceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
@@ -73,4 +74,14 @@ Route::middleware(['auth', 'verified', 'active', 'learner'])->group(function () 
     Route::post('/stage-progress/{stageProgress}/tries', [StageProgressController::class, 'recordTry'])
         ->middleware('throttle:60,1')
         ->name('stage-progress.tries');
+
+    // Build steps (Phase 5): the workspace; code is checked on the server only
+    Route::get('/projects/{project}/stages/{stage}/workspace', [WorkspaceController::class, 'show'])
+        ->name('workspace.show');
+    Route::put('/stage-progress/{stageProgress}/code', [StageProgressController::class, 'saveCode'])
+        ->middleware('throttle:60,1')
+        ->name('stage-progress.save');
+    Route::post('/stage-progress/{stageProgress}/verify', [StageProgressController::class, 'verify'])
+        ->middleware('throttle:120,1')
+        ->name('stage-progress.verify');
 });

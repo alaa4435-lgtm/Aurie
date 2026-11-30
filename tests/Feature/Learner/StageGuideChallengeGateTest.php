@@ -6,13 +6,14 @@ use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
 use App\Services\ProjectProgressService;
+use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
 
 beforeEach(function () {
     $this->withoutVite();
-    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class]);
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class, StageBuildSeeder::class]);
 
     $this->learner = User::factory()->create(['email_verified_at' => now()]);
     $this->learner->forceFill(['role' => 'learner', 'status' => 'active'])->save();
@@ -37,8 +38,8 @@ it('requires a try for every stage 0 lesson that has a result', function () {
     $expected = array_keys(array_filter($lessons, fn (array $lesson) => $lesson['preview']));
 
     expect(gateService()->requiredTries($this->guide))->toBe($expected)
-        ->and($expected)->toHaveCount(8)
-        ->and($expected)->not->toContain(8); // lesson 9 has no result, so no challenge editor
+        ->and($expected)->toHaveCount(6)
+        ->and($expected)->not->toContain(6); // lesson 7 has no result, so no challenge editor
 });
 
 it('requires no tries for guides without lessons or for build steps', function () {
@@ -58,7 +59,7 @@ it('records a try and returns the challenges still missing', function () {
         ->postJson(route('stage-progress.tries', $this->guide), ['lesson' => 2])
         ->assertSuccessful()
         ->assertJsonPath('tried', [2])
-        ->assertJsonCount(7, 'missing');
+        ->assertJsonCount(5, 'missing');
 
     $this->actingAs($this->learner)
         ->postJson(route('stage-progress.tries', $this->guide), ['lesson' => 2])
@@ -75,7 +76,7 @@ it('rejects a try for a lesson without a challenge or out of range', function (m
 
     expect($this->guide->fresh()->triedLessons())->toBe([]);
 })->with([
-    'no result (lesson 9)' => 8,
+    'no result (lesson 7)' => 6,
     'out of range' => 42,
     'missing' => null,
 ]);
@@ -120,12 +121,14 @@ it('will not continue to the workspace until every challenge is tried', function
 it('continues to the workspace once every challenge is tried', function () {
     tryEveryChallenge($this->guide);
 
+    $build = $this->project->stageProgress()
+        ->whereHas('stage', fn ($query) => $query->where('slug', 'intro-web-dev-build'))->with('stage')->first();
+
     $this->actingAs($this->learner)
         ->post(route('stage-progress.complete', $this->guide))
-        ->assertRedirect($this->guideUrl);
+        ->assertRedirect(route('workspace.show', [$this->project, $build->stage]));
 
-    $build = $this->project->stageProgress()
-        ->whereHas('stage', fn ($query) => $query->where('slug', 'intro-web-dev-build'))->first();
+    $build->refresh();
 
     expect($this->guide->fresh()->status)->toBe('completed')
         ->and($build->status)->toBe('in_progress');
@@ -138,8 +141,8 @@ it('shows the gate progress and the untried challenges on the page', function ()
 
     expect($html)
         ->toContain('id="workspace"')
-        ->toContain('data-gate data-missing="7"')
-        ->toContain(__('stages.guide_page.gate_progress', ['done' => 1, 'total' => 8]))
+        ->toContain('data-gate data-missing="5"')
+        ->toContain(__('stages.guide_page.gate_progress', ['done' => 1, 'total' => 6]))
         ->toContain('aria-valuenow="1"')
         ->toContain('data-tried="1" data-try-url="'.route('stage-progress.tries', $this->guide).'"')
         ->toContain('data-tried="0"')
@@ -171,8 +174,7 @@ it('shows only this stage on the website blueprint', function () {
     $service = gateService();
 
     foreach ($service->orderedSteps($this->project)->take(3) as $step) {
-        tryEveryChallenge($step);
-        $service->completeStage($step->fresh());
+        finishStep($step);
     }
 
     // Now on the navbar guide (portfolio stage 1)
@@ -202,8 +204,8 @@ it('lists the lessons in a side rail with ticks for tried challenges', function 
 
     $html = $this->actingAs($this->learner)->get($this->guideUrl)->getContent();
 
-    expect(preg_match_all('/data-rail-item="\d+"/', $html))->toBe(9)
-        ->and(substr_count($html, '<svg data-rail-tick'))->toBe(8)
+    expect(preg_match_all('/data-rail-item="\d+"/', $html))->toBe(7)
+        ->and(substr_count($html, '<svg data-rail-tick'))->toBe(6)
         ->and($html)->toContain('href="#lesson-1" data-rail-item="0"');
 });
 

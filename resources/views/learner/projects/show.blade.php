@@ -34,6 +34,12 @@
         {{ __('project.roadmap_subtitle', ['template' => $templateName]) }}
     </p>
 
+    @if (session('roadmap-status'))
+        <p class="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" role="status" data-roadmap-status>
+            {{ session('roadmap-status') }}
+        </p>
+    @endif
+
     <div class="relative mt-12">
         {{-- الخط العمودي --}}
         <div class="absolute bottom-6 top-6 w-0.5 bg-slate-200 start-5" aria-hidden="true"></div>
@@ -90,9 +96,14 @@
 
                     {{--
                         One stage in the UI. Guide not finished yet → the button opens the stage guide.
-                        Guide finished → the button opens the workspace; from then on the guide is reached
-                        only from the workspace, never from this list.
+                        Guide finished → the button opens the workspace (the workspace links back to the guide).
+                        Completed stage → "Open workspace" and "Review guide". Locked stages have no links.
+                        A build step without a workspace (stage_builds row) shows "coming soon".
                     --}}
+                    @php
+                        $buildStage = $part['build']?->stage;
+                        $workspaceUrl = $buildStage?->buildSpec ? route('workspace.show', [$project, $buildStage]) : null;
+                    @endphp
                     @if ($isCurrent && $part['guide'] && ! $part['guide']->isCompleted())
                         <div class="mt-6 flex flex-wrap items-center gap-4">
                             <a href="{{ route('stage-guide.show', [$project, $part['guide']->stage]) }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-deep px-6 py-3 text-sm font-semibold text-white hover:bg-deep/90" data-roadmap-action="guide">
@@ -108,17 +119,25 @@
                         </div>
                     @elseif ($isCurrent && $part['build'])
                         <div class="mt-6 flex flex-wrap items-center gap-4">
-                            @if (Route::has('workspace.show'))
-                                <a href="{{ route('workspace.show', [$project, $part['build']->stage]) }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-deep px-6 py-3 text-sm font-semibold text-white hover:bg-deep/90" data-roadmap-action="workspace">
+                            @if ($workspaceUrl)
+                                <a href="{{ $workspaceUrl }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-deep px-6 py-3 text-sm font-semibold text-white hover:bg-deep/90" data-roadmap-action="workspace">
                                     {{ __('stages.continue_to_workspace') }}
                                     <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                                 </a>
                             @else
-                                {{-- The workspace (Phase 5) is not built yet --}}
                                 <span class="inline-flex min-h-[44px] cursor-not-allowed items-center gap-2 rounded-xl bg-deep/50 px-6 py-3 text-sm font-semibold text-white" data-roadmap-action="workspace" data-workspace-soon>
                                     {{ __('stages.continue_to_workspace') }}
                                 </span>
                                 <span class="text-xs text-slate-400">{{ __('stages.guide_page.workspace_soon') }}</span>
+                            @endif
+                        </div>
+                    @elseif ($isDone)
+                        <div class="mt-4 flex flex-wrap items-center gap-4 text-sm font-medium">
+                            @if ($workspaceUrl)
+                                <a href="{{ $workspaceUrl }}" class="text-deep underline-offset-4 hover:underline" data-roadmap-review="workspace">{{ __('workspace.open_workspace') }}</a>
+                            @endif
+                            @if ($part['guide'])
+                                <a href="{{ route('stage-guide.show', [$project, $part['guide']->stage]) }}" class="text-slate-500 underline-offset-4 hover:text-deep hover:underline" data-roadmap-review="guide">{{ __('workspace.review_guide') }}</a>
                             @endif
                         </div>
                     @endif

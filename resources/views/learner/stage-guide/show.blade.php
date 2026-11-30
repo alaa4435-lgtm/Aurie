@@ -13,9 +13,9 @@
     $requiredCount = count($requiredTries);
     $doneCount = $requiredCount - count($missingTries);
     $gatePercent = $requiredCount > 0 ? (int) round($doneCount / $requiredCount * 100) : 100;
-    // The workspace (Phase 5) gets a route later; until then the button shows "coming soon"
-    $buildStage = ($part['build'] ?? null)?->stage;
-    $workspaceUrl = Route::has('workspace.show') && $buildStage
+    // Fail closed: a build step without a workspace (stage_builds row) shows "coming soon"
+    $buildStage = $stage->build;
+    $workspaceUrl = $buildStage?->buildSpec
         ? route('workspace.show', [$project, $buildStage])
         : null;
     $tryUrl = route('stage-progress.tries', $progress);
@@ -215,7 +215,13 @@
                     @endif
 
                     <div class="mt-8">
-                        @if ($progress->isInProgress())
+                        @if ($progress->isInProgress() && ! $workspaceUrl)
+                            {{-- No workspace yet: nothing is completed and nothing redirects --}}
+                            <span class="inline-flex min-h-[48px] cursor-not-allowed items-center rounded-xl bg-white/10 px-7 py-3 text-sm font-semibold text-[#F8F4E9]/70" aria-disabled="true" data-workspace-soon>
+                                {{ __('stages.continue_to_workspace') }}
+                            </span>
+                            <p class="mt-3 text-sm text-[#F8F4E9]/65">{{ __('stages.guide_page.workspace_soon') }}</p>
+                        @elseif ($progress->isInProgress())
                             <form method="POST" action="{{ route('stage-progress.complete', $progress) }}" data-gate-form>
                                 @csrf
                                 <button type="submit" data-gate-submit

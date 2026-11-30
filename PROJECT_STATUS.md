@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-11-30_
 
 ## Overview
 Bilingual (en/ar) learning platform where learners build web projects (portfolio, landing page) from templates, stage by stage. Laravel 12 / PHP 8.5 (Herd php85), Breeze (Blade + Tailwind), Pest, served by Herd.
@@ -9,13 +9,13 @@ Bilingual (en/ar) learning platform where learners build web projects (portfolio
 - **Roles:** `admin` / `learner` — middleware aliases `admin`, `learner`, `active` (suspended check) in `bootstrap/app.php`. `/dashboard` redirects by role.
 - **Auth:** Breeze + Google OAuth (`Auth/GoogleAuthController`, Socialite).
 - **Domain models:** `Template` → `Stage` (global intro stage has `template_id = null`, `is_global = true`) ; `Project` (user, template, `current_stage_id`, status) → `StageProgress` (`in_progress` / `locked` …).
-- **Services:** `ProjectGeneratorService` (creates project + progress rows in a transaction; first stage unlocked), `ActivityLogService` (enum `App\ActivityAction`).
+- **Services:** `ProjectGeneratorService` (creates project + progress rows in a transaction; first stage unlocked), `ProjectProgressService` (unlock/complete), `StageBuildVerifier` (server-side workspace checks), `ActivityLogService` (enum `App\ActivityAction`).
 - **Authorization:** `ProjectPolicy`.
 - **i18n:** `resources/lang/{en,ar}/*.php`, `SetLocale` middleware, `/language/{locale}` route. All UI strings must exist in both locales.
-- **Seeders:** `AdminSeeder`, `TemplateSeeder`, `StageSeeder`.
+- **Seeders:** `AdminSeeder`, `TemplateSeeder`, `StageSeeder`, `StageGuideSeeder`, `StageBuildSeeder`.
 
 ## Current stage
-Phase 4 (stage steps): guide + build data model, unlock logic and roadmap done; guide page done; build workspace next.
+Phase 5, first slice done: the build-step workspace engine, used by Stage 0 only. Next: stage_builds content for the template stages, then fragment mode + cumulative preview. AI buttons = Phase 6, deployment = Phase 7.
 
 ## Completed
 - Phase 1: Auth (email + Google), roles, account suspension, activity log, legal pages (terms/privacy), language switcher.
@@ -29,7 +29,9 @@ Phase 4 (stage steps): guide + build data model, unlock logic and roadmap done; 
 
 ## Remaining / next
 - Commit the avatar/profile/dashboard work (still uncommitted).
-- Build step: code workspace (Phase 5). Add a `workspace.show` route and the guide page's "Continue to Workspace" button links to it automatically. Completing a build step does not check the learner's code yet.
+- Seed `stage_builds` for the template stages (Navbar, Hero, About, Projects, Contact and landing Header, Hero, Features, CTA use tabs ["html","css"]; both Footers use all three). Until then their build steps cannot be completed (fail closed).
+- Fragment mode (`stage_builds.mode = fragment`): parse HTML inside a `<body>` wrapper in `StageBuildVerifier::queryElements()`, and stack the completed earlier fragments in `preview.js` `buildDocument()` (both marked with TODO comments).
+- Workspace not yet checked in a real browser (no JS test runner by decision).
 - Admin dashboard features (currently a placeholder view).
 
 ## Last completed task
@@ -77,13 +79,20 @@ Guide page v3 + challenge gate (2026-11-29): `stage_progress.tried_lessons` json
 
 Stage 0 trimmed (2026-11-29): removed the "Lists" lesson (`ul`/`li`) from Stage 0 — lists belong to the Navigation Bar stage. Stage 0 now has 9 lessons, 8 challenges (lesson 9 has no result). Guarded by a test in `StageGuideLessonsTest`.
 
+Stage 0 trimmed again (2026-11-30): removed the "Images" and "Text size and background" lessons; `estimated_minutes` 45 → 30; last lesson renamed "Bonus: connecting three files on your computer" (intro says Aurie combines the files for you). Stage 0 now has **7 lessons, 6 challenges** (lesson 7 has no result). Dev DB re-seeded with `StageGuideSeeder`; guide tests updated to the new counts/positions.
+
 Roadmap header (2026-11-29): "Active project | <title>" now sits next to the logo (new `brand` slot on `<x-site-header>`, fed by `@section('header_start')` in `layouts/project`; hidden below md). Counter stays on the end side. Stage 0 requirements were reworded by the user for the workspace tabs; tests follow the new text.
 
-Roadmap button rule (2026-11-29): the current stage's button is "Enter Stage Guide" until its guide is finished, then "Continue to Workspace" (links to `workspace.show` [{project}, {build stage}] once that route exists; until then disabled + "coming soon"). Finished guides are never linked from the roadmap: after the guide, the workspace's own button is the only way back to the stage guide (Phase 5 must add that button). `catalog.steps.review_guide` removed.
+Roadmap button rule (2026-11-29, updated 2026-11-30): the current stage's button is "Enter Stage Guide" until its guide is finished, then "Continue to Workspace" (`workspace.show`; disabled + "coming soon" while the build step has no `stage_builds` row). Completed stages show "Open workspace" + "Review guide" (`workspace.open_workspace` / `workspace.review_guide`, `data-roadmap-review`). Locked stages have no links. While a stage is current with its guide done, the guide is reached from the workspace's "Open the guide again" link.
 
 Contact details order (2026-11-29): Phone Number first, then Email (matches user reference); label `contact.phone_label` = "Phone Number" / "رقم الهاتف".
 
+Phase 5 workspace, first slice (2026-11-30): new table `stage_builds` (migration `2026_11_30_084328`; dev DB `migrate`d + `StageBuildSeeder` run) + model `StageBuild` (factory default: tabs ["html"], no checks; `visibleTabs()`, `instructions()`, `starterFor()`, `codeFor($progress)` = saved code, starter where a column is null). `Stage::buildSpec()` hasOne StageBuild (`Stage::build()` stays = paired build stage). `App\Services\StageBuildVerifier`: checks `title_not_empty`, `element_count`, `element_text_not_empty` (HTML via `Dom\HTMLDocument`; comments and script/style/template/textarea/noscript content never count), `css_rule_sets` (sabberworm/php-css-parser ^9.5, top-level rules only unless `allow_media`), `js_pattern` (comments stripped by a string-aware state machine; pattern only from DB). Unknown types / broken selectors fail closed + log a warning. Routes (learner group): `GET /projects/{project}/stages/{stage}/workspace` (`workspace.show`, `Learner\WorkspaceController`), `PUT /stage-progress/{stageProgress}/code` (`stage-progress.save`, throttle 60), `POST /stage-progress/{stageProgress}/verify` (`stage-progress.verify`, throttle 120, saves nothing). `SaveStageCodeRequest` / `VerifyStageCodeRequest`: authorize = policy `open`, 100 KB per field (bytes), JSON 422. TrimStrings + ConvertEmptyStrings skip these two URLs (`bootstrap/app.php`) so code is stored as typed. `ProjectProgressService::completeStage()` on a BUILD row: no `stage_builds` row → `ValidationException` (`workspace.no_workspace`); otherwise verifies the SAVED code, fails with the check messages; the request body is ignored. Complete on a build redirects back to the workspace with errors, or to the roadmap with `roadmap-status` flash. Guide gate: completes the guide and redirects to `workspace.show`; if the build has no workspace the button is disabled ("coming soon") and a direct POST is refused (nothing completed). View `learner/workspace/show.blade.php` (instructions | Monaco editor | sandboxed preview + checks, bottom bar with progress + Complete). Client: `public/js/workspace/main.js` + `preview.js` (ES modules, no build); Monaco 0.52.2 AMD from jsDelivr, textarea fallback; autosave 1500 ms, verify 800 ms, preview 600 ms; Complete flushes a pending save first. Lang: new keys in `{en,ar}/workspace.php`. Tests: `tests/Feature/StageBuildVerifierTest.php`, `Learner/WorkspacePageTest.php`, `Learner/WorkspaceCodeTest.php`, `Learner/BuildCompletionTest.php`; Pest helpers `stageZeroPassingCode()`, `giveBuildStepsAWorkspace()`, `finishStep()`, `workspace*()` in `tests/Pest.php`.
+
 ## Decisions
+- Fail closed: a BUILD step completes only with a `stage_builds` row and saved code that passes every check. Tests that complete build steps give them a workspace with the factory (`giveBuildStepsAWorkspace()`), never weaken the rule.
+- Workspace checks run only on the server (`StageBuildVerifier`); the browser has no checks file and only renders the verify response. Learner JS is never executed on the server.
+- Workspace preview iframe: `sandbox="allow-scripts"` only, never allow-same-origin; runtime errors arrive by `postMessage` with a per-run nonce and only show a warning.
 - Every page's top bar is `<x-site-header>` — don't hand-roll headers.
 - Headers use `<x-language-switcher />` and `<x-user-menu />` — no inline switchers or avatar menus.
 - Logo = `<x-application-logo>` only (Pacifico script wordmark); don't hand-roll logos in layouts.
@@ -96,7 +105,7 @@ Contact details order (2026-11-29): Phone Number first, then Email (matches user
 - PHP must allow it: Herd php85 `php.ini` raised to `upload_max_filesize = 10M`, `post_max_size = 12M` (was 2M/8M → caused "The avatar failed to upload."). `avatar.uploaded` errors now show the 5 MB message. Any other machine/server needs the same php.ini change.
 
 ## Known issues
-- Workspace addendum 2 (server-side verification) is blocked: it builds on a workspace task (Monaco, `stage_builds`, preview.js/main.js, first addendum) that has not been implemented in this repo yet.
+- Template build steps (Navbar … Footer) have no `stage_builds` row yet, so a learner stops at the Navbar build step until they are seeded (intended: fail closed).
 - `CONTACT_PHONE` and `CONTACT_EMAIL` are set in the local `.env` (2026-11-29); `CONTACT_ADDRESS` is unset (hidden). Any other server needs these set too.
 - Contact messages are only stored in the DB; there is no admin page to read them and no email notification yet.
 - Google sign-in: `.env` `GOOGLE_REDIRECT_URI` is `http://localhost:8000/auth/google/callback` but `APP_URL` is `http://minne.test` (and Herd serves `final_year_project_git.test`; no `minne.test` link). Session state cookie is set on one host and the callback lands on another → InvalidStateException. Set the URI to the real Herd host and register the same URI in Google Cloud Console.

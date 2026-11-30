@@ -93,6 +93,8 @@ class ProjectController extends Controller
 
         // Guide content (reading time) for the guide steps, in one query
         EloquentCollection::make($parts->pluck('guide')->filter()->values())->loadMissing('stage.guide');
+        // Workspace data of the build steps (a build without one shows "coming soon")
+        EloquentCollection::make($parts->pluck('build')->filter()->values())->loadMissing('stage.buildSpec');
 
         return view('learner.projects.show', compact('project', 'parts'));
     }

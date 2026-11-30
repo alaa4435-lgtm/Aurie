@@ -6,10 +6,13 @@ use App\Models\Project;
 use App\Models\StageProgress;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use LogicException;
 
 class ProjectProgressService
 {
+    public function __construct(private StageBuildVerifier $verifier) {}
+
     /**
      * The project's steps in roadmap order (Stage 0 first, then the template steps).
      *
@@ -102,6 +105,7 @@ class ProjectProgressService
      * @return StageProgress|null The step that is now in progress, or null when the project is finished.
      *
      * @throws LogicException When the step is not open or is already completed.
+     * @throws ValidationException When a build step has no workspace or its saved code fails the checks.
      */
     public function completeStage(StageProgress $progress): ?StageProgress
     {
@@ -114,6 +118,10 @@ class ProjectProgressService
 
             if ($this->missingTries($progress) !== []) {
                 throw new LogicException("Stage progress [{$progress->id}] still has lesson challenges to try.");
+            }
+
+            if ($progress->stage->isBuild()) {
+                $this->ensureBuildPasses($progress);
             }
 
             $progress->update([
@@ -140,6 +148,27 @@ class ProjectProgressService
 
             return $next;
         });
+    }
+
+    /**
+     * Fail closed: a build step completes only when it has a workspace and the SAVED code
+     * (starter code where nothing was saved) passes every check. Nothing from the request is used.
+     *
+     * @throws ValidationException
+     */
+    private function ensureBuildPasses(StageProgress $progress): void
+    {
+        $build = $progress->stage->buildSpec;
+
+        if ($build === null) {
+            throw ValidationException::withMessages(['workspace' => __('workspace.no_workspace')]);
+        }
+
+        $result = $this->verifier->verify($build, $build->codeFor($progress));
+
+        if (! $result['all_passed']) {
+            throw ValidationException::withMessages(['workspace' => $this->verifier->failingMessages($result)]);
+        }
     }
 
     /**

@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers\Learner;
+
+use App\Http\Controllers\Controller;
+use App\Models\Project;
+use App\Models\Stage;
+use Illuminate\View\View;
+
+class WorkspaceController extends Controller
+{
+    /**
+     * The workspace of a build step. The page is the same for every stage; only the stage_builds data differs.
+     * Locked steps and other learners' projects are refused; a completed build opens for review and editing.
+     */
+    public function show(Project $project, Stage $stage): View
+    {
+        abort_unless($stage->isBuild(), 404);
+
+        $progress = $project->stageProgress()
+            ->where('stage_id', $stage->id)
+            ->firstOrFail();
+
+        $progress->setRelation('stage', $stage);
+
+        $this->authorize('open', $progress);
+
+        $build = $stage->buildSpec;
+
+        abort_if($build === null, 404);
+
+        $stage->load('pair');
+        $project->load('template');
+
+        return view('learner.workspace.show', [
+            'project' => $project,
+            'stage' => $stage,
+            'build' => $build,
+            'progress' => $progress,
+            'tabs' => $build->visibleTabs(),
+            'code' => $build->codeFor($progress),
+        ]);
+    }
+}

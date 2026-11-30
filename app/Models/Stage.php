@@ -44,6 +44,15 @@ class Stage extends Model
         return $this->hasOne(Stage::class, 'pair_id');
     }
 
+    /**
+     * For a build step: its workspace (instructions, starter code, tabs, checks).
+     * A build step without one cannot be completed.
+     */
+    public function buildSpec(): HasOne
+    {
+        return $this->hasOne(StageBuild::class);
+    }
+
     public function scopeGuides(Builder $query): void
     {
         $query->where('kind', self::KIND_GUIDE);

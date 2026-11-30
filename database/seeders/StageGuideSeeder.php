@@ -195,32 +195,6 @@ class StageGuideSeeder extends Seeder
                         ],
                     ),
 
-                    // 5
-                    $this->lesson(
-                        title: ['Images', 'الصور'],
-                        intro: [
-                            'An image tag shows a picture. It is the first content tag we meet that has no closing tag.',
-                            'وسم الصورة يعرض صورة. وهو أول وسم محتوى نقابله ما له وسم إغلاق.',
-                        ],
-                        tags: ['img'],
-                        language: 'html',
-                        code: '<img src="cat.jpg" alt="A sleeping cat">',
-                        explain: [
-                            ['<img', 'The image tag. It has no closing tag, because it holds no text.', 'وسم الصورة. ما له وسم إغلاق لأنه ما يحمل نصاً.'],
-                            ['src="cat.jpg"', 'The picture file to show (src is short for "source").', 'ملف الصورة المراد عرضه (src اختصار source أي "المصدر").'],
-                            ['alt="A sleeping cat"', 'A short description of the picture. It is read aloud for people who cannot see, and shown when the picture does not load.', 'وصف قصير للصورة. يُقرأ بصوت عالٍ لمن لا يرى، ويظهر لما الصورة ما تتحمل.'],
-                            ['>', 'Ends the tag.', 'ينهي الوسم.'],
-                        ],
-                        logic: [
-                            'Some tags have no text inside, so they have no closing tag. <img> is one of them: everything it needs is inside its attributes. In this preview the file cat.jpg does not exist, so the browser shows the alt text instead. That is exactly why alt matters.',
-                            'بعض الوسوم ما فيها نص داخلها، فما لها وسم إغلاق. <img> منها: كل اللي يحتاجه موجود في خصائصه. في هذه المعاينة الملف cat.jpg غير موجود، فالمتصفح يعرض النص البديل بدله. وهذا بالضبط سبب أهمية alt.',
-                        ],
-                        try: [
-                            'Change the alt text to describe a different picture.',
-                            'غيّر النص البديل ليصف صورة ثانية.',
-                        ],
-                    ),
-
                     // 6
                     $this->lesson(
                         title: ['Your first style with CSS', 'أول تنسيق لك بـ CSS'],
@@ -248,33 +222,6 @@ class StageGuideSeeder extends Seeder
                         ],
                         compare: true,
                         previewHtml: "<h1>My Website</h1>\n<p>A paragraph.</p>",
-                    ),
-
-                    // 7
-                    $this->lesson(
-                        title: ['Text size and background', 'حجم النص والخلفية'],
-                        intro: [
-                            'Two more properties you will use all the time: how big the text is, and the color behind it.',
-                            'خاصيتان ثانيتان بتستعملهما دائماً: حجم النص، واللون اللي خلفه.',
-                        ],
-                        tags: ['css-font-size', 'css-background'],
-                        language: 'css',
-                        code: "p {\n  font-size: 20px;\n  background: #F6DBC0;\n}",
-                        explain: [
-                            ['p', 'The selector: every paragraph.', 'المحدد: كل الفقرات.'],
-                            ['font-size: 20px;', 'Makes the text 20 pixels tall. px means pixels, tiny dots on the screen.', 'يجعل النص بطول 20 بكسل. px تعني بكسل، نقاط صغيرة على الشاشة.'],
-                            ['background: #F6DBC0;', 'Colors the box behind the text.', 'يلوّن الصندوق خلف النص.'],
-                        ],
-                        logic: [
-                            'A bigger number means bigger text. The background fills the paragraph box, not the whole page. Every property goes on its own line and ends with a semicolon.',
-                            'الرقم الأكبر يعني نصاً أكبر. والخلفية تملأ صندوق الفقرة، مو الصفحة كلها. كل خاصية في سطر لحالها وتنتهي بفاصلة منقوطة.',
-                        ],
-                        try: [
-                            'Make the text 30px, then pick another background color.',
-                            'خلّي النص 30px، وبعدها اختر لون خلفية ثاني.',
-                        ],
-                        compare: true,
-                        previewHtml: "<h1>My Website</h1>\n<p>A paragraph with style.</p>",
                     ),
 
                     // 8
@@ -307,10 +254,10 @@ class StageGuideSeeder extends Seeder
 
                     // 9
                     $this->lesson(
-                        title: ['Connecting your three files', 'ربط ملفاتك الثلاثة'],
+                        title: ['Bonus: connecting three files on your computer', 'إضافة: ربط ثلاثة ملفات على جهازك'],
                         intro: [
-                            'A real website keeps structure, style and behavior in three separate files. Two special lines connect them.',
-                            'الموقع الحقيقي يحفظ الهيكل والشكل والسلوك في ثلاث ملفات منفصلة. وسطران خاصان يربطونها.',
+                            'Aurie combines your work for you, but on a real project you keep structure, style and behavior in three separate files. Two special lines connect them.',
+                            'منصة Aurie تجمع شغلك عنك، لكن في أي مشروع حقيقي تحفظ الهيكل والشكل والسلوك في ثلاث ملفات منفصلة. وسطران خاصان يربطونها.',
                         ],
                         tags: ['link', 'script'],
                         language: 'html',
@@ -332,7 +279,7 @@ class StageGuideSeeder extends Seeder
                         preview: false,
                     ),
                 ],
-                'estimated_minutes' => 45,
+                'estimated_minutes' => 30,
             ],
             'resources' => [
                 $this->video('Traversy Media: HTML crash course for absolute beginners', 'Traversy Media: دورة HTML سريعة للمبتدئين تماماً', 'UB1O30fR-EE'),

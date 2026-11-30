@@ -9,6 +9,7 @@ use App\Services\ProjectGeneratorService;
 use App\Services\ProjectProgressService;
 use App\Support\GuideTags;
 use App\Support\GuideText;
+use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
@@ -16,7 +17,7 @@ use Illuminate\Support\Arr;
 
 beforeEach(function () {
     $this->withoutVite();
-    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class]);
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class, StageBuildSeeder::class]);
 
     $this->learner = User::factory()->create(['email_verified_at' => now()]);
     $this->learner->forceFill(['role' => 'learner', 'status' => 'active'])->save();
@@ -55,7 +56,7 @@ it('stores the stage 0 lessons with every field', function () {
     $guide = introGuide();
 
     expect($guide->hasLessons())->toBeTrue()
-        ->and($guide->lessons)->toHaveCount(9);
+        ->and($guide->lessons)->toHaveCount(7);
 
     foreach ($guide->lessons as $lesson) {
         expect($lesson)->toHaveKeys([
@@ -103,9 +104,9 @@ it('renders the stage 0 lessons with no raw translation keys', function (string 
         ->toContain(__('stages.line_by_line', [], $locale))
         ->toContain(__('stages.how_it_works', [], $locale))
         ->toContain(__('stages.challenge', [], $locale))
-        ->toContain(e(__('stages.lesson_number', ['number' => 9], $locale)));
+        ->toContain(e(__('stages.lesson_number', ['number' => 7], $locale)));
 
-    expect(lessonSections($html))->toHaveCount(9);
+    expect(lessonSections($html))->toHaveCount(7);
 })->with(['en', 'ar']);
 
 it('shows each lesson in the required order', function () {
@@ -155,12 +156,12 @@ it('shows before and after for compare lessons, one result otherwise, none witho
         expect(substr_count($section, 'data-preview="data-preview"'))->toBe($expected, "lesson {$number}");
     }
 
-    expect($sections[6])->toContain(__('stages.before'))->toContain(__('stages.after'))
-        ->and($sections[9])->not->toContain('data-result')->not->toContain('data-try');
+    expect($sections[5])->toContain(__('stages.before'))->toContain(__('stages.after'))
+        ->and($sections[7])->not->toContain('data-result')->not->toContain('data-try');
 });
 
 it('lets the javascript lesson run scripts inside its result', function () {
-    $section = lessonSections(lessonsPage($this->project, $this->learner))[8];
+    $section = lessonSections(lessonsPage($this->project, $this->learner))[6];
 
     expect($section)
         ->toContain('sandbox="allow-scripts"')
@@ -202,15 +203,14 @@ it('ends with a requirement checklist, resources and the complete form', functio
         ->toContain('In the CSS tab, give the h1 a color.')
         ->toContain(__('stages.learning_resources'))
         ->toContain('action="'.route('stage-progress.complete', $progress).'"')
-        ->and(strrpos($html, 'id="lesson-9"'))->toBeLessThan(strpos($html, 'id="workspace"'));
+        ->and(strrpos($html, 'id="lesson-7"'))->toBeLessThan(strpos($html, 'id="workspace"'));
 });
 
 it('renders a guide without lessons in the concepts and examples layout', function () {
     $service = app(ProjectProgressService::class);
 
     foreach ($service->orderedSteps($this->project)->take(2) as $step) {
-        tryEveryChallenge($step);
-        $service->completeStage($step->fresh());
+        finishStep($step);
     }
 
     $html = $this->actingAs($this->learner)
