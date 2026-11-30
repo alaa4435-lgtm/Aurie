@@ -42,6 +42,23 @@ return [
     'copy' => 'نسخ',
     'copied' => 'تم النسخ',
 
+    // مشغّل الدروس (درس في كل شريحة)
+    'next' => 'التالي',
+    'previous' => 'السابق',
+    'slide_of' => 'الشريحة :current من :total',
+    'lesson_menu' => 'الدروس',
+    'lesson_of' => 'الدرس :current من :total',
+    'visited' => 'تمت مشاهدته',
+    'lesson_parts' => 'أجزاء هذا الدرس',
+    'parts' => [
+        'intro' => 'الفكرة',
+        'code' => 'شاهد النتيجة',
+        'lines' => 'خطوة بخطوة',
+        'practice' => 'دورك',
+    ],
+    'up_next' => 'التالي: :title',
+    'untitled_page' => 'صفحة بلا عنوان',
+
     // صفحة دليل المرحلة
     'guide_page' => [
         'part_of' => 'المرحلة :number من :total',

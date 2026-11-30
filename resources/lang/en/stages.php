@@ -42,6 +42,23 @@ return [
     'copy' => 'Copy',
     'copied' => 'Copied',
 
+    // Lesson player (one lesson per slide)
+    'next' => 'Next',
+    'previous' => 'Previous',
+    'slide_of' => 'Slide :current of :total',
+    'lesson_menu' => 'Lessons',
+    'lesson_of' => 'Lesson :current of :total',
+    'visited' => 'Visited',
+    'lesson_parts' => 'Parts of this lesson',
+    'parts' => [
+        'intro' => 'The idea',
+        'code' => 'See it work',
+        'lines' => 'Step by step',
+        'practice' => 'Your turn',
+    ],
+    'up_next' => 'Up next: :title',
+    'untitled_page' => 'Untitled page',
+
     // Stage guide page
     'guide_page' => [
         'part_of' => 'Stage :number of :total',

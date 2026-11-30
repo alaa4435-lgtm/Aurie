@@ -19,6 +19,8 @@
         ? route('workspace.show', [$project, $buildStage])
         : null;
     $tryUrl = route('stage-progress.tries', $progress);
+    // One slide per lesson, then "Ready to build" (resources + gate)
+    $slideCount = count($lessons) + 1;
 @endphp
 
 @section('title', $partTitle)
@@ -31,6 +33,25 @@
     .guide-band a:focus-visible { outline: 2px solid #F6DBC0; outline-offset: 3px; }
     html { scroll-padding-top: 5.5rem; }
     @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@if ($hasLessons)
+    /* Lesson player (slides.js adds .is-ready) */
+    .rail-link[aria-current="true"] { background: #F8F4E9; color: #2B1730; font-weight: 600; }
+    .rail-link[aria-current="true"] .rail-dot { background: #502D55; border-color: #502D55; color: #fff; }
+    .rail-link[data-visited]:not([aria-current="true"]) .rail-dot { background: #F6DBC0; border-color: #F6DBC0; color: #502D55; }
+    .part-tab[aria-current="step"] { border-color: #502D55; color: #502D55; font-weight: 600; }
+    .part-tab[aria-current="step"] .part-num { background: #502D55; color: #fff; }
+    .part-tab[data-seen]:not([aria-current="step"]) .part-num { background: #F6DBC0; color: #502D55; }
+    html[lang="ar"] .lesson-title { font-weight: 700; letter-spacing: 0; line-height: 1.4; }
+    html[lang="ar"] .lesson-lead { line-height: 1.95; }
+    @media (prefers-reduced-motion: no-preference) {
+        [data-guide-player].is-ready [data-part][data-active],
+        [data-guide-player].is-ready [data-slide-finish][data-active] { animation: guide-turn .26s ease-out; }
+        @keyframes guide-turn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        [data-tick-fill], [data-rail-progress] { transition: width .3s ease-out; }
+    }
+    /* Without JavaScript: every lesson and part one under the other */
+    [data-guide-player]:not(.is-ready) .guide-slide + .guide-slide { margin-top: 5rem; padding-top: 4rem; border-top: 1px solid #ECE4DC; }
+@endif
 </style>
 
 {{-- Hero: this stage only, and where it sits in the finished website --}}
@@ -90,18 +111,26 @@
 <div class="mx-auto max-w-6xl px-6 py-14 text-[#2B1730] lg:px-10 lg:py-20 {{ $hasLessons ? 'lg:grid lg:grid-cols-[12.5rem_minmax(0,1fr)] lg:gap-14' : '' }}">
 
     @if ($hasLessons)
-        {{-- Lesson rail: jump to a lesson, see which challenges are done --}}
+        {{-- Lessons list: jump to a lesson; seen lessons and tried challenges are marked --}}
         <aside class="hidden lg:block">
-            <nav aria-label="{{ __('stages.lessons') }}" class="sticky top-24">
-                <p class="text-sm font-semibold text-[#2B1730]">{{ __('stages.lessons') }}</p>
-                <ol class="mt-4 space-y-1 border-s border-[#ECE4DC]">
+            <nav aria-label="{{ __('stages.lesson_menu') }}" class="sticky top-24">
+                <div class="flex items-baseline justify-between gap-3">
+                    <p class="font-serif text-xl text-[#2B1730]">{{ __('stages.lessons') }}</p>
+                    <p class="text-xs tabular-nums text-[#6E5B70]" data-player-chrome hidden><span data-rail-count>0</span>/{{ count($lessons) }}</p>
+                </div>
+                <div class="mt-3 h-1 overflow-hidden rounded-full bg-[#ECE4DC]" aria-hidden="true">
+                    <div class="h-full w-0 rounded-full bg-[#935073]" data-rail-progress></div>
+                </div>
+
+                <ol class="mt-5 space-y-0.5">
                     @foreach ($lessons as $index => $lesson)
                         @php $needsTry = in_array($index, $requiredTries, true); @endphp
                         <li>
-                            <a href="#lesson-{{ $index + 1 }}" data-rail-item="{{ $index }}"
-                                class="-ms-px flex items-start gap-2.5 border-s-2 border-transparent py-1.5 ps-3 text-sm leading-snug text-[#6E5B70] hover:border-[#502D55] hover:text-[#502D55]">
-                                <span class="w-4 shrink-0 pt-px text-xs font-semibold text-[#935073]">{{ $index + 1 }}</span>
+                            <a href="#lesson-{{ $index + 1 }}" data-rail-item="{{ $index }}" data-goto="{{ $index }}"
+                                class="rail-link flex items-start gap-3 rounded-lg px-2.5 py-2 text-sm leading-snug text-[#6E5B70] hover:bg-[#F8F4E9]/70 hover:text-[#2B1730] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+                                <span class="rail-dot mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#ECE4DC] bg-white text-[10px] font-semibold tabular-nums text-[#6E5B70]">{{ $index + 1 }}</span>
                                 <span class="flex-1">{{ \App\Models\StageGuide::lessonText($lesson, 'title') }}</span>
+                                <span class="sr-only" data-visited-label hidden>({{ __('stages.visited') }})</span>
                                 @if ($needsTry)
                                     <svg data-rail-tick @class(['mt-0.5 h-4 w-4 shrink-0 text-emerald-600', 'hidden' => ! in_array($index, $tried, true)]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
                                 @endif
@@ -109,27 +138,69 @@
                         </li>
                     @endforeach
                 </ol>
+
+                <div class="mt-3 border-t border-[#ECE4DC] pt-3">
+                    <a href="#workspace" data-goto="{{ count($lessons) }}"
+                        class="rail-link flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium leading-snug text-[#502D55] hover:bg-[#F8F4E9]/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+                        <span class="rail-dot flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#ECE4DC] bg-white text-[#935073]">
+                            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
+                        </span>
+                        <span class="flex-1">{{ __('stages.guide_page.gate_title') }}</span>
+                    </a>
+                </div>
             </nav>
         </aside>
     @endif
 
     <main class="min-w-0 {{ $hasLessons ? '' : 'mx-auto max-w-[68ch]' }}">
         @if (session('guide-error'))
-            <p role="alert" class="mb-10 flex items-center gap-3 rounded-xl border border-[#935073]/30 bg-[#F6DBC0]/40 px-4 py-3 text-sm font-medium text-[#502D55]">
+            <p role="alert" data-guide-error class="mb-10 flex items-center gap-3 rounded-xl border border-[#935073]/30 bg-[#F6DBC0]/40 px-4 py-3 text-sm font-medium text-[#502D55]">
                 <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                 {{ session('guide-error') }}
             </p>
         @endif
 
         @if ($hasLessons)
-            <div class="space-y-20">
-                @foreach ($lessons as $index => $lesson)
-                    <div @class(['border-t border-[#ECE4DC] pt-16' => ! $loop->first])>
-                        <x-guide.lesson :lesson="$lesson" :number="$index + 1" :guide="$guide"
-                            :tried="in_array($index, $tried, true)" :try-url="$tryUrl" />
-                    </div>
-                @endforeach
-            </div>
+            {{--
+                Lesson player: one lesson per slide (public/js/guide/slides.js), then "Ready to build".
+                Without JavaScript every slide stays visible, one under the other, like a long page.
+            --}}
+            <div class="scroll-mt-24" data-guide-player
+                data-storage-key="aurie.guide.{{ $progress->id }}"
+                data-slide-of="{{ __('stages.slide_of', ['current' => '__CURRENT__', 'total' => '__TOTAL__']) }}"
+                data-up-next="{{ __('stages.up_next', ['title' => '__TITLE__']) }}"
+                aria-roledescription="carousel" aria-label="{{ __('stages.lessons') }}">
+
+                {{-- Where you are: one bar per lesson, filled part by part --}}
+                <div class="mb-10 flex flex-wrap items-center gap-x-6 gap-y-3" data-player-chrome hidden>
+                    <ol class="flex min-w-[8rem] flex-1 gap-1.5" aria-hidden="true">
+                        @for ($i = 0; $i < $slideCount; $i++)
+                            <li class="h-1 flex-1 overflow-hidden rounded-full bg-[#ECE4DC]" data-tick="{{ $i }}"><span class="block h-full w-0 rounded-full bg-[#502D55]" data-tick-fill></span></li>
+                        @endfor
+                    </ol>
+                    <label class="lg:hidden">
+                        <span class="sr-only">{{ __('stages.lesson_menu') }}</span>
+                        <select data-lesson-select class="min-h-[40px] max-w-[14rem] rounded-xl border-[#ECE4DC] bg-white py-1.5 pe-9 ps-3 text-sm text-[#502D55] focus:border-[#935073] focus:ring-[#935073]">
+                            @foreach ($lessons as $index => $lesson)
+                                <option value="{{ $index }}">{{ $index + 1 }}. {{ \App\Models\StageGuide::lessonText($lesson, 'title') }}</option>
+                            @endforeach
+                            <option value="{{ count($lessons) }}">{{ __('stages.guide_page.gate_title') }}</option>
+                        </select>
+                    </label>
+                </div>
+
+                <div data-slides>
+                    @foreach ($lessons as $index => $lesson)
+                        <section class="guide-slide" data-slide="{{ $index }}" data-title="{{ \App\Models\StageGuide::lessonText($lesson, 'title') }}"
+                            aria-roledescription="slide" aria-label="{{ __('stages.slide_of', ['current' => $index + 1, 'total' => $slideCount]) }}">
+                            <x-guide.lesson :lesson="$lesson" :number="$index + 1" :count="count($lessons)" :guide="$guide"
+                                :tried="in_array($index, $tried, true)" :try-url="$tryUrl" />
+                        </section>
+                    @endforeach
+
+                    {{-- Final slide: resources + the workspace gate (closed after the gate below) --}}
+                    <section class="guide-slide" data-slide="{{ count($lessons) }}" data-slide-finish data-title="{{ __('stages.guide_page.gate_title') }}"
+                        aria-roledescription="slide" aria-label="{{ __('stages.slide_of', ['current' => $slideCount, 'total' => $slideCount]) }}">
         @elseif ($guide)
             {{-- Guides without lessons: concepts + examples --}}
             <section aria-labelledby="concepts-heading">
@@ -161,7 +232,7 @@
 
         {{-- Learning resources --}}
         @if ($stage->resources->isNotEmpty())
-            <section class="mt-20 max-w-[68ch]" aria-labelledby="resources-heading">
+            <section @class(['max-w-[68ch]', 'mt-20' => ! $hasLessons]) aria-labelledby="resources-heading">
                 <h2 id="resources-heading" class="font-serif text-3xl">{{ __('stages.learning_resources') }}</h2>
                 <ul class="mt-6 divide-y divide-[#ECE4DC] border-y border-[#ECE4DC]">
                     @foreach ($stage->resources as $resource)
@@ -197,7 +268,7 @@
             data-missing-template="{{ __('stages.guide_page.gate_missing', ['number' => '__NUMBER__']) }}">
             <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
                 <div>
-                    <h2 id="workspace-heading" class="font-serif text-3xl text-white">{{ __('stages.guide_page.gate_title') }}</h2>
+                    <h2 id="workspace-heading" tabindex="-1" data-slide-heading class="font-serif text-3xl text-white focus:outline-none">{{ __('stages.guide_page.gate_title') }}</h2>
                     <p class="mt-3 max-w-[52ch] leading-7 text-[#F8F4E9]/80">
                         {{ $requiredCount > 0 ? __('stages.guide_page.gate_text') : __('stages.guide_page.gate_open') }}
                     </p>
@@ -275,6 +346,31 @@
                 @endif
             </div>
         </section>
+
+        @if ($hasLessons)
+                    </section>
+                </div>
+
+                {{-- What comes next, then ← Previous | Next → (styled like the EN | عربي switcher) --}}
+                <div class="mt-16 flex flex-col gap-3 border-t border-[#ECE4DC] pt-6 sm:flex-row sm:items-center sm:justify-between" data-player-chrome hidden>
+                    <p class="text-sm text-[#6E5B70]" data-up-next></p>
+                    <nav class="flex items-center gap-1 self-end text-sm sm:self-auto" aria-label="{{ __('stages.lessons') }}">
+                        <button type="button" data-prev
+                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 text-slate-400 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073] disabled:pointer-events-none disabled:opacity-40">
+                            <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                            {{ __('stages.previous') }}
+                        </button>
+                        <span class="text-slate-300" aria-hidden="true">|</span>
+                        <button type="button" data-next
+                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-md px-2 font-bold text-[#502D55] hover:text-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073] disabled:pointer-events-none disabled:opacity-40">
+                            {{ __('stages.next') }}
+                            <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </button>
+                    </nav>
+                </div>
+                <p class="sr-only" aria-live="polite" aria-atomic="true" data-slide-status></p>
+            </div>
+        @endif
     </main>
 </div>
 
@@ -298,10 +394,32 @@
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
     const gate = document.querySelector('[data-gate]');
 
+    // A browser window's tab shows the page name from <title>, like a real browser
+    function updateTab(frame, html) {
+        const tab = frame.closest('[data-browser]')?.querySelector('[data-browser-tab]');
+
+        if (! tab) {
+            return;
+        }
+
+        const match = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+        const name = match
+            ? new DOMParser().parseFromString(match[1], 'text/html').body.textContent.replace(/\s+/g, ' ').trim()
+            : '';
+        const text = tab.querySelector('[data-browser-tab-text]');
+
+        text.textContent = name || tab.dataset.untitled;
+        text.classList.toggle('italic', ! name);
+        text.classList.toggle('text-[#6E5B70]', ! name);
+        text.classList.toggle('text-[#2B1730]', Boolean(name));
+    }
+
     // Swap in a fresh iframe on every run, so the page always reloads (even with the same code)
     function showDocument(frame, html) {
+        updateTab(frame, html);
         const fresh = frame.cloneNode(false);
         fresh.removeAttribute('srcdoc');
+        fresh.removeAttribute('data-srcdoc'); // loaded now: the lesson player must not overwrite it
         fresh.srcdoc = html;
         frame.replaceWith(fresh);
     }
@@ -410,6 +528,11 @@
 
         editor.querySelector('[data-run]').addEventListener('click', run);
 
+        // The page name on the tab follows the code while typing
+        textarea.addEventListener('input', () => {
+            lesson.querySelectorAll('[data-live]').forEach((frame) => updateTab(frame, textarea.value));
+        });
+
         // Ctrl/Cmd + Enter runs too
         textarea.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
@@ -439,8 +562,13 @@
         message.textContent = gate.dataset.missingTemplate.replace('__NUMBER__', number);
         message.classList.remove('hidden');
 
-        untried.scrollIntoView({ block: 'start' });
+        // Turn to that lesson's slide (slides.js), then bring its challenge into view
+        document.dispatchEvent(new CustomEvent('guide:show-lesson', { detail: number }));
+        untried.querySelector('[data-try]')?.scrollIntoView({ block: 'center' });
         untried.querySelector('[data-try]')?.focus({ preventScroll: true });
     });
 </script>
+@if ($hasLessons)
+    <script type="module" src="{{ asset('js/guide/slides.js') }}"></script>
+@endif
 @endsection

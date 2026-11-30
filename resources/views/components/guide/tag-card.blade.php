@@ -1,8 +1,9 @@
 {{--
     A tag / CSS card from App\Support\GuideTags: the tag on a dark chip, its name, what it does,
     when to use it, and a tiny live result. The sample iframe runs no scripts (empty sandbox).
+    With lazy, the sample goes in data-srcdoc and the guide slides load it when the slide is first shown.
 --}}
-@props(['tag'])
+@props(['tag', 'lazy' => false])
 
 @php
     $card = \App\Support\GuideTags::forLocale($tag);
@@ -39,7 +40,7 @@
                         sandbox=""
                         loading="lazy"
                         title="{{ $card['name'] }}"
-                        srcdoc="{{ \App\Models\StageGuide::previewDocument($card['sample']) }}"
+                        @if ($lazy) data-srcdoc="{{ \App\Models\StageGuide::previewDocument($card['sample']) }}" @else srcdoc="{{ \App\Models\StageGuide::previewDocument($card['sample']) }}" @endif
                         class="h-20 w-full bg-white"
                     ></iframe>
                 </div>
