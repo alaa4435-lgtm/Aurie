@@ -330,7 +330,7 @@ it('has every step translation key in both locales', function () {
         ->toEqualCanonicalizing(array_keys(trans('catalog.steps', [], 'en')));
 });
 
-it('shows "Active project | title" next to the logo in the roadmap header', function () {
+it('shows a green dot and the title next to the logo in the roadmap header', function () {
     $user = unlockLearner();
     $project = unlockProject($user);
 
@@ -338,11 +338,16 @@ it('shows "Active project | title" next to the logo in the roadmap header', func
         ->assertSee('data-active-project', false)
         ->assertSeeInOrder([
             '>Aurie</span>',
-            __('project.active_project'),
-            '|',
+            'data-active-dot',
             'My Site',
             'data-parts-counter',
-        ], false);
+        ], false)
+        // the dot replaces the visible "Active project |" label; the words stay for screen readers + tooltip
+        ->assertSee('rounded-full bg-emerald-500"', false) // plain dot, no halo
+        ->assertDontSee('ring-emerald-500', false)
+        ->assertSee('<span class="sr-only">'.__('project.active_project').':</span>', false)
+        ->assertSee('title="'.__('project.active_project').'"', false)
+        ->assertDontSee('<span class="text-slate-300" aria-hidden="true">|</span>', false);
 });
 
 it('shows the active project label in arabic', function () {
@@ -350,5 +355,5 @@ it('shows the active project label in arabic', function () {
     $project = unlockProject($user);
 
     $this->actingAs($user)->withSession(['locale' => 'ar'])->get(route('projects.show', $project))
-        ->assertSeeInOrder(['المشروع الحالي', '|', 'My Site'], false);
+        ->assertSeeInOrder(['data-active-dot', 'المشروع الحالي', 'My Site'], false);
 });

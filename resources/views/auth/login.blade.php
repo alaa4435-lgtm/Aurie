@@ -23,7 +23,7 @@
             @if (Route::has('password.request'))
                 <div class="mt-1 text-end">
                     <a href="{{ route('password.request') }}" data-forgot-link
-                        class="inline-flex min-h-[36px] items-center text-sm font-medium text-[#502D55] underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+                        class="inline-flex min-h-[36px] items-center text-sm font-medium text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
                         {{ __('auth.forgot_password') }}
                     </a>
                 </div>

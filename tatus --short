@@ -1,0 +1,47 @@
+warning: in the working copy of 'CLAUDE.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'PROJECT_STATUS.md', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/confirm-password.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/login.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/auth/verify-email.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/auth/footer-link.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/auth/terms.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/layout/app-footer.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/components/project/title-editor.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/layouts/guest.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/learner/dashboard.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/learner/projects/create.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/learner/projects/index.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/learner/projects/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/learner/stage-guide/show.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/legal/contact.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/legal/layout.blade.php', CRLF will be replaced by LF the next time Git touches it
+warning: in the working copy of 'resources/views/profile/edit.blade.php', CRLF will be replaced by LF the next time Git touches it
+ .gitignore                                         |   1 [32m+[m
+ CLAUDE.md                                          |  24 [32m++++[m
+ PROJECT_STATUS.md                                  |   9 [32m++[m
+ resources/lang/ar/contact.php                      |   1 [32m+[m
+ resources/lang/ar/project.php                      |   3 [32m+[m
+ resources/lang/ar/terms.php                        |   1 [32m+[m
+ resources/lang/en/contact.php                      |   1 [32m+[m
+ resources/lang/en/project.php                      |   3 [32m+[m
+ resources/lang/en/terms.php                        |   1 [32m+[m
+ resources/views/auth/confirm-password.blade.php    |   2 [32m+[m[31m-[m
+ resources/views/auth/login.blade.php               |   2 [32m+[m[31m-[m
+ resources/views/auth/verify-email.blade.php        |   2 [32m+[m[31m-[m
+ .../views/components/auth/footer-link.blade.php    |   2 [32m+[m[31m-[m
+ resources/views/components/auth/terms.blade.php    |   4 [32m+[m[31m-[m
+ .../views/components/layout/app-footer.blade.php   |   2 [32m+[m[31m-[m
+ .../components/project/title-editor.blade.php      |   5 [32m+[m[31m-[m
+ resources/views/layouts/guest.blade.php            |   6 [32m+[m[31m-[m
+ resources/views/learner/dashboard.blade.php        |   2 [32m+[m[31m-[m
+ resources/views/learner/projects/create.blade.php  | 101 [32m+++++++++[m[31m-------[m
+ resources/views/learner/projects/index.blade.php   |  50 [32m+++++[m[31m---[m
+ resources/views/learner/projects/show.blade.php    |   4 [32m+[m[31m-[m
+ resources/views/learner/stage-guide/show.blade.php |   4 [32m+[m[31m-[m
+ resources/views/legal/contact.blade.php            |  19 [32m+[m[31m--[m
+ resources/views/legal/layout.blade.php             |  92 [32m++++++[m[31m---------[m
+ resources/views/profile/edit.blade.php             |   4 [32m+[m[31m-[m
+ tests/Feature/Learner/ProjectRenameTest.php        |   4 [32m+[m[31m-[m
+ tests/Feature/Learner/StageUnlockTest.php          |  15 [32m++[m[31m-[m
+ tests/Feature/LegalPagesTest.php                   | 129 [32m++++++++++++++++++++[m[31m-[m
+ 28 files changed, 335 insertions(+), 158 deletions(-)

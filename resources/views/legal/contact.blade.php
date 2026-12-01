@@ -1,6 +1,7 @@
 @extends('legal.layout')
 
 @section('title', __('contact.contact_title'))
+@section('lead', __('contact.hero_lead'))
 
 @php
     $user = auth()->user();
@@ -37,7 +38,7 @@
 
         {{-- Info column --}}
         <div class="max-w-md">
-            <h2 class="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-[#2B1730]">
+            <h2 class="text-xl font-bold leading-snug text-[#2B1730]">
                 {{ __('contact.info_heading') }}
             </h2>
             <p class="mt-4 leading-7 text-[#6E5B70]">{{ __('contact.intro') }}</p>
@@ -66,7 +67,7 @@
 
             <div class="mt-12 border-t border-[#ECE4DC] pt-8">
                 <h3 class="text-sm font-semibold text-[#2B1730]">{{ __('contact.topics_heading') }}</h3>
-                <ul class="mt-3 space-y-2 text-sm leading-6 text-[#6E5B70] [&_a]:font-medium [&_a]:text-[#935073] [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-[#502D55]">
+                <ul class="mt-3 space-y-2 text-sm leading-6 text-[#6E5B70] [&_a]:font-medium [&_a]:text-[#935073] [&_a]:transition-colors [&_a:hover]:text-[#502D55]">
                     @foreach (__('contact.topics') as $key => $topic)
                         <li>
                             <span class="font-medium text-[#2B1730]">{{ $topic['title'] }}.</span>
@@ -81,7 +82,7 @@
 
         {{-- Form column --}}
         <div>
-            <h2 class="text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-[#2B1730]">{{ __('contact.form_heading') }}</h2>
+            <h2 class="text-xl font-bold leading-snug text-[#2B1730]">{{ __('contact.form_heading') }}</h2>
             <p class="mt-2 text-[#6E5B70]">{{ __('contact.form_intro') }}</p>
 
             @if (session('status') === 'contact-message-sent')
@@ -109,10 +110,10 @@
                                 autocomplete="{{ $autocomplete }}"
                                 value="{{ old($field, $default) }}"
                                 @error($field) aria-invalid="true" aria-describedby="{{ $field }}-error" @enderror
-                                class="{{ $fieldClass }} @error($field) border-red-500 @enderror"
+                                class="{{ $fieldClass }} @error($field) border-[#B91C1C] @enderror"
                             >
                             @error($field)
-                                <p id="{{ $field }}-error" class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
+                                <p id="{{ $field }}-error" class="mt-1.5 text-sm text-[#B91C1C]">{{ $message }}</p>
                             @enderror
                         </div>
                     @endforeach
@@ -124,10 +125,10 @@
                         id="email" name="email" type="email" required maxlength="255" autocomplete="email" dir="ltr"
                         value="{{ old('email', $user?->email) }}"
                         @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
-                        class="{{ $fieldClass }} @error('email') border-red-500 @enderror"
+                        class="{{ $fieldClass }} @error('email') border-[#B91C1C] @enderror"
                     >
                     @error('email')
-                        <p id="email-error" class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
+                        <p id="email-error" class="mt-1.5 text-sm text-[#B91C1C]">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -137,10 +138,10 @@
                         id="message" name="message" rows="6" required minlength="10" maxlength="5000"
                         placeholder="{{ __('contact.message_placeholder') }}"
                         @error('message') aria-invalid="true" aria-describedby="message-error" @enderror
-                        class="{{ $fieldClass }} resize-y @error('message') border-red-500 @enderror"
+                        class="{{ $fieldClass }} resize-y @error('message') border-[#B91C1C] @enderror"
                     >{{ old('message') }}</textarea>
                     @error('message')
-                        <p id="message-error" class="mt-1.5 text-sm text-red-600">{{ $message }}</p>
+                        <p id="message-error" class="mt-1.5 text-sm text-[#B91C1C]">{{ $message }}</p>
                     @enderror
                 </div>
 

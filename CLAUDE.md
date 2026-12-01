@@ -3,6 +3,30 @@
 - Read `PROJECT_STATUS.md` before starting a task; don't re-explore the codebase — inspect only files relevant to the task.
 - Update `PROJECT_STATUS.md` after any significant task or architecture change, and at the end of each session.
 
+# House Rules (the owner's repeated instructions — always follow)
+
+## UI style
+- **Links are never underlined** — no `underline`, `hover:underline`, `[&_a]:underline`, not on hover, focus or while pressed. Hover = a colour change (plum → mauve on light backgrounds, ivory → peach/white on dark). Guarded by `tests/Feature/NoLinkUnderlinesTest.php`.
+  - Standalone links ("Log in", "View all"): plum `#502D55`, semibold → mauve on hover, `transition-colors`.
+  - Links inside a paragraph: mauve `#935073`, medium → plum on hover. Colour change only: no line, no background highlight.
+  - Links on dark backgrounds: ivory → peach on hover. Keyboard focus is always a visible outline.
+- **No decorative arrows** (→) on cards, buttons or links ("Continue", "Choose", …).
+- **Buttons look plain and professional**, not "AI-made": solid colour, ~8px corners, optional small icon + label, slightly darker on hover. No pills, glows, gradients, rotating icons or bouncing effects unless the owner asks for them.
+- **Brand palette only** (Violet Dusk): deep `#502D55`, mauve `#935073`, peach `#F6DBC0`, ivory `#F8F4E9`, ink `#2B1730`, muted `#6E5B70`, line `#ECE4DC`, dark `#2A1630`; errors `#B91C1C`. No Tailwind gray/slate on pages you touch. Text contrast ≥ 4.5:1.
+- **Clickable cards** give hover feedback (lift/border/cursor); the whole card is one link (stretched link), nested controls (rename, delete) sit above it with `relative z-10`.
+- One primary action per screen; put a page's main button next to the content it acts on, not in the site-wide top bar.
+
+## Language
+- Every user-facing string exists in **English and Arabic** (`resources/lang/{en,ar}`), including validation and flash messages. Check RTL: logical properties (`ms-/me-/ps-/pe-`, `text-start/end`, `inset-inline-*`), mirrored arrows/slides.
+
+## How to work
+- For design work use the `ui-ux-pro-max` skill. When a style choice is genuinely open, ask with 2–4 concrete options (with previews); otherwise pick and proceed.
+- **Look at UI changes**: take screenshots (desktop 1440 + mobile 390, English + Arabic) and report what looks wrong. If the Chrome extension isn't connected, drive the installed Chrome headless through the DevTools protocol (real mobile emulation; plain `--window-size` can't go below ~500px).
+- Every change is tested (Pest) and formatted (`vendor/bin/pint --dirty --format agent`); run `npm run build` after Blade/Tailwind changes on Vite pages.
+- Don't commit unless the owner asks.
+- `layouts/project` (learner pages) loads **no Alpine and no app.js**: use plain JS there, and toggle visibility with the `hidden` class (the `hidden` attribute loses to `flex`/`grid`).
+- PHP only runs from PowerShell on this machine (not Git Bash).
+
 <laravel-boost-guidelines>
 === foundation rules ===
 

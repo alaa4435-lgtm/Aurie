@@ -92,7 +92,7 @@
                         </span>
                     @endif
                     @if ($requiredCount > 0)
-                        <a href="#workspace" class="flex items-center gap-2 underline-offset-4 hover:text-white hover:underline">
+                        <a href="#workspace" class="flex items-center gap-2 transition-colors hover:text-white">
                             <svg class="h-4 w-4 text-[#F6DBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
                             <span data-gate-progress-text data-template="{{ __('stages.guide_page.gate_progress', ['done' => '__DONE__', 'total' => $requiredCount]) }}">{{ __('stages.guide_page.gate_progress', ['done' => $doneCount, 'total' => $requiredCount]) }}</span>
                         </a>
@@ -321,7 +321,7 @@
                                         {{ __('stages.continue_to_workspace') }}
                                     </span>
                                 @endif
-                                <a href="{{ route('projects.show', $project) }}" class="text-sm font-medium text-[#F6DBC0] underline-offset-4 hover:underline">
+                                <a href="{{ route('projects.show', $project) }}" class="text-sm font-medium text-[#F6DBC0] transition-colors hover:text-white">
                                     {{ __('stages.guide_page.back_to_roadmap') }}
                                 </a>
                             </div>

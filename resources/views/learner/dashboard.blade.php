@@ -66,7 +66,7 @@
         {{-- Recent projects --}}
         <div class="mt-12 flex items-center justify-between">
             <h2 class="font-serif text-2xl text-ink">{{ __('profile.recent_title') }}</h2>
-            <a href="{{ route('projects.index') }}" class="text-sm font-semibold text-deep hover:underline">{{ __('profile.view_all') }}</a>
+            <a href="{{ route('projects.index') }}" class="text-sm font-semibold text-deep transition-colors hover:text-mauve">{{ __('profile.view_all') }}</a>
         </div>
 
         <div class="mt-5 space-y-3">

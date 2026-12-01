@@ -2,6 +2,7 @@
     Project name with a pencil button next to it. Clicking the pencil swaps the name for a small form
     (text field + Save + Cancel); Enter saves, Esc cancels. Saves with PATCH projects.update and returns to the same page.
     Errors use the `renameProject` bag and reopen only this project's editor (hidden project_id).
+    The pencil and the form are `relative z-10`, so they stay clickable inside a card that is one big link.
     Usage: <x-project.title-editor :project="$project" as="h2" text-class="font-serif text-xl text-ink" />
     Plain JS (the learner layout has no Alpine); without JS the name shows without the pencil.
     Visibility uses the `hidden` CLASS, never the hidden attribute: Tailwind's `flex` would override the attribute.
@@ -23,13 +24,13 @@
         <{{ $as }} class="truncate {{ $textClass }}" data-title-text>{{ $project->title }}</{{ $as }}>
         <button type="button" data-title-edit
             aria-label="{{ __('project.rename') }}: {{ $project->title }}" title="{{ __('project.rename') }}"
-            class="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:bg-[#F8F4E9] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+            class="relative z-10 hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:bg-[#F8F4E9] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
         </button>
     </div>
 
     <form method="POST" action="{{ route('projects.update', $project) }}"
-        @class(['min-w-0 flex-wrap items-center gap-1.5', 'flex' => $isOpen, 'hidden' => ! $isOpen]) data-title-form>
+        @class(['relative z-10 min-w-0 flex-wrap items-center gap-1.5', 'flex' => $isOpen, 'hidden' => ! $isOpen]) data-title-form>
         @csrf
         @method('PATCH')
         <input type="hidden" name="project_id" value="{{ $project->id }}">

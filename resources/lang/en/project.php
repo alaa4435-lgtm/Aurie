@@ -61,4 +61,7 @@ return [
     'rename' => 'Rename project',
     'rename_save' => 'Save name',
     'rename_cancel' => 'Cancel',
+
+    // Template cards (new project page)
+    'choose_template' => 'Choose :template',
 ];

@@ -3,17 +3,28 @@
 @section('title', __('project.index_title'))
 @section('back', route('learner.dashboard'))
 
-@section('header_end')
-    <a href="{{ route('projects.create') }}"
-        class="rounded-xl bg-deep px-4 py-2 text-sm font-semibold text-white hover:bg-deep/90">
-        {{ __('project.new_project') }}
-    </a>
-@endsection
-
 @section('content')
     <div class="mx-auto max-w-5xl px-6 py-12">
-        <h1 class="font-serif text-4xl text-ink">{{ __('project.index_title') }}</h1>
-        <p class="mt-3 text-[15px] text-slate-500">{{ __('project.index_subtitle') }}</p>
+        {{--
+            Page header: title on the start side, the page's one primary action ("New project") on the end side,
+            next to the list it adds to (not in the site-wide top bar). Full width under the text on phones.
+            Hidden while the list is empty: the empty state has its own "create" button (one primary action per screen).
+        --}}
+        <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div class="min-w-0">
+                <h1 class="font-serif text-4xl text-ink">{{ __('project.index_title') }}</h1>
+                <p class="mt-3 text-[15px] text-slate-500">{{ __('project.index_subtitle') }}</p>
+            </div>
+
+            @if ($projects->isNotEmpty())
+                {{-- Plain primary button: solid plum, 8px corners, small "+" and label, darker on hover. Nothing else. --}}
+                <a href="{{ route('projects.create') }}" data-new-project
+                    class="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#502D55] px-4 text-sm font-medium text-white transition-colors hover:bg-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] sm:w-auto">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    {{ __('project.new_project') }}
+                </a>
+            @endif
+        </div>
 
         @if ($projects->isEmpty())
             <div class="mt-12 rounded-3xl border border-dashed border-slate-200 bg-white px-8 py-16 text-center">
@@ -41,7 +52,12 @@
                         $isLanding = $project->template->slug === 'landing-page';
                     @endphp
 
-                    <div class="flex flex-col rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+                    {{--
+                        The whole card opens the project: the Continue link is stretched over it (after:absolute after:inset-0).
+                        The rename pencil/form and Delete sit above it (relative z-10) so they still work on their own.
+                    --}}
+                    <div class="group relative flex cursor-pointer flex-col rounded-3xl border border-[#ECE4DC] bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#935073]/40 hover:shadow-lg focus-within:border-[#935073] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                        data-project-card>
                         <div class="flex items-start justify-between gap-4">
                             <div class="flex items-center gap-4">
                                 <span
@@ -82,22 +98,18 @@
                         </div>
 
                         <div class="mt-6 flex items-center justify-between">
-                            <a href="{{ route('projects.show', $project) }}"
-                                class="inline-flex items-center gap-2 text-sm font-semibold text-deep hover:underline">
+                            {{-- Soft ivory pill, no underline; fills plum while the card is hovered --}}
+                            <a href="{{ route('projects.show', $project) }}" data-project-continue
+                                class="inline-flex min-h-[40px] items-center rounded-full bg-[#F8F4E9] px-5 text-sm font-semibold text-deep no-underline ring-1 ring-[#502D55]/10 transition-colors after:absolute after:inset-0 after:rounded-3xl after:content-[''] group-hover:bg-deep group-hover:text-[#F8F4E9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#935073]">
                                 {{ __('project.continue') }}
-                                <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <line x1="5" y1="12" x2="19" y2="12" />
-                                    <polyline points="12 5 19 12 12 19" />
-                                </svg>
                             </a>
 
-                            <form method="POST" action="{{ route('projects.destroy', $project) }}"
+                            <form method="POST" action="{{ route('projects.destroy', $project) }}" class="relative z-10"
                                 onsubmit="return confirm(@js(__('project.confirm_delete')))">
                                 @csrf
                                 @method('DELETE')
                                 <button
-                                    class="text-xs text-slate-400 hover:text-red-600">{{ __('project.delete') }}</button>
+                                    class="inline-flex min-h-[36px] items-center rounded-lg px-3 text-xs font-medium text-[#6E5B70] transition-colors hover:bg-red-50 hover:text-[#B91C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B91C1C]">{{ __('project.delete') }}</button>
                             </form>
                         </div>
                     </div>

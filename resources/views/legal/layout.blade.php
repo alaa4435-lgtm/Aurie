@@ -11,11 +11,6 @@
 @php
     $isArabic = app()->getLocale() === 'ar';
 
-    $documents = [
-        'terms' => __('terms.terms_title'),
-        'privacy' => __('privacy.privacy_title'),
-        'contact' => __('contact.contact_title'),
-    ];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
@@ -69,17 +64,9 @@
             background: radial-gradient(120% 120% at 100% 0%, #3D2143 0%, #2A1630 60%);
         }
 
-        /* Peach focus ring stays visible on the dark band */
-        .doc-band a:focus-visible {
+        /* Peach focus ring stays visible on the dark band (the legal nav sets its own) */
+        .doc-band a:not(.legal-nav__tab):focus-visible {
             outline-color: #F6DBC0;
-        }
-
-        .doc-tabs {
-            scrollbar-width: none;
-        }
-
-        .doc-tabs::-webkit-scrollbar {
-            display: none;
         }
     </style>
 </head>
@@ -104,54 +91,49 @@
 
         {{-- Title band: the same deep purple treatment as the welcome page's dark sections --}}
         <div class="doc-band">
-            <div class="max-w-6xl mx-auto px-6 lg:px-10 pt-10 lg:pt-14">
-                {{-- Breadcrumb starts where the learner came from: Home (default), Login or Register (?from=) --}}
-                @php $origin = \App\Support\LegalOrigin::fromRequest(request()); @endphp
-                <nav aria-label="{{ __('terms.breadcrumb') }}" class="text-sm text-[#F8F4E9]/70">
-                    <ol class="flex items-center gap-2">
-                        <li><a href="{{ $origin->url() }}" class="hover:text-[#F6DBC0] transition-colors" data-breadcrumb-origin="{{ $origin->key }}">{{ $origin->label() }}</a></li>
-                        <li aria-hidden="true" class="text-[#F8F4E9]/30">/</li>
-                        <li aria-current="page" class="text-[#F6DBC0]">@yield('title')</li>
-                    </ol>
-                </nav>
+            <div class="max-w-6xl mx-auto px-6 lg:px-10 pt-10 pb-10 lg:pt-14 lg:pb-12">
+                <div class="min-w-0">
+                    {{-- Breadcrumb starts where the learner came from: Home (default), Login or Register (?from=) --}}
+                    @php $origin = \App\Support\LegalOrigin::fromRequest(request()); @endphp
+                    <nav aria-label="{{ __('terms.breadcrumb') }}" class="text-sm text-[#F8F4E9]/70">
+                        <ol class="flex items-center gap-2">
+                            <li><a href="{{ $origin->url() }}" class="hover:text-[#F6DBC0] transition-colors" data-breadcrumb-origin="{{ $origin->key }}">{{ $origin->label() }}</a></li>
+                            <li aria-hidden="true" class="text-[#F8F4E9]/30">/</li>
+                            <li aria-current="page" class="text-[#F6DBC0]">@yield('title')</li>
+                        </ol>
+                    </nav>
 
-                <h1 class="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
-                    @yield('title')
-                </h1>
+                    <h1 class="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+                        @yield('title')
+                    </h1>
 
-                @hasSection('updated')
-                    <p class="mt-3 text-sm text-[#F8F4E9]/70">
-                        {{ __('terms.last_updated') }}: <time>@yield('updated')</time>
-                    </p>
-                @endif
+                    @hasSection('updated')
+                        <p class="mt-3 text-sm text-[#F8F4E9]/70">
+                            {{ __('terms.last_updated') }}: <time>@yield('updated')</time>
+                        </p>
+                    @endif
 
-                <nav aria-label="{{ implode(' / ', $documents) }}" class="doc-tabs mt-10 -mx-6 px-6 flex gap-6 sm:gap-8 overflow-x-auto whitespace-nowrap text-sm font-medium">
-                    @foreach ($documents as $routeName => $label)
-                        @php $active = request()->routeIs($routeName); @endphp
-
-                        <a
-                            href="{{ route($routeName, $origin->query()) }}"
-                            @if ($active) aria-current="page" @endif
-                            class="shrink-0 border-b-2 pt-1 pb-4 transition-colors
-                                {{ $active
-                                    ? 'border-[#F6DBC0] text-[#F6DBC0]'
-                                    : 'border-transparent text-[#F8F4E9]/70 hover:text-white' }}"
-                        >
-                            {{ $label }}
-                        </a>
-                    @endforeach
-                </nav>
+                    {{-- Pages without a date (Contact) put one short line here, so every hero has the same height --}}
+                    @hasSection('lead')
+                        <p class="mt-3 text-sm text-[#F8F4E9]/70" data-legal-lead>@yield('lead')</p>
+                    @endif
+                </div>
             </div>
+        </div>
+
+        {{-- The legal nav hangs down from the hero like a tab (same colour, touching its bottom edge), start side --}}
+        <div class="max-w-6xl mx-auto px-6 lg:px-10" data-legal-nav-slot>
+            <x-legal.nav :origin="$origin" />
         </div>
 
         @hasSection('body')
         {{-- Full-width body (e.g. the contact page's info + form columns) --}}
-        <div class="max-w-6xl mx-auto px-6 lg:px-10 py-12 lg:py-16">
+        <div class="max-w-6xl mx-auto px-6 lg:px-10 pt-14 pb-12 lg:pt-16 lg:pb-16">
             @yield('body')
         </div>
         @else
         {{-- Reading area --}}
-        <div class="max-w-6xl mx-auto px-6 lg:px-10 py-12 lg:py-16 @hasSection('toc') lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16 @endif">
+        <div class="max-w-6xl mx-auto px-6 lg:px-10 pt-14 pb-12 lg:pt-16 lg:pb-16 @hasSection('toc') lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16 @endif">
 
             @hasSection('toc')
                 <aside class="hidden lg:block">
@@ -184,7 +166,7 @@
                        [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-6
                        [&_ol]:mt-3 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:ps-6
                        [&_strong]:font-semibold [&_strong]:text-[#2B1730]
-                       [&_a]:font-medium [&_a]:text-[#935073] [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-[#502D55]"
+                       [&_a]:font-medium [&_a]:text-[#935073] [&_a]:transition-colors [&_a:hover]:text-[#502D55]"
             >
                 @yield('content')
             </article>

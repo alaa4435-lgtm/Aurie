@@ -15,9 +15,9 @@ test('document tabs mark the current page', function (string $routeName) {
     $html = $this->get(route($routeName))->getContent();
 
     expect($html)
-        ->toMatch('#href="'.preg_quote(route($routeName), '#').'"\s+aria-current="page"#')
-        // One in the breadcrumb, one on the active tab.
-        ->and(substr_count($html, 'aria-current="page"'))->toBe(2);
+        ->toMatch('#href="'.preg_quote(route($routeName), '#').'" class="legal-nav__tab"[^>]*aria-current="page"#')
+        // One in the breadcrumb, one on the active tab (attributes only, not the CSS selector).
+        ->and(preg_match_all('/\saria-current="page"/', $html))->toBe(2);
 })->with(['terms', 'privacy', 'contact']);
 
 test('terms and privacy list every section under on this page', function (string $routeName, string $sectionsKey) {
@@ -75,9 +75,128 @@ test('document pages keep anchors and focus clear of the sticky header', functio
         ->assertSee('@media (prefers-reduced-motion: no-preference)', false);
 });
 
-test('document tabs scroll inside their row instead of the page on small screens', function () {
+/**
+ * The legal nav markup (<nav … data-legal-nav> … </nav>) of a page.
+ */
+function legalNav(string $html): string
+{
+    $start = strrpos(substr($html, 0, strpos($html, 'data-legal-nav ')), '<nav');
+
+    return substr($html, $start, strpos($html, '</nav>', $start) - $start + 6);
+}
+
+test('the legal nav hangs from the bottom of the hero like a tab, on the start side', function () {
+    $html = $this->get(route('privacy'))->getContent();
+    $bandStart = strpos($html, '<div class="doc-band">');
+    $slot = strpos($html, '<div class="max-w-6xl mx-auto px-6 lg:px-10" data-legal-nav-slot>');
+
+    expect($html)->toContain('<div class="max-w-6xl mx-auto px-6 lg:px-10 pt-10 pb-10 lg:pt-14 lg:pb-12">')
+        ->not->toContain('md:justify-between')
+        ->not->toContain('class="doc-tabs')
+        // the circle hangs below the tab: the body starts a little lower
+        ->toContain('pt-14 pb-12 lg:pt-16 lg:pb-16')
+        ->and($slot)->toBeGreaterThan($bandStart)
+        // the nav comes right after the hero closes (nothing between the hero and the tab)
+        ->and(trim(substr($html, $slot - 40, 40)))->toEndWith('</div>');
+});
+
+test('the tab is the hero colour, longer, with curved joins, ivory icons and a plum circle with a white ring', function () {
+    $html = $this->get(route('terms'))->getContent();
+
+    expect($html)->toContain('--legal-hero: #2A1630;')
+        ->toContain('background: var(--legal-hero);')
+        ->toContain('border-radius: 0 0 1.75rem 1.75rem;')
+        ->toContain('--legal-tab: 5rem;')
+        ->toContain('.legal-nav::before')
+        ->toContain('radial-gradient(circle at 0 100%, transparent')
+        ->toContain('color: rgba(248, 244, 233, 0.75);')
+        ->toContain('background: #502D55;')
+        ->toContain('0 0 0 4px #FFFFFF')
+        ->toContain('outline: 2px solid #F6DBC0;')
+        ->not->toContain('background: #F8F4E9;');
+
+    // the hero really ends in #2A1630 (so the tab joins it without a seam)
+    expect($html)->toContain('radial-gradient(120% 120% at 0% 0%, #3D2143 0%, #2A1630 60%)');
+});
+
+test('contact matches the other legal pages: a line under the title, the same heading size and error colour', function () {
+    $html = $this->get(route('contact'))->getContent();
+
+    expect($html)->toContain('data-legal-lead>'.e(__('contact.hero_lead')).'</p>')
+        ->toContain('text-xl font-bold leading-snug text-[#2B1730]')
+        ->not->toContain('text-2xl sm:text-3xl font-bold')
+        ->and(trans('contact.hero_lead', [], 'ar'))->not->toBe('contact.hero_lead');
+
+    $this->from(route('contact'))->post(route('contact.store'), []);
     $this->get(route('contact'))
-        ->assertSee('class="doc-tabs mt-10 -mx-6 px-6 flex gap-6 sm:gap-8 overflow-x-auto whitespace-nowrap', false);
+        ->assertSee('text-sm text-[#B91C1C]', false)
+        ->assertDontSee('text-red-600', false);
+});
+
+test('the legal nav is icon only, with no logo, and marks the active tab', function (string $routeName, int $index) {
+    $nav = legalNav($this->get(route($routeName))->getContent());
+
+    expect($nav)->not->toContain('data-doc-home')
+        ->not->toContain('Pacifico')
+        ->and(substr_count($nav, 'data-legal-tab='))->toBe(3)
+        ->and(substr_count($nav, '<svg class="h-5 w-5"'))->toBe(3)
+        ->and(substr_count($nav, 'aria-current="page"'))->toBe(1)
+        ->and($nav)->toContain('data-active="'.$index.'"')
+        ->toContain('--legal-i: '.$index.';')
+        ->toContain('--legal-count: 3;')
+        ->toContain('data-legal-bubble')
+        ->toMatch('#data-legal-tab="'.$index.'"[^>]*aria-current="page"#')
+        // icon only: no visible text inside the links
+        ->not->toMatch('#<a [^>]*class="legal-nav__tab"[^>]*>\s*[^<\s]#');
+})->with([['terms', 0], ['privacy', 1], ['contact', 2]]);
+
+test('every icon link has an aria-label and a tooltip from the lang files', function (string $locale) {
+    $nav = legalNav($this->withSession(['locale' => $locale])->get(route('terms'))->getContent());
+
+    foreach (['terms.terms_title', 'privacy.privacy_title', 'contact.contact_title'] as $key) {
+        $label = e(trans($key, [], $locale));
+        expect($nav)->toContain('aria-label="'.$label.'" title="'.$label.'"');
+    }
+
+    expect($nav)->toContain('aria-label="'.e(trans('terms.legal_nav', [], $locale)).'"');
+})->with(['en', 'ar']);
+
+test('the legal nav keeps where the learner came from', function () {
+    $nav = legalNav($this->get(route('terms', ['from' => 'login']))->getContent());
+
+    expect($nav)->toContain('href="'.route('privacy', ['from' => 'login']).'"')
+        ->toContain('href="'.route('contact', ['from' => 'login']).'"');
+});
+
+test('the bubble is placed with css variables, the notch is css only, and rtl flips the slide', function () {
+    $html = $this->get(route('terms'))->getContent();
+
+    expect($html)->toContain('@property --legal-i')
+        ->toContain('--legal-tab: 5rem;')
+        ->toContain('--legal-bar: 3.5rem;')
+        ->toContain('[dir="rtl"] .legal-nav {')
+        ->toContain('--legal-dir: -1;')
+        ->toContain('inset-inline-start: calc(var(--legal-pad) + var(--legal-tab) / 2 - var(--legal-bubble) / 2);')
+        ->toContain('transform: translateX(calc(var(--legal-i) * var(--legal-tab) * var(--legal-dir)));')
+        ->toContain('mask: radial-gradient(ellipse')
+        ->toContain('transition: --legal-i 350ms ease;')
+        ->toContain('@media (prefers-reduced-motion: reduce)')
+        ->toContain('.legal-nav__tab:focus-visible')
+        ->not->toContain('<img');
+});
+
+test('the slide uses sessionStorage and skips the animation for reduced motion or no stored value', function () {
+    $html = $this->get(route('privacy'))->getContent();
+
+    expect($html)->toContain("const key = 'aurie.legalNav.previous';")
+        ->toContain('sessionStorage.setItem(key, String(current))')
+        ->toContain("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
+        ->toContain('from === current');
+});
+
+test('the legal nav appears only on the legal pages', function () {
+    $this->get(route('welcome'))->assertDontSee('data-legal-nav', false);
+    $this->get(route('login'))->assertDontSee('data-legal-nav', false);
 });
 
 test('document pages open with the deep purple title band', function (string $routeName) {

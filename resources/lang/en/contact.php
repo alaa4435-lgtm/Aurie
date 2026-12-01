@@ -2,6 +2,7 @@
 
 return [
     'contact_title' => 'Contact Us',
+    'hero_lead' => 'Questions, problems or ideas: we read every message.',
 
     'info_heading' => 'Questions about Aurie? Get in touch',
     'intro' => 'Ask about the platform, report a problem with your account, or share an idea. We read every message.',

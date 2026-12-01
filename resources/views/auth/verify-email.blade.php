@@ -22,7 +22,7 @@
     <form method="POST" action="{{ route('logout') }}" class="mt-6 text-center text-[15px] text-[#6E5B70]" data-verify-logout>
         @csrf
         {{ __('auth.wrong_email') }}
-        <button type="submit" class="inline-flex min-h-[44px] items-center font-semibold text-[#502D55] underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+        <button type="submit" class="inline-flex min-h-[44px] items-center font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
             {{ __('auth.logout') }}
         </button>
     </form>

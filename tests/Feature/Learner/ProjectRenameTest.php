@@ -82,9 +82,9 @@ it('shows the name with a pencil and a hidden rename form on the projects page, 
         ->toContain('action="'.route('projects.update', $this->project).'"')
         ->toContain('name="_method" value="PATCH"')
         // closed by default with the hidden CLASS (the attribute would lose to Tailwind's `flex`)
-        ->toMatch('/class="min-w-0 flex-wrap items-center gap-1\.5 hidden" data-title-form/')
+        ->toMatch('/class="relative z-10 min-w-0 flex-wrap items-center gap-1\.5 hidden" data-title-form/')
         ->toMatch('/class="min-w-0 items-center gap-1 flex" data-title-view/')
-        ->toContain('class="hidden h-8 w-8')
+        ->toContain('class="relative z-10 hidden h-8 w-8')
         ->not->toMatch('/<(?:form|div)[^>]*data-title-(?:form|view)[^>]*\shidden(?:[\s>=])/')
         ->toContain(__('project.rename_save'))
         ->toContain(__('project.rename_cancel'));

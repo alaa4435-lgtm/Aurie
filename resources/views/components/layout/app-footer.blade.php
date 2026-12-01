@@ -7,7 +7,7 @@
 @props(['from' => 'dashboard'])
 
 @php
-    $linkClass = 'inline-flex min-h-[36px] items-center text-[#F8F4E9]/85 underline-offset-4 transition-colors hover:text-[#F6DBC0] hover:underline focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6DBC0]';
+    $linkClass = 'inline-flex min-h-[36px] items-center text-[#F8F4E9]/85 transition-colors hover:text-[#F6DBC0] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6DBC0]';
 @endphp
 
 <footer {{ $attributes->merge(['class' => 'mt-auto bg-[#2A1630] text-[#F6DBC0]/70']) }} data-app-footer>

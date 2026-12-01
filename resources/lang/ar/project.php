@@ -61,4 +61,7 @@ return [
     'rename' => 'تعديل اسم المشروع',
     'rename_save' => 'حفظ الاسم',
     'rename_cancel' => 'إلغاء',
+
+    // Template cards (new project page)
+    'choose_template' => 'اختر :template',
 ];

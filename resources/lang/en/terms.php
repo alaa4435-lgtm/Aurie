@@ -6,6 +6,7 @@ return [
     'last_updated' => 'Last updated',
     'on_this_page' => 'On this page',
     'breadcrumb' => 'Breadcrumb',
+    'legal_nav' => 'Legal pages',
     'agree_terms' => 'I agree to the',
     'and' => 'and',
 

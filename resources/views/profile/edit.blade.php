@@ -119,7 +119,7 @@
                     <div class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                         {{ __('profile.unverified_text') }}
 
-                        <button type="submit" form="send-verification" class="font-semibold underline">
+                        <button type="submit" form="send-verification" class="font-semibold transition-colors hover:text-mauve">
                             {{ __('profile.resend_link') }}
                         </button>
                     </div>
@@ -187,7 +187,7 @@
 
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <a href="{{ route('password.request') }}"
-                   class="text-sm font-medium text-deep underline hover:text-mauve">
+                   class="text-sm font-medium text-deep transition-colors hover:text-mauve">
                     {{ __('auth.forgot_password') }}
                 </a>
 

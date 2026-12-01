@@ -101,9 +101,9 @@
             @unless (request()->routeIs('register'))
             @php $legalFrom = 'login'; @endphp
             <nav aria-label="{{ __('auth.legal_links') }}" class="flex flex-wrap justify-center gap-x-5 gap-y-1 px-6 pb-6 text-sm text-[#6E5B70]" data-auth-legal>
-                <a href="{{ route('terms', ['from' => $legalFrom]) }}" class="inline-flex min-h-[36px] items-center hover:text-[#502D55] hover:underline underline-offset-4">{{ __('terms.terms_title') }}</a>
-                <a href="{{ route('privacy', ['from' => $legalFrom]) }}" class="inline-flex min-h-[36px] items-center hover:text-[#502D55] hover:underline underline-offset-4">{{ __('privacy.privacy_title') }}</a>
-                <a href="{{ route('contact', ['from' => $legalFrom]) }}" class="inline-flex min-h-[36px] items-center hover:text-[#502D55] hover:underline underline-offset-4">{{ __('footer.contact') }}</a>
+                <a href="{{ route('terms', ['from' => $legalFrom]) }}" class="inline-flex min-h-[36px] items-center transition-colors hover:text-[#502D55]">{{ __('terms.terms_title') }}</a>
+                <a href="{{ route('privacy', ['from' => $legalFrom]) }}" class="inline-flex min-h-[36px] items-center transition-colors hover:text-[#502D55]">{{ __('privacy.privacy_title') }}</a>
+                <a href="{{ route('contact', ['from' => $legalFrom]) }}" class="inline-flex min-h-[36px] items-center transition-colors hover:text-[#502D55]">{{ __('footer.contact') }}</a>
             </nav>
             @endunless
         </div>

@@ -6,6 +6,7 @@ return [
     'last_updated' => 'آخر تحديث',
     'on_this_page' => 'في هذه الصفحة',
     'breadcrumb' => 'مسار التنقل',
+    'legal_nav' => 'الصفحات القانونية',
     'agree_terms' => 'أوافق على',
     'and' => 'و',
     'terms_sections' => [
