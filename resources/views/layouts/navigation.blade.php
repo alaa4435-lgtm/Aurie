@@ -6,17 +6,17 @@
         <div class="flex">
             <!-- Logo -->
             <div class="shrink-0 flex items-center">
-                <x-application-logo :href="route('dashboard')" class="text-gray-800" />
+                <x-ui.logo :href="route('dashboard')" class="text-gray-800" />
             </div>
 
             <!-- Navigation Links -->
             <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                <x-nav-link
+                <x-nav.link
                     :href="route('dashboard')"
                     :active="request()->routeIs('dashboard')"
                 >
                     {{ __('messages.dashboard') }}
-                </x-nav-link>
+                </x-nav.link>
             </div>
         </div>
 
@@ -56,20 +56,20 @@
                 <x-slot name="content">
 
                     <!-- English -->
-                    <x-dropdown-link
+                    <x-dropdown.link
                         :href="route('language.switch', 'en')"
                         :active="app()->getLocale() === 'en'"
                     >
                         🇬🇧 English
-                    </x-dropdown-link>
+                    </x-dropdown.link>
 
                     <!-- Arabic -->
-                    <x-dropdown-link
+                    <x-dropdown.link
                         :href="route('language.switch', 'ar')"
                         :active="app()->getLocale() === 'ar'"
                     >
                         🇸🇦 العربية
-                    </x-dropdown-link>
+                    </x-dropdown.link>
 
                 </x-slot>
             </x-dropdown>
@@ -101,20 +101,20 @@
                 <x-slot name="content">
 
                     <!-- Profile -->
-                    <x-dropdown-link :href="route('profile.edit')">
+                    <x-dropdown.link :href="route('profile.edit')">
                         {{ __('messages.profile') }}
-                    </x-dropdown-link>
+                    </x-dropdown.link>
 
                     <!-- Authentication -->
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
 
-                        <x-dropdown-link
+                        <x-dropdown.link
                             :href="route('logout')"
                             onclick="event.preventDefault(); this.closest('form').submit();"
                         >
                             {{ __('auth.logout') }}
-                        </x-dropdown-link>
+                        </x-dropdown.link>
                     </form>
 
                 </x-slot>
@@ -163,12 +163,12 @@
 >
     <!-- Dashboard -->
     <div class="pt-2 pb-3 space-y-1">
-        <x-responsive-nav-link
+        <x-nav.responsive-link
             :href="route('dashboard')"
             :active="request()->routeIs('dashboard')"
         >
             {{ __('messages.dashboard') }}
-        </x-responsive-nav-link>
+        </x-nav.responsive-link>
     </div>
 
     <!-- Responsive Language Switcher -->
@@ -211,20 +211,20 @@
         <div class="mt-3 space-y-1">
 
             <!-- Profile -->
-            <x-responsive-nav-link :href="route('profile.edit')">
+            <x-nav.responsive-link :href="route('profile.edit')">
                 {{ __('messages.profile') }}
-            </x-responsive-nav-link>
+            </x-nav.responsive-link>
 
             <!-- Authentication -->
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
 
-                <x-responsive-nav-link
+                <x-nav.responsive-link
                     :href="route('logout')"
                     onclick="event.preventDefault(); this.closest('form').submit();"
                 >
                     {{ __('auth.logout') }}
-                </x-responsive-nav-link>
+                </x-nav.responsive-link>
             </form>
 
         </div>

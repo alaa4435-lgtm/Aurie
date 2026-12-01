@@ -94,6 +94,7 @@ it('registers an active learner and logs the registration', function () {
         'email' => 'new@example.com',
         'password' => p1Password(),
         'password_confirmation' => p1Password(),
+        'terms' => '1',
     ])->assertRedirect(url('/dashboard'));
 
     $user = User::where('email', 'new@example.com')->first();
@@ -111,6 +112,7 @@ it('does not let the request set role or status', function () {
         'email' => 'sneaky@example.com',
         'password' => p1Password(),
         'password_confirmation' => p1Password(),
+        'terms' => '1',
         'role' => 'admin',
         'status' => 'suspended',
     ]);

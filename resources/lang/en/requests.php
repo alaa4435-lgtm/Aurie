@@ -21,4 +21,9 @@ return [
         'message.min' => 'Your message must be at least 10 characters.',
         'message.max' => 'Your message must not exceed 5000 characters.',
     ],
+    'update_project' => [
+        'title.required' => 'Enter a project name.',
+        'title.string' => 'The project name must be text.',
+        'title.max' => 'The project name must not exceed 255 characters.',
+    ],
 ];

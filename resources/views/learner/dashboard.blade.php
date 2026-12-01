@@ -42,7 +42,7 @@
             @endphp
             <div class="mt-12 rounded-3xl border border-slate-100 bg-white p-8 shadow-lg">
                 <div class="text-[11px] font-semibold uppercase tracking-[0.15em] text-mauve">{{ __('profile.continue_title') }}</div>
-                <h2 class="mt-2 font-serif text-2xl text-ink">{{ $current->title }}</h2>
+                <x-project.title-editor :project="$current" as="h2" text-class="font-serif text-2xl text-ink" class="mt-2" />
                 <p class="text-sm text-slate-400">{{ __('catalog.templates.' . $current->template->slug . '.name') }}</p>
 
                 <div class="mt-6">

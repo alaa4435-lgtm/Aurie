@@ -1,0 +1,75 @@
+/*
+ * Aurie code theme ("Dusk"): one source for every code colour on the site.
+ * Used by the guide (code blocks + "Try it yourself" editors, via public/js/editor/highlight.js)
+ * and by the workspace Monaco editor (public/js/editor/monaco-theme.js reads these variables).
+ * Calm on purpose: soft brand-derived colours on the plum panel, every token >= 5:1 contrast.
+ */
+:root {
+    --code-bg: #2A1630;
+    --code-text: #F3ECE4;
+    --code-tag: #F4A9C4;       /* HTML tags, CSS selectors */
+    --code-attr: #F6DBC0;      /* HTML attribute names */
+    --code-string: #A9DCB8;    /* strings, attribute values */
+    --code-property: #BCC8F5;  /* CSS properties */
+    --code-number: #F5C08C;    /* numbers, units, colours */
+    --code-keyword: #D8B4F2;   /* JS keywords, doctype, @rules */
+    --code-function: #9FD3E8;  /* function names */
+    --code-comment: #A08AA4;   /* comments */
+    --code-punct: #B5A3B8;     /* < > { } ; = */
+    --code-line: #36203D;      /* current line */
+    --code-selection: #4F2F57;
+    --code-gutter: #93809A;    /* line numbers */
+    /* language dots on light backgrounds (workspace tabs, guide labels) */
+    --code-dot-html: #D9638F;
+    --code-dot-css: #6C7FD8;
+    --code-dot-js: #D9963F;
+    --code-font: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+.code-font {
+    font-family: var(--code-font);
+    font-variant-ligatures: none;
+}
+
+.tok-tag { color: var(--code-tag); }
+.tok-attr { color: var(--code-attr); }
+.tok-string { color: var(--code-string); }
+.tok-property { color: var(--code-property); }
+.tok-number { color: var(--code-number); }
+.tok-keyword { color: var(--code-keyword); }
+.tok-function { color: var(--code-function); }
+.tok-comment { color: var(--code-comment); font-style: italic; }
+.tok-punct { color: var(--code-punct); }
+
+/*
+ * Coloured textarea: the coloured copy (pre) sits under a textarea whose text is transparent.
+ * Only switched on by JS (.is-coloured), so without JS the plain textarea is still readable.
+ */
+.code-editor { position: relative; }
+.code-editor > pre {
+    display: none;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+.code-editor.is-coloured > pre { display: block; }
+.code-editor > pre,
+.code-editor > textarea {
+    font-family: var(--code-font);
+    font-variant-ligatures: none;
+    font-size: 14px;
+    line-height: 1.7;
+    tab-size: 2;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+.code-editor.is-coloured > textarea {
+    position: relative;
+    color: transparent;
+    background: transparent;
+    caret-color: var(--code-text);
+}
+.code-editor.is-coloured > textarea::selection { color: transparent; background: var(--code-selection); }

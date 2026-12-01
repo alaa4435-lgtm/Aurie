@@ -24,6 +24,7 @@ class ActivityLogTest extends TestCase
             'email' => 'learner@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'terms' => '1',
         ]);
 
         $response->assertRedirect();
@@ -146,6 +147,7 @@ class ActivityLogTest extends TestCase
             'email' => 'another@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
+            'terms' => '1',
         ]);
 
         $this->post('/login', ['email' => $user->email, 'password' => 'password123']);

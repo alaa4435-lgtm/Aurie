@@ -26,6 +26,8 @@
 @section('title', $partTitle)
 @section('back', route('projects.show', $project))
 
+@section('no_footer', '1')
+
 @section('content')
 <style>
     .guide-band { background: radial-gradient(120% 140% at 0% 0%, #3D2143 0%, #2A1630 62%); }
@@ -487,10 +489,9 @@
 
     // "Try it yourself": edit the lesson document, Run shows it next to the editor and in the lesson result
     document.querySelectorAll('[data-lesson]').forEach((lesson) => {
-        const toggle = lesson.querySelector('[data-try]');
         const editor = lesson.querySelector('[data-editor]');
 
-        if (! toggle || ! editor) {
+        if (! editor) {
             return;
         }
 
@@ -517,15 +518,6 @@
             recordTry(lesson);
         };
 
-        toggle.addEventListener('click', () => {
-            editor.hidden = ! editor.hidden;
-            toggle.setAttribute('aria-expanded', String(! editor.hidden));
-
-            if (! editor.hidden) {
-                textarea.focus();
-            }
-        });
-
         editor.querySelector('[data-run]').addEventListener('click', run);
 
         // The page name on the tab follows the code while typing
@@ -543,6 +535,7 @@
 
         editor.querySelector('[data-reset]').addEventListener('click', () => {
             textarea.value = textarea.defaultValue;
+            textarea.dispatchEvent(new Event('input')); // recolour the code + page name
             lesson.querySelectorAll('[data-live], [data-result]').forEach((frame) => showDocument(frame, textarea.defaultValue));
         });
     });
@@ -564,10 +557,11 @@
 
         // Turn to that lesson's slide (slides.js), then bring its challenge into view
         document.dispatchEvent(new CustomEvent('guide:show-lesson', { detail: number }));
-        untried.querySelector('[data-try]')?.scrollIntoView({ block: 'center' });
-        untried.querySelector('[data-try]')?.focus({ preventScroll: true });
+        untried.querySelector('[data-challenge]')?.scrollIntoView({ block: 'start' });
+        untried.querySelector('[data-try-code]')?.focus({ preventScroll: true });
     });
 </script>
+<script type="module" src="{{ asset('js/guide/code-colors.js') }}"></script>
 @if ($hasLessons)
     <script type="module" src="{{ asset('js/guide/slides.js') }}"></script>
 @endif

@@ -24,7 +24,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title') · Aurie</title>
-    <x-favicons />
+    <x-layout.favicons />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,9 +86,9 @@
 
 <body class="min-h-screen flex flex-col bg-white text-[#2B1730] antialiased">
 
-    <x-site-header>
+    <x-layout.header>
         <x-slot:end>
-            <x-language-switcher />
+            <x-layout.language-switcher />
 
             @guest
                 <a href="{{ route('login') }}" class="text-sm font-semibold text-[#502D55] hover:text-[#935073] transition-colors">
@@ -96,18 +96,20 @@
                 </a>
             @endguest
 
-            <x-user-menu />
+            <x-layout.user-menu />
         </x-slot:end>
-    </x-site-header>
+    </x-layout.header>
 
     <main class="flex-1">
 
         {{-- Title band: the same deep purple treatment as the welcome page's dark sections --}}
         <div class="doc-band">
             <div class="max-w-6xl mx-auto px-6 lg:px-10 pt-10 lg:pt-14">
+                {{-- Breadcrumb starts where the learner came from: Home (default), Login or Register (?from=) --}}
+                @php $origin = \App\Support\LegalOrigin::fromRequest(request()); @endphp
                 <nav aria-label="{{ __('terms.breadcrumb') }}" class="text-sm text-[#F8F4E9]/70">
                     <ol class="flex items-center gap-2">
-                        <li><a href="{{ route('welcome') }}" class="hover:text-[#F6DBC0] transition-colors">{{ __('footer.home') }}</a></li>
+                        <li><a href="{{ $origin->url() }}" class="hover:text-[#F6DBC0] transition-colors" data-breadcrumb-origin="{{ $origin->key }}">{{ $origin->label() }}</a></li>
                         <li aria-hidden="true" class="text-[#F8F4E9]/30">/</li>
                         <li aria-current="page" class="text-[#F6DBC0]">@yield('title')</li>
                     </ol>
@@ -128,7 +130,7 @@
                         @php $active = request()->routeIs($routeName); @endphp
 
                         <a
-                            href="{{ route($routeName) }}"
+                            href="{{ route($routeName, $origin->query()) }}"
                             @if ($active) aria-current="page" @endif
                             class="shrink-0 border-b-2 pt-1 pb-4 transition-colors
                                 {{ $active
@@ -190,7 +192,7 @@
         @endif
     </main>
 
-    <x-footer />
+    <x-layout.footer />
 
 </body>
 

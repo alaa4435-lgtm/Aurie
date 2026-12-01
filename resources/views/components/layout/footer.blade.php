@@ -6,7 +6,7 @@
 
             {{-- Brand --}}
             <div class="max-w-xs">
-                <x-application-logo class="text-[#F8F4E9]" />
+                <x-ui.logo class="text-[#F8F4E9]" />
 
                 <p class="mt-4 text-sm leading-relaxed">
                     {{ __('footer.description') }}

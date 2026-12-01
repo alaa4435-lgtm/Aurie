@@ -3,6 +3,7 @@
 // only follow what the server's verify endpoint returns.
 
 import { createPreview } from './preview.js';
+import { CALM_OPTIONS, defineAurieTheme, fontReady } from '../editor/monaco-theme.js';
 
 const config = JSON.parse(document.getElementById('workspace-config').textContent);
 const labels = config.labels;
@@ -31,7 +32,8 @@ const completeForm = $('[data-complete-form]');
 
 const ICONS = {
     locked: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V6z"/></svg>',
-    open: '<span class="h-2.5 w-2.5 rounded-full border-2 border-slate-400"></span>',
+    // Each language keeps its own soft colour (the same as its tab dot)
+    open: (tab) => `<span class="h-2.5 w-2.5 rounded-full" style="background: var(--code-dot-${tab})"></span>`,
     passed: '<svg class="h-4 w-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
 };
 
@@ -63,16 +65,9 @@ function monacoEditor(monaco) {
     host.appendChild(mount);
 
     const models = new Map(tabs.map((tab) => [tab, monaco.editor.createModel(state.code[tab], LANGUAGES[tab])]));
-    const editor = monaco.editor.create(mount, {
-        model: models.get(state.active),
-        theme: 'vs-dark',
-        automaticLayout: true,
-        minimap: { enabled: false },
-        wordWrap: 'on',
-        fontSize: 14,
-        tabSize: 2,
-        scrollBeyondLastLine: false,
-    });
+    defineAurieTheme(monaco);
+    const editor = monaco.editor.create(mount, { ...CALM_OPTIONS, model: models.get(state.active) });
+    monaco.editor.remeasureFonts();
 
     models.forEach((model, tab) => model.onDidChangeContent(() => onCodeChange(tab, model.getValue())));
 
@@ -151,7 +146,7 @@ function renderTabs() {
 
         button.setAttribute('aria-disabled', String(!unlocked));
         button.title = unlocked ? '' : labels.tabLocked;
-        button.querySelector('[data-tab-icon]').innerHTML = !unlocked ? ICONS.locked : (passed ? ICONS.passed : ICONS.open);
+        button.querySelector('[data-tab-icon]').innerHTML = !unlocked ? ICONS.locked : (passed ? ICONS.passed : ICONS.open(tab));
         button.querySelector('[data-tab-status]').textContent = !unlocked ? labels.tabLocked : (passed ? labels.tabPassed : labels.tabNotPassed);
     });
 }
@@ -166,7 +161,7 @@ function renderChecks() {
 
     if (checks.length === 0) {
         const item = document.createElement('li');
-        item.className = 'text-slate-500';
+        item.className = 'text-[#6E5B70]';
         item.textContent = labels.noChecks;
         checksList.appendChild(item);
 
@@ -175,12 +170,12 @@ function renderChecks() {
 
     checks.forEach((check) => {
         const item = document.createElement('li');
-        item.className = 'flex items-start gap-2 ' + (check.passed ? 'text-emerald-700' : 'text-slate-700');
+        item.className = 'flex items-start gap-3 rounded-xl px-3 py-2.5 leading-6 ' + (check.passed ? 'bg-emerald-50/70 text-emerald-800' : 'bg-[#F8F4E9] text-[#2B1730]');
 
         const icon = document.createElement('span');
         icon.setAttribute('aria-hidden', 'true');
-        icon.className = 'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center';
-        icon.innerHTML = check.passed ? ICONS.passed : '<span class="h-2.5 w-2.5 rounded-full border-2 border-amber-500"></span>';
+        icon.className = 'mt-1 flex h-4 w-4 shrink-0 items-center justify-center';
+        icon.innerHTML = check.passed ? ICONS.passed : '<span class="h-3 w-3 rounded-full border-2 border-[#935073]/60"></span>';
 
         const text = document.createElement('span');
         text.textContent = check.message;
@@ -325,8 +320,8 @@ completeForm?.addEventListener('submit', (event) => {
 preview.render(state.code);
 verify(); // restores the unlocked tabs from the saved code
 
-loadMonaco()
-    .then((monaco) => {
+Promise.all([loadMonaco(), fontReady()])
+    .then(([monaco]) => {
         editor = monacoEditor(monaco);
         selectTab(state.active);
     })

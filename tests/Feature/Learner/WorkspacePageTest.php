@@ -136,3 +136,55 @@ it('hides tabs that the stage does not use', function () {
         ->assertDontSee('data-tab="js"', false)
         ->assertDontSee('data-fallback="js"', false);
 });
+
+// ───────────────────────── Code theme ─────────────────────────
+
+it('uses the shared dusk code theme and jetbrains mono in a calm editor', function () {
+    $this->actingAs($this->learner)->get($this->url)
+        ->assertSee('<link rel="stylesheet" href="'.asset('css/code-theme.css').'">', false)
+        ->assertSee('family=JetBrains+Mono', false)
+        ->assertSee('style="background: var(--code-dot-html)"', false)
+        ->assertSee(__('workspace.need_help'))
+        ->assertSee(__('workspace.preview_hint'));
+
+    $main = file_get_contents(public_path('js/workspace/main.js'));
+    $theme = file_get_contents(public_path('js/editor/monaco-theme.js'));
+
+    expect($main)->toContain("from '../editor/monaco-theme.js'")
+        ->toContain('defineAurieTheme(monaco)')
+        ->not->toContain("theme: 'vs-dark'")
+        ->and($theme)->toContain("fontFamily: \"'JetBrains Mono'")
+        ->toContain('minimap: { enabled: false }')
+        ->toContain("lightbulb: { enabled: 'off' }");
+});
+
+it('keeps every code colour readable on the editor background', function () {
+    preg_match_all('/--code-([a-z]+):\s*(#[0-9A-Fa-f]{6})/', file_get_contents(public_path('css/code-theme.css')), $matches);
+    $colours = array_combine($matches[1], $matches[2]);
+
+    $luminance = function (string $hex): float {
+        $channels = array_map(function (string $pair): float {
+            $value = hexdec($pair) / 255;
+
+            return $value <= 0.03928 ? $value / 12.92 : (($value + 0.055) / 1.055) ** 2.4;
+        }, str_split(ltrim($hex, '#'), 2));
+
+        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+    };
+    $contrast = function (string $a, string $b) use ($luminance): float {
+        [$light, $dark] = [max($luminance($a), $luminance($b)), min($luminance($a), $luminance($b))];
+
+        return ($light + 0.05) / ($dark + 0.05);
+    };
+
+    foreach (['text', 'tag', 'attr', 'string', 'property', 'number', 'keyword', 'function', 'comment', 'punct', 'gutter'] as $token) {
+        expect($contrast($colours[$token], $colours['bg']))->toBeGreaterThanOrEqual(4.5, "--code-{$token}");
+    }
+});
+
+it('has the new workspace keys in both languages', function () {
+    foreach (['need_help', 'preview_hint'] as $key) {
+        expect(trans("workspace.{$key}", [], 'en'))->not->toBe("workspace.{$key}")
+            ->and(trans("workspace.{$key}", [], 'ar'))->not->toBe("workspace.{$key}");
+    }
+});

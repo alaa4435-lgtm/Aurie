@@ -75,12 +75,18 @@ return [
     ],
 
     'about' => [
+        'eyebrow' => 'Why Aurie',
         'heading' => 'Why Choose Aurie',
         'text' => 'Aurie is a learning platform for complete beginners. Instead of watching endless videos, you learn front-end development by building a real website from start to finish — one small, focused stage at a time.',
+        'compare' => [
+            'before' => 'Watching endless tutorial videos',
+            'after' => 'Building a real website, stage by stage',
+        ],
         'points' => [
             'beginners' => [
                 'title' => 'Made for beginners',
                 'text' => 'No experience needed. Every stage starts from what you already know.',
+                'detail' => 'Starts at Stage 0 — your first page',
             ],
             'bilingual' => [
                 'title' => 'English & Arabic',
@@ -89,6 +95,7 @@ return [
             'practice' => [
                 'title' => 'Practice first',
                 'text' => 'You write every line yourself — the AI guides you, it never does it for you.',
+                'detail' => 'Hello, I wrote this!',
             ],
         ],
     ],

@@ -1,6 +1,6 @@
 {{--
     Signed-in user's avatar with a dropdown (dashboard, projects, profile, log out).
-    Usage: <x-user-menu />
+    Usage: <x-layout.user-menu />
 --}}
 
 @auth
@@ -11,7 +11,7 @@
             aria-label="{{ $user->name }}"
             class="flex cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden"
         >
-            <x-avatar :user="$user" size="h-9 w-9" />
+            <x-ui.avatar :user="$user" size="h-9 w-9" />
         </summary>
 
         <div class="absolute end-0 z-20 mt-2 w-56 rounded-2xl border border-slate-100 bg-white p-2 text-sm text-slate-600 shadow-lg">

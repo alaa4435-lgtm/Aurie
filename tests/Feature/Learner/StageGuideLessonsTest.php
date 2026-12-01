@@ -153,7 +153,8 @@ it('shows before and after for compare lessons, one result otherwise, none witho
         $lesson = $lessons[$number - 1];
         $expected = ! $lesson['preview'] ? 0 : ($lesson['compare'] ? 2 : 1);
 
-        expect(substr_count($section, 'data-preview="data-preview"'))->toBe($expected, "lesson {$number}");
+        expect(substr_count($section, 'data-preview="data-preview"'))->toBe($expected, "lesson {$number}")
+            ->and(substr_count($section, 'data-part="code"'))->toBe(1, "lesson {$number}");
     }
 
     expect($sections[5])->toContain(__('stages.before'))->toContain(__('stages.after'))
@@ -168,12 +169,14 @@ it('lets the javascript lesson run scripts inside its result', function () {
         ->toContain('addEventListener(&#039;click&#039;');
 });
 
-it('has a try it yourself editor with run and reset for previewed lessons', function () {
+it('has an always-open try it yourself editor with run and reset for previewed lessons', function () {
     $section = lessonSections(lessonsPage($this->project, $this->learner))[2];
 
     expect($section)
-        ->toContain('data-try aria-expanded="false" aria-controls="lesson-2-editor"')
-        ->toContain('id="lesson-2-editor" class="mt-5" hidden data-editor')
+        // no button to reach the editor: it is open inside the challenge
+        ->not->toContain('data-try aria-expanded')
+        ->toContain('data-challenge')
+        ->toContain('id="lesson-2-editor" class="mt-5 border-t border-[#ECE4DC] bg-white p-4 sm:p-5" data-editor>')
         ->toContain('<textarea id="lesson-2-code" dir="ltr"')
         ->toContain('data-run')
         ->toContain('data-reset')
@@ -184,11 +187,12 @@ it('has a try it yourself editor with run and reset for previewed lessons', func
         ->toContain(__('stages.try_it_yourself'));
 });
 
-it('keeps code blocks and line by line chips left to right in arabic', function () {
+it('keeps code blocks, the editor and line by line chips left to right in arabic', function () {
     $section = lessonSections(lessonsPage($this->project, $this->learner, 'ar'))[2];
 
     expect($section)
         ->toContain('<pre dir="ltr" class="overflow-x-auto p-4 text-left')
+        ->toContain('<textarea id="lesson-2-code" dir="ltr"')
         ->toContain('<code dir="ltr" class="self-start justify-self-start break-all rounded-md bg-[#2A1630] px-2 py-1 text-left')
         // "</h1>" inside the arabic sentence is wrapped so it is not flipped
         ->toContain('<code dir="ltr" class="'.GuideText::CODE_CLASS.'">&lt;/h1&gt;</code>');
@@ -264,4 +268,17 @@ it('keeps lists out of stage 0, they belong to the navigation bar stage', functi
 
     expect($tags)->not->toContain('ul')->not->toContain('li')
         ->and($titles)->not->toContain('Lists');
+});
+
+it('colours the code blocks and the try it yourself editors', function () {
+    $html = lessonsPage($this->project, $this->learner);
+    $section = lessonSections($html)[2];
+
+    expect($html)->toContain('<script type="module" src="'.asset('js/guide/code-colors.js').'"></script>')
+        ->toContain('<link rel="stylesheet" href="'.asset('css/code-theme.css').'">')
+        ->and($section)->toContain('<code class="code-font" data-highlight="html">')
+        ->toContain('class="code-editor flex-1 overflow-hidden rounded-xl bg-[#2A1630]" dir="ltr" data-code-editor')
+        ->toContain('<pre class="p-4 text-left text-[#F3ECE4]" aria-hidden="true"><code data-code-colours></code></pre>');
+
+    expect(file_get_contents(public_path('js/guide/code-colors.js')))->toContain("from '../editor/highlight.js'");
 });

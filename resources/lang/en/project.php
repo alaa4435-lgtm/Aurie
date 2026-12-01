@@ -43,4 +43,22 @@ return [
     'enter_guide' => 'Enter Stage Guide',
     'guide_unavailable' => 'The stage guide is coming soon.',
     'time_estimate' => '~:minutes mins',
+
+    // "Stage N completed" card, shown on the roadmap after a build step is completed
+    'stage_done' => [
+        'title' => 'Stage :number Completed!',
+        'text' => 'Fantastic work, :name! Your :stage is done and checked. The next stage, :next, is open now.',
+        'text_last' => 'Fantastic work, :name! Your :stage is done, and with it your whole :template.',
+        'progress' => 'Project progress',
+        'percent' => ':percent% Complete',
+        'continue' => 'Continue to Next Stage',
+        'view_roadmap' => 'View your roadmap',
+        'dashboard' => 'Back to Dashboard',
+        'close' => 'Close',
+    ],
+
+    // Rename (pencil next to the project name)
+    'rename' => 'Rename project',
+    'rename_save' => 'Save name',
+    'rename_cancel' => 'Cancel',
 ];

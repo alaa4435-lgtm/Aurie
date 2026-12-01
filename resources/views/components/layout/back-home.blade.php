@@ -1,7 +1,7 @@
 {{--
     Back-to-home link. Works in English (LTR) and Arabic (RTL).
-    Usage: <x-back-home />
-           <x-back-home :href="route('register')" :label="__('terms.back_to_register')" />
+    Usage: <x-layout.back-home />
+           <x-layout.back-home :href="route('register')" :label="__('terms.back_to_register')" />
     Default label key: auth.back_to_home
 
     The arrow comes AFTER the text and points away from it:

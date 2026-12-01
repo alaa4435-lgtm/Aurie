@@ -7,7 +7,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Laravel') }}</title>
-    <x-favicons />
+    <x-layout.favicons />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -51,7 +51,7 @@
         </main>
     </div>
     {{-- Footer --}}
-    <x-footer />
+    <x-layout.footer />
 </body>
 
 </html>

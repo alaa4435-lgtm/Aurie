@@ -26,6 +26,8 @@ return [
     // Build step workspace (Phase 5)
     'instructions' => 'What to do',
     'open_guide' => 'Open the guide again',
+    'need_help' => 'Need a reminder?',
+    'preview_hint' => 'Updates as you type',
     'tabs_label' => 'Code tabs',
     'tab_locked' => 'Finish the previous tab first',
     'tab_passed' => 'Passed',

@@ -61,6 +61,51 @@ it('completes with passing saved code and unlocks the next step', function () {
         ->assertSee(__('workspace.completed_flash'));
 });
 
+it('shows the stage completed card on the roadmap once, linking to the next stage guide', function () {
+    $this->build->update(stageZeroPassingCode());
+    $this->learner->update(['name' => 'Alex Smith']);
+    $navbarGuide = workspaceStep($this->project, 'navbar-guide');
+
+    $this->actingAs($this->learner)
+        ->followingRedirects()
+        ->post(route('stage-progress.complete', $this->build))
+        ->assertSee('data-stage-completed', false)
+        ->assertSee(__('project.stage_done.title', ['number' => 0]))
+        ->assertSee(__('project.stage_done.text', ['name' => 'Alex', 'stage' => __('catalog.stages.intro-web-dev'), 'next' => __('catalog.stages.navbar')]))
+        ->assertSee(__('project.stage_done.percent', ['percent' => 0]))
+        ->assertSee(route('stage-guide.show', [$this->project, $navbarGuide->stage]))
+        ->assertSee(__('project.stage_done.continue'))
+        ->assertSee(__('project.stage_done.dashboard'));
+
+    // A normal visit has no card
+    $this->actingAs($this->learner)->get(route('projects.show', $this->project))
+        ->assertDontSee('data-stage-completed', false);
+});
+
+it('closes the stage completed card without alpine (the learner layout has none)', function () {
+    $this->build->update(stageZeroPassingCode());
+
+    $html = $this->actingAs($this->learner)
+        ->followingRedirects()
+        ->post(route('stage-progress.complete', $this->build))
+        ->getContent();
+
+    $card = substr($html, strpos($html, 'data-stage-completed>'));
+
+    expect($card)->toContain('data-stage-completed-close')
+        ->toContain("event.key === 'Escape'")
+        ->toContain('overlay.remove()')
+        ->and($html)->not->toContain('x-on:click="open = false"')
+        ->not->toContain('x-data="{ open: true }"');
+});
+
+it('has the stage completed card keys in both languages', function () {
+    foreach (['title', 'text', 'text_last', 'progress', 'percent', 'continue', 'view_roadmap', 'dashboard', 'close'] as $key) {
+        expect(trans("project.stage_done.{$key}", [], 'en'))->not->toBe("project.stage_done.{$key}")
+            ->and(trans("project.stage_done.{$key}", [], 'ar'))->not->toBe("project.stage_done.{$key}");
+    }
+});
+
 it('ignores code sent in the complete request', function () {
     $code = stageZeroPassingCode();
 

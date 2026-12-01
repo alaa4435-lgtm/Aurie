@@ -43,4 +43,22 @@ return [
     'enter_guide' => 'ادخل دليل المرحلة',
     'guide_unavailable' => 'دليل المرحلة سيتوفر قريباً.',
     'time_estimate' => '~:minutes دقيقة',
+
+    // بطاقة "اكتملت المرحلة" تظهر في الخارطة بعد إكمال خطوة البناء
+    'stage_done' => [
+        'title' => 'اكتملت المرحلة :number!',
+        'text' => 'عمل رائع يا :name! أنهيت :stage وتم التحقق منه. المرحلة التالية «:next» مفتوحة الآن.',
+        'text_last' => 'عمل رائع يا :name! أنهيت :stage، وبذلك اكتمل :template بالكامل.',
+        'progress' => 'تقدّم المشروع',
+        'percent' => 'مكتمل :percent%',
+        'continue' => 'تابع إلى المرحلة التالية',
+        'view_roadmap' => 'عرض خارطة المشروع',
+        'dashboard' => 'العودة إلى لوحة التحكم',
+        'close' => 'إغلاق',
+    ],
+
+    // Rename (pencil next to the project name)
+    'rename' => 'تعديل اسم المشروع',
+    'rename_save' => 'حفظ الاسم',
+    'rename_cancel' => 'إلغاء',
 ];

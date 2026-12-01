@@ -69,7 +69,7 @@ test('the page has a mobile menu, a real about section and a language switcher',
     $this->get(route('welcome'))
         ->assertSee('aria-controls="mobile-menu"', false)
         ->assertSee('id="mobile-menu"', false)
-        ->assertSee('<section id="about" class="scroll-mt-20 panel-dark">', false)
+        ->assertSee('<section id="about" class="scroll-mt-20 bg-white">', false)
         ->assertSee('href="'.route('language.switch', 'ar').'"', false);
 });
 
@@ -173,3 +173,12 @@ test('the welcome page only uses the brand palette', function () {
     expect(array_diff(array_map('strtoupper', $hexColors[0]), $palette))->toBeEmpty()
         ->and($source)->not->toMatch('/\b(?:text|bg|border|shadow)-(?:gray|slate|purple|black)-/');
 });
+
+test('the why aurie section shows the contrast and a proof for each reason', function (string $locale, array $expected) {
+    $this->withSession(['locale' => $locale])
+        ->get(route('welcome'))
+        ->assertSeeInOrder($expected);
+})->with([
+    'english' => ['en', ['Why Aurie', 'Why Choose Aurie', 'Watching endless tutorial videos', 'Building a real website, stage by stage', 'Starts at Stage 0', 'English', 'العربية', 'Hello, I wrote this!']],
+    'arabic' => ['ar', ['لماذا Aurie', 'لماذا تختار Aurie', 'مشاهدة دروس فيديو لا تنتهي', 'بناء موقع حقيقي، مرحلةً بعد مرحلة', 'تبدأ من المرحلة 0', 'English', 'العربية', 'مرحبًا، أنا كتبت هذا!']],
+]);

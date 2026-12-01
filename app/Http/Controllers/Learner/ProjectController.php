@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Learner;
 use App\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProjectRequest;
+use App\Http\Requests\UpdateProjectRequest;
 use App\Http\Resources\ProjectResource;
 use App\Models\Project;
 use App\Models\Template;
@@ -77,6 +78,21 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('projects.show', $project);
+    }
+
+    /**
+     * Rename a project (inline pencil editor). Authorization lives in UpdateProjectRequest.
+     * Returns to the page the learner was on; JSON callers get the project resource.
+     */
+    public function update(UpdateProjectRequest $request, Project $project)
+    {
+        $project->update(['title' => $request->validated('title')]);
+
+        if ($request->expectsJson()) {
+            return new ProjectResource($project->load('template'));
+        }
+
+        return redirect()->back();
     }
 
     /**

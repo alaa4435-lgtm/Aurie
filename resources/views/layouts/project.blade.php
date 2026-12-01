@@ -5,11 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · Aurie</title>
-    <x-favicons />
+    <x-layout.favicons />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    {{-- One code theme for the guide and the workspace (colours + JetBrains Mono) --}}
+    <link rel="stylesheet" href="{{ asset('css/code-theme.css') }}">
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -32,7 +34,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#FAFAFA] font-sans text-slate-600 antialiased">
 
-<x-site-header>
+<x-layout.header>
     <x-slot:start>
         @hasSection('back')
             <a href="@yield('back')" aria-label="{{ __('project.back') }}" class="text-slate-400 hover:text-deep">
@@ -50,17 +52,22 @@
     @endif
 
     <x-slot:end>
-        <x-language-switcher />
+        <x-layout.language-switcher />
 
         @yield('header_end')
 
-        <x-user-menu />
+        <x-layout.user-menu />
     </x-slot:end>
-</x-site-header>
+</x-layout.header>
 
 <main class="flex-1">
     @yield('content')
 </main>
+
+{{-- Slim footer, except on full-screen working pages (guide, workspace) --}}
+@unless (View::hasSection('no_footer'))
+    <x-layout.app-footer :from="request()->routeIs('profile.*') ? 'profile' : 'dashboard'" />
+@endunless
 
 </body>
 </html>

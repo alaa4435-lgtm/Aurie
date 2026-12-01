@@ -52,8 +52,8 @@
                                         <polyline points="8 6 2 12 8 18" />
                                     </svg>
                                 </span>
-                                <div>
-                                    <h2 class="font-serif text-xl text-ink">{{ $project->title }}</h2>
+                                <div class="min-w-0">
+                                    <x-project.title-editor :project="$project" as="h2" text-class="font-serif text-xl text-ink" />
                                     <p class="text-xs text-slate-400">
                                         {{ __('catalog.templates.' . $project->template->slug . '.name') }}
                                         ·

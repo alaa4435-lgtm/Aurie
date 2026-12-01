@@ -25,7 +25,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ __('welcome.meta_title') }}</title>
-    <x-favicons />
+    <x-layout.favicons />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -334,7 +334,7 @@
 <body class="bg-white antialiased">
 
     {{-- ══════════════ NAVBAR ══════════════ --}}
-    <x-site-header x-data="{ open: false }" x-on:keydown.escape.window="open = false">
+    <x-layout.header x-data="{ open: false }" x-on:keydown.escape.window="open = false">
         <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
             @foreach ($navLinks as $href => $label)
                 <a href="{{ $href }}" class="hover:text-brand transition">{{ $label }}</a>
@@ -342,7 +342,7 @@
         </nav>
 
         <x-slot:end>
-            <x-language-switcher class="hidden md:flex" />
+            <x-layout.language-switcher class="hidden md:flex" />
 
             @guest
                 <div class="hidden md:flex items-center gap-3">
@@ -355,7 +355,7 @@
                 </div>
             @endguest
 
-            <x-user-menu />
+            <x-layout.user-menu />
 
             {{-- Mobile menu toggle --}}
             <button
@@ -405,11 +405,11 @@
                         </a>
                     @endguest
 
-                    <x-language-switcher class="self-start px-3 py-1" />
+                    <x-layout.language-switcher class="self-start px-3 py-1" />
                 </div>
             </div>
         </x-slot:after>
-    </x-site-header>
+    </x-layout.header>
 
     {{-- ══════════════ HERO ══════════════ --}}
     <section class="bg-brand-ivory relative overflow-hidden">
@@ -444,7 +444,7 @@
 
             {{-- Code window mockup: the editor always reads left-to-right --}}
             <div id="demo" dir="ltr" class="code-window overflow-hidden rounded-2xl shadow-2xl shadow-[#502D55]/10 border border-[#502D55]/10">
-                <x-code-workspace />
+                <x-home.code-workspace />
             </div>
         </div>
     </section>
@@ -498,21 +498,65 @@
     </section>
 
     {{-- ══════════════ ABOUT ══════════════ --}}
-    <section id="about" class="scroll-mt-20 panel-dark">
-        <div class="max-w-7xl mx-auto px-6 lg:px-10 py-16 text-center">
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-white">{{ __('welcome.about.heading') }}</h2>
-            <p class="mt-3 text-white/70 max-w-2xl mx-auto leading-8">{{ __('welcome.about.text') }}</p>
+    @php
+        $aboutPoints = [
+            'beginners' => '<path d="M7 20h10"/><path d="M12 20v-8"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
+            'bilingual' => '<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>',
+            'practice' => '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+        ];
+    @endphp
+    <section id="about" class="scroll-mt-20 bg-white">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] gap-12 lg:gap-20 items-center">
 
-            <ul class="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-6 text-start">
-                @foreach (['beginners', 'bilingual', 'practice'] as $point)
-                    <li class="rounded-2xl border border-white/10 bg-white/5 p-6 hover:bg-white/10 hover:-translate-y-0.5 transition">
-                        <span class="feature-icon" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12"/>
-                            </svg>
+            {{-- The pitch: learning by building, not by watching --}}
+            <div class="max-w-lg">
+                <p class="text-xs font-bold uppercase tracking-[0.18em] text-[#935073]">{{ __('welcome.about.eyebrow') }}</p>
+                <h2 class="mt-3 text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.15] text-ink">{{ __('welcome.about.heading') }}</h2>
+                <p class="mt-5 text-lg text-muted leading-8">{{ __('welcome.about.text') }}</p>
+
+                <div class="mt-8 rounded-2xl border border-line bg-brand-ivory p-5 space-y-3 text-sm">
+                    <p class="flex items-center gap-3 text-muted">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line bg-white" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
                         </span>
-                        <h3 class="mt-4 font-semibold text-white">{{ __("welcome.about.points.{$point}.title") }}</h3>
-                        <p class="mt-1.5 text-sm text-white/70 leading-relaxed">{{ __("welcome.about.points.{$point}.text") }}</p>
+                        <span class="line-through decoration-[#935073]/50">{{ __('welcome.about.compare.before') }}</span>
+                    </p>
+                    <p class="flex items-center gap-3 font-semibold text-ink">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-deep text-[#F8F4E9]" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
+                        {{ __('welcome.about.compare.after') }}
+                    </p>
+                </div>
+            </div>
+
+            {{-- Three reasons, each with a small proof of what it means in practice --}}
+            <ul class="grid gap-5">
+                @foreach ($aboutPoints as $point => $icon)
+                    <li class="flex gap-5 rounded-2xl border border-line bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#502D55]/5">
+                        <span class="feature-icon shrink-0" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg>
+                        </span>
+
+                        <div class="min-w-0">
+                            <h3 class="font-semibold text-ink">{{ __("welcome.about.points.{$point}.title") }}</h3>
+                            <p class="mt-1.5 text-sm text-muted leading-relaxed">{{ __("welcome.about.points.{$point}.text") }}</p>
+
+                            <div class="mt-3 flex flex-wrap gap-2 text-xs font-semibold">
+                                @switch($point)
+                                    @case('beginners')
+                                        <span class="rounded-full bg-brand-ivory px-3 py-1 text-brand">{{ __('welcome.about.points.beginners.detail') }}</span>
+                                        @break
+                                    @case('bilingual')
+                                        <span class="rounded-full bg-brand-ivory px-3 py-1 text-brand" lang="en" dir="ltr">English</span>
+                                        <span class="rounded-full bg-brand-ivory px-3 py-1 text-brand" lang="ar" dir="rtl">العربية</span>
+                                        @break
+                                    @case('practice')
+                                        <code class="rounded-md bg-[#2A1630] px-3 py-1 font-mono font-medium text-[#F6DBC0]" dir="ltr">&lt;h1&gt;{{ __('welcome.about.points.practice.detail') }}&lt;/h1&gt;</code>
+                                        @break
+                                @endswitch
+                            </div>
+                        </div>
                     </li>
                 @endforeach
             </ul>
@@ -636,7 +680,7 @@
     </script>
 
     {{-- ══════════════ FOOTER ══════════════ --}}
-    <x-footer />
+    <x-layout.footer />
 
 </body>
 

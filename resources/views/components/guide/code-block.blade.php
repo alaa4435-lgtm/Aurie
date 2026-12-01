@@ -1,4 +1,5 @@
-{{-- Dark code block with a language label and a copy button. Always LTR, even on Arabic pages. --}}
+{{-- Dark code block with a language label and a copy button. Always LTR, even on Arabic pages.
+     Coloured by public/js/guide/code-colors.js (data-highlight); plain text without JS. --}}
 @props(['code', 'language', 'title' => null])
 
 <figure {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl bg-[#2A1630]']) }} data-example>
@@ -18,5 +19,5 @@
             <span aria-live="polite">{{ __('stages.copy') }}</span>
         </button>
     </figcaption>
-    <pre dir="ltr" class="overflow-x-auto p-4 text-left text-[13px] leading-6 text-[#F8F4E9]"><code>{{ $code }}</code></pre>
+    <pre dir="ltr" class="overflow-x-auto p-4 text-left text-[13px] leading-6 text-[#F3ECE4]"><code class="code-font" data-highlight="{{ $language }}">{{ $code }}</code></pre>
 </figure>

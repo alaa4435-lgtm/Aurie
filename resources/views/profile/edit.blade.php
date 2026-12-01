@@ -48,7 +48,7 @@
             {{-- Avatar --}}
             <div>
                 <div class="flex items-center gap-5">
-                    <x-avatar :user="$user" size="h-20 w-20" text="text-2xl" id="avatar-preview" />
+                    <x-ui.avatar :user="$user" size="h-20 w-20" text="text-2xl" id="avatar-preview" />
 
                     <div>
                         <label for="avatar" class="{{ $label }}">

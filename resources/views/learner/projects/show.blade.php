@@ -13,11 +13,11 @@
 
 {{-- Next to the logo: "Active project | My Portfolio Website" --}}
 @section('header_start')
-    <p class="flex min-w-0 items-center gap-2 text-sm" data-active-project>
+    <div class="flex min-w-0 items-center gap-2 text-sm" data-active-project>
         <span class="shrink-0 text-slate-400">{{ __('project.active_project') }}</span>
         <span class="text-slate-300" aria-hidden="true">|</span>
-        <span class="truncate font-semibold text-ink">{{ $project->title }}</span>
-    </p>
+        <x-project.title-editor :project="$project" as="span" text-class="font-semibold text-ink" />
+    </div>
 @endsection
 
 @section('header_end')
@@ -33,6 +33,10 @@
     <p class="mt-3 text-[15px] text-slate-500">
         {{ __('project.roadmap_subtitle', ['template' => $templateName]) }}
     </p>
+
+    @if (session('stage-completed'))
+        <x-roadmap.stage-completed :project="$project" :parts="$parts" :completed-progress-id="session('stage-completed')" />
+    @endif
 
     @if (session('roadmap-status'))
         <p class="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800" role="status" data-roadmap-status>

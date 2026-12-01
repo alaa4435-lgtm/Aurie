@@ -1,40 +1,26 @@
-<x-guest-layout>
+<x-guest-layout :title="__('auth.password_confirm')">
+    <x-auth.heading :title="__('auth.password_confirm')" :description="__('auth.confirm_password_message')" />
 
-    <h2 class="text-2xl font-extrabold text-gray-900">
-        {{ __('auth.password_confirm') }}
-    </h2>
-
-    <p class="mt-2 text-sm text-gray-500 leading-relaxed">
-        {{ __('auth.confirm_password_message') }}
-    </p>
-
-    <form method="POST" action="{{ route('password.confirm') }}" class="mt-8 space-y-5">
+    <form method="POST" action="{{ route('password.confirm') }}" class="mt-8 space-y-5" novalidate>
         @csrf
 
-        {{-- Password --}}
         <div>
-            <x-input-label for="password" :value="__('auth.password_label')" class="mb-1.5" />
+            <x-form.label for="password" :value="__('auth.password_label')" class="mb-1.5" />
+            <x-auth.input id="password" type="password" name="password" required autofocus
+                autocomplete="current-password" :placeholder="__('auth.password_placeholder')" icon="lock" />
+            <x-form.error id="password-error" :messages="$errors->get('password')" class="mt-1.5" />
 
-            <x-auth-input
-                id="password"
-                type="password"
-                name="password"
-                required
-                autofocus
-                autocomplete="current-password"
-                placeholder="••••••••"
-                icon="lock"
-            />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
+            {{-- Same place as on the login screen: under the password field, end-aligned --}}
+            <div class="mt-1 text-end">
+                <a href="{{ route('password.request') }}" data-forgot-link
+                    class="inline-flex min-h-[44px] items-center text-sm font-medium text-[#502D55] underline-offset-4 hover:underline focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+                    {{ __('auth.forgot_password') }}
+                </a>
+            </div>
         </div>
 
-        <x-primary-button
-            class="btn-primary w-full py-3 rounded-lg font-semibold text-sm shadow-lg shadow-purple-900/10"
-        >
-            {{ __('auth.confirm') }}
-        </x-primary-button>
-
+        <x-auth.submit>{{ __('auth.confirm') }}</x-auth.submit>
     </form>
 
+    <x-auth.footer-link :href="auth()->user()->dashboardUrl()" :label="__('auth.cancel')" />
 </x-guest-layout>
