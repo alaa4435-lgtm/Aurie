@@ -87,7 +87,7 @@ it('stores arabic text in logical character order', function () {
 });
 
 it('keeps the other guides without lessons', function () {
-    expect(StageGuide::whereNull('lessons')->count())->toBe(9);
+    expect(StageGuide::whereNull('lessons')->count())->toBe(4);
 });
 
 it('teaches the portfolio navbar guide as five lessons in both languages', function () {
@@ -144,6 +144,65 @@ it('teaches the portfolio hero guide as three short lessons in both languages', 
         }
     }
 });
+
+it('teaches every landing page guide as short lessons in both languages', function (string $part, array $languages, string $marker) {
+    $guide = Stage::query()
+        ->where('template_id', Template::where('slug', 'landing-page')->value('id'))
+        ->where('slug', "{$part}-guide")
+        ->firstOrFail()
+        ->guide;
+
+    expect($guide->hasLessons())->toBeTrue()
+        ->and($guide->examples)->toBeNull()
+        ->and(collect($guide->lessons)->pluck('language')->all())->toBe($languages)
+        ->and($guide->concepts_ar)->toHaveCount(count($guide->concepts_en))
+        ->and($guide->requirements_ar)->toHaveCount(count($guide->requirements_en));
+
+    foreach ($guide->lessons as $lesson) {
+        foreach (['title', 'intro', 'logic', 'try'] as $field) {
+            expect($lesson["{$field}_en"])->not->toBeEmpty()
+                ->and($lesson["{$field}_ar"])->not->toBeEmpty();
+        }
+
+        expect($lesson['explain_ar'])->toHaveCount(count($lesson['explain_en']))
+            ->and(array_diff($lesson['tags'], array_keys(GuideTags::all())))->toBe([]);
+
+        // css and javascript lessons work on their own part; a css "Before" page does not have the code yet
+        if ($lesson['language'] !== 'html') {
+            expect($lesson['preview_html'])->toContain($marker);
+        }
+
+        if ($lesson['language'] === 'css') {
+            expect($guide->lessonDocument($lesson, withStyle: false))->not->toContain($lesson['code']);
+        }
+    }
+})->with([
+    'header' => ['header', ['html', 'css', 'css', 'css'], 'class="site-header"'],
+    'hero' => ['hero', ['html', 'css', 'css'], 'class="hero"'],
+    'features' => ['features', ['html', 'css', 'css', 'css'], 'class="features"'],
+    'cta' => ['cta', ['html', 'css', 'css'], 'class="cta"'],
+    'footer' => ['footer', ['html', 'css', 'javascript'], 'id="year"'],
+]);
+
+it('shows every landing page guide in the guide player', function (string $locale) {
+    $project = app(ProjectGeneratorService::class)
+        ->generate($this->learner, Template::where('slug', 'landing-page')->firstOrFail(), 'My Landing');
+
+    foreach (['header' => 4, 'hero' => 3, 'features' => 4, 'cta' => 3, 'footer' => 3] as $part => $count) {
+        $step = $project->stageProgress()->whereHas('stage', fn ($query) => $query->where('slug', "{$part}-guide"))->firstOrFail();
+        $step->update(['status' => 'in_progress']);
+
+        $html = $this->actingAs($this->learner)
+            ->withSession(['locale' => $locale])
+            ->get(route('stage-guide.show', [$project, $step->stage]))
+            ->assertSuccessful()
+            ->getContent();
+
+        expect(lessonSections($html))->toHaveCount($count)
+            ->and(substr_count($html, 'data-part="practice"'))->toBe($count)
+            ->and($html)->not->toContain('stages.');
+    }
+})->with(['en', 'ar']);
 
 it('shows the navbar lessons in the guide player', function (string $locale) {
     foreach (app(ProjectProgressService::class)->orderedSteps($this->project)->take(2) as $step) {

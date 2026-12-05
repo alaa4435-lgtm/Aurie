@@ -1,0 +1,53 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]:
+        - link "Back" [ref=e5] [cursor=pointer]:
+          - /url: http://final_year_project_git.test/learner/dashboard
+        - link "Aurie" [ref=e8] [cursor=pointer]:
+          - /url: http://final_year_project_git.test
+      - generic [ref=e10]:
+        - navigation "Language" [ref=e11]:
+          - link "EN" [ref=e12] [cursor=pointer]:
+            - /url: http://final_year_project_git.test/language/en
+          - generic [aria-hidden] [ref=e13]: "|"
+          - link "عربي" [ref=e14] [cursor=pointer]:
+            - /url: http://final_year_project_git.test/language/ar
+        - group [ref=e15]:
+          - generic "Test User" [ref=e16] [cursor=pointer]: T
+  - main [ref=e18]:
+    - generic [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e21]:
+          - heading "My Projects" [level=1] [ref=e22]
+          - paragraph [ref=e23]: Pick up where you left off, or start something new.
+        - link "New project" [ref=e24] [cursor=pointer]:
+          - /url: http://final_year_project_git.test/projects/create
+      - generic [ref=e27] [cursor=pointer]:
+        - generic [ref=e28]:
+          - generic [ref=e34]:
+            - generic [ref=e36]:
+              - heading "Design review" [level=2] [ref=e37]
+              - 'button "Rename project: Design review" [ref=e38]'
+            - paragraph [ref=e41]: Portfolio Website · Started 2026-12-03
+          - generic [ref=e42]: In progress
+        - generic [ref=e44]:
+          - generic [ref=e45]: 0 of 6 stages
+          - generic [ref=e46]: 0%
+        - generic [ref=e48]:
+          - link "Continue" [ref=e49]:
+            - /url: http://final_year_project_git.test/projects/3
+          - button "Delete" [ref=e51]
+  - contentinfo [ref=e52]:
+    - generic [ref=e53]:
+      - generic [ref=e54]:
+        - link "Aurie" [ref=e55] [cursor=pointer]:
+          - /url: http://final_year_project_git.test
+        - paragraph [ref=e58]: © 2026 Laravel. All rights reserved.
+      - navigation "Legal and help" [ref=e59]:
+        - link "Terms of Service" [ref=e60] [cursor=pointer]:
+          - /url: http://final_year_project_git.test/terms?from=dashboard
+        - link "Privacy Policy" [ref=e61] [cursor=pointer]:
+          - /url: http://final_year_project_git.test/privacy?from=dashboard
+        - link "Contact" [ref=e62] [cursor=pointer]:
+          - /url: http://final_year_project_git.test/contact?from=dashboard

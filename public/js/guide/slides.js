@@ -164,6 +164,8 @@ function start(player) {
 
         current = index;
         visited.add(index);
+        // The welcome screen fills exactly one screen: header + card + bottom bar = 100dvh
+        document.documentElement.toggleAttribute('data-guide-welcome', step.kind === 'welcome');
         loadFrames(step.part ?? step.slide);
         writeStorage();
         history.replaceState(null, '', hashFor(step));

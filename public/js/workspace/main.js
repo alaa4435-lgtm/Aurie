@@ -37,7 +37,6 @@ const primaryText = $('[data-primary-text]');
 const finish = $('[data-finish]');
 const todoPanel = $('[data-todo-panel]');
 const todoToggle = $('[data-todo-toggle]');
-const todoMessage = $('[data-todo-message]');
 const todoDots = $('[data-todo-dots]');
 const todoCount = $('[data-todo-count]');
 const todoTitle = $('#ws-todo-title');
@@ -189,7 +188,6 @@ function selectTab(tab) {
         `${labels.stepOf.replace('__CURRENT__', index + 1).replace('__TOTAL__', tabs.length)} · `,
         Object.assign(document.createElement('span'), { dir: 'ltr', textContent: labels.files[tab] }),
     );
-    document.querySelectorAll('[data-step-text]').forEach((text) => text.classList.toggle('hidden', text.dataset.stepText !== tab));
 
     renderTabs();
     renderChecks(false);
@@ -197,7 +195,7 @@ function selectTab(tab) {
 
     if (changed) {
         showView('code');
-        setTodoOpen(!tabPassed(tab));
+        autoOpenTodo(tab);
     }
 }
 
@@ -234,7 +232,7 @@ function renderChecks(animate = true) {
 
     if (checks.length === 0) {
         const item = document.createElement('li');
-        item.className = 'rounded-xl bg-[#F8F4E9] px-3 py-2 text-[#6E5B70]';
+        item.className = 'rounded-xl bg-[#F6F0F1] px-3 py-2 text-[#6E5B70]';
         item.textContent = labels.noChecks;
         checksList.appendChild(item);
 
@@ -243,7 +241,7 @@ function renderChecks(animate = true) {
 
     checks.forEach((check, index) => {
         const item = document.createElement('li');
-        item.className = 'ws-check flex items-start gap-3 rounded-xl px-3 py-2 leading-6 ' + (check.passed ? 'bg-[#F6DBC0]/60' : 'bg-[#F8F4E9]') + ' text-[#2B1730]';
+        item.className = 'ws-check flex items-start gap-3 rounded-xl px-3 py-2 leading-6 ' + (check.passed ? 'bg-[#F6DBC0]/60' : 'bg-[#F6F0F1]') + ' text-[#2B1730]';
 
         const icon = document.createElement('span');
         icon.setAttribute('aria-hidden', 'true');
@@ -266,10 +264,17 @@ function renderChecks(animate = true) {
     });
 
     state.ticked[state.active] = checks.map((check) => check.passed);
+    updateTodoFade();
+}
+
+/** Marks the to-do list "more below" while rows sit under the fold, so the fade shows. */
+function updateTodoFade() {
+    const scroller = $('[data-todo-scroll]');
+    scroller.toggleAttribute('data-more', scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > 2);
 }
 
 /**
- * The bottom bar: one dot per to-do line, the next thing to do (or "Step done!"),
+ * The bottom bar: one dot per to-do line and the count (never instruction text),
  * and ONE button: Check My Work, then "Next: style.css", then Complete.
  */
 function renderBar() {
@@ -287,26 +292,8 @@ function renderBar() {
     const countText = labels.todoCount.replace('__DONE__', done).replace('__TOTAL__', checks.length);
     todoToggle.setAttribute('aria-label', `${$('[data-todo-heading]').textContent}: ${countText}`);
 
-    const previous = todoMessage.textContent;
-    let summary = countText;
-
-    if (last && allPassed) {
-        summary = labels.allDone;
-        todoMessage.textContent = summary;
-    } else if (passedHere) {
-        summary = labels.stepDone.replace('__FILE__', labels.files[tabs[index + 1]] ?? '');
-        todoMessage.textContent = summary;
-    } else if (checks.length > 0) {
-        const [before, after] = labels.todoNext.split('__ITEM__');
-        todoMessage.replaceChildren(before, formatted(checks.find((check) => !check.passed)), after ?? '');
-    }
-
-    // Shown while the list is open (it already shows the lines) and on phones
-    todoCount.textContent = summary;
-
-    if (state.loaded && previous !== todoMessage.textContent && passedHere) {
-        pop(todoMessage);
-    }
+    // The bar only counts: no instruction text, so it never disagrees with the button next to it
+    todoCount.textContent = countText;
 
     // ONE button
     const mode = last && allPassed ? 'finish' : (passedHere && !last ? 'next' : 'check');
@@ -321,16 +308,47 @@ function renderBar() {
     }
 }
 
-// ───────────────────────── To-do panel, Code | Result switch ─────────────────────────
+// ───────────────────────── To-do drawer, Code | Result switch ─────────────────────────
 
-/** Opens or closes the to-do list; `moveFocus` takes keyboard users into it (or back to the toggle). */
+/** Opens or closes the to-do drawer; `moveFocus` takes keyboard users into it (or back to the toggle). */
 function setTodoOpen(open, moveFocus = false) {
     todoPanel.classList.toggle('hidden', !open);
+    updateTodoFade();
     todoToggle.setAttribute('aria-expanded', String(open));
 
     if (moveFocus) {
         (open ? todoTitle : todoToggle).focus();
     }
+}
+
+/** Files of this stage whose drawer already opened by itself (localStorage may be off: then it opens every time). */
+function seenTabs() {
+    try {
+        return JSON.parse(window.localStorage.getItem(config.todoSeenKey) ?? '[]');
+    } catch {
+        return [];
+    }
+}
+
+/** The first time a learner opens a file of this stage, the drawer opens by itself, without taking focus from the editor. */
+function autoOpenTodo(tab) {
+    const seen = seenTabs();
+
+    if (seen.includes(tab)) {
+        return;
+    }
+
+    setTodoOpen(true);
+
+    try {
+        window.localStorage.setItem(config.todoSeenKey, JSON.stringify([...seen, tab]));
+    } catch {
+        // Private mode or full storage: it simply opens again next time
+    }
+}
+
+function isTodoOpen() {
+    return !todoPanel.classList.contains('hidden');
 }
 
 function showView(view) {
@@ -414,7 +432,7 @@ function verify() {
             // Coming back: open the first step that is not finished yet, with its to-do list
             if (!state.loaded) {
                 selectTab(tabs.find((tab) => !tabPassed(tab)) ?? tabs[tabs.length - 1]);
-                setTodoOpen(!tabPassed(state.active));
+                autoOpenTodo(state.active);
             }
 
             state.loaded = true;
@@ -433,10 +451,28 @@ function verify() {
 const iframe = $('[data-preview]');
 const preview = createPreview(iframe, (errors) => jsError.classList.toggle('hidden', errors.length === 0));
 
+/** The learner's <title>, shown like a browser tab above the preview. DOMParser never runs the page's scripts. */
+function renderPageTitle() {
+    const target = $('[data-page-title]');
+    const title = new DOMParser().parseFromString(state.code.html ?? '', 'text/html').title.trim();
+    target.textContent = title || target.dataset.untitled;
+    target.closest('[data-page-title-tab]').classList.toggle('text-[#6E5B70]', !title);
+}
+
 function onCodeChange(tab, value) {
     state.code[tab] = value;
+
+    // Typing means the learner got going: the drawer steps aside (the bottom button brings it back)
+    if (isTodoOpen()) {
+        setTodoOpen(false);
+    }
+
     saveStatus.textContent = labels.saving;
     preview.schedule(state.code);
+
+    if (tab === 'html') {
+        renderPageTitle();
+    }
 
     clearTimeout(saveTimer);
     saveTimer = setTimeout(save, 1500);
@@ -453,13 +489,29 @@ function onCodeChange(tab, value) {
 tabButtons.forEach((button, tab) => button.addEventListener('click', () => selectTab(tab)));
 document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
 
-todoToggle.addEventListener('click', () => setTodoOpen(todoPanel.classList.contains('hidden'), true));
+todoToggle.addEventListener('click', () => setTodoOpen(!isTodoOpen(), true));
 $('[data-todo-close]').addEventListener('click', () => setTodoOpen(false, true));
-todoPanel.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
+
+// Escape from inside the drawer (or on its button) closes it and returns to the button
+[todoPanel, todoToggle].forEach((element) => element.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isTodoOpen()) {
         setTodoOpen(false, true);
     }
+}));
+
+// A click outside closes it; clicks inside it, on its button or on the big button never do
+document.addEventListener('pointerdown', (event) => {
+    if (isTodoOpen() && ![todoPanel, todoToggle, primary].some((element) => element.contains(event.target))) {
+        setTodoOpen(false);
+    }
 });
+
+// A click in the preview lands in its iframe and never reaches this page: the window loses focus instead
+window.addEventListener('blur', () => setTimeout(() => {
+    if (isTodoOpen() && document.activeElement === iframe) {
+        setTodoOpen(false);
+    }
+}));
 
 // File tabs: arrow keys move between them (flipped on right-to-left pages), Home / End jump to the ends
 $('[role="tablist"]').addEventListener('keydown', (event) => {
@@ -491,7 +543,7 @@ primary.addEventListener('click', () => {
     }
 
     clearTimeout(verifyTimer);
-    setTodoOpen(true);
+    setTodoOpen(true, true);
     verify();
 });
 
@@ -500,6 +552,47 @@ $('[data-reset-tab]').addEventListener('click', () => {
         editor.setValue(state.active, config.starter[state.active] ?? '');
         onCodeChange(state.active, config.starter[state.active] ?? '');
     }
+});
+
+$('[data-todo-scroll]').addEventListener('scroll', updateTodoFade, { passive: true });
+window.addEventListener('resize', updateTodoFade);
+
+// Save progress: send the code now instead of waiting for the autosave
+$('[data-save-now]').addEventListener('click', () => {
+    save().catch(() => {});
+});
+
+// Wider editor (desktop): the code takes the whole width, the preview and the to-do list step aside
+function setExpanded(expanded) {
+    const workspace = $('[data-workspace]');
+    const expandButton = $('[data-expand]');
+    workspace.toggleAttribute('data-expanded', expanded);
+    expandButton.setAttribute('aria-pressed', String(expanded));
+    expandButton.setAttribute('aria-label', expanded ? labels.collapse : labels.expand);
+    expandButton.title = expanded ? labels.collapse : labels.expand;
+    $('[data-expand-icon]').classList.toggle('hidden', expanded);
+    $('[data-collapse-icon]').classList.toggle('hidden', !expanded);
+}
+
+$('[data-expand]').addEventListener('click', () => setExpanded(!$('[data-workspace]').hasAttribute('data-expanded')));
+
+// Copy the open file; the icon turns into a tick for a moment
+let copyTimer = null;
+$('[data-copy]').addEventListener('click', () => {
+    const done = (message, copied) => {
+        $('[data-copy-status]').textContent = message;
+        $('[data-copy-icon]').classList.toggle('hidden', copied);
+        $('[data-copied-icon]').classList.toggle('hidden', !copied);
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => {
+            $('[data-copy-icon]').classList.remove('hidden');
+            $('[data-copied-icon]').classList.add('hidden');
+            $('[data-copy-status]').textContent = '';
+        }, 1500);
+    };
+
+    (navigator.clipboard?.writeText(state.code[state.active] ?? '') ?? Promise.reject(new Error('no clipboard')))
+        .then(() => done(labels.copied, true), () => done(labels.copyFailed, false));
 });
 
 // The server completes from the SAVED code, so any waiting save is sent first
@@ -516,6 +609,7 @@ completeForm?.addEventListener('submit', (event) => {
 // ───────────────────────── Start ─────────────────────────
 
 preview.render(state.code);
+renderPageTitle();
 verify(); // restores the unlocked files from the saved code
 
 Promise.all([loadMonaco(), fontReady()])

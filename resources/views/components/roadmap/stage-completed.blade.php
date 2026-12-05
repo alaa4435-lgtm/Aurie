@@ -64,7 +64,7 @@
                 </div>
                 <div class="mt-4 grid grid-cols-2 gap-3 text-sm">
                     <p class="flex min-w-0 items-center gap-2.5 text-ink">
-                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E7F4EC] text-[#1F7A4D]" aria-hidden="true">
+                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F6DBC0] text-[#502D55]" aria-hidden="true">
                             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                         </span>
                         <span class="truncate">{{ $partName($completedPart) }}</span>

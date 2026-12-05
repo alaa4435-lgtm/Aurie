@@ -57,9 +57,9 @@ class StageBuildSeeder extends Seeder
                 HTML,
             'starter_css' => '/* Give your h1 a color here */',
             'starter_js' => <<<'JS'
-                // 1. Find your h1 and keep it in a variable (hint: document.querySelector)
+                // 1. Find your h1
 
-                // 2. Then change its text
+                // 2. Change its text
                 JS,
             'tabs' => ['html', 'css', 'js'],
             'mode' => StageBuild::MODE_DOCUMENT,

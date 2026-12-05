@@ -9,6 +9,7 @@ use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
@@ -26,8 +27,7 @@ beforeEach(function () {
 it('opens an unlocked build step for its owner', function () {
     $this->actingAs($this->learner)->get($this->url)
         ->assertOk()
-        ->assertSee(__('catalog.stages.intro-web-dev'))
-        ->assertSee('In the CSS tab, give the h1 a color.');
+        ->assertSee(__('catalog.stages.intro-web-dev'));
 });
 
 it('refuses another learner', function () {
@@ -62,8 +62,9 @@ it('opens a completed build step for review and editing', function () {
 
     $this->actingAs($this->learner)->get($this->url)
         ->assertOk()
-        ->assertSee(__('workspace.completed_note'))
-        ->assertDontSee('data-complete-form', false);
+        ->assertDontSee('data-completed-note', false)
+        ->assertDontSee('data-complete-form', false)
+        ->assertSee('data-finish', false);
 });
 
 // ───────────────────────── Rendering ─────────────────────────
@@ -80,10 +81,16 @@ it('renders fully translated with a left-to-right editor', function (string $loc
         ->not->toContain('stages.');
 })->with(['en', 'ar']);
 
-it('shows the arabic instructions from the database in arabic', function () {
+it('gives the to-do lines from the database in arabic, with code left to right', function () {
     $this->actingAs($this->learner)->withSession(['locale' => 'ar'])->get($this->url)
-        ->assertSee('<html lang="ar" dir="rtl">', false)
-        ->assertSee('في تبويب CSS أعطِ الـ h1 لوناً.');
+        ->assertSee('<html lang="ar" dir="rtl">', false);
+
+    $css = $this->postJson(route('stage-progress.verify', $this->build), ['html' => '', 'css' => '', 'js' => ''])
+        ->assertOk()
+        ->json('tabs.css.checks.0');
+
+    expect($css['message'])->toContain('أضف قاعدة للـ h1')
+        ->and($css['html'])->toContain('<code dir="ltr"');
 });
 
 it('sandboxes the preview with scripts only', function () {
@@ -148,7 +155,8 @@ it('uses the shared dusk code theme and jetbrains mono in a calm editor', functi
         ->assertSee('<link rel="stylesheet" href="'.asset('css/code-theme.css').'?v='.filemtime(public_path('css/code-theme.css')).'">', false)
         ->assertSee('family=JetBrains+Mono', false)
         ->assertSee('style="background: var(--code-dot-html)"', false)
-        ->assertSee(__('workspace.preview_hint'));
+        // the preview header stays short: no "Updates as you type"
+        ->assertDontSee(__('workspace.preview_hint'));
 
     $main = file_get_contents(public_path('js/workspace/main.js'));
     $theme = file_get_contents(public_path('js/editor/monaco-theme.js'));
@@ -268,16 +276,20 @@ it('names the tabs after the files, one step each, in order', function () {
         ->and(__('workspace.focus.files', [], 'ar'))->toBe(__('workspace.focus.files', [], 'en'));
 });
 
-it('keeps the to-do list of the open step in a panel above the bottom bar', function () {
+it('keeps the to-do list of the open step in a drawer that opens from the bottom bar', function () {
     $html = $this->actingAs($this->learner)->get($this->url)->getContent();
 
     expect($html)->toContain('aria-controls="ws-todo" data-todo-toggle')
         ->toContain('id="ws-todo"')
-        ->toContain(e(__('workspace.focus.step_of', ['current' => 1, 'total' => 3])).' · <span dir="ltr">index.html</span>')
-        ->toContain('data-step-text="html">In the HTML tab')
-        ->toContain('class="hidden" data-step-text="css">In the CSS tab')
-        // the extra "watch the preview" line belongs to the last step
-        ->toContain('class="hidden" data-step-text="js">Watch the preview')
+        // the step label is the panel's heading; the checks below it are the one place that says what to do
+        ->toContain('data-step-label>'.e(__('workspace.focus.step_of', ['current' => 1, 'total' => 3])).' · <span dir="ltr">index.html</span></h2>')
+        ->toContain('<h2 id="ws-todo-title" tabindex="-1"')
+        ->toContain('data-checks></ul>')
+        ->not->toContain('data-step-text')
+        ->not->toContain('In the HTML tab')
+        ->not->toContain('In the CSS tab')
+        ->not->toContain('Watch the preview')
+        ->not->toContain('>'.__('workspace.focus.todo').'</h2>')
         ->not->toContain(__('workspace.checks_title'));
 });
 
@@ -300,7 +312,7 @@ it('lets phones switch between the code and the result', function () {
     expect($html)->toContain('data-view="code"')
         ->toContain('data-view="result"')
         ->toContain('data-pane="code"')
-        ->toContain('class="hidden min-h-0 min-w-0 flex-1 flex-col bg-[#F8F4E9] p-4 sm:p-5 lg:col-start-2 lg:row-start-2 lg:flex" aria-label="'.__('workspace.live_preview').'" data-pane="result"');
+        ->toContain('class="ws-card hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:col-start-2 lg:row-start-1 lg:flex" aria-label="'.__('workspace.live_preview').'" data-pane="result"');
 });
 
 it('celebrates a finished stage with the star medal and brand confetti on the roadmap', function () {
@@ -318,8 +330,6 @@ it('keeps arabic labels joined and code in the instructions left to right', func
 
     // letter-spacing breaks the joined arabic letters
     expect(substr_count($html, 'tracking-[0.08em]'))->toBe(substr_count($html, 'tracking-[0.08em] rtl:tracking-normal'))
-        ->and($html)->toContain('data-step-text="html">')
-        ->toContain('<code dir="ltr"')
         ->and(file_get_contents(public_path('js/workspace/main.js')))->toContain('function formatted(check)');
 });
 
@@ -338,24 +348,32 @@ it('fills the screen as one column, so nothing hides behind a fixed bar', functi
     $this->build->update(['status' => 'completed', 'completed_at' => now()]);
     $html = $this->actingAs($this->learner)->get($this->url)->getContent();
 
-    // the completed note is in the column too, and no height is worked out by hand
-    expect($html)->toContain('data-completed-note')
-        ->toContain('<div class="ws-page flex flex-col overflow-hidden">')
+    // no height is worked out by hand
+    expect($html)->toContain('<div class="ws-page flex flex-col overflow-hidden">')
         ->toContain('.ws-page { height: 100vh; height: 100dvh; }')
         ->not->toContain('calc(100vh')
         ->not->toContain('fixed inset-x-0 bottom-0')
         ->not->toContain('fixed bottom-[5.5rem]');
 });
 
-it('docks the to-do list above the preview instead of over the code', function () {
+it('puts the to-do list in a drawer over the editor, so code and preview get the full height', function () {
     $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+    $workspace = Str::betweenFirst($html, 'data-workspace>', 'relative z-30 shrink-0 border-t');
 
-    expect($html)->toContain('lg:grid lg:grid-cols-2 lg:grid-rows-[auto_minmax(0,1fr)]')
-        ->toContain('class="hidden shrink-0 border-b border-[#ECE4DC] bg-white lg:col-start-2 lg:row-start-1')
-        ->toContain('lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex" aria-label="'.__('workspace.code_editor').'" data-pane="code"')
-        // the bar shows a short count while the list is open, and always on phones
-        ->toContain('[data-todo-toggle][aria-expanded="true"] [data-todo-message] { display: none; }')
-        ->toContain('data-todo-count')
+    expect($html)->toContain('lg:grid lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:gap-4" data-workspace>')
+        ->toContain('lg:col-start-1 lg:row-start-1 lg:flex" aria-label="'.__('workspace.code_editor').'" data-pane="code"')
+        // the drawer lives in the bottom bar, after the code and the preview
+        ->toContain('<section id="ws-todo" class="ws-drawer ws-card hidden" role="region" aria-labelledby="ws-todo-title" data-todo-panel>')
+        ->toContain('<span class="ws-drawer-tail" aria-hidden="true"></span>')
+        ->toContain('.ws-drawer { position: absolute; bottom: calc(100% + 12px); inset-inline-start: .75rem; width: min(460px, calc(100vw - 32px));')
+        ->toContain('[data-todo-scroll] { max-height: 45vh; }')
+        ->toContain('.ws-drawer { inset-inline: .5rem; width: auto; bottom: calc(100% + 10px); }')
+        ->toContain('[data-todo-scroll] { max-height: 50vh; }')
+        ->toContain('[data-todo-toggle][aria-expanded="true"] { background: #fff;')
+        ->toContain('[data-todo-panel]:not(.hidden) { animation: ws-drawer-in .15s ease-out; }')
+        ->and(strpos($html, 'data-pane="result"'))->toBeLessThan(strpos($html, 'id="ws-todo"'))
+        ->and($workspace)->not->toContain('id="ws-todo"')
+        ->and($html)
         ->toContain('[data-todo-panel] code { display: inline-block; max-width: 100%; vertical-align: top; overflow-wrap: anywhere; text-align: left; }');
 });
 
@@ -392,13 +410,15 @@ it('lets keyboards move between the file tabs and names the editor after the fil
         ->and($main)->toContain("ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last'")
         ->toContain('button.tabIndex = tab === state.active ? 0 : -1;')
         ->toContain('editor.updateOptions({ ariaLabel: labels.editor[tab] });')
-        ->toContain("todoPanel.addEventListener('keydown'");
+        ->toContain("[todoPanel, todoToggle].forEach((element) => element.addEventListener('keydown'");
 });
 
 it('shows that the code is saved from the start, also on phones', function () {
     $html = $this->actingAs($this->learner)->get($this->url)->getContent();
 
-    expect($html)->toContain('<span class="sr-only sm:not-sr-only" role="status" aria-live="polite" data-save-status>'.__('workspace.saved').'</span>');
+    expect($html)->toContain('<span class="sr-only lg:not-sr-only" role="status" aria-live="polite" data-save-status>'.__('workspace.saved').'</span>')
+        // the live region is never display:none, so screen readers hear every save
+        ->toContain('<span class="inline-flex items-center gap-1.5 text-xs text-[#6E5B70]" title="'.__('workspace.saved').'">');
 });
 
 it('gives the language switch big enough tap areas', function () {
@@ -412,7 +432,8 @@ it('makes stage 0 learners write the h1 lookup themselves', function () {
     $starter = $this->build->stage->buildSpec->starterFor('js');
 
     // the starter only hints: on its own it passes neither javascript check
-    expect($starter)->toContain('hint: document.querySelector')
+    // two short single-line comments, no long hint that wraps
+    expect($starter)->toBe("// 1. Find your h1\n\n// 2. Change its text")
         ->not->toContain("querySelector('h1')")
         ->and(collect(app(StageBuildVerifier::class)->verify($this->build->stage->buildSpec, ['html' => '', 'css' => '', 'js' => $starter])['tabs']['js']['checks'])->pluck('passed')->all())
         ->toBe([false, false])
@@ -440,3 +461,149 @@ it('completes stage 0 only when the javascript finds the h1 and changes its text
     'the write inside a comment' => ["const heading = document.querySelector('h1');\n// heading.textContent = 'Hi!';", false],
     'lookup deleted but write kept' => ["heading.textContent = 'Hi!';", false],
 ]);
+
+// ───────────────────────── Mockup v2 (2026-12-05): cards, editor tools, preview sizes ─────────────────────────
+
+it('has the mockup tools: save progress, a wider editor, copy and preview sizes', function (string $locale) {
+    $html = $this->actingAs($this->learner)->withSession(['locale' => $locale])->get($this->url)->getContent();
+    $main = file_get_contents(public_path('js/workspace/main.js'));
+
+    expect($html)->toContain('data-save-now')
+        ->toContain(e(__('workspace.focus.save', [], $locale)))
+        ->toContain('aria-label="'.e(__('workspace.focus.expand', [], $locale)).'"')
+        ->toContain('aria-label="'.e(__('workspace.focus.copy', [], $locale)).'"')
+        // one preview size only (the owner removed desktop / tablet / phone)
+        ->not->toContain('data-device')
+        ->toContain('[data-workspace][data-expanded] { grid-template-columns: minmax(0, 1fr); }')
+        ->and($main)->toContain("\$('[data-save-now]')")
+        ->toContain("workspace.toggleAttribute('data-expanded', expanded)")
+        ->toContain('navigator.clipboard?.writeText(state.code[state.active]')
+        ->not->toContain('DEVICE_WIDTHS');
+
+    foreach (['save', 'expand', 'collapse', 'copy', 'copied', 'copy_failed', 'page_title', 'untitled'] as $key) {
+        expect(trans("workspace.focus.{$key}", [], $locale))->not->toBe("workspace.focus.{$key}");
+    }
+})->with(['en', 'ar']);
+
+it('shows the page title the learner wrote above the preview, and it follows their changes', function () {
+    $this->build->update(['html_code' => '<html><head><title>My &amp; portfolio</title></head><body></body></html>']);
+    $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+    $main = file_get_contents(public_path('js/workspace/main.js'));
+
+    expect($html)->toContain('data-untitled="'.__('workspace.focus.untitled').'">My &amp; portfolio</span>')
+        ->toContain('<span class="sr-only">'.__('workspace.focus.page_title').':</span>')
+        ->and($main)->toContain("new DOMParser().parseFromString(state.code.html ?? '', 'text/html').title.trim()")
+        ->toContain("if (tab === 'html') {
+        renderPageTitle();");
+
+    $this->build->update(['html_code' => '<p>No title yet</p>']);
+    expect($this->get($this->url)->getContent())->toContain('data-untitled="'.__('workspace.focus.untitled').'">'.__('workspace.focus.untitled').'</span>');
+});
+
+it('uses the mockup background and compact app buttons', function () {
+    $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+
+    expect($html)->toContain('<header class="z-30 shrink-0 border-b border-[#EBE2EA] bg-[#FCF7F6]">')
+        ->toContain('flex-col gap-2 bg-[#F6F0F1] p-2')
+        ->not->toContain('bg-[#F8F4E9]')
+        ->toContain('.ws-btn { align-items: center;')
+        ->toContain('data-save-now class="ws-btn ws-btn-icon inline-flex"')
+        ->toContain('data-open-guide class="ws-btn ws-btn-icon inline-flex"')
+        ->toContain('data-primary data-mode="check" class="ws-btn ws-btn-primary inline-flex shrink-0"')
+        ->toContain('data-complete class="ws-btn ws-btn-primary inline-flex"');
+});
+
+// ───────────────────────── Review fixes (2026-12-05) ─────────────────────────
+
+it('shows only the label, the dots and the count in the bar, never instruction text, also on a completed stage', function (string $locale) {
+    $this->build->update(['status' => 'completed', 'completed_at' => now()]);
+    $html = $this->actingAs($this->learner)->withSession(['locale' => $locale])->get($this->url)->getContent();
+    $bar = Str::betweenFirst($html, 'aria-controls="ws-todo" data-todo-toggle', '</button>');
+    $config = json_decode(Str::betweenFirst($html, '<script type="application/json" id="workspace-config">', '</script>'), true);
+    $main = file_get_contents(public_path('js/workspace/main.js'));
+
+    expect($bar)->toContain('data-todo-heading>'.e(__('workspace.focus.todo', [], $locale)).'</span>')
+        ->toContain('data-todo-dots')
+        ->toContain('data-todo-count>')
+        ->not->toContain('data-todo-message')
+        ->and($html)->toContain('" data-finish>')
+        ->toContain(e(__('workspace.focus.close', [], $locale)))
+        ->not->toContain('data-complete-form')
+        ->and($config['labels'])->not->toHaveKeys(['todoNext', 'stepDone', 'allDone', 'stageCompleted'])
+        ->and($main)->toContain('todoCount.textContent = countText;')
+        ->not->toContain('todoMessage');
+})->with(['en', 'ar']);
+
+it('lets the to-do list scroll with a visible scrollbar and a fade instead of cutting a row', function () {
+    $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+    $main = file_get_contents(public_path('js/workspace/main.js'));
+
+    expect($html)->toContain('scrollbar-color: #CDB9C7 transparent; scrollbar-gutter: stable;')
+        ->toContain('[data-todo-scroll][data-more] [data-todo-fade] { display: block; }')
+        ->toContain('data-todo-fade></div>')
+        ->and($main)->toContain('function updateTodoFade()')
+        ->toContain("\$('[data-todo-scroll]').addEventListener('scroll', updateTodoFade");
+});
+
+it('keeps the workspace chrome short: tools in the file strip, icon-only header buttons, normal-case files', function () {
+    $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+    $strip = substr($html, strpos($html, 'role="tablist"'), strpos($html, 'data-save-error') - strpos($html, 'role="tablist"'));
+
+    expect($strip)->toContain('data-copy')
+        ->toContain('data-expand')
+        ->toContain('data-reset-tab')
+        ->and($html)->not->toContain('>'.__('workspace.code_editor').'</p>')
+        ->toContain('aria-label="'.__('workspace.focus.save').'" title="'.__('workspace.focus.save').'" data-save-now')
+        ->toContain('aria-label="'.__('workspace.open_guide').'" title="'.__('workspace.open_guide').'" data-open-guide')
+        ->not->toContain('>'.__('workspace.focus.guide').'</span>')
+        ->not->toContain('uppercase tracking-[0.04em]')
+        ->and(file_get_contents(public_path('css/code-theme.css')))->toContain('--code-dot-js: #935073;')
+        ->not->toContain('#D9963F')
+        ->not->toContain('font-style: italic')
+        ->and(file_get_contents(public_path('js/editor/monaco-theme.js')))->not->toContain("fontStyle: 'italic'");
+});
+
+it('shows the stage completed card in brand colours only', function () {
+    $component = file_get_contents(resource_path('views/components/roadmap/stage-completed.blade.php'));
+
+    expect($component)->not->toContain('#E7F4EC')
+        ->not->toContain('#1F7A4D')
+        ->toContain('bg-[#F6DBC0] text-[#502D55]');
+});
+
+// ───────────────────────── To-do drawer (2026-12-05) ─────────────────────────
+
+it('opens the drawer by itself the first time each file of the stage is opened, without taking focus', function () {
+    $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+    $config = json_decode(Str::betweenFirst($html, '<script type="application/json" id="workspace-config">', '</script>'), true);
+    $main = file_get_contents(public_path('js/workspace/main.js'));
+
+    expect($config['todoSeenKey'])->toBe('aurie-todo-seen-'.$this->build->id)
+        ->and($main)->toContain('window.localStorage.getItem(config.todoSeenKey)')
+        ->toContain('window.localStorage.setItem(config.todoSeenKey, JSON.stringify([...seen, tab]));')
+        ->toContain("    setTodoOpen(true);\n\n    try {")
+        ->toContain("showView('code');\n        autoOpenTodo(tab);")
+        ->toContain('autoOpenTodo(state.active);');
+});
+
+it('closes the drawer when the learner types, clicks outside or presses escape; opening it by hand moves focus in', function () {
+    $main = file_get_contents(public_path('js/workspace/main.js'));
+
+    expect($main)->toContain("if (isTodoOpen()) {\n        setTodoOpen(false);\n    }")
+        ->toContain("document.addEventListener('pointerdown'")
+        // a click in the preview iframe never reaches the page, so the window's blur closes it
+        ->toContain("window.addEventListener('blur'")
+        ->toContain('document.activeElement === iframe')
+        ->toContain('[todoPanel, todoToggle, primary].some((element) => element.contains(event.target))')
+        ->toContain("if (event.key === 'Escape' && isTodoOpen()) {\n        setTodoOpen(false, true);")
+        ->toContain("todoToggle.addEventListener('click', () => setTodoOpen(!isTodoOpen(), true));")
+        ->toContain('(open ? todoTitle : todoToggle).focus();');
+});
+
+it('resets a tab to the short starter that comes from the database', function () {
+    $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+    $config = json_decode(Str::betweenFirst($html, '<script type="application/json" id="workspace-config">', '</script>'), true);
+
+    expect($config['starter']['js'])->toBe("// 1. Find your h1\n\n// 2. Change its text")
+        ->and(file_get_contents(public_path('js/workspace/main.js')))->toContain("editor.setValue(state.active, config.starter[state.active] ?? '');");
+});

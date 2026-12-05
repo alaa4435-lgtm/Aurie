@@ -248,3 +248,16 @@ it('keeps the long layout and the site header for a guide without lessons', func
         ->toContain('aria-label="'.__('project.back').'"')
         ->toContain('id="workspace"');
 });
+
+it('fits the welcome screen in the viewport: header, a full-height card, the bottom bar', function () {
+    $html = guidePage();
+    $script = file_get_contents(public_path('js/guide/slides.js'));
+
+    expect($html)
+        ->toContain('html[data-guide-welcome] body { height: 100dvh; min-height: 0; }')
+        ->toContain('html[data-guide-welcome] [data-slide-intro] { height: 100%; padding: clamp(12px, 3vh, 28px); }')
+        ->toContain('html[data-guide-welcome] [data-guide-player] > [data-player-chrome] { position: static; flex-shrink: 0; }')
+        ->toContain('.welcome-title { font-size: clamp(32px, 6vh, 52px); }')
+        ->toContain('class="welcome-title ')
+        ->and($script)->toContain("document.documentElement.toggleAttribute('data-guide-welcome', step.kind === 'welcome')");
+});

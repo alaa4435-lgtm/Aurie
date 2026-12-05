@@ -15,12 +15,8 @@
     $roadmapUrl = route('projects.show', $project);
     $workspaceErrors = $errors->get('workspace');
     $lastIndex = count($tabs) - 1;
+    $pageTitle = preg_match('/<title[^>]*>(.*?)<\/title>/is', (string) ($code['html'] ?? ''), $titleMatch) ? trim(html_entity_decode(strip_tags($titleMatch[1]))) : '';
 
-    // One instruction per step (in tab order); any extra lines belong to the last step
-    $instructions = $build->instructions();
-    $stepTexts = collect($tabs)->mapWithKeys(fn (string $tab, int $index) => [
-        $tab => $index === $lastIndex ? array_slice($instructions, $index) : array_filter([$instructions[$index] ?? null]),
-    ]);
 
     // Everything main.js needs. Check results are NOT here: they always come from the server.
     $config = [
@@ -41,17 +37,21 @@
             'resetConfirm' => __('workspace.reset_confirm'),
             'noChecks' => __('workspace.no_checks'),
             'stepOf' => __('workspace.focus.step_of', ['current' => '__CURRENT__', 'total' => '__TOTAL__']),
-            'todoNext' => __('workspace.focus.todo_next', ['item' => '__ITEM__']),
             'todoCount' => __('workspace.focus.todo_count', ['done' => '__DONE__', 'total' => '__TOTAL__']),
-            'stepDone' => __('workspace.focus.step_done', ['file' => '__FILE__']),
-            'allDone' => __('workspace.focus.all_done'),
             'checkWork' => __('workspace.check_my_work'),
             'next' => __('workspace.focus.next', ['file' => '__FILE__']),
             'tabLocked' => __('workspace.tab_locked'),
             'tabPassed' => __('workspace.tab_passed'),
             'editor' => collect($tabs)->mapWithKeys(fn (string $tab) => [$tab => __('workspace.editor_label', ['tab' => $fileNames[$tab]])])->all(),
             'tabNotPassed' => __('workspace.tab_not_passed'),
+            'expand' => __('workspace.focus.expand'),
+            'collapse' => __('workspace.focus.collapse'),
+            'copy' => __('workspace.focus.copy'),
+            'copied' => __('workspace.focus.copied'),
+            'copyFailed' => __('workspace.focus.copy_failed'),
         ],
+        // The to-do drawer opens by itself the first time each file of THIS stage is opened (localStorage)
+        'todoSeenKey' => 'aurie-todo-seen-' . $progress->id,
     ];
 @endphp
 
@@ -71,9 +71,52 @@
 <style>
     .ws-page { height: 100vh; height: 100dvh; }
 
+    /* Floating white cards on the mockup's soft lilac background (#F6F0F1; header and bar #FCF7F6) */
+    .ws-card { background: #fff; border: 1px solid #EBE2EA; border-radius: 1rem; box-shadow: 0 1px 2px rgb(43 23 48 / .04), 0 8px 24px rgb(43 23 48 / .05); }
+
+    /* Buttons: compact app buttons (36px, 6px corners, thin border, tiny shadow); 44px on touch screens.
+       Display stays in the Tailwind classes, so `hidden` still wins. */
+    .ws-btn { align-items: center; justify-content: center; gap: .5rem; height: 2.25rem; padding: 0 .75rem; border-radius: 6px; border: 1px solid #E3D6DE; background: #fff; color: #502D55; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; box-shadow: 0 1px 0 rgb(43 23 48 / .05); transition: background-color .15s, border-color .15s, color .15s; }
+    .ws-btn:hover { background: #FCF7F6; border-color: #CDB9C7; }
+    .ws-btn:active { background: #F2E9EE; box-shadow: none; }
+    .ws-btn:focus-visible { outline: 2px solid #935073; outline-offset: 2px; }
+    .ws-btn-icon { width: 2.25rem; padding: 0; }
+    .ws-btn-primary { background: #502D55; border-color: #502D55; color: #fff; box-shadow: 0 1px 0 rgb(43 23 48 / .2); padding: 0 1rem; }
+    .ws-btn-primary:hover { background: #45264A; border-color: #45264A; }
+    .ws-btn-primary:active { background: #3A1F40; border-color: #3A1F40; }
+    .ws-btn-primary:disabled { background: #ECE4DC; border-color: #ECE4DC; color: #6E5B70; box-shadow: none; cursor: not-allowed; }
+    @media (pointer: coarse) {
+        .ws-btn { height: 2.75rem; }
+        .ws-btn-icon { width: 2.75rem; }
+    }
+
+    /* Expanded editor (desktop): the code takes the whole width */
+    @media (min-width: 1024px) {
+        [data-workspace][data-expanded] { grid-template-columns: minmax(0, 1fr); }
+        [data-workspace][data-expanded] [data-pane="result"] { display: none; }
+    }
+
+    /* To-do drawer: a floating card over the lower part of the editor, anchored above the to-do button.
+       Phones: a bottom sheet, full width minus 16px. The tail is a rotated square pointing at the button. */
+    .ws-drawer { position: absolute; bottom: calc(100% + 12px); inset-inline-start: .75rem; width: min(460px, calc(100vw - 32px)); z-index: 40; border-color: #ECE4DC; box-shadow: 0 1px 2px rgb(43 23 48 / .05), 0 12px 32px rgb(43 23 48 / .12); }
+    .ws-drawer-tail { position: absolute; top: 100%; inset-inline-start: 17px; width: 14px; height: 14px; margin-top: -7px; background: #fff; border-inline-end: 1px solid #ECE4DC; border-bottom: 1px solid #ECE4DC; transform: rotate(45deg); }
+    [data-todo-scroll] { max-height: 45vh; }
+    @media (min-width: 640px) { .ws-drawer { inset-inline-start: 1.25rem; } }
+    @media (max-width: 639.98px) {
+        .ws-drawer { inset-inline: .5rem; width: auto; bottom: calc(100% + 10px); }
+        [data-todo-scroll] { max-height: 50vh; }
+    }
+    [data-todo-toggle][aria-expanded="true"] { background: #fff; box-shadow: inset 0 0 0 1px #ECE4DC; }
+
+    /* Slim brand scrollbar instead of the grey system one */
+    .ws-scroll { scrollbar-width: thin; scrollbar-color: #CDB9C7 transparent; scrollbar-gutter: stable; }
+    /* While more checks sit below the fold, a soft fade says "scroll" (never a half-cut row on its own) */
+    [data-todo-fade] { display: none; }
+    [data-todo-scroll][data-more] [data-todo-fade] { display: block; }
+
     /* File tabs: the open one is underlined in plum */
     .ws-file { box-shadow: inset 0 -2px 0 transparent; }
-    .ws-file[aria-selected="true"] { color: #2B1730; background: #fff; box-shadow: inset 0 -2px 0 #502D55; }
+    .ws-file[aria-selected="true"] { color: #502D55; background: #fff; box-shadow: inset 0 -2px 0 #502D55; }
     .ws-file[aria-disabled="true"] { cursor: not-allowed; }
     .ws-file[data-passed] [data-tab-icon] { color: #502D55; }
 
@@ -88,20 +131,12 @@
     [data-todo-panel] code { display: inline-block; max-width: 100%; vertical-align: top; overflow-wrap: anywhere; text-align: left; }
     [data-todo-toggle] code { white-space: nowrap; }
 
-    /* Bottom bar: the next to-do line while the list is closed, the count while it is open (phones: always the count) */
-    [data-todo-count] { display: none; }
-    [data-todo-toggle][aria-expanded="true"] [data-todo-count] { display: block; }
-    [data-todo-toggle][aria-expanded="true"] [data-todo-message] { display: none; }
-    @media (max-width: 639.98px) {
-        [data-todo-count] { display: block; }
-        [data-todo-message] { display: none; }
-    }
 
     @media (prefers-reduced-motion: no-preference) {
         .ws-pop { animation: ws-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
         @keyframes ws-pop { from { transform: scale(.4); opacity: .3; } to { transform: none; opacity: 1; } }
-        [data-todo-panel]:not(.hidden) { animation: ws-rise .2s ease-out; }
-        @keyframes ws-rise { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+        [data-todo-panel]:not(.hidden) { animation: ws-drawer-in .15s ease-out; }
+        @keyframes ws-drawer-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
         .ws-check, .ws-dot-todo, .ws-dot-done { transition: background-color .25s ease-out, color .25s ease-out, box-shadow .25s ease-out; }
     }
 </style>
@@ -109,27 +144,28 @@
 <div class="ws-page flex flex-col overflow-hidden">
 
 {{-- ───────── Header: back, logo, "Project | Stage", save status, guide, language ───────── --}}
-<header class="z-30 shrink-0 border-b border-[#ECE4DC] bg-white">
-    <div class="flex h-14 items-center gap-2 px-2 sm:gap-3 sm:px-5">
+<header class="z-30 shrink-0 border-b border-[#EBE2EA] bg-[#FCF7F6]">
+    <div class="flex h-16 items-center gap-2 px-2 sm:gap-4 sm:px-5">
         <a href="{{ $roadmapUrl }}" aria-label="{{ __('workspace.focus.close') }}" title="{{ __('workspace.focus.close') }}"
-            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:bg-[#F8F4E9] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+            class="ws-btn ws-btn-icon inline-flex shrink-0">
             <svg class="h-5 w-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </a>
         <x-ui.logo :href="auth()->user()->dashboardUrl()" class="hidden shrink-0 text-xl text-[#502D55] sm:inline-flex" />
-        <span class="hidden h-7 w-px bg-[#ECE4DC] sm:block" aria-hidden="true"></span>
+        <span class="hidden h-7 w-px bg-[#EBE2EA] sm:block" aria-hidden="true"></span>
+        {{-- One line in the house format "Project | Stage" (phones: the stage; the project stays for screen readers) --}}
         <h1 class="min-w-0 truncate text-sm text-[#2B1730] sm:text-[15px]" data-workspace-title><span class="sr-only sm:not-sr-only"><span class="font-medium text-[#6E5B70]">{{ $projectLabel }}</span> | </span><span class="font-semibold">{{ $partTitle }}</span></h1>
 
-        <div class="ms-auto flex shrink-0 items-center gap-1 sm:gap-3">
+        <div class="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <span class="inline-flex items-center gap-1.5 text-xs text-[#6E5B70]" title="{{ __('workspace.saved') }}">
-                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg>
-                <span class="sr-only sm:not-sr-only" role="status" aria-live="polite" data-save-status>{{ __('workspace.saved') }}</span>
+                <svg class="hidden h-4 w-4 shrink-0 lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg>
+                <span class="sr-only lg:not-sr-only" role="status" aria-live="polite" data-save-status>{{ __('workspace.saved') }}</span>
             </span>
+            <button type="button" aria-label="{{ __('workspace.focus.save') }}" title="{{ __('workspace.focus.save') }}" data-save-now class="ws-btn ws-btn-icon inline-flex">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+            </button>
             @if ($guideUrl)
-                <a href="{{ $guideUrl }}" title="{{ __('workspace.open_guide') }}" data-open-guide
-                    class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-lg border border-[#ECE4DC] px-2.5 text-sm font-semibold text-[#502D55] transition-colors hover:border-[#935073] hover:text-[#935073] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073] sm:px-3">
+                <a href="{{ $guideUrl }}" aria-label="{{ __('workspace.open_guide') }}" title="{{ __('workspace.open_guide') }}" data-open-guide class="ws-btn ws-btn-icon inline-flex">
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                    <span class="hidden sm:inline" aria-hidden="true">{{ __('workspace.focus.guide') }}</span>
-                    <span class="sr-only">{{ __('workspace.open_guide') }}</span>
                 </a>
             @endif
             <x-layout.language-switcher class="shrink-0" />
@@ -137,9 +173,8 @@
     </div>
 </header>
 
-@if ($workspaceErrors || $progress->isCompleted())
-    <div class="max-h-[30vh] shrink-0 overflow-y-auto border-b border-[#ECE4DC] bg-white px-3 py-3 sm:px-5">
-        @if ($workspaceErrors)
+@if ($workspaceErrors)
+    <div class="max-h-[30vh] shrink-0 overflow-y-auto bg-[#F6F0F1] px-2 pt-2 sm:px-4 sm:pt-4">
             <div class="rounded-xl border border-[#B91C1C]/30 bg-white p-3 text-sm text-[#B91C1C]" role="alert" data-complete-errors>
                 <p class="font-semibold">{{ __('workspace.complete_failed') }}</p>
                 <ul class="mt-1 list-disc space-y-1 ps-5">
@@ -148,49 +183,20 @@
                     @endforeach
                 </ul>
             </div>
-        @endif
-        @if ($progress->isCompleted())
-            <p class="rounded-xl bg-[#F6DBC0]/60 px-3 py-2 text-sm font-medium text-[#2B1730]" data-completed-note>{{ __('workspace.completed_note') }}</p>
-        @endif
     </div>
 @endif
 
 {{-- Phones: one pane at a time --}}
-<div class="flex shrink-0 gap-1 border-b border-[#ECE4DC] bg-[#F8F4E9] p-1.5 lg:hidden" role="group" aria-label="{{ __('workspace.focus.view') }}">
+<div class="bg-[#F6F0F1] pt-2 lg:hidden"><div class="mx-2 flex shrink-0 gap-1 rounded-xl border border-[#EBE2EA] bg-[#EBE2EA]/70 p-1 sm:mx-4 lg:hidden" role="group" aria-label="{{ __('workspace.focus.view') }}">
     <button type="button" class="ws-view min-h-[44px] flex-1 rounded-md px-3 text-sm font-semibold text-[#6E5B70] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]" aria-pressed="true" data-view="code">{{ __('workspace.focus.view_code') }}</button>
     <button type="button" class="ws-view min-h-[44px] flex-1 rounded-md px-3 text-sm font-semibold text-[#6E5B70] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]" aria-pressed="false" data-view="result">{{ __('workspace.focus.view_result') }}</button>
-</div>
+</div></div>
 
-<div class="flex min-h-0 flex-1 flex-col lg:grid lg:grid-cols-2 lg:grid-rows-[auto_minmax(0,1fr)]" data-workspace>
-    {{-- ───────── To-do list: above the preview (phones: above the pane), never over the code ───────── --}}
-    <section id="ws-todo" class="hidden shrink-0 border-b border-[#ECE4DC] bg-white lg:col-start-2 lg:row-start-1 lg:border-b-0 lg:bg-[#F8F4E9] lg:px-5 lg:pt-5"
-        role="region" aria-labelledby="ws-todo-title" data-todo-panel>
-        <div class="max-h-[34vh] overflow-y-auto px-4 py-3 lg:max-h-[42vh] lg:rounded-xl lg:border lg:border-[#ECE4DC] lg:bg-white lg:p-5">
-            <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold text-[#935073] rtl:text-[13px]" data-step-label>{{ __('workspace.focus.step_of', ['current' => 1, 'total' => count($tabs)]) }} · <span dir="ltr">{{ $fileNames[$tabs[0]] }}</span></p>
-                    <h2 id="ws-todo-title" tabindex="-1" class="mt-0.5 font-serif text-xl text-[#2B1730] focus:outline-none">{{ __('workspace.focus.todo') }}</h2>
-                </div>
-                <button type="button" aria-label="{{ __('workspace.focus.todo_hide') }}" title="{{ __('workspace.focus.todo_hide') }}" data-todo-close
-                    class="-me-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:bg-[#F8F4E9] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="mt-1 space-y-1 text-[15px] leading-6 text-[#2B1730]" data-instructions>
-                @foreach ($stepTexts as $tab => $texts)
-                    @foreach ($texts as $text)
-                        <p @class(['hidden' => $tab !== $tabs[0]]) data-step-text="{{ $tab }}">{{ \App\Support\GuideText::format($text) }}</p>
-                    @endforeach
-                @endforeach
-            </div>
-            <p class="mt-3 text-xs text-[#6E5B70] empty:hidden" aria-live="polite" data-verify-status>{{ __('workspace.checking') }}</p>
-            <ul class="mt-2 space-y-2 text-[15px]" data-checks></ul>
-        </div>
-    </section>
+<div class="flex min-h-0 flex-1 flex-col gap-2 bg-[#F6F0F1] p-2 sm:gap-3 sm:p-4 lg:grid lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:gap-4" data-workspace>
 
     {{-- ───────── Code ───────── --}}
-    <section class="flex min-h-0 min-w-0 flex-1 flex-col bg-[#2A1630] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex" aria-label="{{ __('workspace.code_editor') }}" data-pane="code">
-        <div class="flex shrink-0 items-stretch border-b border-[#ECE4DC] bg-[#F8F4E9]">
+    <section class="ws-card flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:col-start-1 lg:row-start-1 lg:flex" aria-label="{{ __('workspace.code_editor') }}" data-pane="code">
+        <div class="flex shrink-0 items-stretch border-b border-[#EBE2EA] bg-[#FAF5F6]">
             {{-- One file tab per step --}}
             <div class="flex min-w-0 flex-1" role="tablist" aria-label="{{ __('workspace.focus.steps') }}">
                 @foreach ($tabs as $index => $tab)
@@ -214,6 +220,18 @@
                 @endforeach
             </div>
 
+            {{-- Tools for the open file sit with the files: copy, wider editor (desktop), reset --}}
+            <button type="button" aria-label="{{ __('workspace.focus.copy') }}" title="{{ __('workspace.focus.copy') }}" data-copy
+                class="hidden min-h-[44px] w-11 shrink-0 items-center justify-center text-[#6E5B70] transition-colors hover:bg-white hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] sm:flex">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-copy-icon><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="hidden h-4 w-4 text-[#502D55]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-copied-icon><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+            <button type="button" aria-pressed="false" aria-label="{{ __('workspace.focus.expand') }}" title="{{ __('workspace.focus.expand') }}" data-expand
+                class="hidden min-h-[44px] w-11 shrink-0 items-center justify-center text-[#6E5B70] transition-colors hover:bg-white hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] lg:flex">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-expand-icon><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <svg class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-collapse-icon><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
             {{-- Reset acts on the open file, so it sits with the files --}}
             <button type="button" aria-label="{{ __('workspace.reset_tab') }}" title="{{ __('workspace.reset_tab') }}" class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 px-3 text-sm font-semibold text-[#502D55] transition-colors hover:bg-white hover:text-[#935073] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] sm:px-4" data-reset-tab>
                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
@@ -221,11 +239,12 @@
             </button>
         </div>
 
+
         <p class="hidden shrink-0 bg-white px-4 py-2 text-sm text-[#B91C1C]" role="alert" data-save-error></p>
-        <p class="hidden shrink-0 bg-[#F8F4E9] px-4 py-2 text-sm text-[#6E5B70]" data-editor-fallback-note>{{ __('workspace.editor_fallback') }}</p>
+        <p class="hidden shrink-0 bg-[#F6F0F1] px-4 py-2 text-sm text-[#6E5B70]" data-editor-fallback-note>{{ __('workspace.editor_fallback') }}</p>
 
         {{-- The editor is always left-to-right, even on Arabic pages --}}
-        <div class="relative min-h-0 flex-1 overflow-hidden text-left" dir="ltr" data-editor-host>
+        <div class="relative min-h-0 flex-1 overflow-hidden bg-[#2A1630] text-left" dir="ltr" data-editor-host>
             @foreach ($tabs as $index => $tab)
                 <div id="ws-panel-{{ $tab }}" role="tabpanel" aria-labelledby="ws-tab-{{ $tab }}" data-panel="{{ $tab }}" @class(['h-full', 'hidden' => $index > 0])>
                     <textarea class="code-font h-full w-full resize-none border-0 bg-[#2A1630] p-4 text-[15px] leading-[1.7] text-[#F3ECE4] focus:ring-0"
@@ -238,15 +257,18 @@
     </section>
 
     {{-- ───────── Result ───────── --}}
-    <section class="hidden min-h-0 min-w-0 flex-1 flex-col bg-[#F8F4E9] p-4 sm:p-5 lg:col-start-2 lg:row-start-2 lg:flex" aria-label="{{ __('workspace.live_preview') }}" data-pane="result">
-        <div class="mb-3 flex shrink-0 items-center justify-between gap-3">
-            <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] rtl:tracking-normal rtl:text-[13px] text-[#6E5B70]">
-                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-                {{ __('workspace.live_preview') }}
+    <section class="ws-card hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:col-start-2 lg:row-start-1 lg:flex" aria-label="{{ __('workspace.live_preview') }}" data-pane="result">
+        <div class="flex h-12 shrink-0 items-center gap-2 border-b border-[#EBE2EA] ps-4 pe-2">
+            <svg class="h-4 w-4 shrink-0 text-[#502D55]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <p class="text-[15px] font-semibold text-[#2B1730]">{{ __('workspace.live_preview') }}</p>
+            {{-- The learner's <title>, shown like a browser tab, so a changed title shows at once --}}
+            <p class="ms-auto flex min-w-0 max-w-[55%] items-center gap-2 rounded-md border border-[#EBE2EA] bg-[#FCF7F6] px-2.5 py-1.5 text-[13px] text-[#2B1730]" title="{{ __('workspace.focus.page_title') }}" data-page-title-tab>
+                <svg class="h-3.5 w-3.5 shrink-0 text-[#935073]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                <span class="sr-only">{{ __('workspace.focus.page_title') }}:</span>
+                <span class="truncate" dir="auto" data-page-title data-untitled="{{ __('workspace.focus.untitled') }}">{{ $pageTitle ?: __('workspace.focus.untitled') }}</span>
             </p>
-            <span class="text-xs text-[#6E5B70] rtl:text-[13px]">{{ __('workspace.preview_hint') }}</span>
         </div>
-        <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#ECE4DC] bg-white shadow-[0_8px_24px_rgb(43_23_48/0.08)]">
+        <div class="flex min-h-0 flex-1 flex-col bg-white">
             <iframe sandbox="allow-scripts" title="{{ __('workspace.live_preview') }}" class="w-full flex-1 bg-white" data-preview></iframe>
             <p class="hidden border-t border-[#B91C1C]/20 bg-white px-4 py-2 text-sm text-[#B91C1C]" role="alert" data-js-error>{{ __('workspace.js_error') }}</p>
         </div>
@@ -254,11 +276,30 @@
 </div>
 
 {{-- ───────── Bottom bar: the to-do summary and ONE button ───────── --}}
-<div class="z-30 shrink-0 border-t border-[#ECE4DC] bg-white">
+<div class="relative z-30 shrink-0 border-t border-[#EBE2EA] bg-[#FCF7F6]">
+    {{-- ───────── To-do drawer: opens from the to-do button, over the lower part of the editor ───────── --}}
+    <section id="ws-todo" class="ws-drawer ws-card hidden" role="region" aria-labelledby="ws-todo-title" data-todo-panel>
+        <div class="ws-scroll overflow-y-auto rounded-2xl px-4 pb-3 pt-1 sm:px-5 sm:pb-4" data-todo-scroll>
+            {{-- Step label + the checks: the checks are the one place that says what to do --}}
+            <div class="flex items-center justify-between gap-3">
+                <h2 id="ws-todo-title" tabindex="-1" class="min-w-0 text-[13px] font-semibold text-[#935073] focus:outline-none rtl:text-sm" data-step-label>{{ __('workspace.focus.step_of', ['current' => 1, 'total' => count($tabs)]) }} · <span dir="ltr">{{ $fileNames[$tabs[0]] }}</span></h2>
+                <button type="button" aria-label="{{ __('workspace.focus.todo_hide') }}" title="{{ __('workspace.focus.todo_hide') }}" data-todo-close
+                    class="-me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:bg-[#F6F0F1] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-xs text-[#6E5B70] empty:hidden" aria-live="polite" data-verify-status>{{ __('workspace.checking') }}</p>
+            <ul class="space-y-2 text-[15px]" data-checks></ul>
+            <div class="pointer-events-none sticky bottom-0 -mx-4 -mt-8 h-8 bg-gradient-to-t from-white sm:-mx-5" aria-hidden="true" data-todo-fade></div>
+        </div>
+        <span class="ws-drawer-tail" aria-hidden="true"></span>
+    </section>
+
     <div class="flex h-[4.75rem] items-center gap-2 px-3 sm:gap-4 sm:px-5">
+        {{-- Label, dots and count only: no instruction text in the bar --}}
         <button type="button" aria-expanded="false" aria-controls="ws-todo" data-todo-toggle
-            class="flex min-h-[48px] min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 text-start transition-colors hover:bg-[#F8F4E9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073] sm:gap-3 sm:px-2">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#502D55] text-white" aria-hidden="true">
+            class="me-auto flex min-h-[48px] min-w-0 items-center gap-2.5 rounded-lg px-1 pe-3 text-start transition-colors hover:bg-[#F6F0F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073] sm:gap-3 sm:px-2">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F2E9EE] text-[#502D55]" aria-hidden="true">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </span>
             <span class="min-w-0 flex-1">
@@ -266,27 +307,24 @@
                     <span class="truncate" data-todo-heading>{{ __('workspace.focus.todo') }}</span>
                     <span class="flex shrink-0 gap-1" data-todo-dots aria-hidden="true"></span>
                 </span>
-                <span class="truncate text-sm font-medium leading-5 text-[#2B1730]" data-todo-count>{{ __('workspace.checking') }}</span>
-                <span class="block truncate text-sm font-medium leading-5 text-[#2B1730]" data-todo-message>{{ \App\Support\GuideText::format($stepTexts[$tabs[0]][0] ?? __('workspace.focus.todo')) }}</span>
+                <span class="block truncate text-sm font-medium leading-5 text-[#2B1730]" data-todo-count>{{ __('workspace.checking') }}</span>
             </span>
         </button>
 
-        <button type="button" data-primary data-mode="check"
-            class="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-lg bg-[#502D55] px-4 text-[15px] font-semibold text-white transition-colors hover:bg-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] sm:px-6">
-            <span class="hidden sm:contents"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-primary-icon><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+        <button type="button" data-primary data-mode="check" class="ws-btn ws-btn-primary inline-flex shrink-0">
+            <span class="hidden sm:contents"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-primary-icon><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
             <span data-primary-text>{{ __('workspace.check_my_work') }}</span>
         </button>
 
         @if ($progress->isCompleted())
-            <a href="{{ $roadmapUrl }}" class="hidden min-h-[48px] shrink-0 items-center rounded-lg bg-[#502D55] px-4 text-[15px] font-semibold text-white transition-colors hover:bg-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] sm:px-6" data-finish>
+            <a href="{{ $roadmapUrl }}" class="ws-btn ws-btn-primary hidden shrink-0" data-finish>
                 {{ __('workspace.focus.close') }}
             </a>
         @else
             <form method="POST" action="{{ route('stage-progress.complete', $progress) }}" class="hidden shrink-0" data-complete-form data-finish>
                 @csrf
                 <span class="sr-only" data-complete-hint>{{ __('workspace.complete_hint') }}</span>
-                <button type="submit" disabled data-complete
-                    class="inline-flex min-h-[48px] items-center rounded-lg bg-[#502D55] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] disabled:cursor-not-allowed disabled:bg-[#ECE4DC] disabled:text-[#6E5B70] sm:px-8">
+                <button type="submit" disabled data-complete class="ws-btn ws-btn-primary inline-flex">
                     {{ __('workspace.complete') }}
                 </button>
             </form>

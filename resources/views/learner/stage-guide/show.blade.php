@@ -43,6 +43,18 @@
     html[lang="ar"] .lesson-title { font-weight: 700; letter-spacing: 0; line-height: 1.4; }
     html[lang="ar"] .lesson-lead { line-height: 1.95; }
 @if ($hasLessons)
+    /* Welcome screen = exactly the viewport: header, the card (fills the rest), the bottom bar. Nothing scrolls */
+    html[data-guide-welcome] body { height: 100dvh; min-height: 0; }
+    html[data-guide-welcome] main { display: flex; flex-direction: column; min-height: 0; }
+    html[data-guide-welcome] main > header { flex-shrink: 0; }
+    html[data-guide-welcome] [data-guide-player] { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; padding: 0; }
+    html[data-guide-welcome] [data-slides] { flex: 1 1 auto; min-height: 0; }
+    html[data-guide-welcome] [data-slide-intro] { height: 100%; padding: clamp(12px, 3vh, 28px); }
+    html[data-guide-welcome] [data-slide-intro] > .guide-band { height: 100%; align-content: center; overflow-y: auto; padding-block: clamp(16px, 4vh, 56px); }
+    html[data-guide-welcome] [data-guide-player] > [data-player-chrome] { position: static; flex-shrink: 0; }
+    .welcome-title { font-size: clamp(32px, 6vh, 52px); }
+    /* The blueprint's blocks have fixed heights: shrink it a little on short screens */
+    @media (max-height: 720px) { html[data-guide-welcome] .welcome-blueprint { zoom: .85; } }
     /* Without JavaScript: every screen one under the other, the player-only bits stay hidden */
     [data-guide-player]:not(.is-ready) .guide-slide + .guide-slide,
     [data-guide-player]:not(.is-ready) .lesson-part + .lesson-part { margin-top: 4rem; }
@@ -156,7 +168,7 @@
                 <div class="guide-band mx-auto grid max-w-5xl items-center gap-10 overflow-hidden rounded-3xl px-7 py-10 text-[#F8F4E9] sm:px-12 sm:py-14 lg:grid-cols-[minmax(0,1fr)_18rem]">
                     <div>
                         <p class="text-sm font-semibold text-[#F6DBC0]">{{ $stageLabel }}</p>
-                        <h1 tabindex="-1" data-slide-heading class="mt-3 font-serif text-[2.75rem] leading-[1.05] text-white focus:outline-none sm:text-6xl">{{ $partTitle }}</h1>
+                        <h1 tabindex="-1" data-slide-heading class="welcome-title mt-3 font-serif leading-[1.05] text-white focus:outline-none">{{ $partTitle }}</h1>
                         <p class="mt-6 max-w-[48ch] text-lg leading-8 text-[#F8F4E9]/90 [&_code]:bg-white/10 [&_code]:text-[#F6DBC0]">
                             <span class="sr-only">{{ __('stages.objective') }}:</span>
                             {{ \App\Support\GuideText::format($guide->localized('objective')) }}
@@ -167,7 +179,7 @@
                         </p>
                     </div>
                     <div class="flex justify-center lg:justify-end">
-                        <div class="w-full max-w-[16rem]">
+                        <div class="welcome-blueprint w-full max-w-[16rem]">
                             <p class="mb-3 text-xs font-medium text-[#F8F4E9]/70">{{ __('stages.guide_page.blueprint_label') }}</p>
                             <x-guide.blueprint :parts="$parts" :current="$part" />
                         </div>

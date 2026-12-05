@@ -18,7 +18,7 @@ export function defineAurieTheme(monaco) {
         inherit: true,
         rules: [
             { token: '', foreground: bare(c.text) },
-            { token: 'comment', foreground: bare(c.comment), fontStyle: 'italic' },
+            { token: 'comment', foreground: bare(c.comment) },
             { token: 'delimiter', foreground: bare(c.punct) },
             { token: 'metatag', foreground: bare(c.keyword) },
             // HTML

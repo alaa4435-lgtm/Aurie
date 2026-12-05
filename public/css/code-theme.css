@@ -23,9 +23,9 @@
     --code-selection-soft: #93507333; /* mauve 20%: unfocused selection, matching words */
     --code-gutter: #93809A;    /* line numbers */
     /* language dots on light backgrounds (workspace tabs, guide labels) */
-    --code-dot-html: #D9638F;
-    --code-dot-css: #6C7FD8;
-    --code-dot-js: #D9963F;
+    --code-dot-html: #935073; /* brand mauve: the dot only means "open, not passed yet" */
+    --code-dot-css: #935073;
+    --code-dot-js: #935073;
     --code-font: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
@@ -41,7 +41,7 @@
 .tok-number { color: var(--code-number); }
 .tok-keyword { color: var(--code-keyword); }
 .tok-function { color: var(--code-function); }
-.tok-comment { color: var(--code-comment); font-style: italic; }
+.tok-comment { color: var(--code-comment); }
 .tok-punct { color: var(--code-punct); }
 
 /*

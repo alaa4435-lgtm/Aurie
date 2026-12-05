@@ -36,6 +36,76 @@ HTML;
 </section>
 HTML;
 
+    /** Landing page: the parts the lessons build, and the CSS earlier lessons add to the results. */
+    private const LANDING_HEADER_HTML = <<<'HTML'
+<header class="site-header">
+  <a href="#" class="brand">Bloom</a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#signup" class="button">Get started</a>
+  </nav>
+</header>
+HTML;
+
+    private const LANDING_HEADER_CSS = ".site-header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; }\nnav { display:flex; align-items:center; gap:16px; }\n";
+
+    private const LANDING_BUTTON_CSS = ".button { background:#502d55; color:white; padding:10px 20px; border-radius:8px; text-decoration:none; }\n";
+
+    private const LANDING_HERO_HTML = <<<'HTML'
+<section class="hero">
+  <h1>Water your plants on time, every time</h1>
+  <p>Bloom reminds you when each plant needs care.</p>
+  <a href="#signup" class="button">Get started</a>
+</section>
+HTML;
+
+    private const LANDING_HERO_CSS = ".hero { background:#f8f4e9; padding:48px 20px; text-align:center; }\n.hero h1 { font-size:36px; margin:0 0 12px; }\n";
+
+    private const FEATURES_HTML = <<<'HTML'
+<section id="features" class="features">
+  <div class="feature">
+    <h3>Reminders</h3>
+    <p>Get a message when a plant is thirsty.</p>
+  </div>
+  <div class="feature">
+    <h3>Plant library</h3>
+    <p>Care tips for 500 plants.</p>
+  </div>
+  <div class="feature">
+    <h3>Shared homes</h3>
+    <p>Split the watering with your family.</p>
+  </div>
+</section>
+HTML;
+
+    private const FEATURES_GRID_CSS = ".features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n";
+
+    private const FEATURES_CARD_CSS = ".feature { background:#f8f4e9; padding:16px; border-radius:12px; }\n.feature h3 { margin:0 0 8px; }\n";
+
+    private const CTA_HTML = <<<'HTML'
+<section id="signup" class="cta">
+  <h2>Start caring for your plants today</h2>
+  <form>
+    <label for="email">Email</label>
+    <input id="email" type="email" required>
+    <button type="submit">Create my account</button>
+  </form>
+</section>
+HTML;
+
+    private const CTA_BOX_CSS = ".cta { background:#502d55; color:white; text-align:center; padding:40px 20px; border-radius:12px; }\n.cta form { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }\n";
+
+    private const LANDING_FOOTER_HTML = <<<'HTML'
+<footer class="site-footer">
+  <a href="#features">Features</a>
+  <a href="#signup">Sign up</a>
+  <a href="https://instagram.com/" target="_blank">Instagram</a>
+  <p>&copy; <span id="year"></span> Bloom</p>
+</footer>
+HTML;
+
+    private const LANDING_FOOTER_CSS = ".site-footer { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; background:#2a1630; padding:24px; }\n.site-footer a { color:#f8f4e9; }\n.site-footer p { width:100%; text-align:center; color:#f6dbc0; }\n";
+
     public function run(): void
     {
         $stageZero = Stage::query()
@@ -755,22 +825,159 @@ CODE,
             ],
 
             'landing-page' => [
-                'header' => $this->content(
-                    objective: ['Build the top bar of your landing page with the product name and a sign-up button.', 'تبني الشريط العلوي لصفحة الهبوط مع اسم المنتج وزر التسجيل.'],
+                'header' => $this->lessonsGuide(
+                    objective: ['Build the top bar of your landing page: the product name, a link and one sign-up button.', 'تبني الشريط العلوي لصفحة الهبوط: اسم المنتج، رابط، وزر تسجيل واحد.'],
                     concepts: [
-                        ['<header> holds the brand and the main navigation.', 'العنصر <header> يحتوي العلامة والتنقل الرئيسي.'],
-                        ['One button stands out: it is the action you want visitors to take.', 'زر واحد يبرز: هو الإجراء الذي تريد من الزائر القيام به.'],
-                        ['position: sticky keeps the header visible while scrolling.', 'الخاصية position: sticky تُبقي الترويسة ظاهرة أثناء التمرير.'],
+                        ['<header> holds the brand and the main links.', 'العنصر <header> يحمل اسم المنتج والروابط الرئيسية.'],
+                        ['Flexbox puts the name and the links in one row.', 'Flexbox يحط الاسم والروابط في صف واحد.'],
+                        ['One button stands out: the thing you want visitors to do.', 'زر واحد يبرز: الشي اللي تبي الزائر يسويه.'],
+                        ['position: sticky keeps the header on screen while scrolling.', 'position: sticky يخلي الترويسة ظاهرة وقت التمرير.'],
                     ],
                     requirements: [
-                        ['Show the product name.', 'اعرض اسم المنتج.'],
-                        ['Add two or three links to page sections.', 'أضف رابطين أو ثلاثة لأقسام الصفحة.'],
-                        ['Add one highlighted sign-up button.', 'أضف زر تسجيل واحداً بارزاً.'],
-                        ['Keep the header at the top while scrolling.', 'أبقِ الترويسة في الأعلى أثناء التمرير.'],
+                        ['In the HTML tab, build a <header class="site-header"> with the product name (class="brand") and a <nav>.', 'في تبويب HTML ابنِ <header class="site-header"> فيه اسم المنتج (class="brand") و<nav>.'],
+                        ['Inside the <nav>, link to #features and add a sign-up link with class="button" to #signup.', 'داخل الـ <nav> اربط إلى #features وأضف رابط تسجيل class="button" إلى #signup.'],
+                        ['In the CSS tab, put the name and the links in one row.', 'في تبويب CSS حط الاسم والروابط في صف واحد.'],
+                        ['Style .button so it stands out, and keep the header at the top while scrolling.', 'نسّق .button عشان يبرز، وخلّ الترويسة ثابتة في الأعلى وقت التمرير.'],
                     ],
-                    examples: [
-                        $this->example('A landing page header', 'ترويسة صفحة هبوط', 'html', "<header class=\"site-header\">\n  <a href=\"#\" class=\"brand\">Bloom</a>\n  <nav>\n    <a href=\"#features\">Features</a>\n    <a href=\"#signup\" class=\"button\">Get started</a>\n  </nav>\n</header>"),
-                        $this->example('A sticky header', 'ترويسة ثابتة', 'css', ".site-header {\n  position: sticky;\n  top: 0;\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  background: white;\n}"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['Name, link, button', 'اسم، رابط، زر'],
+                            intro: [
+                                'The header shows the product name and the way to sign up.',
+                                'الترويسة تعرض اسم المنتج وطريقة التسجيل.',
+                            ],
+                            tags: ['header', 'nav', 'a', 'class'],
+                            language: 'html',
+                            code: self::LANDING_HEADER_HTML,
+                            explain: [
+                                ['<header class="site-header">', 'The top bar, with a class for CSS.', 'الشريط العلوي، مع class لـ CSS.'],
+                                ['<a href="#" class="brand">', 'The product name. It takes you back to the top.', 'اسم المنتج. يرجعك لأعلى الصفحة.'],
+                                ['<a href="#features">', 'Jumps to the features section.', 'ينقلك لقسم المميزات.'],
+                                ['class="button"', 'CSS will make this link stand out.', 'CSS حيخلي هذا الرابط يبرز.'],
+                            ],
+                            logic: [
+                                'Only one link is a button: the visitor sees right away what to do.',
+                                'رابط واحد بس يكون زر: الزائر يعرف على طول شنو يسوي.',
+                            ],
+                            try: [
+                                'Change Bloom to your own product name.',
+                                'غيّر Bloom لاسم منتجك.',
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['One row', 'صف واحد'],
+                            intro: [
+                                'Flexbox puts the name at one end and the links at the other.',
+                                'Flexbox يحط الاسم في طرف والروابط في الطرف الثاني.',
+                            ],
+                            tags: ['css-display-flex', 'css-justify-content', 'css-align-items', 'css-gap'],
+                            language: 'css',
+                            code: <<<'CODE'
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+CODE,
+                            explain: [
+                                ['display: flex;', 'Children in one row.', 'الأبناء في صف واحد.'],
+                                ['justify-content: space-between;', 'Name at one end, links at the other.', 'الاسم في طرف والروابط في الطرف الثاني.'],
+                                ['align-items: center;', 'Lines them up in the middle.', 'يصفّهم في المنتصف.'],
+                                ['gap: 16px;', 'Space between the links.', 'مسافة بين الروابط.'],
+                            ],
+                            logic: [
+                                'flex is used twice: the header is a row (name + nav), and the nav is a row (the links).',
+                                'استخدمنا flex مرتين: الترويسة صف (الاسم + الـ nav)، والـ nav صف (الروابط).',
+                            ],
+                            try: [
+                                'Change gap: 16px to gap: 40px.',
+                                'غيّر gap: 16px إلى gap: 40px.',
+                            ],
+                            compare: true,
+                            previewHtml: self::LANDING_HEADER_HTML,
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['The button that stands out', 'الزر اللي يبرز'],
+                            intro: [
+                                'A background, space inside and round corners turn the link into a button.',
+                                'خلفية، مسافة داخلية، وزوايا مدورة تحوّل الرابط لزر.',
+                            ],
+                            tags: ['css-background', 'css-padding', 'css-border-radius', 'css-hover'],
+                            language: 'css',
+                            code: <<<'CODE'
+.button {
+  background: #502d55;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: #935073;
+}
+CODE,
+                            explain: [
+                                ['.button', 'Only the links with class="button".', 'بس الروابط اللي لها class="button".'],
+                                ['padding: 10px 20px;', 'Big enough to click.', 'كبير كفاية للضغط.'],
+                                ['border-radius: 8px;', 'Round corners.', 'زوايا مدورة.'],
+                                ['.button:hover', 'Another color under the mouse.', 'لون ثاني تحت الفأرة.'],
+                            ],
+                            logic: [
+                                'The other links stay plain, so the button is the first thing the eye finds.',
+                                'باقي الروابط تبقى عادية، عشان الزر يكون أول شي تلقاه العين.',
+                            ],
+                            try: [
+                                'Change the button background color.',
+                                'غيّر لون خلفية الزر.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n".self::LANDING_HEADER_CSS."</style>\n".self::LANDING_HEADER_HTML,
+                        ),
+
+                        // 4
+                        $this->lesson(
+                            title: ['Stay on top', 'خلّك فوق'],
+                            intro: [
+                                'position: sticky keeps the header at the top while the page scrolls.',
+                                'position: sticky يخلي الترويسة في الأعلى وقت ما الصفحة تتحرك.',
+                            ],
+                            tags: ['css-position-sticky', 'css-background'],
+                            language: 'css',
+                            code: <<<'CODE'
+.site-header {
+  position: sticky;
+  top: 0;
+  background: white;
+}
+CODE,
+                            explain: [
+                                ['position: sticky;', 'The header sticks when it reaches the edge.', 'الترويسة تثبت لما توصل للحافة.'],
+                                ['top: 0;', 'The edge is the very top of the screen.', 'الحافة هي أعلى الشاشة تماماً.'],
+                                ['background: white;', 'The text below slides under it, not through it.', 'النص اللي تحت يمر من تحتها، مو من خلالها.'],
+                            ],
+                            logic: [
+                                'Scroll inside the result: the sign-up button never leaves the screen.',
+                                'مرّر داخل النتيجة: زر التسجيل ما يطلع من الشاشة أبداً.',
+                            ],
+                            try: [
+                                'Change top: 0 to top: 20px and scroll again.',
+                                'غيّر top: 0 إلى top: 20px ومرّر مرة ثانية.',
+                            ],
+                            previewHtml: "<style>\n".self::LANDING_HEADER_CSS.self::LANDING_BUTTON_CSS."</style>\n".self::LANDING_HEADER_HTML."\n".str_repeat("<p>Scroll down inside this result.</p>\n", 12),
+                        ),
                     ],
                     minutes: 20,
                     resources: [
@@ -779,99 +986,541 @@ CODE,
                         $this->resource('MDN: position', 'MDN: الخاصية position', 'Web/CSS/position'),
                     ],
                 ),
-                'hero' => $this->content(
-                    objective: ['Explain in one sentence what the product does and why it helps.', 'تشرح في جملة واحدة ماذا يفعل المنتج ولماذا يفيد.'],
+                'hero' => $this->lessonsGuide(
+                    objective: ['Say in one big sentence what the product does for the visitor, with the sign-up button under it.', 'تقول في جملة كبيرة وحدة شنو يسوي المنتج للزائر، وتحتها زر التسجيل.'],
                     concepts: [
-                        ['The <h1> states the main benefit, not the product name.', 'العنوان <h1> يذكر الفائدة الرئيسية، لا اسم المنتج.'],
-                        ['A short paragraph adds the detail under the heading.', 'فقرة قصيرة تضيف التفاصيل تحت العنوان.'],
-                        ['background-image puts a picture behind the text.', 'الخاصية background-image تضع صورة خلف النص.'],
+                        ['The <h1> says the main benefit, not the product name.', 'العنوان <h1> يقول الفائدة الرئيسية، مو اسم المنتج.'],
+                        ['A short paragraph adds the detail under it.', 'فقرة قصيرة تضيف التفاصيل تحته.'],
+                        ['A class can be used again: the hero button reuses .button.', 'الـ class ينعاد استخدامه: زر الـ hero يستخدم .button مرة ثانية.'],
+                        ['max-width keeps lines short and easy to read.', 'max-width يخلي الأسطر قصيرة وسهلة القراءة.'],
                     ],
                     requirements: [
-                        ['Write the main benefit in an <h1>.', 'اكتب الفائدة الرئيسية داخل <h1>.'],
-                        ['Add one supporting sentence.', 'أضف جملة داعمة واحدة.'],
-                        ['Add the same sign-up button as the header.', 'أضف زر التسجيل نفسه الموجود في الترويسة.'],
-                        ['Give the section a background color or image.', 'أعطِ القسم لون خلفية أو صورة.'],
+                        ['In the HTML tab, add a <section class="hero"> with an <h1> that says the main benefit.', 'في تبويب HTML أضف <section class="hero"> فيه <h1> يقول الفائدة الرئيسية.'],
+                        ['Add one supporting sentence in a <p>.', 'أضف جملة داعمة وحدة في <p>.'],
+                        ['Add a sign-up link with class="button" to #signup.', 'أضف رابط تسجيل class="button" إلى #signup.'],
+                        ['In the CSS tab, give the hero a background, center the text and keep the paragraph narrow.', 'في تبويب CSS أعطِ الـ hero خلفية، وسّط النص، وخلّ الفقرة ضيقة.'],
                     ],
-                    examples: [
-                        $this->example('A hero section', 'قسم رئيسي', 'html', "<section class=\"hero\">\n  <h1>Water your plants on time, every time</h1>\n  <p>Bloom reminds you when each plant needs care.</p>\n  <a href=\"#signup\" class=\"button\">Get started</a>\n</section>"),
-                        $this->example('A background for the hero', 'خلفية للقسم الرئيسي', 'css', ".hero {\n  padding: 96px 24px;\n  text-align: center;\n  background: #F8F4E9;\n}"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['Benefit, detail, button', 'الفائدة، التفاصيل، الزر'],
+                            intro: [
+                                'The hero tells visitors why the product helps them, then where to click.',
+                                'الـ hero يقول للزائر ليش المنتج يفيده، وبعدها وين يضغط.',
+                            ],
+                            tags: ['section', 'h1', 'p', 'a', 'class'],
+                            language: 'html',
+                            code: self::LANDING_HERO_HTML,
+                            explain: [
+                                ['<section class="hero">', 'One part of the page, with a class for CSS.', 'جزء من الصفحة، مع class لـ CSS.'],
+                                ['<h1>', 'The benefit, in the biggest letters.', 'الفائدة، بأكبر حروف.'],
+                                ['<p>', 'One sentence with the detail.', 'جملة وحدة فيها التفاصيل.'],
+                                ['class="button"', 'The same class as the header button.', 'نفس الـ class حق زر الترويسة.'],
+                            ],
+                            logic: [
+                                'People ask "what is in it for me?" first. The h1 answers that.',
+                                'الناس يسألون أول شي "شنو الفايدة لي؟". والـ h1 يجاوب على هذا.',
+                            ],
+                            try: [
+                                'Write the benefit of your own product in the h1.',
+                                'اكتب فائدة منتجك في الـ h1.',
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['A calm background', 'خلفية هادئة'],
+                            intro: [
+                                'A soft background, space and centered text make the hero feel like one block.',
+                                'خلفية هادئة، مسافة، ونص في الوسط يخلون الـ hero يبان مثل قطعة وحدة.',
+                            ],
+                            tags: ['css-background', 'css-padding', 'css-text-align', 'css-font-size', 'css-margin'],
+                            language: 'css',
+                            code: <<<'CODE'
+.hero {
+  background: #f8f4e9;
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 36px;
+  margin: 0 0 12px;
+}
+CODE,
+                            explain: [
+                                ['background: #f8f4e9;', 'A light color behind the hero.', 'لون فاتح خلف الـ hero.'],
+                                ['padding: 48px 20px;', 'Space inside: a lot on top and bottom.', 'مسافة داخلية: كثيرة فوق وتحت.'],
+                                ['text-align: center;', 'Text and button in the middle.', 'النص والزر في الوسط.'],
+                                ['font-size: 36px;', 'The benefit is the biggest text on the page.', 'الفائدة هي أكبر نص في الصفحة.'],
+                            ],
+                            logic: [
+                                'The button already looks right: it uses the .button style from your header.',
+                                'الزر شكله صحيح من الحين: يستخدم تنسيق .button من الترويسة.',
+                            ],
+                            try: [
+                                'Change the background to #f6dbc0.',
+                                'غيّر الخلفية إلى #f6dbc0.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n".self::LANDING_BUTTON_CSS."</style>\n".self::LANDING_HERO_HTML,
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['Short lines', 'أسطر قصيرة'],
+                            intro: [
+                                'Long lines are hard to read. max-width stops the paragraph from getting too wide.',
+                                'الأسطر الطويلة صعبة القراءة. max-width يمنع الفقرة من إنها تصير عريضة جداً.',
+                            ],
+                            tags: ['css-max-width', 'css-margin'],
+                            language: 'css',
+                            code: <<<'CODE'
+.hero p {
+  max-width: 280px;
+  margin: 0 auto 24px;
+}
+CODE,
+                            explain: [
+                                ['max-width: 280px;', 'The paragraph is never wider than 280px.', 'الفقرة ما تصير أعرض من 280px أبداً.'],
+                                ['margin: 0 auto 24px;', 'auto on the sides puts the box in the middle; 24px under it.', 'auto على الجانبين يحط الصندوق في الوسط، و24px تحته.'],
+                            ],
+                            logic: [
+                                'text-align centers the words; margin auto centers the narrow box itself.',
+                                'text-align يوسّط الكلمات، وmargin auto يوسّط الصندوق الضيق نفسه.',
+                            ],
+                            try: [
+                                'Change 280px to 160px.',
+                                'غيّر 280px إلى 160px.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n".self::LANDING_BUTTON_CSS.self::LANDING_HERO_CSS."</style>\n".self::LANDING_HERO_HTML,
+                        ),
                     ],
-                    minutes: 20,
+                    minutes: 15,
                     resources: [
                         $this->video('Kevin Powell: Lower the opacity of a background image', 'Kevin Powell: تخفيف شفافية صورة الخلفية', 'lRPguPbovro'),
-                        $this->resource('MDN: background-image', 'MDN: الخاصية background-image', 'Web/CSS/background-image'),
                         $this->resource('MDN: Headings', 'MDN: العناوين', 'Web/HTML/Element/Heading_Elements'),
+                        $this->resource('MDN: max-width', 'MDN: الخاصية max-width', 'Web/CSS/max-width'),
                     ],
                 ),
-                'features' => $this->content(
-                    objective: ['Show three reasons to use the product, side by side.', 'تعرض ثلاثة أسباب لاستخدام المنتج جنباً إلى جنب.'],
+                'features' => $this->lessonsGuide(
+                    objective: ['Show three reasons to use the product as cards side by side.', 'تعرض ثلاثة أسباب لاستخدام المنتج كبطاقات جنب بعض.'],
                     concepts: [
-                        ['Each feature is a short title and one sentence.', 'كل ميزة عنوان قصير وجملة واحدة.'],
-                        ['CSS Grid puts the features in equal columns.', 'CSS Grid يضع المميزات في أعمدة متساوية.'],
-                        ['A media query stacks the columns on small screens.', 'استعلام الوسائط media query يرتّب الأعمدة فوق بعضها في الشاشات الصغيرة.'],
+                        ['Each feature is a small title (<h3>) and one sentence.', 'كل ميزة عنوان صغير (<h3>) وجملة وحدة.'],
+                        ['CSS Grid puts the cards in equal columns.', 'CSS Grid يحط البطاقات في أعمدة متساوية.'],
+                        ['A media query gives phones one column and wide screens three.', 'الـ media query يعطي الجوال عمود واحد والشاشات العريضة ثلاثة.'],
                     ],
                     requirements: [
-                        ['Give the section id="features".', 'أعطِ القسم id="features".'],
-                        ['Add three features, each with an <h3> and a sentence.', 'أضف ثلاث مميزات، لكل منها <h3> وجملة.'],
-                        ['Show them in three columns on wide screens.', 'اعرضها في ثلاثة أعمدة في الشاشات العريضة.'],
-                        ['Stack them in one column on phones.', 'رتّبها في عمود واحد على الهاتف.'],
+                        ['In the HTML tab, add a <section id="features" class="features">.', 'في تبويب HTML أضف <section id="features" class="features">.'],
+                        ['Add three <div class="feature"> cards, each with an <h3> and a <p>.', 'أضف ثلاث بطاقات <div class="feature">، كل وحدة فيها <h3> و<p>.'],
+                        ['In the CSS tab, style the cards with a background, padding and round corners.', 'في تبويب CSS نسّق البطاقات بخلفية ومسافة داخلية وزوايا مدورة.'],
+                        ['Show one column on phones and three columns on wide screens.', 'اعرض عمود واحد على الجوال وثلاثة أعمدة على الشاشات العريضة.'],
                     ],
-                    examples: [
-                        $this->example('Three features', 'ثلاث مميزات', 'html', "<section id=\"features\" class=\"features\">\n  <div>\n    <h3>Reminders</h3>\n    <p>Get a message when a plant is thirsty.</p>\n  </div>\n  <div>\n    <h3>Plant library</h3>\n    <p>Care tips for 500 plants.</p>\n  </div>\n  <div>\n    <h3>Shared homes</h3>\n    <p>Split the watering with your family.</p>\n  </div>\n</section>"),
-                        $this->example('Columns that stack on phones', 'أعمدة تتراص على الهاتف', 'css', ".features {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 24px;\n}\n\n@media (min-width: 768px) {\n  .features {\n    grid-template-columns: repeat(3, 1fr);\n  }\n}"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['Three reasons', 'ثلاثة أسباب'],
+                            intro: [
+                                'Each card gives one reason to use the product.',
+                                'كل بطاقة تعطي سبب واحد لاستخدام المنتج.',
+                            ],
+                            tags: ['section', 'id', 'h3', 'p', 'class'],
+                            language: 'html',
+                            code: self::FEATURES_HTML,
+                            explain: [
+                                ['id="features"', 'The header link #features jumps here.', 'رابط #features في الترويسة ينقلك هنا.'],
+                                ['<div class="feature">', 'One card. The three cards share the same class.', 'بطاقة وحدة. والبطاقات الثلاث لها نفس الـ class.'],
+                                ['<h3>', 'The short title of the card.', 'العنوان القصير للبطاقة.'],
+                                ['<p>', 'One sentence about it.', 'جملة وحدة عنها.'],
+                            ],
+                            logic: [
+                                'Three short reasons are read; ten long ones are skipped.',
+                                'ثلاثة أسباب قصيرة تنقرا، وعشرة طويلة يتم تجاهلها.',
+                            ],
+                            try: [
+                                'Write your own three features.',
+                                'اكتب ثلاث مميزات لمنتجك.',
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['Side by side', 'جنب بعض'],
+                            intro: [
+                                'Grid puts the cards in columns of the same width.',
+                                'الـ Grid يحط البطاقات في أعمدة بنفس العرض.',
+                            ],
+                            tags: ['css-display-grid', 'css-grid-template-columns', 'css-gap'],
+                            language: 'css',
+                            code: <<<'CODE'
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+CODE,
+                            explain: [
+                                ['display: grid;', 'The children go into a grid.', 'الأبناء يدخلون في شبكة.'],
+                                ['repeat(3, 1fr)', 'Three columns, each one equal part (fr).', 'ثلاثة أعمدة، كل واحد جزء متساوي (fr).'],
+                                ['gap: 16px;', 'Space between the cards.', 'مسافة بين البطاقات.'],
+                            ],
+                            logic: [
+                                'Like flex, grid is written on the parent. The cards move by themselves.',
+                                'مثل flex، الـ grid ينكتب على الأب. والبطاقات تتحرك لحالها.',
+                            ],
+                            try: [
+                                'Change repeat(3, 1fr) to repeat(2, 1fr).',
+                                'غيّر repeat(3, 1fr) إلى repeat(2, 1fr).',
+                            ],
+                            compare: true,
+                            previewHtml: self::FEATURES_HTML,
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['Look like cards', 'شكل البطاقة'],
+                            intro: [
+                                'A background, space inside and round corners turn each block into a card.',
+                                'خلفية، مسافة داخلية، وزوايا مدورة تحوّل كل قطعة لبطاقة.',
+                            ],
+                            tags: ['css-background', 'css-padding', 'css-border-radius', 'css-margin'],
+                            language: 'css',
+                            code: <<<'CODE'
+.feature {
+  background: #f8f4e9;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.feature h3 {
+  margin: 0 0 8px;
+}
+CODE,
+                            explain: [
+                                ['.feature', 'All three cards at once, by their class.', 'البطاقات الثلاث مرة وحدة، عن طريق الـ class.'],
+                                ['padding: 16px;', 'The text does not touch the edge.', 'النص ما يلمس الحافة.'],
+                                ['border-radius: 12px;', 'Round corners.', 'زوايا مدورة.'],
+                                ['margin: 0 0 8px;', 'Only a little space under the title.', 'مسافة صغيرة بس تحت العنوان.'],
+                            ],
+                            logic: [
+                                'One rule styles every card: change it once, all three change.',
+                                'قاعدة وحدة تنسق كل البطاقات: غيّرها مرة، والثلاث يتغيرون.',
+                            ],
+                            try: [
+                                'Change border-radius to 0.',
+                                'غيّر border-radius إلى 0.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n".self::FEATURES_GRID_CSS."</style>\n".self::FEATURES_HTML,
+                        ),
+
+                        // 4
+                        $this->lesson(
+                            title: ['Phones get one column', 'الجوال عمود واحد'],
+                            intro: [
+                                'Three columns are too narrow on a phone. A media query adds them only on wide screens.',
+                                'ثلاثة أعمدة ضيقة مرة على الجوال. الـ media query يضيفها بس على الشاشات العريضة.',
+                            ],
+                            tags: ['css-media', 'css-grid-template-columns'],
+                            language: 'css',
+                            code: <<<'CODE'
+.features {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .features {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+CODE,
+                            explain: [
+                                ['grid-template-columns: 1fr;', 'First, for every screen: one column.', 'أولاً، لكل الشاشات: عمود واحد.'],
+                                ['@media (min-width: 600px)', 'Only when the screen is 600px wide or more.', 'بس لما الشاشة عرضها 600px أو أكثر.'],
+                                ['repeat(3, 1fr)', 'Then: three columns.', 'وقتها: ثلاثة أعمدة.'],
+                            ],
+                            logic: [
+                                'Write the phone layout first, then add the wide layout inside @media.',
+                                'اكتب ترتيب الجوال أول، وبعدها أضف ترتيب الشاشة العريضة داخل @media.',
+                            ],
+                            try: [
+                                'Change 600px to 2000px: no screen here is that wide, so you see one column.',
+                                'غيّر 600px إلى 2000px: ما فيه شاشة هنا بهذا العرض، فتشوف عمود واحد.',
+                            ],
+                            previewHtml: "<style>\n.features { display:grid; gap:16px; }\n".self::FEATURES_CARD_CSS."</style>\n".self::FEATURES_HTML,
+                        ),
                     ],
-                    minutes: 25,
+                    minutes: 20,
                     resources: [
                         $this->video('Kevin Powell: Responsive design made easy', 'Kevin Powell: التصميم المتجاوب بسهولة', 'bn-DQCifeQQ'),
                         $this->resource('MDN: CSS Grid layout', 'MDN: تخطيط CSS Grid', 'Learn/CSS/CSS_layout/Grids'),
                         $this->resource('MDN: Media queries', 'MDN: استعلامات الوسائط', 'Learn/CSS/CSS_layout/Media_queries'),
                     ],
                 ),
-                'cta' => $this->content(
-                    objective: ['Ask visitors to sign up with a clear message and one button.', 'تطلب من الزائر التسجيل برسالة واضحة وزر واحد.'],
+                'cta' => $this->lessonsGuide(
+                    objective: ['Ask visitors to sign up with a clear heading, an email field and one button.', 'تطلب من الزائر التسجيل بعنوان واضح، حقل بريد، وزر واحد.'],
                     concepts: [
-                        ['A call to action asks for one thing only.', 'الدعوة لاتخاذ إجراء تطلب شيئاً واحداً فقط.'],
-                        ['The button text says what happens: "Create my account".', 'نص الزر يقول ماذا سيحدث: "أنشئ حسابي".'],
-                        [':hover and :focus show that the button can be pressed.', 'الحالتان ‎:hover‎ و ‎:focus‎ توضحان أن الزر قابل للضغط.'],
+                        ['A call to action asks for one thing only.', 'الدعوة لاتخاذ إجراء تطلب شي واحد بس.'],
+                        ['Every <input> has a <label>, linked with for and id.', 'كل <input> له <label>، مربوطين بـ for وid.'],
+                        ['The button text says what happens: "Create my account".', 'نص الزر يقول شنو يصير: "أنشئ حسابي".'],
+                        [':hover and :focus show that the button can be pressed.', ':hover و:focus يوضحون إن الزر ينضغط.'],
                     ],
                     requirements: [
-                        ['Give the section id="signup".', 'أعطِ القسم id="signup".'],
-                        ['Write a short heading that asks for the action.', 'اكتب عنواناً قصيراً يطلب الإجراء.'],
-                        ['Add an email field and one button.', 'أضف حقل بريد إلكتروني وزراً واحداً.'],
-                        ['Style the button for :hover and :focus.', 'نسّق الزر لحالتي ‎:hover‎ و ‎:focus‎.'],
+                        ['In the HTML tab, add a <section id="signup" class="cta"> with an <h2> that asks for the action.', 'في تبويب HTML أضف <section id="signup" class="cta"> فيه <h2> يطلب الإجراء.'],
+                        ['Add a <form> with a <label>, an email <input> and one <button>.', 'أضف <form> فيه <label> وحقل بريد <input> وزر <button> واحد.'],
+                        ['In the CSS tab, give the section a dark background and put the form in one row.', 'في تبويب CSS أعطِ القسم خلفية غامقة وحط النموذج في صف واحد.'],
+                        ['Style the button for :hover and :focus.', 'نسّق الزر لحالتي :hover و:focus.'],
                     ],
-                    examples: [
-                        $this->example('A sign-up call to action', 'دعوة للتسجيل', 'html', "<section id=\"signup\" class=\"cta\">\n  <h2>Start caring for your plants today</h2>\n  <form>\n    <label for=\"cta-email\">Email</label>\n    <input id=\"cta-email\" type=\"email\" required>\n    <button type=\"submit\">Create my account</button>\n  </form>\n</section>"),
-                        $this->example('Button states', 'حالات الزر', 'css', ".cta button {\n  background: #502D55;\n  color: white;\n  padding: 12px 24px;\n}\n\n.cta button:hover,\n.cta button:focus {\n  background: #935073;\n}"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['Ask for one thing', 'اطلب شي واحد'],
+                            intro: [
+                                'A heading that asks, one email field, and one button.',
+                                'عنوان يطلب، حقل بريد واحد، وزر واحد.',
+                            ],
+                            tags: ['h2', 'form', 'label', 'input', 'button'],
+                            language: 'html',
+                            code: self::CTA_HTML,
+                            explain: [
+                                ['id="signup"', 'Both "Get started" buttons jump here.', 'زرّين "Get started" ينقلونك هنا.'],
+                                ['<label for="email">', 'The name of the field. for matches the id of the input.', 'اسم الحقل. for يطابق id الحقل.'],
+                                ['type="email" required', 'The browser checks it is an email and not empty.', 'المتصفح يتأكد إنه بريد ومو فاضي.'],
+                                ['<button type="submit">', 'Sends the form. Its text says what happens.', 'يرسل النموذج. ونصه يقول شنو يصير.'],
+                            ],
+                            logic: [
+                                'Clicking the label puts the cursor in the field: try it in the result.',
+                                'الضغط على العنوان يحط المؤشر في الحقل: جرّبه في النتيجة.',
+                            ],
+                            try: [
+                                'Change the button text to say what your visitor gets.',
+                                'غيّر نص الزر عشان يقول شنو ياخذ الزائر.',
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['A dark box', 'صندوق غامق'],
+                            intro: [
+                                'A dark background makes the sign-up box stand out from the rest of the page.',
+                                'الخلفية الغامقة تخلي صندوق التسجيل يبرز عن باقي الصفحة.',
+                            ],
+                            tags: ['css-background', 'css-color', 'css-text-align', 'css-display-flex', 'css-flex-wrap', 'css-gap'],
+                            language: 'css',
+                            code: <<<'CODE'
+.cta {
+  background: #502d55;
+  color: white;
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: 12px;
+}
+
+.cta form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+CODE,
+                            explain: [
+                                ['background: #502d55;', 'A dark color behind the box.', 'لون غامق خلف الصندوق.'],
+                                ['color: white;', 'Light text, easy to read on dark.', 'نص فاتح، سهل القراءة على الغامق.'],
+                                ['.cta form', 'The form inside the call to action.', 'النموذج اللي داخل الدعوة.'],
+                                ['flex-wrap: wrap;', 'On a small screen the button moves to the next line.', 'على الشاشة الصغيرة الزر ينزل للسطر الجاي.'],
+                            ],
+                            logic: [
+                                'The rest of the page is light, so a dark box catches the eye.',
+                                'باقي الصفحة فاتحة، فالصندوق الغامق يلفت النظر.',
+                            ],
+                            try: [
+                                'Change the background to #935073.',
+                                'غيّر الخلفية إلى #935073.',
+                            ],
+                            compare: true,
+                            previewHtml: self::CTA_HTML,
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['Ready to press', 'جاهز للضغط'],
+                            intro: [
+                                'The button changes color under the mouse and when the keyboard reaches it.',
+                                'الزر يتغير لونه تحت الفأرة ولما توصله لوحة المفاتيح.',
+                            ],
+                            tags: ['css-padding', 'css-border-radius', 'css-hover', 'css-focus'],
+                            language: 'css',
+                            code: <<<'CODE'
+.cta input,
+.cta button {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+}
+
+.cta button {
+  background: #f6dbc0;
+  color: #2b1730;
+  font-weight: bold;
+}
+
+.cta button:hover,
+.cta button:focus {
+  background: white;
+}
+CODE,
+                            explain: [
+                                ['.cta input, .cta button', 'A comma gives both the same style.', 'الفاصلة تعطي الاثنين نفس التنسيق.'],
+                                ['border: none;', 'Removes the grey line around them.', 'يشيل الخط الرمادي حولهم.'],
+                                ['.cta button:hover', 'Under the mouse.', 'تحت الفأرة.'],
+                                ['.cta button:focus', 'When the Tab key reaches it.', 'لما يوصله زر Tab.'],
+                            ],
+                            logic: [
+                                'Not everyone uses a mouse. :focus shows keyboard users where they are.',
+                                'مو الكل يستخدم الفأرة. :focus يوري مستخدمي لوحة المفاتيح وين هم.',
+                            ],
+                            try: [
+                                'Pick another hover color for the button.',
+                                'اختر لون hover ثاني للزر.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n".self::CTA_BOX_CSS."</style>\n".self::CTA_HTML,
+                        ),
                     ],
-                    minutes: 20,
+                    minutes: 15,
                     resources: [
                         $this->video('Kevin Powell: Quick guide to CSS focus states', 'Kevin Powell: دليل سريع لحالات التركيز في CSS', 'apdD69J4bEc'),
+                        $this->resource('MDN: Your first form', 'MDN: نموذجك الأول', 'Learn/Forms/Your_first_form'),
                         $this->resource('MDN: The <button> element', 'MDN: العنصر <button>', 'Web/HTML/Element/button'),
-                        $this->resource('MDN: :hover', 'MDN: الحالة ‎:hover', 'Web/CSS/:hover'),
+                        $this->resource('MDN: :focus', 'MDN: الحالة ‎:focus', 'Web/CSS/:focus'),
                     ],
                 ),
-                'footer' => $this->content(
-                    objective: ['Close the landing page with useful links and the copyright line.', 'تُنهي صفحة الهبوط بروابط مفيدة وسطر حقوق النشر.'],
+                'footer' => $this->lessonsGuide(
+                    objective: ['Close the landing page with useful links and a copyright line that always shows this year.', 'تُنهي صفحة الهبوط بروابط مفيدة وسطر حقوق نشر يعرض السنة الحالية دائماً.'],
                     concepts: [
-                        ['<footer> holds the links people look for last: contact, privacy, social.', 'العنصر <footer> يحتوي الروابط التي يبحث عنها الناس أخيراً: التواصل والخصوصية والحسابات.'],
-                        ['Flexbox with flex-wrap keeps the links tidy on small screens.', 'Flexbox مع flex-wrap يبقي الروابط مرتبة في الشاشات الصغيرة.'],
-                        ['JavaScript can write the current year for you.', 'يمكن لـ JavaScript كتابة السنة الحالية تلقائياً.'],
+                        ['<footer> holds the links people look for last.', 'العنصر <footer> يحمل الروابط اللي يدورها الناس في الأخير.'],
+                        ['target="_blank" opens a link to another site in a new tab.', 'target="_blank" يفتح رابط موقع ثاني في تبويب جديد.'],
+                        ['flex-wrap keeps the links tidy on small screens.', 'flex-wrap يخلي الروابط مرتبة في الشاشات الصغيرة.'],
+                        ['JavaScript can write the current year for you.', 'JavaScript يقدر يكتب السنة الحالية بدالك.'],
                     ],
                     requirements: [
-                        ['Add links to contact and privacy.', 'أضف روابط التواصل والخصوصية.'],
-                        ['Add one social link that opens in a new tab.', 'أضف رابط حساب واحداً يفتح في تبويب جديد.'],
-                        ['Show the copyright with the current year from JavaScript.', 'اعرض حقوق النشر مع السنة الحالية من JavaScript.'],
+                        ['In the HTML tab, add a <footer class="site-footer"> with links to #features and #signup.', 'في تبويب HTML أضف <footer class="site-footer"> فيه روابط إلى #features و#signup.'],
+                        ['Add one social link that opens in a new tab (target="_blank").', 'أضف رابط حساب واحد يفتح في تبويب جديد (target="_blank").'],
+                        ['Add a copyright line with an empty <span id="year">.', 'أضف سطر حقوق نشر فيه <span id="year"> فاضي.'],
+                        ['In the CSS tab, put the links in a row that wraps; in the JS tab, write the current year into #year.', 'في تبويب CSS حط الروابط في صف يلتف، وفي تبويب JS اكتب السنة الحالية في #year.'],
                     ],
-                    examples: [
-                        $this->example('A landing page footer', 'تذييل صفحة هبوط', 'html', "<footer class=\"site-footer\">\n  <a href=\"#contact\">Contact</a>\n  <a href=\"#privacy\">Privacy</a>\n  <a href=\"https://instagram.com/\" target=\"_blank\">Instagram</a>\n  <p>&copy; <span id=\"year\"></span> Bloom</p>\n</footer>"),
-                        $this->example('Links that wrap', 'روابط تلتف', 'css', ".site-footer {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 16px;\n  justify-content: center;\n}"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['The last links', 'آخر الروابط'],
+                            intro: [
+                                'The footer repeats the main links, adds a social link and the copyright.',
+                                'التذييل يكرر الروابط الرئيسية، ويضيف رابط حساب وحقوق النشر.',
+                            ],
+                            tags: ['footer', 'a', 'target', 'id'],
+                            language: 'html',
+                            code: self::LANDING_FOOTER_HTML,
+                            explain: [
+                                ['<footer class="site-footer">', 'The last part of the page.', 'آخر جزء في الصفحة.'],
+                                ['target="_blank"', 'Instagram opens in a new tab, so your page stays open.', 'Instagram يفتح في تبويب جديد، وصفحتك تبقى مفتوحة.'],
+                                ['&copy;', 'Writes the © sign.', 'يكتب علامة ©.'],
+                                ['<span id="year"></span>', 'Empty for now. JavaScript fills it in lesson 3.', 'فاضي الحين. JavaScript يعبيه في الدرس 3.'],
+                            ],
+                            logic: [
+                                'Links inside your page use #. Links to other sites use the full address.',
+                                'الروابط داخل صفحتك تستخدم #. والروابط لمواقع ثانية تستخدم العنوان كامل.',
+                            ],
+                            try: [
+                                'Change Bloom in the copyright to your product name.',
+                                'غيّر Bloom في حقوق النشر لاسم منتجك.',
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['A row that wraps', 'صف يلتف'],
+                            intro: [
+                                'The links sit in one row and move to a new line when there is no room.',
+                                'الروابط في صف واحد وتنزل لسطر جديد لما ما يكون فيه مكان.',
+                            ],
+                            tags: ['css-display-flex', 'css-flex-wrap', 'css-justify-content', 'css-gap', 'css-background'],
+                            language: 'css',
+                            code: <<<'CODE'
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  background: #2a1630;
+  padding: 24px;
+}
+
+.site-footer a {
+  color: #f8f4e9;
+}
+
+.site-footer p {
+  width: 100%;
+  text-align: center;
+  color: #f6dbc0;
+}
+CODE,
+                            explain: [
+                                ['flex-wrap: wrap;', 'No room? The next item goes to a new line.', 'ما فيه مكان؟ العنصر الجاي ينزل لسطر جديد.'],
+                                ['justify-content: center;', 'The links sit in the middle.', 'الروابط في الوسط.'],
+                                ['.site-footer a', 'Light links on the dark footer.', 'روابط فاتحة على التذييل الغامق.'],
+                                ['width: 100%;', 'The copyright takes a whole line of its own.', 'حقوق النشر تاخذ سطر كامل لحالها.'],
+                            ],
+                            logic: [
+                                'Without wrap, the links would squeeze or run off a phone screen.',
+                                'بدون wrap، الروابط تنضغط أو تطلع برا شاشة الجوال.',
+                            ],
+                            try: [
+                                'Change gap: 16px to gap: 48px.',
+                                'غيّر gap: 16px إلى gap: 48px.',
+                            ],
+                            compare: true,
+                            previewHtml: self::LANDING_FOOTER_HTML,
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['This year, every year', 'هذي السنة، كل سنة'],
+                            intro: [
+                                'Two lines of JavaScript write the current year, so you never update it by hand.',
+                                'سطرين JavaScript يكتبون السنة الحالية، فما تحتاج تغيرها بيدك أبداً.',
+                            ],
+                            tags: ['script', 'id'],
+                            language: 'javascript',
+                            code: <<<'CODE'
+const year = document.getElementById('year');
+year.textContent = new Date().getFullYear();
+CODE,
+                            explain: [
+                                ["document.getElementById('year')", 'Finds the span with id="year".', 'يلقى الـ span اللي له id="year".'],
+                                ['const year =', 'Keeps it under the name year.', 'يحفظه تحت اسم year.'],
+                                ['new Date().getFullYear()', "Today's year, like 2026.", 'سنة اليوم، مثل 2026.'],
+                                ['year.textContent =', 'Puts that year inside the span.', 'يحط هذي السنة داخل الـ span.'],
+                            ],
+                            logic: [
+                                'Next January the page shows the new year by itself.',
+                                'في يناير الجاي الصفحة تعرض السنة الجديدة لحالها.',
+                            ],
+                            try: [
+                                "Change the last line to year.textContent = 'Next year';",
+                                "غيّر السطر الأخير إلى year.textContent = 'Next year';",
+                            ],
+                            previewHtml: "<style>\n".self::LANDING_FOOTER_CSS."</style>\n".self::LANDING_FOOTER_HTML,
+                        ),
                     ],
                     minutes: 15,
                     resources: [
                         $this->video('How to make a footer in HTML and CSS for beginners', 'كيف تصنع تذييلاً بـ HTML و CSS للمبتدئين', '5WoQm7tR6EA'),
                         $this->resource('MDN: The <footer> element', 'MDN: العنصر <footer>', 'Web/HTML/Element/footer'),
                         $this->resource('MDN: flex-wrap', 'MDN: الخاصية flex-wrap', 'Web/CSS/flex-wrap'),
+                        $this->resource('MDN: Date.getFullYear()', 'MDN: الدالة Date.getFullYear()', 'Web/JavaScript/Reference/Global_Objects/Date/getFullYear'),
                     ],
                 ),
             ],
