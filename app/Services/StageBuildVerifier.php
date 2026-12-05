@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\StageBuild;
+use App\Support\GuideText;
 use Dom\HTMLDocument;
 use Dom\Node;
 use DOMDocument;
@@ -34,7 +35,7 @@ class StageBuildVerifier
 
     /**
      * @param  array{html?: string|null, css?: string|null, js?: string|null}  $code
-     * @return array{tabs: array<string, array{passed: bool, checks: list<array{passed: bool, message: string}>}>, all_passed: bool}
+     * @return array{tabs: array<string, array{passed: bool, checks: list<array{passed: bool, message: string, html: string}>}>, all_passed: bool}
      */
     public function verify(StageBuild $build, array $code): array
     {
@@ -48,7 +49,8 @@ class StageBuildVerifier
             foreach ($checksByTab[$tab] ?? [] as $check) {
                 $results[] = [
                     'passed' => $this->runCheck($build, $tab, (array) $check, $source),
-                    'message' => $this->message((array) $check),
+                    'message' => $message = $this->message((array) $check),
+                    'html' => (string) GuideText::format($message),
                 ];
             }
 
@@ -68,7 +70,7 @@ class StageBuildVerifier
     /**
      * The messages of every failed check, in tab order.
      *
-     * @param  array{tabs: array<string, array{passed: bool, checks: list<array{passed: bool, message: string}>}>, all_passed: bool}  $result
+     * @param  array{tabs: array<string, array{passed: bool, checks: list<array{passed: bool, message: string, html: string}>}>, all_passed: bool}  $result
      * @return list<string>
      */
     public function failingMessages(array $result): array

@@ -14,10 +14,13 @@
     --code-number: #F5C08C;    /* numbers, units, colours */
     --code-keyword: #D8B4F2;   /* JS keywords, doctype, @rules */
     --code-function: #9FD3E8;  /* function names */
-    --code-comment: #A08AA4;   /* comments */
+    --code-comment: #B4A0B8;   /* comments (light enough to stay >= 4.5:1 inside a selection) */
     --code-punct: #B5A3B8;     /* < > { } ; = */
     --code-line: #36203D;      /* current line */
-    --code-selection: #4F2F57;
+    /* Selections are SEE-THROUGH (mauve with alpha): the code under them stays readable.
+       Every token keeps >= 4.5:1 on the selection blended over --code-bg (tested). */
+    --code-selection: #93507366;      /* mauve 40% */
+    --code-selection-soft: #93507333; /* mauve 20%: unfocused selection, matching words */
     --code-gutter: #93809A;    /* line numbers */
     /* language dots on light backgrounds (workspace tabs, guide labels) */
     --code-dot-html: #D9638F;
@@ -42,34 +45,16 @@
 .tok-punct { color: var(--code-punct); }
 
 /*
- * Coloured textarea: the coloured copy (pre) sits under a textarea whose text is transparent.
- * Only switched on by JS (.is-coloured), so without JS the plain textarea is still readable.
+ * "Try it yourself" editor: one plain textarea with visible text (no coloured layer underneath),
+ * so the cursor and the selection always sit exactly on the letters you see.
  */
-.code-editor { position: relative; }
-.code-editor > pre {
-    display: none;
-    position: absolute;
-    inset: 0;
-    margin: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-.code-editor.is-coloured > pre { display: block; }
-.code-editor > pre,
-.code-editor > textarea {
-    font-family: var(--code-font);
-    font-variant-ligatures: none;
+.code-input {
     font-size: 14px;
     line-height: 1.7;
     tab-size: 2;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    word-break: normal;
-}
-.code-editor.is-coloured > textarea {
-    position: relative;
-    color: transparent;
-    background: transparent;
     caret-color: var(--code-text);
 }
-.code-editor.is-coloured > textarea::selection { color: transparent; background: var(--code-selection); }
+/* Selected code: a see-through highlight, the text keeps its colour. */
+textarea.code-font::selection { color: inherit; background: var(--code-selection); }

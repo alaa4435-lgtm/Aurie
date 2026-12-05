@@ -136,3 +136,23 @@ it('returns localized messages', function (string $locale, string $message) {
     'en' => ['en', 'Fix it.'],
     'ar' => ['ar', 'أصلحه.'],
 ]);
+
+it('returns every check message also as safe html with the code kept left to right', function () {
+    $build = StageBuild::factory()->make([
+        'tabs' => ['css'],
+        'mode' => StageBuild::MODE_DOCUMENT,
+        'checks' => ['css' => [[
+            'type' => 'css_rule_sets', 'selector' => 'h1', 'property' => 'color',
+            'message_en' => 'Write `h1 { color: red; }` <script>',
+            'message_ar' => 'اكتب `h1 { color: red; }`',
+        ]]],
+    ]);
+
+    $check = app(StageBuildVerifier::class)->verify($build, ['css' => ''])['tabs']['css']['checks'][0];
+
+    expect($check['message'])->toBe('Write `h1 { color: red; }` <script>')
+        ->and($check['html'])->toContain('<code dir="ltr"')
+        ->toContain('>h1 { color: red; }</code>')
+        ->toContain('&lt;script&gt;')
+        ->not->toContain('<script>');
+});

@@ -94,8 +94,9 @@
                         @endif
                     </div>
 
-                    @if ($partDesc)
-                        <p class="mt-1 text-sm text-slate-500">{{ $partDesc }}</p>
+                    {{-- The description says what the stage is about; once it is finished it is not needed --}}
+                    @if ($partDesc && ! $isDone)
+                        <p class="mt-1 text-sm text-slate-500" data-part-description>{{ $partDesc }}</p>
                     @endif
 
                     {{--

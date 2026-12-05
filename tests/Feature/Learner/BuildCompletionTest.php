@@ -3,6 +3,7 @@
 use App\Models\Stage;
 use App\Models\StageBuild;
 use App\Services\ProjectProgressService;
+use App\Support\GuideText;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
@@ -36,7 +37,7 @@ it('refuses saved code that fails the checks and keeps the step in progress', fu
         ->followingRedirects()
         ->post(route('stage-progress.complete', $this->build))
         ->assertSee(__('workspace.complete_failed'))
-        ->assertSee('Write a name for your page inside &lt;title&gt;.', false);
+        ->assertSee((string) GuideText::format('Write a name for your page inside <title>.'), false);
 });
 
 it('refuses the starter code when nothing was saved', function () {
@@ -225,4 +226,18 @@ it('seeds only the stage 0 workspace and stays idempotent', function () {
         ->and(StageBuild::first()->tabs)->toBe(['html', 'css', 'js'])
         ->and(StageBuild::first()->mode)->toBe('document')
         ->and(StageBuild::first()->include_in_site)->toBeFalse();
+});
+
+it('drops the stage description from the roadmap once the stage is finished', function () {
+    $description = __('catalog.stage_descriptions.intro-web-dev');
+    $roadmap = route('projects.show', $this->project);
+
+    // still in progress: the description says what the stage is about
+    $this->actingAs($this->learner)->get($roadmap)->assertSee($description);
+
+    finishStep($this->build);
+
+    $this->actingAs($this->learner)->get($roadmap)
+        ->assertOk()
+        ->assertDontSee($description);
 });

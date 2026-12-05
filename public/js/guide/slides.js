@@ -1,13 +1,14 @@
-// Stage guide lesson player. One lesson per slide, and each lesson split into parts
-// (the idea, see it work, step by step, your turn), then the "Ready to build" slide.
-// Every slide and part is already in the page; this file only shows one part at a time.
+// Stage guide focus player: ONE small idea per screen and one big button at the bottom.
+// Screens, in order: welcome → for each lesson (learn → your turn) → ready to build.
+// Every screen is already in the page; this file only shows one at a time.
 // Without JavaScript everything stays one under the other, like a long page.
 //
-// - ← Previous | Next → walk part by part; the part tabs and the lessons list jump
+// - Back / the big button walk screen by screen; its label says what it does
+//   (Start, Skip for now, Next lesson, Continue)
+// - the lessons list (a <dialog> opened from the top bar) jumps to a lesson
 // - arrow keys (ArrowRight = next in LTR, ArrowLeft = next in RTL) and swipe
 // - the URL hash (#lesson-3, #lesson-3-2, #workspace) and localStorage remember the place
-// - iframes load the first time their part is shown (data-srcdoc → srcdoc)
-// - inactive slides are hidden + inert; focus moves to the lesson title or the part tab
+// - iframes load the first time their screen is shown (data-srcdoc → srcdoc)
 
 const player = document.querySelector('[data-guide-player]');
 
@@ -16,31 +17,38 @@ if (player) {
 }
 
 function start(player) {
-    const slides = [...player.querySelectorAll('[data-slide]')];
-    const lessonCount = slides.length - 1;
+    const slides = [...player.querySelectorAll('.guide-slide')];
+    const lessonSlides = slides.filter((slide) => /^\d+$/.test(slide.dataset.slide ?? '') && !slide.hasAttribute('data-slide-finish'));
+    const lessonCount = lessonSlides.length;
     const isRtl = document.documentElement.dir === 'rtl';
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const storageKey = `${player.dataset.storageKey}.parts`;
+    const storageKey = `${player.dataset.storageKey}.focus`;
 
-    // Every step = one part of one slide (the final slide is a single step)
-    const steps = slides.flatMap((slide, slideIndex) => {
+    // Every step = one screen.
+    const steps = [];
+    slides.forEach((slide) => {
+        const lesson = lessonSlides.indexOf(slide);
+        const kind = slide.hasAttribute('data-slide-finish') ? 'finish' : (lesson < 0 ? 'welcome' : null);
         const parts = [...slide.querySelectorAll('[data-part]')];
 
-        return parts.length
-            ? parts.map((part, partIndex) => ({ slide, slideIndex, part, partIndex, partCount: parts.length }))
-            : [{ slide, slideIndex, part: null, partIndex: 0, partCount: 1 }];
+        if (kind || !parts.length) {
+            steps.push({ slide, lesson, part: null, kind: kind ?? 'welcome', partIndex: 0 });
+
+            return;
+        }
+
+        parts.forEach((part, partIndex) => steps.push({ slide, lesson, part, kind: part.dataset.part, partIndex }));
     });
     const total = steps.length;
 
     const status = player.querySelector('[data-slide-status]');
-    const upNext = player.querySelector('[data-up-next]');
-    const ticks = [...player.querySelectorAll('[data-tick]')];
-    const select = player.querySelector('[data-lesson-select]');
     const prevButton = player.querySelector('[data-prev]');
     const nextButton = player.querySelector('[data-next]');
+    const progress = document.querySelector('[data-progress]');
+    const progressFill = document.querySelector('[data-progress-fill]');
+    const lessonCountLabel = document.querySelector('[data-lesson-count]');
+    const dialog = document.querySelector('[data-lessons-dialog]');
     const railLinks = [...document.querySelectorAll('[data-goto]')];
-    const railCount = document.querySelector('[data-rail-count]');
-    const railProgress = document.querySelector('[data-rail-progress]');
+    const railSummary = document.querySelector('[data-rail-summary]');
 
     const saved = readStorage();
     const visited = new Set(saved.visited.filter((index) => Number.isInteger(index) && index >= 0 && index < total));
@@ -67,50 +75,54 @@ function start(player) {
         }
     }
 
-    const firstStepOf = (slideIndex) => steps.findIndex((step) => step.slideIndex === slideIndex);
-    const stepsOf = (slideIndex) => steps.filter((step) => step.slideIndex === slideIndex);
-    const lessonSeen = (slideIndex) => stepsOf(slideIndex).every((step) => visited.has(steps.indexOf(step)));
-    const titleOf = (step) => step.part?.dataset.partTitle ?? step.slide.dataset.title;
+    const firstStepOfLesson = (lesson) => steps.findIndex((step) => step.lesson === lesson);
+    const finishStep = () => steps.findIndex((step) => step.kind === 'finish');
+    const lastStepOfLesson = (lesson) => steps.findLastIndex((step) => step.lesson === lesson);
+    // A lesson counts as seen once its last screen (usually "Your turn") was shown
+    const lessonDone = (lesson) => visited.has(lastStepOfLesson(lesson));
 
-    function practiceStepOf(slideIndex) {
-        const practice = steps.findIndex((step) => step.slideIndex === slideIndex && step.part?.dataset.part === 'practice');
+    function practiceStepOf(lesson) {
+        const practice = steps.findIndex((step) => step.lesson === lesson && step.kind === 'practice');
 
-        return practice >= 0 ? practice : firstStepOf(slideIndex);
+        return practice >= 0 ? practice : firstStepOfLesson(lesson);
     }
 
-    function hashFor(index) {
-        const step = steps[index];
-
-        if (step.slideIndex >= lessonCount) {
+    function hashFor(step) {
+        if (step.kind === 'finish') {
             return '#workspace';
         }
 
-        return step.partIndex === 0 ? `#lesson-${step.slideIndex + 1}` : `#lesson-${step.slideIndex + 1}-${step.partIndex + 1}`;
+        if (step.kind === 'welcome') {
+            return location.pathname + location.search;
+        }
+
+        return step.partIndex === 0 ? `#lesson-${step.lesson + 1}` : `#lesson-${step.lesson + 1}-${step.partIndex + 1}`;
     }
 
-    /** #lesson-3, #lesson-3-2, #workspace or the id of anything inside a slide. */
+    /** #lesson-3, #lesson-3-2, #workspace or the id of anything inside a screen. */
     function indexFromHash(hash, { toChallenge = false } = {}) {
         const id = decodeURIComponent((hash || '').replace(/^#/, ''));
         const lessonMatch = /^lesson-(\d+)(?:-(\d+))?$/.exec(id);
 
         if (lessonMatch) {
-            const slideIndex = Number(lessonMatch[1]) - 1;
+            const lesson = Number(lessonMatch[1]) - 1;
 
-            if (slideIndex < 0 || slideIndex >= lessonCount) {
+            if (lesson < 0 || lesson >= lessonCount) {
                 return null;
             }
 
             if (lessonMatch[2]) {
-                const part = Number(lessonMatch[2]) - 1;
+                const partIndex = Number(lessonMatch[2]) - 1;
+                const index = steps.findIndex((step) => step.lesson === lesson && step.partIndex === partIndex);
 
-                return Math.min(firstStepOf(slideIndex) + Math.max(0, part), firstStepOf(slideIndex) + stepsOf(slideIndex).length - 1);
+                return index >= 0 ? index : firstStepOfLesson(lesson);
             }
 
-            return toChallenge ? practiceStepOf(slideIndex) : firstStepOf(slideIndex);
+            return toChallenge ? practiceStepOf(lesson) : firstStepOfLesson(lesson);
         }
 
         const target = id ? document.getElementById(id) : null;
-        const slide = target?.closest('[data-slide]');
+        const slide = target?.closest('.guide-slide');
 
         if (!slide) {
             return null;
@@ -136,116 +148,129 @@ function start(player) {
             return;
         }
 
-        const previous = steps[current];
         const step = steps[index];
 
         slides.forEach((slide) => {
             const active = slide === step.slide;
             slide.hidden = !active;
             slide.inert = !active;
-            slide.toggleAttribute('data-active', active);
+            slide.toggleAttribute('data-active-screen', active && !step.part);
         });
 
         step.slide.querySelectorAll('[data-part]').forEach((part) => {
             part.hidden = part !== step.part;
-            part.toggleAttribute('data-active', part === step.part);
+            part.toggleAttribute('data-active-screen', part === step.part);
         });
 
         current = index;
         visited.add(index);
         loadFrames(step.part ?? step.slide);
         writeStorage();
-        history.replaceState(null, '', hashFor(index));
+        history.replaceState(null, '', hashFor(step));
         render();
 
-        if (scroll && player.getBoundingClientRect().top < 0) {
-            player.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+        if (scroll) {
+            window.scrollTo({ top: 0, behavior: 'auto' });
         }
 
         if (focus) {
-            // A new lesson: its title. The next part of the same lesson: that part's tab.
-            const sameLesson = previous && previous.slide === step.slide;
-            const target = sameLesson && step.part
-                ? step.slide.querySelector(`[data-part-tab="${step.part.dataset.part}"]`)
-                : step.slide.querySelector('[data-slide-heading]');
-            target?.focus({ preventScroll: true });
+            (step.part ?? step.slide).querySelector('[data-slide-heading]')?.focus({ preventScroll: true });
         }
+    }
+
+    function nextLabel(step) {
+        const labels = nextButton.dataset;
+        const lesson = step.lesson >= 0 ? lessonSlides[step.lesson].querySelector('[data-lesson]') : null;
+        const untried = lesson?.hasAttribute('data-requires-try') && lesson.dataset.tried !== '1';
+
+        if (step.kind === 'welcome') {
+            return { text: labels.labelStart, quiet: false };
+        }
+
+        if (step.kind === 'practice' && untried) {
+            return { text: labels.labelSkip, quiet: true };
+        }
+
+        if (current === lastStepOfLesson(step.lesson) && step.lesson < lessonCount - 1) {
+            return { text: labels.labelLesson, quiet: false };
+        }
+
+        return { text: labels.labelContinue, quiet: false };
     }
 
     function render() {
         const step = steps[current];
-        const next = steps[current + 1];
 
-        status.textContent = step.part ? `${step.slide.dataset.title}, ${titleOf(step)}` : step.slide.dataset.title;
-        upNext.textContent = next ? player.dataset.upNext.replace('__TITLE__', next.slide === step.slide ? titleOf(next) : next.slide.dataset.title) : '';
+        const part = step.part?.dataset.partTitle;
+        status.textContent = part ? `${step.slide.dataset.title}, ${part}` : step.slide.dataset.title;
 
-        // One bar per lesson, filled part by part
-        ticks.forEach((tick, slideIndex) => {
-            const fill = tick.querySelector('[data-tick-fill]');
-            const share = slideIndex < step.slideIndex ? 1 : (slideIndex === step.slideIndex ? (step.partIndex + 1) / step.partCount : 0);
-            fill.style.width = `${share * 100}%`;
-        });
+        // One progress bar for the whole guide
+        const percent = Math.round((current / Math.max(1, total - 1)) * 100);
+        progressFill.style.width = `${percent}%`;
+        progress.setAttribute('aria-valuenow', String(percent));
 
-        // Part tabs of the shown lesson
-        step.slide.querySelectorAll('[data-part-tab]').forEach((tab) => {
-            const name = tab.dataset.partTab;
-            const active = step.part?.dataset.part === name;
-            tab.setAttribute('aria-current', active ? 'step' : 'false');
-            tab.toggleAttribute('data-seen', steps.some((s, i) => s.slide === step.slide && s.part?.dataset.part === name && visited.has(i)));
-        });
+        const shownLesson = step.kind === 'finish' ? lessonCount : Math.max(0, step.lesson + 1);
+        lessonCountLabel.textContent = `${shownLesson}/${lessonCount}`;
 
-        // Lessons list: current lesson, seen lessons, how many lessons were seen
-        railLinks.forEach((link) => {
-            const slideIndex = Number(link.dataset.goto);
-            const seen = lessonSeen(slideIndex);
-            link.setAttribute('aria-current', String(slideIndex === step.slideIndex));
-            link.toggleAttribute('data-visited', seen);
-            const label = link.querySelector('[data-visited-label]');
+        // The big button: hidden on the last screen (the workspace button is there), quiet for "Skip for now"
+        const isLast = current === total - 1;
+        nextButton.classList.toggle('hidden', isLast); // a class: the hidden attribute loses to inline-flex
 
-            if (label) {
-                label.hidden = !seen;
-            }
-        });
-
-        const seenLessons = slides.slice(0, lessonCount).filter((slide, slideIndex) => lessonSeen(slideIndex)).length;
-
-        if (railCount) {
-            railCount.textContent = String(seenLessons);
-        }
-
-        if (railProgress) {
-            railProgress.style.width = `${(seenLessons / Math.max(1, lessonCount)) * 100}%`;
-        }
-
-        if (select) {
-            select.value = String(step.slideIndex);
+        if (!isLast) {
+            const label = nextLabel(step);
+            nextButton.textContent = label.text;
+            nextButton.classList.toggle('bg-[#502D55]', !label.quiet);
+            nextButton.classList.toggle('border-[#502D55]', true);
+            nextButton.classList.toggle('text-white', !label.quiet);
+            nextButton.classList.toggle('hover:bg-[#3D2143]', !label.quiet);
+            nextButton.classList.toggle('bg-white', label.quiet);
+            nextButton.classList.toggle('text-[#502D55]', label.quiet);
+            nextButton.classList.toggle('hover:bg-[#F8F4E9]', label.quiet);
         }
 
         prevButton.disabled = current === 0;
-        nextButton.disabled = current === total - 1;
+
+        // Lessons list: current lesson, finished lessons, how many are done
+        railLinks.forEach((link) => {
+            const lesson = Number(link.dataset.goto);
+            const done = lesson < lessonCount && lessonDone(lesson);
+            const isCurrent = lesson < lessonCount ? lesson === step.lesson : step.kind === 'finish';
+            link.setAttribute('aria-current', String(isCurrent));
+            link.toggleAttribute('data-visited', done);
+            const label = link.querySelector('[data-visited-label]');
+
+            if (label) {
+                label.hidden = !done;
+            }
+        });
+
+        if (railSummary) {
+            const done = lessonSlides.filter((slide, lesson) => lessonDone(lesson)).length;
+            railSummary.textContent = railSummary.dataset.template.replace('__DONE__', done);
+        }
     }
 
     // ───────────── Controls ─────────────
 
     prevButton.addEventListener('click', () => show(current - 1));
     nextButton.addEventListener('click', () => show(current + 1));
-    select?.addEventListener('change', () => show(firstStepOf(Number(select.value))));
+
+    document.querySelector('[data-lessons-open]')?.addEventListener('click', () => dialog?.showModal());
+    document.querySelector('[data-lessons-close]')?.addEventListener('click', () => dialog?.close());
+    dialog?.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+            dialog.close(); // a click on the backdrop
+        }
+    });
 
     railLinks.forEach((link) => link.addEventListener('click', (event) => {
         event.preventDefault();
-        show(firstStepOf(Number(link.dataset.goto)));
+        dialog?.close();
+        const lesson = Number(link.dataset.goto);
+        show(lesson >= lessonCount ? finishStep() : firstStepOfLesson(lesson));
     }));
 
-    player.querySelectorAll('[data-part-tab]').forEach((tab) => tab.addEventListener('click', () => {
-        const slide = tab.closest('[data-slide]');
-        const index = steps.findIndex((step) => step.slide === slide && step.part?.dataset.part === tab.dataset.partTab);
-
-        if (index >= 0) {
-            show(index);
-        }
-    }));
-
-    // Any other in-page link to a lesson or to the gate (e.g. the challenge counter in the hero)
+    // Any other in-page link to a lesson or to the gate
     document.addEventListener('click', (event) => {
         const link = event.target.closest('a[href^="#"]');
 
@@ -262,9 +287,9 @@ function start(player) {
     });
 
     document.addEventListener('keydown', (event) => {
-        const typing = event.target.closest?.('input, textarea, select, [contenteditable="true"]');
+        const typing = event.target.closest?.('input, textarea, select, summary, [contenteditable="true"]');
 
-        if (event.defaultPrevented || typing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        if (event.defaultPrevented || typing || dialog?.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
             return;
         }
 
@@ -285,7 +310,7 @@ function start(player) {
     const viewport = player.querySelector('[data-slides]');
 
     viewport.addEventListener('touchstart', (event) => {
-        const inCode = event.target.closest('textarea, pre, input, select');
+        const inCode = event.target.closest('textarea, pre, input, select, iframe');
         touch = inCode || event.touches.length !== 1 ? null : { x: event.touches[0].clientX, y: event.touches[0].clientY };
     }, { passive: true });
 
@@ -314,7 +339,9 @@ function start(player) {
     });
 
     // The workspace gate sends the learner to the first untried challenge
-    document.addEventListener('guide:show-lesson', (event) => show(practiceStepOf(Number(event.detail) - 1), { focus: false }));
+    document.addEventListener('guide:show-lesson', (event) => show(practiceStepOf(Number(event.detail) - 1), { focus: false, scroll: false }));
+    // A tried challenge turns "Skip for now" into "Continue"
+    document.addEventListener('guide:tried', () => render());
 
     // ───────────── Start ─────────────
 
@@ -324,11 +351,7 @@ function start(player) {
 
     player.classList.add('is-ready');
     document.querySelectorAll('[data-player-chrome]').forEach((element) => { element.hidden = false; });
+    document.querySelectorAll('[data-player-fallback]').forEach((element) => { element.hidden = true; });
 
-    // On a fresh visit keep the hero in view; a link or redirect goes straight to the lesson
     show(initial, { focus: fromHash !== null, scroll: false });
-
-    if (fromHash !== null) {
-        player.scrollIntoView({ block: 'start' });
-    }
 }

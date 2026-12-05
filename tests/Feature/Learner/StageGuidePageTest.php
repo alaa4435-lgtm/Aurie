@@ -104,7 +104,7 @@ it('numbers template parts on the guide page', function () {
         ->assertSuccessful()
         ->assertSee(__('stages.guide_page.part_of', ['number' => 1, 'total' => 6]))
         ->assertSee(__('catalog.stages.navbar'))
-        ->assertSee('<nav class="navbar">');
+        ->assertSee('A menu with links');
 });
 
 it('renders the guide in arabic with left-to-right code', function () {

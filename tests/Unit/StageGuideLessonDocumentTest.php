@@ -96,3 +96,35 @@ test('a javascript lesson puts the code in a script before the end of body', fun
         ->toContain("<h1>Hello</h1>\n<script>\ndocument.querySelector('h1').textContent = 'Hi';\n</script>\n</body>")
         ->toContain(StageGuide::PREVIEW_BASE_STYLE);
 });
+
+test('the editor gets exactly the lesson code, without the preview lines', function () {
+    $fragment = ['language' => 'html', 'code' => "<h1>My Website</h1>\n<h2>About me</h2>"];
+    $document = "<!DOCTYPE html>\n<html>\n  <head>\n    <title>My first page</title>\n    <link rel=\"stylesheet\" href=\"style.css\">\n  </head>\n  <body>\n    <h1>Hello!</h1>\n  </body>\n</html>";
+
+    expect(StageGuide::editorCode($fragment))->toBe("<h1>My Website</h1>\n<h2>About me</h2>")
+        // indentation kept, the learner's own file links removed, nothing added
+        ->and(StageGuide::editorCode(['language' => 'html', 'code' => $document]))
+        ->toBe("<!DOCTYPE html>\n<html>\n  <head>\n    <title>My first page</title>\n  </head>\n  <body>\n    <h1>Hello!</h1>\n  </body>\n</html>")
+        ->and(StageGuide::editorCode(cssLesson()))->toBe("h1 {\n  color: #502D55;\n}");
+
+    foreach ([$fragment, cssLesson()] as $lesson) {
+        expect(StageGuide::editorCode($lesson))
+            ->not->toContain('<meta charset')
+            ->not->toContain(StageGuide::PREVIEW_BASE_STYLE);
+    }
+});
+
+test('css and javascript lessons give the page a preview template with a slot for the code', function () {
+    $guide = new StageGuide;
+    $template = $guide->previewTemplate(cssLesson());
+
+    // filling the slot with the lesson code gives exactly the server's result document
+    expect($template)->toContain(StageGuide::PREVIEW_CODE)
+        ->and(str_replace(StageGuide::PREVIEW_CODE, cssLesson()['code'], $template))->toBe($guide->lessonDocument(cssLesson()));
+
+    $javascript = ['language' => 'javascript', 'code' => "alert('hi');", 'preview_html' => '<h1>Hello</h1>'];
+    expect(str_replace(StageGuide::PREVIEW_CODE, $javascript['code'], $guide->previewTemplate($javascript)))
+        ->toBe($guide->lessonDocument($javascript))
+        // html lessons are wrapped by the page itself
+        ->and($guide->previewTemplate(['language' => 'html', 'code' => '<p>Hi</p>']))->toBeNull();
+});

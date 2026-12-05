@@ -87,8 +87,86 @@ it('stores arabic text in logical character order', function () {
 });
 
 it('keeps the other guides without lessons', function () {
-    expect(StageGuide::whereNull('lessons')->count())->toBe(11);
+    expect(StageGuide::whereNull('lessons')->count())->toBe(9);
 });
+
+it('teaches the portfolio navbar guide as five lessons in both languages', function () {
+    $guide = Stage::query()
+        ->where('template_id', Template::where('slug', 'portfolio')->value('id'))
+        ->where('slug', 'navbar-guide')
+        ->firstOrFail()
+        ->guide;
+
+    expect($guide->hasLessons())->toBeTrue()
+        ->and($guide->lessons)->toHaveCount(5)
+        ->and($guide->examples)->toBeNull()
+        ->and(collect($guide->lessons)->pluck('language')->all())->toBe(['html', 'html', 'css', 'css', 'css']);
+
+    foreach ($guide->lessons as $lesson) {
+        foreach (['title', 'intro', 'logic', 'try'] as $field) {
+            expect($lesson["{$field}_en"])->not->toBeEmpty()
+                ->and($lesson["{$field}_ar"])->not->toBeEmpty();
+        }
+
+        expect($lesson['explain_ar'])->toHaveCount(count($lesson['explain_en']));
+
+        // A css lesson styles its own navbar: the code is not already in the "Before" page.
+        if ($lesson['language'] === 'css') {
+            expect($lesson['preview_html'])->toContain('<nav>')
+                ->and($guide->lessonDocument($lesson, withStyle: false))->not->toContain($lesson['code']);
+        }
+    }
+});
+
+it('teaches the portfolio hero guide as three short lessons in both languages', function () {
+    $guide = Stage::query()
+        ->where('template_id', Template::where('slug', 'portfolio')->value('id'))
+        ->where('slug', 'hero-guide')
+        ->firstOrFail()
+        ->guide;
+
+    expect($guide->hasLessons())->toBeTrue()
+        ->and($guide->lessons)->toHaveCount(3)
+        ->and(collect($guide->lessons)->pluck('language')->all())->toBe(['html', 'css', 'css']);
+
+    foreach ($guide->lessons as $lesson) {
+        foreach (['title', 'intro', 'logic', 'try'] as $field) {
+            expect($lesson["{$field}_en"])->not->toBeEmpty()
+                ->and($lesson["{$field}_ar"])->not->toBeEmpty();
+        }
+
+        expect($lesson['explain_ar'])->toHaveCount(count($lesson['explain_en']))
+            ->and(array_diff($lesson['tags'], array_keys(GuideTags::all())))->toBe([]);
+
+        if ($lesson['language'] === 'css') {
+            expect($lesson['preview_html'])->toContain('class="hero"')
+                ->and($guide->lessonDocument($lesson, withStyle: false))->not->toContain($lesson['code']);
+        }
+    }
+});
+
+it('shows the navbar lessons in the guide player', function (string $locale) {
+    foreach (app(ProjectProgressService::class)->orderedSteps($this->project)->take(2) as $step) {
+        finishStep($step);
+    }
+
+    $stage = Stage::query()
+        ->where('template_id', $this->project->template_id)
+        ->where('slug', 'navbar-guide')
+        ->firstOrFail();
+
+    $html = $this->actingAs($this->learner)
+        ->withSession(['locale' => $locale])
+        ->get(route('stage-guide.show', [$this->project, $stage]))
+        ->assertSuccessful()
+        ->getContent();
+
+    expect(lessonSections($html))->toHaveCount(5)
+        ->and($html)->toContain(e(__('stages.lesson_of', ['current' => 5, 'total' => 5], $locale)))
+        ->and(substr_count($html, 'data-part="learn"'))->toBe(5)
+        ->and(substr_count($html, 'data-part="practice"'))->toBe(5)
+        ->and($html)->not->toContain('stages.');
+})->with(['en', 'ar']);
 
 // ───────────────────────── Page ─────────────────────────
 
@@ -99,9 +177,8 @@ it('renders the stage 0 lessons with no raw translation keys', function (string 
         ->not->toContain('stages.')
         ->not->toContain('catalog.')
         ->not->toContain('GuideTags')
-        ->toContain(e(__('stages.guide_page.whole_site', [], $locale)))
         ->toContain(__('stages.guide_page.gate_title', [], $locale))
-        ->toContain(__('stages.line_by_line', [], $locale))
+        ->toContain(__('stages.parts.learn', [], $locale))
         ->toContain(__('stages.how_it_works', [], $locale))
         ->toContain(__('stages.challenge', [], $locale))
         ->toContain(e(__('stages.lesson_number', ['number' => 7], $locale)));
@@ -112,24 +189,16 @@ it('renders the stage 0 lessons with no raw translation keys', function (string 
 it('shows each lesson in the required order', function () {
     $lesson = lessonSections(lessonsPage($this->project, $this->learner))[6];
 
-    $positions = collect(['id="lesson-6-title"', 'data-tag-card=', '<pre dir="ltr"', __('stages.result'), __('stages.line_by_line'), __('stages.how_it_works'), __('stages.challenge')])
+    $positions = collect(['id="lesson-6-title"', '<pre dir="ltr"', 'data-notes', 'data-result', __('stages.challenge'), __('stages.how_it_works')])
         ->map(fn (string $needle) => strpos($lesson, $needle));
 
     expect($positions->contains(false))->toBeFalse()
         ->and($positions->all())->toBe($positions->sort()->values()->all());
 });
 
-it('renders tag cards with a sandboxed sample or a not shown note', function () {
-    $html = lessonsPage($this->project, $this->learner);
-    $lessonOne = lessonSections($html)[1];
-
-    // doctype has no sample, body has one
-    expect($lessonOne)
-        ->toContain('data-tag-card="doctype"')
-        ->toContain(__('stages.not_shown'))
-        ->toContain('data-tag-card="body"')
-        ->toContain('loading="lazy"')
-        ->toContain('&lt;p&gt;I am inside the body, so you can see me.&lt;/p&gt;');
+it('keeps the lesson tags as data without showing tag cards', function () {
+    expect(introGuide()->lessons[0]['tags'])->toContain('doctype')
+        ->and(lessonsPage($this->project, $this->learner))->not->toContain('data-tag-card');
 });
 
 it('sandboxes every iframe and never allows same origin', function () {
@@ -154,7 +223,7 @@ it('shows before and after for compare lessons, one result otherwise, none witho
         $expected = ! $lesson['preview'] ? 0 : ($lesson['compare'] ? 2 : 1);
 
         expect(substr_count($section, 'data-preview="data-preview"'))->toBe($expected, "lesson {$number}")
-            ->and(substr_count($section, 'data-part="code"'))->toBe(1, "lesson {$number}");
+            ->and(substr_count($section, 'data-part="learn"'))->toBe(1, "lesson {$number}");
     }
 
     expect($sections[5])->toContain(__('stages.before'))->toContain(__('stages.after'))
@@ -169,31 +238,66 @@ it('lets the javascript lesson run scripts inside its result', function () {
         ->toContain('addEventListener(&#039;click&#039;');
 });
 
-it('has an always-open try it yourself editor with run and reset for previewed lessons', function () {
+it('has an always-open try it yourself editor with run, reset and a friendly message for previewed lessons', function () {
     $section = lessonSections(lessonsPage($this->project, $this->learner))[2];
 
     expect($section)
         // no button to reach the editor: it is open inside the challenge
         ->not->toContain('data-try aria-expanded')
         ->toContain('data-challenge')
-        ->toContain('id="lesson-2-editor" class="mt-5 border-t border-[#ECE4DC] bg-white p-4 sm:p-5" data-editor>')
+        ->toContain('id="lesson-2-editor" class="mt-5" data-editor')
+        ->toContain('data-language="html"')
+        ->toContain('data-preview-base="'.e('<meta charset="utf-8">'.StageGuide::PREVIEW_BASE_STYLE).'"')
         ->toContain('<textarea id="lesson-2-code" dir="ltr"')
         ->toContain('data-run')
         ->toContain('data-reset')
         // live result right under the editor + a status line for Run
         ->toContain('sandbox="allow-scripts" data-live="data-live"')
-        ->toContain('data-message="'.__('stages.result_updated').'"')
+        ->toContain('data-message="'.e(__('stages.focus.try_success')).'"')
         ->toContain('data-unchanged="'.__('stages.change_first').'"')
         ->toContain(__('stages.try_it_yourself'));
 });
 
-it('keeps code blocks, the editor and line by line chips left to right in arabic', function () {
+it('puts only the lesson code in each try it yourself editor, never the preview lines', function () {
+    $sections = lessonSections(lessonsPage($this->project, $this->learner));
+
+    foreach (introGuide()->lessons as $index => $lesson) {
+        $number = $index + 1;
+
+        if (! preg_match('/<textarea id="lesson-'.$number.'-code"[^>]*>(.*?)<\/textarea>/s', $sections[$number], $editor)) {
+            continue; // no challenge editor in this lesson
+        }
+
+        expect(html_entity_decode($editor[1], ENT_QUOTES))->toBe(StageGuide::editorCode($lesson), "lesson {$number}")
+            ->and($editor[1])->not->toContain('&lt;meta charset')
+            ->not->toContain('font-family:system-ui');
+    }
+
+    // the css lesson's editor is coloured as css and gets a preview template for its result
+    expect($sections[5])->toContain('data-try-code data-language="css"')
+        ->toContain('data-preview-template=')
+        ->toContain('data-preview-code="'.StageGuide::PREVIEW_CODE.'"');
+});
+
+it('writes no raw closing tags inside the page script, so nothing can split it', function () {
+    $html = lessonsPage($this->project, $this->learner);
+    $start = strpos($html, 'function previewOf');
+    $script = substr($html, $start, strpos($html, '</script>', $start) - $start);
+
+    // a literal </head> in the script is where dev tools (and some proxies) insert markup
+    expect($start)->not->toBeFalse()
+        ->and($script)->not->toContain('</head>')
+        ->not->toContain('</body>')
+        ->not->toContain('</html>');
+});
+
+it('keeps code blocks, the editor and the code in the notes left to right in arabic', function () {
     $section = lessonSections(lessonsPage($this->project, $this->learner, 'ar'))[2];
 
     expect($section)
         ->toContain('<pre dir="ltr" class="overflow-x-auto p-4 text-left')
         ->toContain('<textarea id="lesson-2-code" dir="ltr"')
-        ->toContain('<code dir="ltr" class="self-start justify-self-start break-all rounded-md bg-[#2A1630] px-2 py-1 text-left')
+        ->toContain('<code dir="ltr" class="max-w-full break-all rounded-md bg-[#2A1630] px-2 py-0.5 text-left')
         // "</h1>" inside the arabic sentence is wrapped so it is not flipped
         ->toContain('<code dir="ltr" class="'.GuideText::CODE_CLASS.'">&lt;/h1&gt;</code>');
 });
@@ -205,7 +309,7 @@ it('ends with a requirement checklist, resources and the complete form', functio
     expect($html)
         ->toContain('id="workspace"')
         ->toContain('In the CSS tab, give the h1 a color.')
-        ->toContain(__('stages.learning_resources'))
+        ->toContain(__('stages.focus.more_resources'))
         ->toContain('action="'.route('stage-progress.complete', $progress).'"')
         ->and(strrpos($html, 'id="lesson-7"'))->toBeLessThan(strpos($html, 'id="workspace"'));
 });
@@ -213,12 +317,20 @@ it('ends with a requirement checklist, resources and the complete form', functio
 it('renders a guide without lessons in the concepts and examples layout', function () {
     $service = app(ProjectProgressService::class);
 
-    foreach ($service->orderedSteps($this->project)->take(2) as $step) {
+    $steps = $service->orderedSteps($this->project)->values();
+
+    foreach ($steps->take(2) as $step) {
         finishStep($step);
     }
 
+    // The navbar and hero builds have no workspace yet, so they are marked done by hand to reach the about guide.
+    foreach ($steps->slice(2, 4) as $step) {
+        $step->fresh()->update(['status' => 'completed', 'completed_at' => now()]);
+    }
+    $steps[6]->fresh()->update(['status' => 'in_progress']);
+
     $html = $this->actingAs($this->learner)
-        ->get(route('stage-guide.show', [$this->project, Stage::where('slug', 'navbar-guide')->where('template_id', $this->project->template_id)->first()]))
+        ->get(route('stage-guide.show', [$this->project, Stage::where('slug', 'about-guide')->where('template_id', $this->project->template_id)->first()]))
         ->assertSuccessful()
         ->assertSee(__('stages.concepts'))
         ->assertSee(__('stages.examples'))
@@ -270,15 +382,21 @@ it('keeps lists out of stage 0, they belong to the navigation bar stage', functi
         ->and($titles)->not->toContain('Lists');
 });
 
-it('colours the code blocks and the try it yourself editors', function () {
+it('colours the code blocks and keeps the try it yourself editor one plain text box', function () {
     $html = lessonsPage($this->project, $this->learner);
     $section = lessonSections($html)[2];
 
     expect($html)->toContain('<script type="module" src="'.asset('js/guide/code-colors.js').'"></script>')
-        ->toContain('<link rel="stylesheet" href="'.asset('css/code-theme.css').'">')
+        ->toContain('<link rel="stylesheet" href="'.asset('css/code-theme.css').'?v='.filemtime(public_path('css/code-theme.css')).'">')
         ->and($section)->toContain('<code class="code-font" data-highlight="html">')
-        ->toContain('class="code-editor flex-1 overflow-hidden rounded-xl bg-[#2A1630]" dir="ltr" data-code-editor')
-        ->toContain('<pre class="p-4 text-left text-[#F3ECE4]" aria-hidden="true"><code data-code-colours></code></pre>');
+        // no coloured layer under the textarea: the cursor and the selection sit on the visible letters
+        ->toContain('<textarea id="lesson-2-code" dir="ltr"')
+        ->toContain('class="code-font code-input block')
+        ->not->toContain('data-code-editor')
+        ->not->toContain('data-code-colours');
+
+    expect(file_get_contents(public_path('css/code-theme.css')))->not->toContain('color: transparent')
+        ->not->toContain('.code-editor');
 
     expect(file_get_contents(public_path('js/guide/code-colors.js')))->toContain("from '../editor/highlight.js'");
 });

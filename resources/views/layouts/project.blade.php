@@ -11,22 +11,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     {{-- One code theme for the guide and the workspace (colours + JetBrains Mono) --}}
-    <link rel="stylesheet" href="{{ asset('css/code-theme.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/code-theme.css') }}?v={{ filemtime(public_path('css/code-theme.css')) }}">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: { deep: '#502D55', mauve: '#935073', peach: '#F6DBC0', ink: '#0F172A' },
-                    fontFamily: {
-                        serif: ['Newsreader', 'Georgia', 'serif'],
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    },
-                },
-            },
-        };
-    </script>
+    {{-- Built Tailwind (tailwind.learner.config.js): no run-time CDN --}}
+    @vite('resources/css/learner.css')
     <style>
         html[lang="ar"] body,
         html[lang="ar"] .font-serif { font-family: 'Tajawal', system-ui, sans-serif; }
@@ -34,6 +22,8 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#FAFAFA] font-sans text-slate-600 antialiased">
 
+{{-- Focus pages (the stage guide player) draw their own slim top bar instead --}}
+@unless (View::hasSection('focus'))
 <x-layout.header>
     <x-slot:start>
         @hasSection('back')
@@ -59,6 +49,7 @@
         <x-layout.user-menu />
     </x-slot:end>
 </x-layout.header>
+@endunless
 
 <main class="flex-1">
     @yield('content')

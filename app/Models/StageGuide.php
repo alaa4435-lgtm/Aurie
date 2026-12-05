@@ -17,6 +17,11 @@ class StageGuide extends Model
      */
     public const PREVIEW_BASE_STYLE = '<style>body{font-family:system-ui,sans-serif;padding:12px}</style>';
 
+    /**
+     * Stands for the learner's code in a preview template (see previewTemplate()).
+     */
+    public const PREVIEW_CODE = '__AURIE_LESSON_CODE__';
+
     protected $fillable = [
         'stage_id',
         'objective_en', 'objective_ar',
@@ -73,6 +78,34 @@ class StageGuide extends Model
     }
 
     /**
+     * The code the learner edits in "Try it yourself": exactly the code the lesson shows, nothing added.
+     * The preview's own lines (charset, base style, the wrapping document) are added only when the result
+     * is drawn, so a beginner never sees code they did not write.
+     *
+     * @param  array<string, mixed>  $lesson
+     */
+    public static function editorCode(array $lesson): string
+    {
+        $code = (string) ($lesson['code'] ?? '');
+
+        return ($lesson['language'] ?? 'html') === 'html' ? self::withoutLearnerFiles($code) : $code;
+    }
+
+    /**
+     * For css and javascript lessons: the result document with PREVIEW_CODE where the learner's code goes,
+     * so the page can redraw the result from the editor. HTML lessons have no template: the page wraps
+     * them itself (the learner may type a whole document).
+     *
+     * @param  array<string, mixed>  $lesson
+     */
+    public function previewTemplate(array $lesson): ?string
+    {
+        return in_array($lesson['language'] ?? 'html', ['css', 'javascript'], true)
+            ? $this->lessonDocument([...$lesson, 'code' => self::PREVIEW_CODE])
+            : null;
+    }
+
+    /**
      * The full HTML document shown in a lesson's result iframe.
      *
      *   html:       the code itself (a fragment is wrapped); <link href="style.css"> and <script src="script.js"> are removed
@@ -102,13 +135,20 @@ class StageGuide extends Model
             .self::PREVIEW_BASE_STYLE."\n{$head}\n</head>\n<body>\n{$body}\n</body>\n</html>";
     }
 
-    private function htmlDocument(string $code): string
+    /**
+     * The learner's own files (style.css, script.js) don't exist inside the preview or the editor.
+     */
+    private static function withoutLearnerFiles(string $code): string
     {
-        // The learner's own files don't exist inside the preview
-        $code = preg_replace([
+        return preg_replace([
             '/[ \t]*<link\b[^>]*\bhref\s*=\s*["\']style\.css["\'][^>]*>[ \t]*\R?/i',
             '/[ \t]*<script\b[^>]*\bsrc\s*=\s*["\']script\.js["\'][^>]*>\s*<\/script>[ \t]*\R?/i',
         ], '', $code);
+    }
+
+    private function htmlDocument(string $code): string
+    {
+        $code = self::withoutLearnerFiles($code);
 
         $hasHead = preg_match('/<head\b[^>]*>/i', $code) === 1;
         $hasHtml = preg_match('/<html\b[^>]*>/i', $code) === 1;

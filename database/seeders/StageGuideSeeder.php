@@ -16,6 +16,26 @@ class StageGuideSeeder extends Seeder
 {
     private const MDN = 'https://developer.mozilla.org/en-US/docs/';
 
+    /** The navbar the CSS lessons of the portfolio navbar guide style in their result. */
+    private const NAVBAR_HTML = <<<'HTML'
+<nav>
+  <span class="logo">Sara</span>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+HTML;
+
+    private const HERO_HTML = <<<'HTML'
+<section class="hero">
+  <h1>Hi, I am Sara</h1>
+  <p>I design simple websites.</p>
+  <a class="btn" href="#projects">See my work</a>
+</section>
+HTML;
+
     public function run(): void
     {
         $stageZero = Stage::query()
@@ -297,52 +317,345 @@ class StageGuideSeeder extends Seeder
     {
         return [
             'portfolio' => [
-                'navbar' => $this->content(
+                'navbar' => $this->lessonsGuide(
                     objective: ['Build the bar at the top of your portfolio that takes visitors to each section.', 'تبني الشريط أعلى معرض أعمالك الذي ينقل الزائر إلى كل قسم.'],
                     concepts: [
-                        ['<nav> groups the main links of a page.', 'العنصر <nav> يجمع روابط الصفحة الرئيسية.'],
-                        ['A link to "#about" jumps to the element with id="about".', 'الرابط إلى ‎"#about"‎ ينقلك إلى العنصر الذي له id="about".'],
-                        ['Flexbox puts the logo and the links on one line.', 'Flexbox يضع الشعار والروابط في سطر واحد.'],
+                        ['<nav> holds the menu links.', 'العنصر <nav> يحمل روابط القائمة.'],
+                        ['A link that starts with # jumps inside the same page.', 'الرابط اللي يبدأ بـ # ينقلك داخل نفس الصفحة.'],
+                        ['Flexbox puts items in one row.', 'Flexbox يضع العناصر في صف واحد.'],
+                        [':hover styles a link while the mouse is on it.', ':hover ينسّق الرابط وقت ما الفأرة فوقه.'],
                     ],
                     requirements: [
-                        ['Show your name or logo on the left.', 'اعرض اسمك أو شعارك في طرف الشريط.'],
-                        ['Add links to About, Projects and Contact.', 'أضف روابط إلى: من أنا، المشاريع، التواصل.'],
-                        ['Put the name and links on one row with Flexbox.', 'ضع الاسم والروابط في صف واحد باستخدام Flexbox.'],
-                        ['Change the link color when the mouse is over it.', 'غيّر لون الرابط عند مرور الفأرة فوقه.'],
+                        ['In the HTML tab, build a <nav> with your name (class="logo") and links to #about, #projects and #contact.', 'في تبويب HTML ابنِ <nav> فيه اسمك (class="logo") وروابط إلى #about و#projects و#contact.'],
+                        ['In the CSS tab, put the logo and the links on one row and remove the bullets.', 'في تبويب CSS ضع الشعار والروابط في صف واحد وأزل النقاط.'],
+                        ['Give the bar a background color and padding.', 'أعطِ الشريط لون خلفية ومسافة داخلية (padding).'],
+                        ['Change the link color on :hover.', 'غيّر لون الرابط عند :hover.'],
                     ],
-                    examples: [
-                        $this->example('A navigation bar', 'شريط تنقل', 'html', "<nav class=\"navbar\">\n  <a href=\"#\" class=\"logo\">Sara</a>\n  <ul>\n    <li><a href=\"#about\">About</a></li>\n    <li><a href=\"#projects\">Projects</a></li>\n    <li><a href=\"#contact\">Contact</a></li>\n  </ul>\n</nav>"),
-                        $this->example('Laying it out with Flexbox', 'ترتيبه بـ Flexbox', 'css', ".navbar {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}\n\n.navbar ul {\n  display: flex;\n  gap: 24px;\n  list-style: none;\n}\n\n.navbar a:hover {\n  color: #935073;\n}"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['A menu with links', 'قائمة فيها روابط'],
+                            intro: [
+                                'The menu is a <nav> with links inside. Each link is an <a>.',
+                                'القائمة هي <nav> بداخله روابط. وكل رابط هو <a>.',
+                            ],
+                            tags: ['nav', 'a', 'id'],
+                            language: 'html',
+                            code: <<<'CODE'
+<nav>
+  <a href="#about">About</a>
+  <a href="#projects">Projects</a>
+  <a href="#contact">Contact</a>
+</nav>
+CODE,
+                            explain: [
+                                ['<nav>', 'Holds the menu links.', 'يحمل روابط القائمة.'],
+                                ['href="#about"', 'Jumps to the part of the page with id="about".', 'ينقلك للجزء اللي له id="about" في الصفحة.'],
+                                ['About', 'The word the visitor clicks.', 'الكلمة اللي يضغطها الزائر.'],
+                            ],
+                            logic: [
+                                'The sections with these ids come in the next stages, so for now the links do not move. That is normal.',
+                                'الأقسام اللي لها هذي الـ id تجي في المراحل الجاية، فالحين الروابط ما تتحرك. وهذا طبيعي.',
+                            ],
+                            try: [
+                                'Add a fourth link.',
+                                'أضف رابط رابع.',
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['A list and a class', 'قائمة وclass'],
+                            intro: [
+                                'Put the links in a list, and give your name a class so CSS can find it.',
+                                'حط الروابط في لائحة، وأعطِ اسمك class عشان CSS يلقاه.',
+                            ],
+                            tags: ['nav', 'ul', 'li', 'class', 'a'],
+                            language: 'html',
+                            code: <<<'CODE'
+<nav>
+  <span class="logo">Sara</span>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+CODE,
+                            explain: [
+                                ['class="logo"', 'A name CSS can use.', 'اسم يقدر CSS يستخدمه.'],
+                                ['<ul>', 'The list.', 'اللائحة.'],
+                                ['<li>', 'One item of the list.', 'عنصر واحد من اللائحة.'],
+                            ],
+                            logic: [
+                                'Many elements can share one class, and one CSS rule then styles them all.',
+                                'عناصر كثيرة تقدر تشترك في class واحد، وقاعدة CSS وحدة تنسقها كلها.',
+                            ],
+                            try: [
+                                'Write your own name in the logo.',
+                                'اكتب اسمك في الشعار.',
+                            ],
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['One row with Flexbox', 'صف واحد بـ Flexbox'],
+                            intro: [
+                                'display: flex puts the logo and the links side by side.',
+                                'display: flex يحط الشعار والروابط جنب بعض.',
+                            ],
+                            tags: ['css-selector', 'css-display-flex', 'css-justify-content', 'css-align-items', 'css-gap', 'css-list-style'],
+                            language: 'css',
+                            code: <<<'CODE'
+nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+ul {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+}
+CODE,
+                            explain: [
+                                ['display: flex;', 'Children in one row.', 'الأبناء في صف واحد.'],
+                                ['justify-content: space-between;', 'Logo at one end, links at the other.', 'الشعار في طرف والروابط في الطرف الثاني.'],
+                                ['align-items: center;', 'Lines them up in the middle.', 'يصفّهم في المنتصف.'],
+                                ['gap: 20px;', 'Space between the links.', 'مسافة بين الروابط.'],
+                                ['list-style: none;', 'Removes the bullets.', 'يشيل النقاط.'],
+                            ],
+                            logic: [
+                                'flex is used twice: the nav is a row (logo + list), and the list is a row (the links).',
+                                'استخدمنا flex مرتين: الـ nav صف (الشعار + اللائحة)، واللائحة صف (الروابط).',
+                            ],
+                            try: [
+                                'Change space-between to center.',
+                                'غيّر space-between إلى center.',
+                            ],
+                            compare: true,
+                            previewHtml: self::NAVBAR_HTML,
+                        ),
+
+                        // 4
+                        $this->lesson(
+                            title: ['Color and space', 'اللون والمسافة'],
+                            intro: [
+                                'A dark background, some space inside, and white links.',
+                                'خلفية غامقة، مسافة بالداخل، وروابط بيضاء.',
+                            ],
+                            tags: ['css-background', 'css-padding', 'css-color', 'css-text-decoration'],
+                            language: 'css',
+                            code: <<<'CODE'
+nav {
+  background: #2d2a26;
+  padding: 16px 32px;
+}
+
+a {
+  color: white;
+  text-decoration: none;
+}
+
+.logo {
+  color: white;
+  font-weight: bold;
+}
+CODE,
+                            explain: [
+                                ['background', 'The color behind the bar.', 'اللون خلف الشريط.'],
+                                ['padding: 16px 32px;', 'Space inside: top/bottom, then left/right.', 'مسافة بالداخل: فوق/تحت، ثم يمين/يسار.'],
+                                ['text-decoration: none;', 'Removes the line under links.', 'يشيل الخط تحت الروابط.'],
+                                ['.logo', 'A dot means "the elements with this class".', 'النقطة معناها "العناصر اللي لها هذا الـ class".'],
+                            ],
+                            logic: [
+                                'Light text on a dark background is easy to read.',
+                                'النص الفاتح على خلفية غامقة سهل القراءة.',
+                            ],
+                            try: [
+                                'Change the background color.',
+                                'غيّر لون الخلفية.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\nnav { display:flex; justify-content:space-between; align-items:center; }\nul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }\n</style>\n".self::NAVBAR_HTML,
+                        ),
+
+                        // 5
+                        $this->lesson(
+                            title: ['React to the mouse', 'تفاعل مع الفأرة'],
+                            intro: [
+                                ':hover changes a link only while the mouse is on it.',
+                                ':hover يغيّر الرابط فقط وقت ما الفأرة فوقه.',
+                            ],
+                            tags: ['css-hover', 'css-color'],
+                            language: 'css',
+                            code: <<<'CODE'
+a:hover {
+  color: #f6dbc0;
+}
+CODE,
+                            explain: [
+                                ['a:hover', 'A link, while the mouse is on it.', 'رابط، وقت ما الفأرة فوقه.'],
+                                ['color: #f6dbc0;', 'Its color during the hover.', 'لونه وقت الـ hover.'],
+                            ],
+                            logic: [
+                                'When the mouse leaves, the link goes back to its normal color by itself.',
+                                'لما تطلع الفأرة، يرجع الرابط للونه العادي لحاله.',
+                            ],
+                            try: [
+                                'Pick another hover color.',
+                                'اختر لون hover ثاني.',
+                            ],
+                            previewHtml: "<style>\nnav { display:flex; justify-content:space-between; align-items:center; background:#2d2a26; padding:16px 32px; }\nul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }\na { color:white; text-decoration:none; }\n.logo { color:white; font-weight:bold; }\n</style>\n".self::NAVBAR_HTML,
+                        ),
                     ],
-                    minutes: 25,
+                    minutes: 20,
                     resources: [
                         $this->video('Kevin Powell: Create a responsive navigation with no JavaScript', 'Kevin Powell: شريط تنقل متجاوب بدون JavaScript', '8QKOaTYvYUA'),
-                        $this->resource('MDN: The <nav> element', 'MDN: العنصر <nav>', 'Web/HTML/Element/nav'),
-                        $this->resource('MDN: Flexbox', 'MDN: Flexbox', 'Learn/CSS/CSS_layout/Flexbox'),
+                        $this->resource('MDN: The nav element', 'MDN: عنصر nav', 'Web/HTML/Element/nav'),
+                        $this->resource('MDN: Flexbox basics', 'MDN: أساسيات Flexbox', 'Learn/CSS/CSS_layout/Flexbox'),
+                        $this->resource('MDN: :hover', 'MDN: :hover', 'Web/CSS/:hover'),
                     ],
                 ),
-                'hero' => $this->content(
-                    objective: ['Build the first thing visitors see: who you are and what you do.', 'تبني أول ما يراه الزائر: من أنت وماذا تعمل.'],
+                'hero' => $this->lessonsGuide(
+                    objective: ['Build the first big area visitors see: your name, one sentence and a button.', 'تبني أول مساحة كبيرة يشوفها الزائر: اسمك، جملة، وزر.'],
                     concepts: [
-                        ['<header> or <section> holds the hero content.', 'العنصر <header> أو <section> يحتوي محتوى القسم الرئيسي.'],
-                        ['A page has one <h1>: use it for your name or main message.', 'للصفحة عنوان <h1> واحد: استخدمه لاسمك أو رسالتك الرئيسية.'],
-                        ['<img> needs an alt text that describes the picture.', 'العنصر <img> يحتاج نصاً بديلاً alt يصف الصورة.'],
+                        ['<section> groups one part of the page.', 'العنصر <section> يجمع جزء واحد من الصفحة.'],
+                        ['<h1> is the main title. Use it once per page.', 'العنصر <h1> هو العنوان الرئيسي. استخدمه مرة وحدة في الصفحة.'],
+                        ['text-align, font-size and margin shape the text.', 'text-align وfont-size وmargin يشكّلون النص.'],
+                        ['A link can look like a button.', 'الرابط يقدر يبان مثل زر.'],
                     ],
                     requirements: [
-                        ['Write your name in an <h1>.', 'اكتب اسمك داخل <h1>.'],
-                        ['Add one sentence about what you do.', 'أضف جملة واحدة عمّا تعمل.'],
-                        ['Add a button that links to your projects.', 'أضف زراً يربط إلى مشاريعك.'],
-                        ['Add a photo with a useful alt text.', 'أضف صورة مع نص بديل مفيد.'],
+                        ['In the HTML tab, add a <section class="hero"> with an <h1>, a <p> and a link with class="btn" to #projects.', 'في تبويب HTML أضف <section class="hero"> فيه <h1> و<p> ورابط class="btn" إلى #projects.'],
+                        ['In the CSS tab, center the hero text and add space around it.', 'في تبويب CSS خلّي نص الـ hero في الوسط وأضف مسافة حواليه.'],
+                        ['Make the h1 bigger than the paragraph.', 'خلّي الـ h1 أكبر من الفقرة.'],
+                        ['Style .btn like a button with a :hover color.', 'نسّق .btn مثل زر مع لون عند :hover.'],
                     ],
-                    examples: [
-                        $this->example('A hero section', 'قسم رئيسي', 'html', "<section class=\"hero\">\n  <h1>Hi, I'm Sara</h1>\n  <p>I build simple, friendly websites.</p>\n  <a href=\"#projects\" class=\"button\">See my work</a>\n  <img src=\"sara.jpg\" alt=\"Sara smiling at her desk\">\n</section>"),
-                        $this->example('Centering the content', 'توسيط المحتوى', 'css', ".hero {\n  min-height: 80vh;\n  display: flex;\n  flex-direction: column;\n  justify-content: center;\n  gap: 16px;\n}\n\n.button {\n  background: #502D55;\n  color: white;\n  padding: 12px 24px;\n  border-radius: 8px;\n}"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['Name, sentence, button', 'اسم، جملة، زر'],
+                            intro: [
+                                'The hero says who you are, what you do, and where to click.',
+                                'الـ hero يقول من أنت، شنو تسوي، ووين تضغط.',
+                            ],
+                            tags: ['section', 'h1', 'p', 'a', 'class'],
+                            language: 'html',
+                            code: <<<'CODE'
+<section class="hero">
+  <h1>Hi, I am Sara</h1>
+  <p>I design simple websites.</p>
+  <a class="btn" href="#projects">See my work</a>
+</section>
+CODE,
+                            explain: [
+                                ['<section class="hero">', 'One part of the page, with a class for CSS.', 'جزء من الصفحة، مع class لـ CSS.'],
+                                ['<h1>', 'The biggest title: your name.', 'أكبر عنوان: اسمك.'],
+                                ['<p>', 'One short sentence about you.', 'جملة قصيرة عنك.'],
+                                ['class="btn"', 'CSS will turn this link into a button.', 'CSS حيحوّل هذا الرابط لزر.'],
+                            ],
+                            logic: [
+                                'HTML gives the meaning. CSS gives the looks in the next lessons.',
+                                'HTML يعطي المعنى. وCSS يعطي الشكل في الدروس الجاية.',
+                            ],
+                            try: [
+                                'Write your own name and sentence.',
+                                'اكتب اسمك وجملتك.',
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['Center and size', 'التوسيط والحجم'],
+                            intro: [
+                                'Center the text, add space, and make the title the biggest.',
+                                'وسّط النص، أضف مسافة، وخلّي العنوان الأكبر.',
+                            ],
+                            tags: ['css-text-align', 'css-padding', 'css-font-size', 'css-margin', 'css-color'],
+                            language: 'css',
+                            code: <<<'CODE'
+.hero {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.hero h1 {
+  font-size: 48px;
+  margin: 0 0 12px;
+}
+
+.hero p {
+  font-size: 20px;
+  color: #6e5b70;
+}
+CODE,
+                            explain: [
+                                ['text-align: center;', 'Text in the middle.', 'النص في الوسط.'],
+                                ['padding: 40px 20px;', 'Space inside the hero.', 'مسافة داخلية حول النص.'],
+                                ['.hero h1', 'The h1 inside .hero.', 'عنوان h1 اللي داخل القسم.'],
+                                ['font-size: 48px;', 'Bigger number, bigger letters.', 'رقم أكبر، حروف أكبر.'],
+                                ['margin: 0 0 12px;', 'Space outside: only 12px under the title.', 'مسافة خارجية: 12px فقط تحت العنوان.'],
+                            ],
+                            logic: [
+                                'Padding is space inside a box. Margin is space outside it.',
+                                'الـ padding مسافة داخل الصندوق. والـ margin مسافة خارجه.',
+                            ],
+                            try: [
+                                'Change the h1 size to 64px.',
+                                'غيّر حجم الـ h1 إلى 64px.',
+                            ],
+                            compare: true,
+                            previewHtml: self::HERO_HTML,
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['Make a button', 'اصنع زر'],
+                            intro: [
+                                'A button is a link with a background, space and round corners.',
+                                'الزر هو رابط له خلفية ومسافة وزوايا مدورة.',
+                            ],
+                            tags: ['css-background', 'css-padding', 'css-border-radius', 'css-hover'],
+                            language: 'css',
+                            code: <<<'CODE'
+.btn {
+  display: inline-block;
+  background: #502d55;
+  color: white;
+  padding: 12px 28px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: #935073;
+}
+CODE,
+                            explain: [
+                                ['display: inline-block;', 'Lets the link take padding.', 'يخلي الرابط يقبل padding.'],
+                                ['padding: 12px 28px;', 'Big enough to click.', 'كبير كفاية للضغط.'],
+                                ['border-radius: 8px;', 'Round corners.', 'زوايا مدورة.'],
+                                ['.btn:hover', 'Another color under the mouse.', 'لون ثاني تحت الفأرة.'],
+                            ],
+                            logic: [
+                                'The hover color tells the visitor the button can be clicked.',
+                                'لون الـ hover يقول للزائر إن الزر ينضغط.',
+                            ],
+                            try: [
+                                'Change the button background color.',
+                                'غيّر لون خلفية الزر.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n.hero { text-align:center; padding:40px 20px; }\n.hero h1 { font-size:48px; margin:0 0 12px; }\n.hero p { font-size:20px; color:#6e5b70; }\n</style>\n".self::HERO_HTML,
+                        ),
                     ],
-                    minutes: 25,
+                    minutes: 15,
                     resources: [
                         $this->video('Build a modern portfolio website: the hero section', 'بناء موقع معرض أعمال حديث: القسم الرئيسي', '17mFnovFTQw'),
-                        $this->resource('MDN: The <img> element', 'MDN: العنصر <img>', 'Web/HTML/Element/img'),
-                        $this->resource('MDN: Headings', 'MDN: العناوين', 'Web/HTML/Element/Heading_Elements'),
+                        $this->resource('MDN: The section element', 'MDN: عنصر section', 'Web/HTML/Element/section'),
+                        $this->resource('MDN: The box model', 'MDN: نموذج الصندوق', 'Learn/CSS/Building_blocks/The_box_model'),
+                        $this->resource('MDN: border-radius', 'MDN: border-radius', 'Web/CSS/border-radius'),
                     ],
                 ),
                 'about' => $this->content(
@@ -590,6 +903,25 @@ class StageGuideSeeder extends Seeder
             ],
             'resources' => $resources,
         ];
+    }
+
+    /**
+     * A guide taught as mini-lessons (the focus player), like Stage 0.
+     *
+     * @param  array{0: string, 1: string}  $objective  [en, ar]
+     * @param  list<array{0: string, 1: string}>  $concepts  [[en, ar], …]
+     * @param  list<array{0: string, 1: string}>  $requirements  [[en, ar], …]
+     * @param  list<array<string, mixed>>  $lessons
+     * @param  list<array<string, string>>  $resources
+     * @return array{guide: array<string, mixed>, resources: list<array<string, string>>}
+     */
+    private function lessonsGuide(array $objective, array $concepts, array $requirements, array $lessons, int $minutes, array $resources): array
+    {
+        $content = $this->content($objective, $concepts, $requirements, [], $minutes, $resources);
+        $content['guide']['examples'] = null;
+        $content['guide']['lessons'] = $lessons;
+
+        return $content;
     }
 
     /**

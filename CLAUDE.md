@@ -16,6 +16,18 @@
 - **Clickable cards** give hover feedback (lift/border/cursor); the whole card is one link (stretched link), nested controls (rename, delete) sit above it with `relative z-10`.
 - One primary action per screen; put a page's main button next to the content it acts on, not in the site-wide top bar.
 
+## Keeping the rules up to date (do this yourself)
+- When I give you an instruction that is a standing preference (I say "always", "never", "from now on", "I told you before", "every time", or I repeat something I already said in this project), add it to CLAUDE.md in the same turn. I should never have to give the same instruction twice.
+- Where it goes:
+  - Look, wording, language, workflow, or how I want you to behave -> the matching group in "House Rules" (UI style, Language, How to work).
+  - Rules for a specific area of the code (a folder, a file type, a trap you hit) -> record-rule (.ai/rules) with the right glob.
+- How to write it: one short line, in the same style as the other rules, with the exact value when there is one (a hex color, a class name, a file path). Do not write a story or a reason longer than one clause.
+- Before adding: check that it is not already there. If it contradicts an older rule, replace the old line instead of adding a second one, and tell me which rule you replaced.
+- Do NOT add one-time task instructions (for example "fix this bug", "make this page 20px wider"), things that only apply to the current task, or anything I say I am not sure about. If you are not sure whether something is standing or one-time, ask me one short question.
+- After editing the file, tell me in one line what you added or changed (the rule text), so I can say "undo that" if it is wrong.
+- Keep CLAUDE.md short: if the file gets long, merge rules that say the same thing and remove outdated ones (tell me what you removed). Never delete a rule only because it is old.
+- Never put secrets, passwords, API keys or personal data in CLAUDE.md or .ai/rules.
+
 ## Language
 - Every user-facing string exists in **English and Arabic** (`resources/lang/{en,ar}`), including validation and flash messages. Check RTL: logical properties (`ms-/me-/ps-/pe-`, `text-start/end`, `inset-inline-*`), mirrored arrows/slides.
 
@@ -25,6 +37,7 @@
 - Every change is tested (Pest) and formatted (`vendor/bin/pint --dirty --format agent`); run `npm run build` after Blade/Tailwind changes on Vite pages.
 - Don't commit unless the owner asks.
 - `layouts/project` (learner pages) loads **no Alpine and no app.js**: use plain JS there, and toggle visibility with the `hidden` class (the `hidden` attribute loses to `flex`/`grid`).
+- Learner pages use `resources/css/learner.css`; run `npm run build` after changing classes on them.
 - PHP only runs from PowerShell on this machine (not Git Bash).
 
 <laravel-boost-guidelines>
@@ -194,3 +207,5 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Do NOT delete tests without approval.
 
 </laravel-boost-guidelines>
+
+- headings are always like this example 'Portfolio Website | Introduction to Web Development'

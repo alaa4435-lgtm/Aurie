@@ -1,0 +1,74 @@
+- generic [ref=f1e2]:
+  - generic [ref=f1e3]:
+    - link "Aurie" [ref=f1e4] [cursor=pointer]:
+      - /url: http://final_year_project_git.test
+    - generic [ref=f1e6]:
+      - paragraph [ref=f1e7]: Learn & Build
+      - paragraph [ref=f1e8]: Welcome to Aurie
+      - paragraph [ref=f1e9]: Build your skills step by step with practical lessons, hands-on coding, and guidance whenever you need it.
+      - generic [aria-hidden] [ref=f1e10]:
+        - paragraph [ref=f1e15]: Stage 1 · Navigation Bar
+        - generic [ref=f1e16]:
+          - generic [ref=f1e17]:
+            - generic [ref=f1e18]:
+              - generic [ref=f1e19]: HTML
+              - generic [ref=f1e20]: CSS
+              - generic [ref=f1e21]: JS
+            - generic [ref=f1e22]:
+              - generic [ref=f1e23]: <nav>
+              - generic [ref=f1e24]: <a> Home </a>
+              - generic [ref=f1e25]: <a> About </a>
+              - generic [ref=f1e26]: <a> Contact </a>
+              - generic [ref=f1e27]: </nav>
+          - generic [ref=f1e28]:
+            - generic [ref=f1e29]: Live Preview
+            - generic [ref=f1e30]:
+              - generic [ref=f1e31]: Home
+              - generic [ref=f1e32]: About
+              - generic [ref=f1e33]: Contact
+        - generic [ref=f1e35]:
+          - generic [ref=f1e36]: Explain
+          - generic [ref=f1e37]: Hint
+          - generic [ref=f1e38]: Check My Work
+  - generic [ref=f1e39]:
+    - navigation "Language" [ref=f1e41]:
+      - link "EN" [ref=f1e42] [cursor=pointer]:
+        - /url: http://final_year_project_git.test/language/en
+      - generic [aria-hidden] [ref=f1e43]: "|"
+      - link "عربي" [ref=f1e44] [cursor=pointer]:
+        - /url: http://final_year_project_git.test/language/ar
+    - main [ref=f1e45]:
+      - generic [ref=f1e46]:
+        - heading "Login into Aurie" [level=1] [ref=f1e48]
+        - generic [ref=f1e49]:
+          - generic [ref=f1e50]:
+            - generic [ref=f1e51]: Email address
+            - textbox "Email address" [ref=f1e56]:
+              - /placeholder: name@example.com
+          - generic [ref=f1e57]:
+            - generic [ref=f1e58]: Password
+            - generic [ref=f1e59]:
+              - textbox "Password" [ref=f1e63]:
+                - /placeholder: ••••••••
+              - button "Show password" [ref=f1e64] [cursor=pointer]
+            - link "Forgot Your Password?" [ref=f1e70] [cursor=pointer]:
+              - /url: http://final_year_project_git.test/forgot-password
+            - generic [ref=f1e71] [cursor=pointer]:
+              - checkbox "Remember Me" [ref=f1e72]
+              - text: Remember Me
+          - button "Sign In" [ref=f1e73] [cursor=pointer]
+        - separator [ref=f1e74]:
+          - generic [ref=f1e76]: Or continue with
+        - link "Continue with Google" [ref=f1e78] [cursor=pointer]:
+          - /url: http://final_year_project_git.test/auth/google
+        - paragraph [ref=f1e84]:
+          - text: Don't have an account?
+          - link "Sign up" [ref=f1e85] [cursor=pointer]:
+            - /url: http://final_year_project_git.test/register
+    - navigation "Legal and help" [ref=f1e86]:
+      - link "Terms of Service" [ref=f1e87] [cursor=pointer]:
+        - /url: http://final_year_project_git.test/terms?from=login
+      - link "Privacy Policy" [ref=f1e88] [cursor=pointer]:
+        - /url: http://final_year_project_git.test/privacy?from=login
+      - link "Contact" [ref=f1e89] [cursor=pointer]:
+        - /url: http://final_year_project_git.test/contact?from=login

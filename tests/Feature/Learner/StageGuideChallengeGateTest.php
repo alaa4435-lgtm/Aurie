@@ -43,12 +43,12 @@ it('requires a try for every stage 0 lesson that has a result', function () {
 });
 
 it('requires no tries for guides without lessons or for build steps', function () {
-    $navbarGuide = $this->project->stageProgress()
-        ->whereHas('stage', fn ($query) => $query->where('slug', 'navbar-guide'))->first();
+    $aboutGuide = $this->project->stageProgress()
+        ->whereHas('stage', fn ($query) => $query->where('slug', 'about-guide'))->first();
     $build = $this->project->stageProgress()
         ->whereHas('stage', fn ($query) => $query->where('slug', 'intro-web-dev-build'))->first();
 
-    expect(gateService()->requiredTries($navbarGuide))->toBe([])
+    expect(gateService()->requiredTries($aboutGuide))->toBe([])
         ->and(gateService()->requiredTries($build))->toBe([]);
 });
 
@@ -165,7 +165,7 @@ it('shows the error after an early continue', function () {
 it('opens with an intro instead of the concepts list', function () {
     $this->actingAs($this->learner)->get($this->guideUrl)
         ->assertSee('Understand what HTML, CSS and JavaScript do, and build your first web page.')
-        ->assertSee(__('stages.guide_page.whole_site'))
+        ->assertSee(__('stages.focus.start_text', ['lessons' => trans_choice('stages.guide_page.lesson_count', 7), 'minutes' => 30]))
         ->assertDontSee('A web page is a file. The browser (Chrome, Edge, Firefox) reads that file and shows it to you.')
         ->assertDontSee('id="learn-heading"', false);
 });

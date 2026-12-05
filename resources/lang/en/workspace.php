@@ -6,7 +6,7 @@ return [
     'ai_assistant' => 'AI Assistant',
     'explain' => 'Explain',
     'hint' => 'Hint',
-    'check_my_work' => 'Check My Work',
+    'check_my_work' => 'Check my work',
     'html' => 'HTML / Structure',
     'css' => 'CSS / Styling',
     'javascript' => 'JavaScript / Interactions',
@@ -55,4 +55,23 @@ return [
     'code_invalid' => 'This code could not be read. Please try again.',
     'open_workspace' => 'Open workspace',
     'review_guide' => 'Review guide',
+
+    // Focus workspace (2026-12-03): the tabs are steps, one to-do list, one big button
+    'focus' => [
+        'close' => 'Back to the roadmap',
+        'steps' => 'Your files, one step each',
+        'files' => ['html' => 'index.html', 'css' => 'style.css', 'js' => 'script.js'],
+        'step_of' => 'Step :current of :total',
+        'todo' => 'Your to-do list',
+        'todo_hide' => 'Hide the to-do list',
+        'todo_next' => 'Next: :item',
+        'todo_count' => ':done of :total done',
+        'step_done' => 'Step done! Open :file next.',
+        'all_done' => 'All done! Press Complete to finish the stage.',
+        'next' => 'Next: :file',
+        'view' => 'Show',
+        'view_code' => 'Code',
+        'view_result' => 'Result',
+        'guide' => 'Guide',
+    ],
 ];

@@ -9,7 +9,7 @@ const bare = (hex) => hex.replace('#', '');
 
 export function defineAurieTheme(monaco) {
     const c = Object.fromEntries(
-        ['bg', 'text', 'tag', 'attr', 'string', 'property', 'number', 'keyword', 'function', 'comment', 'punct', 'line', 'selection', 'gutter']
+        ['bg', 'text', 'tag', 'attr', 'string', 'property', 'number', 'keyword', 'function', 'comment', 'punct', 'line', 'selection', 'selection-soft', 'gutter']
             .map((name) => [name, color(name) || '#888888']),
     );
 
@@ -45,8 +45,10 @@ export function defineAurieTheme(monaco) {
             'editor.foreground': c.text,
             'editor.lineHighlightBackground': c.line,
             'editor.lineHighlightBorder': c.line,
+            // See-through selections (colours with alpha) and no selection foreground: the code keeps its colours
             'editor.selectionBackground': c.selection,
-            'editor.inactiveSelectionBackground': c.line,
+            'editor.inactiveSelectionBackground': c['selection-soft'],
+            'editor.selectionHighlightBackground': c['selection-soft'],
             'editorCursor.foreground': c.attr,
             'editorLineNumber.foreground': c.gutter,
             'editorLineNumber.activeForeground': c.attr,

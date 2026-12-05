@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\GuideText;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
@@ -94,7 +95,9 @@ it('reports failed checks with their plain messages', function () {
         ->assertOk()
         ->assertJsonPath('all_passed', false)
         ->assertJsonPath('tabs.html.passed', false)
-        ->assertJsonPath('tabs.html.checks.0', ['passed' => false, 'message' => 'Write a name for your page inside <title>.']);
+        ->assertJsonPath('tabs.html.checks.0.passed', false)
+        ->assertJsonPath('tabs.html.checks.0.message', 'Write a name for your page inside <title>.')
+        ->assertJsonPath('tabs.html.checks.0.html', (string) GuideText::format('Write a name for your page inside <title>.'));
 });
 
 it('returns the check messages in arabic with their exact characters', function () {

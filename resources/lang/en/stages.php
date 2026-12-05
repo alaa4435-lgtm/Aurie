@@ -51,13 +51,28 @@ return [
     'visited' => 'Visited',
     'lesson_parts' => 'Parts of this lesson',
     'parts' => [
-        'intro' => 'The idea',
-        'code' => 'See it work',
-        'lines' => 'Step by step',
+        'learn' => 'Learn',
         'practice' => 'Your turn',
     ],
-    'up_next' => 'Up next: :title',
     'untitled_page' => 'Untitled page',
+
+    // Focus player: one idea per screen, one big button at the bottom
+    'focus' => [
+        'close' => 'Close the guide',
+        'progress' => 'Your progress in this guide',
+        'start' => 'Start',
+        'continue' => 'Continue',
+        'back' => 'Back',
+        'skip' => 'Skip for now',
+        'next_lesson' => 'Next lesson',
+        'lessons_done' => ':done of :total lessons done',
+        'close_menu' => 'Close the lessons list',
+        'try_hint' => 'Change the code, then press Run to see your change.',
+        'try_success' => 'Nice! You changed the page.',
+        'need_hint' => 'Need a hint?',
+        'more_resources' => 'Want to learn more?',
+        'start_text' => ':lessons, about :minutes minutes. One small idea per screen.',
+    ],
 
     // Stage guide page
     'guide_page' => [

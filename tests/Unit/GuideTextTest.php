@@ -46,3 +46,11 @@ test('it returns an html string, and empty text for null', function () {
     expect(GuideText::format(null))->toBeInstanceOf(HtmlString::class)
         ->and((string) GuideText::format(null))->toBe('');
 });
+
+test('it wraps code between backticks and drops the backticks', function () {
+    expect((string) GuideText::format('Like `h1 { color: red; }`'))
+        ->toBe('Like '.ltrCode('h1 { color: red; }'))
+        ->and((string) GuideText::format("مثلاً `heading.textContent = 'Hi!';`"))
+        ->toBe('مثلاً '.ltrCode('heading.textContent = &#039;Hi!&#039;;'))
+        ->and((string) GuideText::format('`<b>x</b>`'))->toBe(ltrCode('&lt;b&gt;x&lt;/b&gt;'));
+});
