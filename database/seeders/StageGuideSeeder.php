@@ -36,6 +36,81 @@ HTML;
 </section>
 HTML;
 
+    private const ABOUT_HTML = <<<'HTML'
+<section id="about">
+  <h2>About me</h2>
+  <p>I am a student who loves design and code.</p>
+  <ul class="skills">
+    <li>HTML</li>
+    <li>CSS</li>
+    <li>JavaScript</li>
+  </ul>
+</section>
+HTML;
+
+    private const ABOUT_CSS = '.skills { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; }
+';
+
+    private const PROJECTS_HTML = <<<'HTML'
+<section id="projects">
+  <h2>Projects</h2>
+  <div class="grid">
+    <article class="card">
+      <h3>Recipe site</h3>
+      <p>A page for my family's recipes.</p>
+      <a href="https://example.com">View project</a>
+    </article>
+    <article class="card">
+      <h3>Weather app</h3>
+      <p>Today's weather in my city.</p>
+      <a href="https://example.com">View project</a>
+    </article>
+    <article class="card">
+      <h3>Photo gallery</h3>
+      <p>My best photos from last summer.</p>
+      <a href="https://example.com">View project</a>
+    </article>
+  </div>
+</section>
+HTML;
+
+    private const PROJECTS_GRID_CSS = '.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:16px; }
+';
+
+    private const CONTACT_HTML = <<<'HTML'
+<section id="contact">
+  <h2>Contact</h2>
+  <form>
+    <label for="name">Name</label>
+    <input id="name" type="text" required>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" required>
+
+    <label for="message">Message</label>
+    <textarea id="message" required></textarea>
+
+    <button type="submit">Send</button>
+  </form>
+</section>
+HTML;
+
+    private const CONTACT_FORM_CSS = 'form { display:grid; gap:8px; max-width:320px; }
+input, textarea { padding:8px; border:1px solid lightgray; border-radius:8px; font:inherit; }
+';
+
+    private const PORTFOLIO_FOOTER_HTML = <<<'HTML'
+<footer>
+  <a href="https://github.com/" target="_blank">GitHub</a>
+  <a href="https://linkedin.com/" target="_blank">LinkedIn</a>
+  <p>&copy; <span id="year"></span> Sara</p>
+</footer>
+HTML;
+
+    private const PORTFOLIO_FOOTER_CSS = 'footer { background:black; color:white; text-align:center; padding:24px; }
+footer a { color:peachpuff; margin:0 8px; }
+';
+
     /** Landing page: the parts the lessons build, and the CSS earlier lessons add to the results. */
     private const LANDING_HEADER_HTML = <<<'HTML'
 <header class="site-header">
@@ -49,7 +124,7 @@ HTML;
 
     private const LANDING_HEADER_CSS = ".site-header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; }\nnav { display:flex; align-items:center; gap:16px; }\n";
 
-    private const LANDING_BUTTON_CSS = ".button { background:#502d55; color:white; padding:10px 20px; border-radius:8px; text-decoration:none; }\n";
+    private const LANDING_BUTTON_CSS = ".button { background:purple; color:white; padding:10px 20px; border-radius:8px; text-decoration:none; }\n";
 
     private const LANDING_HERO_HTML = <<<'HTML'
 <section class="hero">
@@ -59,7 +134,7 @@ HTML;
 </section>
 HTML;
 
-    private const LANDING_HERO_CSS = ".hero { background:#f8f4e9; padding:48px 20px; text-align:center; }\n.hero h1 { font-size:36px; margin:0 0 12px; }\n";
+    private const LANDING_HERO_CSS = ".hero { background:ivory; padding:48px 20px; text-align:center; }\n.hero h1 { font-size:36px; margin:0 0 12px; }\n";
 
     private const FEATURES_HTML = <<<'HTML'
 <section id="features" class="features">
@@ -80,7 +155,7 @@ HTML;
 
     private const FEATURES_GRID_CSS = ".features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n";
 
-    private const FEATURES_CARD_CSS = ".feature { background:#f8f4e9; padding:16px; border-radius:12px; }\n.feature h3 { margin:0 0 8px; }\n";
+    private const FEATURES_CARD_CSS = ".feature { background:ivory; padding:16px; border-radius:12px; }\n.feature h3 { margin:0 0 8px; }\n";
 
     private const CTA_HTML = <<<'HTML'
 <section id="signup" class="cta">
@@ -93,7 +168,7 @@ HTML;
 </section>
 HTML;
 
-    private const CTA_BOX_CSS = ".cta { background:#502d55; color:white; text-align:center; padding:40px 20px; border-radius:12px; }\n.cta form { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }\n";
+    private const CTA_BOX_CSS = ".cta { background:purple; color:white; text-align:center; padding:40px 20px; border-radius:12px; }\n.cta form { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }\n";
 
     private const LANDING_FOOTER_HTML = <<<'HTML'
 <footer class="site-footer">
@@ -104,7 +179,7 @@ HTML;
 </footer>
 HTML;
 
-    private const LANDING_FOOTER_CSS = ".site-footer { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; background:#2a1630; padding:24px; }\n.site-footer a { color:#f8f4e9; }\n.site-footer p { width:100%; text-align:center; color:#f6dbc0; }\n";
+    private const LANDING_FOOTER_CSS = ".site-footer { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; background:black; padding:24px; }\n.site-footer a { color:ivory; }\n.site-footer p { width:100%; text-align:center; color:peachpuff; }\n";
 
     public function run(): void
     {
@@ -152,7 +227,7 @@ HTML;
         return [
             'guide' => [
                 'objective_en' => 'Understand what HTML, CSS and JavaScript do, and build your first web page.',
-                'objective_ar' => 'تفهم وش يسوي HTML وCSS وJavaScript، وتبني أول صفحة ويب لك.',
+                'objective_ar' => 'تفهم ما يفعله HTML وCSS وJavaScript، وتبني أول صفحة ويب لك.',
                 'concepts_en' => [
                     'HTML is the structure of the page.',
                     'CSS is the style of the page.',
@@ -163,19 +238,19 @@ HTML;
                     'HTML هو هيكل الصفحة.',
                     'CSS هو شكل الصفحة.',
                     'JavaScript هو سلوك الصفحة.',
-                    'ثلاثة ملفات تشتغل معاً: index.html وstyle.css وscript.js.',
+                    'ثلاثة ملفات تعمل معاً: index.html وstyle.css وscript.js.',
                 ],
                 'requirements_en' => [
-                    'In the HTML tab, write a page with a <title>, one <h1> and one <p>.',
-                    'In the CSS tab, give the h1 a color.',
-                    'In the JavaScript tab, use code to change the text of the h1.',
-                    'Check all three changes in the preview.',
+                    'In index.html (the page content), write a page with a <title>, one <h1> and one <p>.',
+                    'In style.css (the look), give the h1 a color.',
+                    'In script.js (what the page does), use code to change the text of the h1.',
+                    'Look at the result next to your code: all three changes should show.',
                 ],
                 'requirements_ar' => [
-                    'في تبويب HTML اكتب صفحة فيها <title> وعنوان <h1> واحد وفقرة <p>.',
-                    'في تبويب CSS أعطِ الـ h1 لوناً.',
-                    'في تبويب JavaScript غيّر نص الـ h1 بالكود.',
-                    'تأكد من التغييرات الثلاثة في المعاينة.',
+                    'في الملف index.html اكتب صفحة فيها <title> وعنوان <h1> واحد وفقرة <p>.',
+                    'في الملف style.css أعطِ العنوان h1 لوناً.',
+                    'في الملف script.js غيّر نص العنوان h1 بالكود.',
+                    'انظر إلى النتيجة بجانب الكود: يجب أن تظهر التغييرات الثلاثة.',
                 ],
                 'examples' => null,
                 'illustrations' => ['element-anatomy', 'html-css-js'],
@@ -185,25 +260,33 @@ HTML;
                         title: ['The skeleton of a web page', 'هيكل صفحة الويب'],
                         intro: [
                             'Every web page starts with the same skeleton. You write it once, then fill it with your content.',
-                            'كل صفحة ويب تبدأ بنفس الهيكل. تكتبه مرة وحدة وبعدين تملاه بمحتواك.',
+                            'كل صفحة ويب تبدأ بالهيكل نفسه. تكتبه مرة واحدة، ثم تملؤه بمحتواك.',
                         ],
                         tags: ['doctype', 'html', 'head', 'title', 'body'],
                         language: 'html',
                         code: "<!DOCTYPE html>\n<html>\n  <head>\n    <title>My first page</title>\n  </head>\n  <body>\n    <h1>Hello!</h1>\n  </body>\n</html>",
                         explain: [
                             ['<!DOCTYPE html>', 'Tells the browser: "this is a modern HTML page".', 'يخبر المتصفح: "هذه صفحة HTML حديثة".'],
-                            ['<html> ... </html>', 'Wraps everything. The whole page lives inside it.', 'يحتوي كل شي. الصفحة كلها داخله.'],
-                            ['<head> ... </head>', 'Information about the page. People do not see it on the page.', 'معلومات عن الصفحة. الناس ما يشوفونها داخل الصفحة.'],
-                            ['<title>', 'The name shown on the browser tab.', 'الاسم اللي يظهر على تبويب المتصفح.'],
-                            ['<body> ... </body>', 'Everything people see on the page goes here.', 'كل شي يشوفه الناس في الصفحة يكون هنا.'],
+                            ['<html> ... </html>', 'Wraps everything. The whole page lives inside it.', 'يحتوي كل شيء. الصفحة كلها داخله.'],
+                            ['<head> ... </head>', 'Information about the page. People do not see it on the page.', 'معلومات عن الصفحة. لا يراها الزوار داخل الصفحة.'],
+                            ['<title>', 'The name shown on the browser tab.', 'الاسم الذي يظهر على تبويب المتصفح.'],
+                            ['<body> ... </body>', 'Everything people see on the page goes here.', 'كل ما يراه الزوار في الصفحة يوضع هنا.'],
                         ],
                         logic: [
                             'Think of the page as a house. <html> is the whole building. <head> is the paperwork about the house (its name and settings). <body> is the rooms people actually walk into. The browser reads from the top and builds the page from what is inside <body>.',
-                            'تخيّل الصفحة بيت. <html> هو المبنى كله. <head> هو أوراق البيت (اسمه وإعداداته). <body> هو الغرف اللي يدخلها الناس فعلاً. المتصفح يقرأ من فوق، ويبني الصفحة من اللي داخل <body>.',
+                            'تخيّل الصفحة بيتاً. <html> هو المبنى كله. <head> هو أوراق البيت (اسمه وإعداداته). <body> هو الغرف التي يدخلها الناس فعلاً. يقرأ المتصفح من الأعلى، ويبني الصفحة مما يوجد داخل <body>.',
                         ],
                         try: [
-                            'In your own file, change the text inside <title> and look at the browser tab. Then change the text inside <h1>.',
-                            'في ملفك أنت، غيّر النص داخل <title> وشوف تبويب المتصفح. وبعدها غيّر النص داخل <h1>.',
+                            'In the box below, change the text inside <title> and look at the page name above the result. Then change the text inside <h1>.',
+                            'في المربع بالأسفل، غيّر النص داخل <title> وانظر إلى اسم الصفحة فوق النتيجة. ثم غيّر النص داخل <h1>.',
+                        ],
+                        steps: [
+                            [[1], null, 'Tells the browser: "this is a modern HTML page". Nothing shows on the page.', 'يخبر المتصفح: "هذه صفحة HTML حديثة". لا يظهر شيء في الصفحة.'],
+                            [[2, 9], null, '<html> opens the page and </html> closes it. Everything else goes between them.', '<html> يفتح الصفحة و</html> يغلقها. وكل شيء آخر يوضع بينهما.'],
+                            [[3, 5], null, '<head> holds information about the page. Visitors do not see it on the page.', '<head> يحمل معلومات عن الصفحة. لا يراها الزوار داخل الصفحة.'],
+                            [[4], null, '<title> is the name on the browser tab. Look at the tab above the result.', '<title> هو الاسم على تبويب المتصفح. انظر إلى التبويب فوق النتيجة.'],
+                            [[6, 8], 'body', '<body> is the part visitors see. It is empty for now: the dashed box shows it.', '<body> هو الجزء الذي يراه الزوار. وهو فارغ الآن، والصندوق المتقطع يوضحه.'],
+                            [[7], 'h1', '<h1> puts a big title inside the body. Now the page shows something.', '<h1> يضع عنواناً كبيراً داخل عنصر body. الآن تعرض الصفحة شيئاً.'],
                         ],
                     ),
 
@@ -219,17 +302,21 @@ HTML;
                         code: "<h1>My Website</h1>\n<h2>About me</h2>",
                         explain: [
                             ['<h1>', 'The opening tag. It tells the browser: "a big title starts here".', 'وسم البداية. يقول للمتصفح: "هنا يبدأ عنوان كبير".'],
-                            ['My Website', 'The content: the text people will read.', 'المحتوى: النص اللي بيقراه الناس.'],
+                            ['My Website', 'The content: the text people will read.', 'المحتوى: النص الذي يقرؤه الزوار.'],
                             ['</h1>', 'The closing tag. The slash / means "the title ends here".', 'وسم النهاية. العلامة / تعني "هنا ينتهي العنوان".'],
                             ['<h2>', 'A smaller title, used for a section under the main title.', 'عنوان أصغر، نستعمله لقسم تحت العنوان الرئيسي.'],
                         ],
                         logic: [
                             'The browser reads your file from top to bottom, one tag at a time. When it meets <h1> it starts a big title, and everything after it belongs to that title until it meets </h1>. Then it moves on to the next line.',
-                            'المتصفح يقرأ ملفك من فوق لتحت، وسماً وسماً. لما يشوف <h1> يبدأ عنوان كبير، وكل شي بعده يعتبر جزء من العنوان لين يوصل </h1>. وبعدين ينتقل للسطر اللي بعده.',
+                            'يقرأ المتصفح ملفك من الأعلى إلى الأسفل، وسماً بعد وسم. عندما يرى <h1> يبدأ عنواناً كبيراً، ويعدّ كل ما بعده جزءاً من العنوان حتى يصل إلى </h1>. ثم ينتقل إلى السطر التالي.',
                         ],
                         try: [
                             'Change "My Website" to your name and look at the result.',
-                            'بدّل "My Website" باسمك وشوف النتيجة.',
+                            'استبدل "My Website" باسمك وانظر إلى النتيجة.',
+                        ],
+                        steps: [
+                            [[1], 'h1', '<h1> is the biggest title. My Website is the text, and </h1> ends it.', '<h1> هو أكبر عنوان. My Website هو النص، و</h1> ينهيه.'],
+                            [[2], 'h2', '<h2> is a smaller title, for a section under the main one.', '<h2> عنوان أصغر، لقسم تحت العنوان الرئيسي.'],
                         ],
                     ),
 
@@ -245,43 +332,51 @@ HTML;
                         code: "<h1>My Website</h1>\n<p>Welcome! This is my first paragraph.</p>\n<p>A second paragraph starts on a new line.</p>",
                         explain: [
                             ['<p>', 'Starts a paragraph.', 'يبدأ فقرة.'],
-                            ['Welcome! This is my first paragraph.', 'The text people read.', 'النص اللي يقراه الناس.'],
+                            ['Welcome! This is my first paragraph.', 'The text people read.', 'النص الذي يقرؤه الزوار.'],
                             ['</p>', 'Ends the paragraph.', 'ينهي الفقرة.'],
                             ['second <p>', 'A new paragraph. The browser adds a small gap before it.', 'فقرة جديدة. المتصفح يضيف مسافة صغيرة قبلها.'],
                         ],
                         logic: [
                             'Each <p> is one block of text. The browser ignores extra spaces and empty lines you type in the code, so pressing Enter twice does not make a new paragraph. To start a new paragraph you need a new <p>.',
-                            'كل <p> كتلة نص وحدة. المتصفح يتجاهل المسافات الزايدة والأسطر الفاضية اللي تكتبها في الكود، فلو ضغطت Enter مرتين ما تصير فقرة جديدة. لازم تكتب <p> جديد.',
+                            'كل <p> كتلة نص واحدة. يتجاهل المتصفح المسافات الزائدة والأسطر الفارغة التي تكتبها في الكود، فإذا ضغطت Enter مرتين فلن تظهر فقرة جديدة. يجب أن تكتب <p> جديداً.',
                         ],
                         try: [
                             'Add a third paragraph about your hobby.',
                             'أضف فقرة ثالثة عن هوايتك.',
                         ],
+                        steps: [
+                            [[1], 'h1', 'The title of the page.', 'عنوان الصفحة.'],
+                            [[2], 'p', '<p> is a paragraph of normal text, under the title.', '<p> فقرة من النص العادي، تحت العنوان.'],
+                            [[3], 'p:nth-of-type(2)', 'A second <p> starts a new paragraph, with a small gap before it.', '<p> ثانٍ يبدأ فقرة جديدة، مع مسافة صغيرة قبلها.'],
+                        ],
                     ),
 
                     // 4
                     $this->lesson(
-                        title: ['Links and attributes', 'الروابط والخصائص'],
+                        title: ['Links and attributes', 'الروابط والسمات'],
                         intro: [
                             'A link takes the visitor to another page. It is the first tag we meet that needs an attribute.',
-                            'الرابط ينقل الزائر لصفحة ثانية. وهو أول وسم نقابله يحتاج خاصية (Attribute).',
+                            'الرابط ينقل الزائر إلى صفحة أخرى. وهو أول وسم نقابله يحتاج إلى سمة (Attribute).',
                         ],
                         tags: ['a'],
                         language: 'html',
-                        code: '<a href="https://developer.mozilla.org">Visit MDN</a>',
+                        code: '<a href="https://www.wikipedia.org">Visit Wikipedia</a>',
                         explain: [
                             ['<a', 'The link tag (a is short for "anchor").', 'وسم الرابط (حرف a اختصار anchor أي "مرساة").'],
-                            ['href="..."', 'An attribute. It says where the link goes.', 'خاصية (Attribute). تحدد وين يودّي الرابط.'],
-                            ['Visit MDN', 'The text people see and click.', 'النص اللي يشوفه الناس ويضغطون عليه.'],
+                            ['href="..."', 'An attribute: extra information written inside the opening tag. This one says where the link goes.', 'سمة (Attribute): معلومة إضافية تُكتب داخل وسم البداية. هذه السمة تحدد إلى أين ينقلك الرابط.'],
+                            ['Visit Wikipedia', 'The text people see and click.', 'النص الذي يراه الزوار ويضغطون عليه.'],
                             ['</a>', 'Ends the link.', 'ينهي الرابط.'],
                         ],
                         logic: [
                             'An attribute is extra information inside the opening tag, written as name="value". Here the name is href, which means "where to go", and the value is the address. The text between the tags is what people see and click.',
-                            'الخاصية (Attribute) معلومة إضافية داخل وسم البداية، وتُكتب هكذا name="value". هنا الاسم href ومعناها "وين نروح"، والقيمة هي العنوان. والنص بين الوسمين هو اللي يشوفه الناس ويضغطون عليه.',
+                            'السمة (Attribute) معلومة إضافية داخل وسم البداية، وتُكتب هكذا name="value". هنا الاسم href ومعناه "إلى أين نذهب"، والقيمة هي العنوان. والنص بين الوسمين هو ما يراه الزوار ويضغطون عليه.',
                         ],
                         try: [
                             'Change the address to a website you like, and the text to match.',
                             'غيّر العنوان لموقع تحبه، وغيّر النص ليناسبه.',
+                        ],
+                        steps: [
+                            [[1], 'a', '<a> makes a link. href="…" says where it goes, and Visit Wikipedia is the text people click.', '<a> يصنع رابطاً. و href="…" يحدد إلى أين ينقلك، و Visit Wikipedia هو النص الذي يضغط عليه الزوار.'],
                         ],
                     ),
 
@@ -294,79 +389,96 @@ HTML;
                         ],
                         tags: ['css-selector', 'css-property', 'css-color'],
                         language: 'css',
-                        code: "h1 {\n  color: #502D55;\n}",
+                        code: "h1 {\n  color: purple;\n}",
                         explain: [
                             ['h1', 'The selector: which elements to style.', 'المحدد (Selector): أي العناصر نريد تنسيقها.'],
                             ['{ }', 'The curly braces hold the style rules.', 'الأقواس المعقوفة تحمل قواعد التنسيق.'],
-                            ['color', 'The property: what to change.', 'الخاصية (Property): ما الذي نغيّره.'],
-                            ['#502D55', 'The value: how to change it. This is a purple color code.', 'القيمة (Value): كيف نغيّره. هذا كود لون بنفسجي.'],
+                            ['color', 'The property: which thing to change, like the color or the size.', 'الخاصية (Property): الشيء الذي نغيّره، مثل اللون أو الحجم.'],
+                            ['purple', 'The value: how to change it. CSS knows many color names in English, like purple, red, blue or gold.', 'القيمة (Value): كيف نغيّره. يعرف CSS أسماء ألوان كثيرة بالإنجليزية، مثل purple وred وblue وgold.'],
                             [';', 'Ends this line of style.', 'ينهي سطر التنسيق.'],
                         ],
                         logic: [
                             'CSS reads like a sentence: "For every h1, make the color purple." The selector chooses who, the property chooses what to change, and the value chooses how. The paragraph did not change, because the selector only picked h1.',
-                            'CSS يُقرأ كجملة: "لكل h1، خلّي اللون بنفسجي". المحدد يختار مين، والخاصية تختار شنو نغيّر، والقيمة تختار كيف. الفقرة ما تغيّرت لأن المحدد اختار h1 بس.',
+                            'يُقرأ CSS كجملة: "لكل h1، اجعل اللون بنفسجياً". المحدد يختار العنصر، والخاصية تختار ما نغيّره، والقيمة تختار كيف. لم تتغير الفقرة لأن المحدد اختار h1 فقط.',
                         ],
                         try: [
-                            'Change #502D55 to red, then to blue.',
-                            'غيّر #502D55 إلى red ثم إلى blue.',
+                            'Change purple to red, then to blue.',
+                            'غيّر purple إلى red ثم إلى blue.',
                         ],
                         compare: true,
                         previewHtml: "<h1>My Website</h1>\n<p>A paragraph.</p>",
+                        steps: [
+                            [[1, 3], 'h1', 'h1 { } picks every h1 on the page. The braces are empty, so nothing changes yet.', 'h1 { } يختار كل h1 في الصفحة. الأقواس فارغة، لذلك لا يتغير شيء بعد.'],
+                            [[2], 'h1', 'color: purple; makes the h1 purple. The paragraph stays the same.', 'color: purple; يجعل العنوان h1 بنفسجياً. وتبقى الفقرة كما هي.'],
+                        ],
                     ),
 
                     // 8
                     $this->lesson(
-                        title: ['Making the page react with JavaScript', 'تخلي الصفحة تتفاعل بـ JavaScript'],
+                        title: ['Making the page react with JavaScript', 'اجعل الصفحة تتفاعل بـ JavaScript'],
                         intro: [
                             'JavaScript changes the page when something happens, like a click. Here a button changes the heading.',
-                            'JavaScript يغيّر الصفحة لما يصير شي، مثل ضغطة. هنا زر يغيّر العنوان.',
+                            'JavaScript يغيّر الصفحة عندما يحدث شيء، مثل ضغطة زر. هنا زر يغيّر العنوان.',
                         ],
                         tags: ['button', 'script'],
                         language: 'html',
-                        code: "<h1 id=\"title\">Hello</h1>\n<button id=\"btn\">Click me</button>\n\n<script>\n  const title = document.getElementById('title');\n  const btn = document.getElementById('btn');\n\n  btn.addEventListener('click', function () {\n    title.textContent = 'You clicked!';\n  });\n</script>",
+                        code: "<h1>Hello</h1>\n<button>Click me</button>\n\n<script>\n  const title = document.querySelector('h1');\n  const btn = document.querySelector('button');\n\n  btn.addEventListener('click', function () {\n    title.textContent = 'You clicked!';\n  });\n</script>",
                         explain: [
-                            ['<h1 id="title">', 'The id gives this heading a name, so JavaScript can find it.', 'الـ id يعطي العنوان اسماً عشان JavaScript يلقاه.'],
-                            ['<button id="btn">', 'A button, also with a name.', 'زر، وله اسم كذلك.'],
+                            ['<h1>Hello</h1>', 'The heading that JavaScript will change.', 'العنوان الذي سيغيّره JavaScript.'],
+                            ['<button>Click me</button>', 'A button people can click.', 'زر يضغط عليه الزوار.'],
                             ['<script> ... </script>', 'JavaScript code lives between these tags.', 'كود JavaScript يكون بين هذين الوسمين.'],
-                            ["const title = document.getElementById('title');", 'Finds the heading by its id and saves it under the name title.', 'يدور على العنوان بالـ id ويحفظه تحت اسم title.'],
-                            ["btn.addEventListener('click', function () { ... });", '"When the button is clicked, run the code inside."', '"لما الزر ينضغط، نفّذ الكود اللي بداخله".'],
+                            ["const title = document.querySelector('h1');", 'Finds the first h1 on the page and saves it under the name title. A saved name like this is called a variable.', 'يجد أول h1 في الصفحة ويحفظه باسم title. الاسم المحفوظ بهذه الطريقة يسمى متغيراً.'],
+                            ["const btn = document.querySelector('button');", 'Finds the button the same way, and saves it under the name btn.', 'يجد الزر بالطريقة نفسها، ويحفظه باسم btn.'],
+                            ["btn.addEventListener('click', function () { ... });", '"When the button is clicked, run the code inside."', '"عند الضغط على الزر، نفّذ الكود الموجود بداخله".'],
                             ["title.textContent = 'You clicked!';", 'Replaces the text of the heading.', 'يستبدل نص العنوان.'],
                         ],
                         logic: [
                             'JavaScript waits. First it finds the heading and the button. Then it says: "When someone clicks the button, run this small piece of code." That code replaces the heading text. Nothing happens until the click. That is what makes a page interactive.',
-                            'JavaScript ينتظر. أول شي يلقى العنوان والزر. وبعدين يقول: "لما أحد يضغط الزر، نفّذ هذا الكود الصغير". والكود يستبدل نص العنوان. ما يصير شي لين الضغطة. وهذا اللي يخلي الصفحة تتفاعل.',
+                            'JavaScript ينتظر. أولاً يجد العنوان والزر. ثم يقول: "عندما يضغط أحد على الزر، نفّذ هذا الكود الصغير". والكود يستبدل نص العنوان. لا يحدث شيء حتى الضغطة، وهذا ما يجعل الصفحة تتفاعل.',
                         ],
                         try: [
                             'Change "You clicked!" to your own message and press the button.',
-                            'غيّر "You clicked!" لرسالة من عندك واضغط الزر.',
+                            'غيّر "You clicked!" إلى رسالة من اختيارك، ثم اضغط على الزر.',
+                        ],
+                        steps: [
+                            [[1], 'h1', 'A heading. JavaScript will change it.', 'عنوان. سيغيّره JavaScript.'],
+                            [[2], 'button', 'A button. Clicking it does nothing yet.', 'زر. الضغط عليه لا يفعل شيئاً بعد.'],
+                            [[3, 4, 11], null, 'JavaScript goes between <script> and </script>. It does not show on the page.', 'كود JavaScript يوضع بين <script> و</script>. ولا يظهر في الصفحة.'],
+                            [[5], 'h1', 'Finds the h1 and keeps it under the name title. The page looks the same.', 'يجد العنوان h1 ويحفظه باسم title. تبقى الصفحة كما هي.'],
+                            [[6], 'button', 'Finds the button the same way and keeps it as btn.', 'يجد الزر بالطريقة نفسها ويحفظه باسم btn.'],
+                            [[7, 8, 10], 'button', '"When btn is clicked, run the code inside." The inside is empty, so a click still does nothing.', '"عند الضغط على btn، نفّذ الكود الذي بداخله". وما بداخله فارغ، لذلك لا تفعل الضغطة شيئاً بعد.'],
+                            [[9], 'h1', 'Changes the heading text. Click the button in the result and watch the heading.', 'يغيّر نص العنوان. اضغط الزر في النتيجة وانظر إلى العنوان.'],
                         ],
                     ),
 
-                    // 9
+                    // 7: an icon on the tab
                     $this->lesson(
-                        title: ['Bonus: connecting three files on your computer', 'إضافة: ربط ثلاثة ملفات على جهازك'],
+                        title: ['An icon for your tab', 'أيقونة لتبويب صفحتك'],
                         intro: [
-                            'Aurie combines your work for you, but on a real project you keep structure, style and behavior in three separate files. Two special lines connect them.',
-                            'منصة Aurie تجمع شغلك عنك، لكن في أي مشروع حقيقي تحفظ الهيكل والشكل والسلوك في ثلاث ملفات منفصلة. وسطران خاصان يربطونها.',
+                            'The small picture next to the page name on the browser tab is called a favicon. One line in <head> adds it.',
+                            'الصورة الصغيرة بجانب اسم الصفحة على تبويب المتصفح تسمى أيقونة الموقع (favicon). يضيفها سطر واحد في <head>.',
                         ],
-                        tags: ['link', 'script'],
+                        tags: ['link', 'head'],
                         language: 'html',
-                        code: "<head>\n  <link rel=\"stylesheet\" href=\"style.css\">\n</head>\n<body>\n  <h1>My page</h1>\n  <script src=\"script.js\"></script>\n</body>",
+                        code: "<!DOCTYPE html>\n<html>\n  <head>\n    <title>My first page</title>\n    <link rel=\"icon\" href=\"icon.png\">\n  </head>\n  <body>\n    <h1>Look at the tab!</h1>\n  </body>\n</html>",
                         explain: [
-                            ['<link rel="stylesheet" href="style.css">', 'Tells the browser to load the style.css file as the page style.', 'يخبر المتصفح أن يحمّل ملف style.css كتنسيق للصفحة.'],
-                            ['rel="stylesheet"', 'What kind of file it is: a style sheet.', 'نوع الملف: ورقة أنماط (stylesheet).'],
-                            ['href="style.css"', 'The name of the file to load.', 'اسم الملف المراد تحميله.'],
-                            ['<script src="script.js"></script>', 'Loads the JavaScript file. It sits at the end of <body> so the page content shows first.', 'يحمّل ملف JavaScript. يكون في آخر <body> عشان محتوى الصفحة يظهر أول.'],
+                            ['<link>', 'Connects a file to the page. It has no closing tag.', 'يربط ملفاً بالصفحة. وليس له وسم إغلاق.'],
+                            ['rel="icon"', 'What the file is for: the tab icon.', 'وظيفة الملف: أيقونة التبويب.'],
+                            ['href="icon.png"', 'The picture file. It sits in the same folder as index.html.', 'ملف الصورة. يوضع في المجلد نفسه مع index.html.'],
+                            ['inside <head>', 'Like the title, the icon is information about the page.', 'مثل العنوان، الأيقونة معلومة عن الصفحة.'],
                         ],
                         logic: [
-                            'Instead of writing everything in one file, we split the work: index.html is the structure, style.css is the look, and script.js is the behavior. The browser opens index.html, sees these two lines, and goes to fetch the other two files. If a file name is spelled wrong, nothing happens, so check the spelling.',
-                            'بدل ما نكتب كل شي في ملف واحد، نقسّم الشغل: index.html هو الهيكل، وstyle.css هو الشكل، وscript.js هو السلوك. المتصفح يفتح index.html، ويشوف هذين السطرين، ويروح يجيب الملفين الثانيين. لو اسم الملف مكتوب غلط ما يصير شي، فراجع الإملاء.',
+                            'The browser reads <head>, finds this line, and loads the picture. If the file name is wrong, it shows a plain icon instead. Use a small square picture, saved as .png.',
+                            'يقرأ المتصفح <head>، ويجد هذا السطر، ثم يحمّل الصورة. إذا كان اسم الملف خاطئاً، يعرض أيقونة عادية بدلاً منها. استخدم صورة صغيرة مربعة محفوظة بصيغة png.',
                         ],
                         try: [
-                            'Optional, on your own computer: create the three files in one folder, connect them like this, and open index.html in your browser.',
-                            'اختياري، على جهازك: اعمل الثلاث ملفات في مجلد واحد، واربطهم بهذا الشكل، وافتح index.html في المتصفح.',
+                            'Change icon.png to star.png, then to heart.png, and watch the tab above the result.',
+                            'غيّر icon.png إلى star.png ثم إلى heart.png، وانظر إلى التبويب فوق النتيجة.',
                         ],
-                        preview: false,
+                        steps: [
+                            [[1, 2, 3, 4, 6, 7, 8, 9, 10], null, 'The page skeleton you know: a title on the tab and a heading on the page. The tab shows a plain icon.', 'هيكل الصفحة الذي تعرفه: عنوان على التبويب وعنوان في الصفحة. ويعرض التبويب أيقونة عادية.'],
+                            [[5], null, '<link rel="icon" href="icon.png"> adds the picture. Look at the tab: your icon is there.', '<link rel="icon" href="icon.png"> يضيف الصورة. انظر إلى التبويب: أيقونتك هناك.'],
+                        ],
                     ),
                 ],
                 'estimated_minutes' => 30,
@@ -390,57 +502,26 @@ HTML;
                 'navbar' => $this->lessonsGuide(
                     objective: ['Build the bar at the top of your portfolio that takes visitors to each section.', 'تبني الشريط أعلى معرض أعمالك الذي ينقل الزائر إلى كل قسم.'],
                     concepts: [
-                        ['<nav> holds the menu links.', 'العنصر <nav> يحمل روابط القائمة.'],
-                        ['A link that starts with # jumps inside the same page.', 'الرابط اللي يبدأ بـ # ينقلك داخل نفس الصفحة.'],
-                        ['Flexbox puts items in one row.', 'Flexbox يضع العناصر في صف واحد.'],
-                        [':hover styles a link while the mouse is on it.', ':hover ينسّق الرابط وقت ما الفأرة فوقه.'],
+                        ['<nav> holds your name and a list of links.', 'العنصر <nav> يحمل اسمك وقائمة الروابط.'],
+                        ['A link that starts with # jumps inside the same page.', 'الرابط الذي يبدأ بـ # ينقلك داخل الصفحة نفسها.'],
+                        ['display: flex puts items in one row.', 'display: flex يضع العناصر في صف واحد.'],
+                        [':hover styles a link while the mouse is on it.', ':hover ينسّق الرابط عندما تكون الفأرة فوقه.'],
                     ],
                     requirements: [
-                        ['In the HTML tab, build a <nav> with your name (class="logo") and links to #about, #projects and #contact.', 'في تبويب HTML ابنِ <nav> فيه اسمك (class="logo") وروابط إلى #about و#projects و#contact.'],
-                        ['In the CSS tab, put the logo and the links on one row and remove the bullets.', 'في تبويب CSS ضع الشعار والروابط في صف واحد وأزل النقاط.'],
+                        ['In index.html (the page content), build a <nav> with your name (class="logo") and a list of links to #about, #projects and #contact.', 'في الملف index.html ابنِ <nav> فيه اسمك (class="logo") وقائمة روابط إلى #about ثم #projects ثم #contact.'],
+                        ['In style.css (the look), put the logo and the links on one row and remove the bullets.', 'في الملف style.css ضع الشعار والروابط في صف واحد وأزل النقاط.'],
                         ['Give the bar a background color and padding.', 'أعطِ الشريط لون خلفية ومسافة داخلية (padding).'],
                         ['Change the link color on :hover.', 'غيّر لون الرابط عند :hover.'],
                     ],
                     lessons: [
                         // 1
                         $this->lesson(
-                            title: ['A menu with links', 'قائمة فيها روابط'],
+                            title: ['The menu in HTML', 'القائمة في HTML'],
                             intro: [
-                                'The menu is a <nav> with links inside. Each link is an <a>.',
-                                'القائمة هي <nav> بداخله روابط. وكل رابط هو <a>.',
+                                'A <nav> with your name and a list of links.',
+                                'عنصر <nav> فيه اسمك وقائمة روابط.',
                             ],
-                            tags: ['nav', 'a', 'id'],
-                            language: 'html',
-                            code: <<<'CODE'
-<nav>
-  <a href="#about">About</a>
-  <a href="#projects">Projects</a>
-  <a href="#contact">Contact</a>
-</nav>
-CODE,
-                            explain: [
-                                ['<nav>', 'Holds the menu links.', 'يحمل روابط القائمة.'],
-                                ['href="#about"', 'Jumps to the part of the page with id="about".', 'ينقلك للجزء اللي له id="about" في الصفحة.'],
-                                ['About', 'The word the visitor clicks.', 'الكلمة اللي يضغطها الزائر.'],
-                            ],
-                            logic: [
-                                'The sections with these ids come in the next stages, so for now the links do not move. That is normal.',
-                                'الأقسام اللي لها هذي الـ id تجي في المراحل الجاية، فالحين الروابط ما تتحرك. وهذا طبيعي.',
-                            ],
-                            try: [
-                                'Add a fourth link.',
-                                'أضف رابط رابع.',
-                            ],
-                        ),
-
-                        // 2
-                        $this->lesson(
-                            title: ['A list and a class', 'قائمة وclass'],
-                            intro: [
-                                'Put the links in a list, and give your name a class so CSS can find it.',
-                                'حط الروابط في لائحة، وأعطِ اسمك class عشان CSS يلقاه.',
-                            ],
-                            tags: ['nav', 'ul', 'li', 'class', 'a'],
+                            tags: ['nav', 'ul', 'li', 'a', 'class'],
                             language: 'html',
                             code: <<<'CODE'
 <nav>
@@ -453,28 +534,37 @@ CODE,
 </nav>
 CODE,
                             explain: [
-                                ['class="logo"', 'A name CSS can use.', 'اسم يقدر CSS يستخدمه.'],
-                                ['<ul>', 'The list.', 'اللائحة.'],
-                                ['<li>', 'One item of the list.', 'عنصر واحد من اللائحة.'],
+                                ['<nav>', 'The menu box: it holds everything.', 'صندوق القائمة: يحمل كل شيء.'],
+                                ['<span class="logo">', 'The logo spot: your name today, a small logo picture later. class="logo" is the name tag CSS uses to style it.', 'مكان الشعار: اسمك اليوم، وصورة شعار صغيرة لاحقاً. و class="logo" هو الاسم المميِّز الذي يستخدمه CSS لتنسيقه.'],
+                                ['<ul>', 'The list of links.', 'قائمة الروابط.'],
+                                ['<li>', 'One item: one link.', 'عنصر واحد: رابط واحد.'],
+                                ['href="#about"', 'The # means "on this page": it jumps to the section with id="about".', 'علامة # تعني "في هذه الصفحة": ينقلك إلى القسم الذي له id="about".'],
                             ],
                             logic: [
-                                'Many elements can share one class, and one CSS rule then styles them all.',
-                                'عناصر كثيرة تقدر تشترك في class واحد، وقاعدة CSS وحدة تنسقها كلها.',
+                                'The sections come in the next stages, so the links do not move yet. That is normal.',
+                                'الأقسام تأتي في المراحل القادمة، لذلك لا تنقلك الروابط الآن. وهذا طبيعي.',
                             ],
                             try: [
                                 'Write your own name in the logo.',
                                 'اكتب اسمك في الشعار.',
                             ],
+                            steps: [
+                                [[1, 8], 'nav', '<nav> opens the menu box and </nav> closes it. It goes at the very top of the page, where visitors look for the menu first. It is empty for now: the dashed line shows where it is.', '<nav> يفتح صندوق القائمة و</nav> يغلقه. مكانه في أعلى الصفحة، لأن الزائر يبحث عن القائمة هناك أولاً. الصندوق فارغ الآن، والخط المتقطع يوضح مكانه.'],
+                                [[2], '.logo', 'This is the logo spot: the first thing in the bar, where visitors see who the site belongs to. Today it holds your name; later you can put a small logo picture here instead. <span> is a small box around the name, and class="logo" is its name tag: CSS uses it to style your logo.', 'هذا مكان الشعار: أول شيء في الشريط، ومنه يعرف الزائر صاحب الموقع. اليوم نضع فيه اسمك، ويمكنك لاحقاً أن تضع مكانه صورة شعار صغيرة. و<span> صندوق صغير حول الاسم، و class="logo" اسم مميِّز له يستخدمه CSS لينسّق الشعار.'],
+                                [[3, 7], 'ul', '<ul> starts a list and </ul> ends it. The list is empty for now: the dashed box is where its items will go.', '<ul> يبدأ قائمة و</ul> ينهيها. القائمة فارغة الآن، والصندوق المتقطع هو مكان عناصرها.'],
+                                [[4], 'li', '<li> is one item of the list, so the browser puts a bullet in front of it. Inside it, <a href="#about"> turns About into a link. href says where the link goes, and the # means "on this same page": the link jumps to the part with id="about", the About section you build in a later stage.', '<li> عنصر واحد من القائمة، لذلك يضع المتصفح نقطة أمامه. وبداخله <a href="#about"> يجعل كلمة About رابطاً. و href يحدد إلى أين يذهب الرابط، وعلامة # تعني "في الصفحة نفسها": ينقلك الرابط إلى الجزء الذي له id="about"، أي قسم About الذي تبنيه في مرحلة قادمة.'],
+                                [[5, 6], 'li:nth-child(n+2)', 'Two more items, one <li> each: #projects and #contact. Keep the links in the same order as the sections on your page, so the menu reads like the page, from top to bottom.', 'عنصران آخران، لكل واحد <li>: #projects ثم #contact. رتّب الروابط بترتيب الأقسام نفسه في صفحتك، فتُقرأ القائمة مثل الصفحة من الأعلى إلى الأسفل.'],
+                            ],
                         ),
 
-                        // 3
+                        // 2
                         $this->lesson(
                             title: ['One row with Flexbox', 'صف واحد بـ Flexbox'],
                             intro: [
                                 'display: flex puts the logo and the links side by side.',
-                                'display: flex يحط الشعار والروابط جنب بعض.',
+                                'display: flex يضع الشعار والروابط بجانب بعضها.',
                             ],
-                            tags: ['css-selector', 'css-display-flex', 'css-justify-content', 'css-align-items', 'css-gap', 'css-list-style'],
+                            tags: ['css-display-flex', 'css-justify-content', 'css-gap', 'css-list-style'],
                             language: 'css',
                             code: <<<'CODE'
 nav {
@@ -487,18 +577,20 @@ ul {
   display: flex;
   gap: 20px;
   list-style: none;
+  margin: 0;
+  padding: 0;
 }
 CODE,
                             explain: [
-                                ['display: flex;', 'Children in one row.', 'الأبناء في صف واحد.'],
-                                ['justify-content: space-between;', 'Logo at one end, links at the other.', 'الشعار في طرف والروابط في الطرف الثاني.'],
-                                ['align-items: center;', 'Lines them up in the middle.', 'يصفّهم في المنتصف.'],
+                                ['display: flex;', 'Puts the children in one row.', 'يضع العناصر التي بداخله في صف واحد.'],
+                                ['justify-content: space-between;', 'Logo at one end, links at the other.', 'الشعار في طرف والروابط في الطرف الآخر.'],
+                                ['align-items: center;', 'Lines them up in the middle.', 'يحاذيها في المنتصف.'],
                                 ['gap: 20px;', 'Space between the links.', 'مسافة بين الروابط.'],
-                                ['list-style: none;', 'Removes the bullets.', 'يشيل النقاط.'],
+                                ['list-style: none;', 'Removes the bullets. margin and padding 0 remove the list\'s own space.', 'يزيل النقاط. وmargin وpadding بقيمة 0 يزيلان مسافة القائمة.'],
                             ],
                             logic: [
                                 'flex is used twice: the nav is a row (logo + list), and the list is a row (the links).',
-                                'استخدمنا flex مرتين: الـ nav صف (الشعار + اللائحة)، واللائحة صف (الروابط).',
+                                'استخدمنا flex مرتين: عنصر nav صف (الشعار + القائمة)، والقائمة صف (الروابط).',
                             ],
                             try: [
                                 'Change space-between to center.',
@@ -506,81 +598,96 @@ CODE,
                             ],
                             compare: true,
                             previewHtml: self::NAVBAR_HTML,
+                            steps: [
+                                [[1, 2, 5], 'nav', 'display: flex puts what is inside the nav in one row: your name and the list now sit side by side.', 'display: flex يضع ما بداخل عنصر nav في صف واحد: اسمك والقائمة الآن بجانب بعضهما.'],
+                                [[3], 'nav', 'justify-content: space-between pushes them apart: your name at one end, the list at the other.', 'justify-content: space-between يباعد بينهما: اسمك في طرف، والقائمة في الطرف الآخر.'],
+                                [[4], 'nav', 'align-items: center lines them up in the middle, so your name and the list sit at the same height.', 'align-items: center يحاذيهما في المنتصف، فيكون اسمك والقائمة على الارتفاع نفسه.'],
+                                [[6, 7, 8, 13], 'ul', 'The list gets display: flex too, so the links stand in one row instead of one under the other.', 'القائمة أيضاً تأخذ display: flex، فتقف الروابط في صف واحد بدلاً من أن تكون واحداً تحت الآخر.'],
+                                [[9], 'ul', 'gap: 20px puts 20 pixels of space between the links.', 'gap: 20px يضع مسافة 20 بكسل بين الروابط.'],
+                                [[10], 'ul', 'list-style: none removes the bullets.', 'list-style: none يزيل النقاط.'],
+                                [[11, 12], 'ul', 'margin: 0 and padding: 0 remove the space a list has by itself, so the links stay inside the bar.', 'margin: 0 و padding: 0 يزيلان المسافة التي تأخذها القائمة تلقائياً، فتبقى الروابط داخل الشريط.'],
+                            ],
                         ),
 
-                        // 4
+                        // 3
                         $this->lesson(
                             title: ['Color and space', 'اللون والمسافة'],
                             intro: [
-                                'A dark background, some space inside, and white links.',
-                                'خلفية غامقة، مسافة بالداخل، وروابط بيضاء.',
+                                'A dark background, space inside, and white links.',
+                                'خلفية داكنة، ومسافة داخلية، وروابط بيضاء.',
                             ],
                             tags: ['css-background', 'css-padding', 'css-color', 'css-text-decoration'],
                             language: 'css',
                             code: <<<'CODE'
 nav {
-  background: #2d2a26;
+  background: black;
   padding: 16px 32px;
 }
 
-a {
+a, .logo {
   color: white;
   text-decoration: none;
-}
-
-.logo {
-  color: white;
-  font-weight: bold;
 }
 CODE,
                             explain: [
                                 ['background', 'The color behind the bar.', 'اللون خلف الشريط.'],
-                                ['padding: 16px 32px;', 'Space inside: top/bottom, then left/right.', 'مسافة بالداخل: فوق/تحت، ثم يمين/يسار.'],
-                                ['text-decoration: none;', 'Removes the line under links.', 'يشيل الخط تحت الروابط.'],
-                                ['.logo', 'A dot means "the elements with this class".', 'النقطة معناها "العناصر اللي لها هذا الـ class".'],
+                                ['padding: 16px 32px;', 'Space inside: top and bottom, then the sides.', 'مسافة داخلية: أعلى وأسفل، ثم الجانبان.'],
+                                ['a, .logo', 'The links and your name. The dot means "this class".', 'الروابط واسمك. النقطة تعني "هذا class".'],
+                                ['text-decoration: none;', 'Removes the line under links.', 'يزيل الخط تحت الروابط.'],
                             ],
                             logic: [
                                 'Light text on a dark background is easy to read.',
-                                'النص الفاتح على خلفية غامقة سهل القراءة.',
+                                'النص الفاتح على خلفية داكنة سهل القراءة.',
                             ],
                             try: [
-                                'Change the background color.',
-                                'غيّر لون الخلفية.',
+                                'Change the background color to navy or teal.',
+                                'غيّر لون الخلفية، مثل navy أو teal.',
+                            ],
+                            steps: [
+                                [[1, 2, 4], 'nav', 'background: black paints the bar dark.', 'background: black يلوّن الشريط بلون داكن.'],
+                                [[3], 'nav', 'padding: 16px 32px adds space inside the bar: 16px above and below, 32px on the sides.', 'padding: 16px 32px يضيف مسافة داخل الشريط: 16px أعلى وأسفل، و32px على الجانبين.'],
+                                [[5, 6, 7, 9], 'a, .logo', 'a, .logo picks the links and your name (the comma means "and"). color: white makes them easy to read on the dark bar.', 'a, .logo يختار الروابط واسمك (الفاصلة تعني "و"). و color: white يجعلها سهلة القراءة على الشريط الداكن.'],
+                                [[8], 'a', 'text-decoration: none removes the line under the links.', 'text-decoration: none يزيل الخط تحت الروابط.'],
                             ],
                             compare: true,
                             previewHtml: "<style>\nnav { display:flex; justify-content:space-between; align-items:center; }\nul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }\n</style>\n".self::NAVBAR_HTML,
                         ),
 
-                        // 5
+                        // 4
                         $this->lesson(
                             title: ['React to the mouse', 'تفاعل مع الفأرة'],
                             intro: [
                                 ':hover changes a link only while the mouse is on it.',
-                                ':hover يغيّر الرابط فقط وقت ما الفأرة فوقه.',
+                                ':hover يغيّر الرابط فقط عندما تكون الفأرة فوقه.',
                             ],
                             tags: ['css-hover', 'css-color'],
                             language: 'css',
                             code: <<<'CODE'
 a:hover {
-  color: #f6dbc0;
+  color: peachpuff;
 }
 CODE,
                             explain: [
-                                ['a:hover', 'A link, while the mouse is on it.', 'رابط، وقت ما الفأرة فوقه.'],
-                                ['color: #f6dbc0;', 'Its color during the hover.', 'لونه وقت الـ hover.'],
+                                ['a:hover', 'A link, while the mouse is on it.', 'الرابط عندما تكون الفأرة فوقه.'],
+                                ['color: peachpuff;', 'Its color during the hover.', 'لونه أثناء hover.'],
                             ],
                             logic: [
                                 'When the mouse leaves, the link goes back to its normal color by itself.',
-                                'لما تطلع الفأرة، يرجع الرابط للونه العادي لحاله.',
+                                'عندما تبتعد الفأرة، يعود الرابط إلى لونه العادي تلقائياً.',
                             ],
                             try: [
-                                'Pick another hover color.',
-                                'اختر لون hover ثاني.',
+                                'Pick another hover color, like gold or pink.',
+                                'اختر لوناً آخر لحالة hover، مثل gold أو pink.',
                             ],
-                            previewHtml: "<style>\nnav { display:flex; justify-content:space-between; align-items:center; background:#2d2a26; padding:16px 32px; }\nul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }\na { color:white; text-decoration:none; }\n.logo { color:white; font-weight:bold; }\n</style>\n".self::NAVBAR_HTML,
+                            steps: [
+                                [[1, 3], null, 'a:hover picks a link only while the mouse is on it. The rule is still empty, so nothing changes yet.', 'a:hover يختار الرابط فقط عندما تكون الفأرة فوقه. القاعدة ما زالت فارغة، لذلك لا يتغير شيء بعد.'],
+                                [[2], null, 'color: peachpuff is the link color during the hover. Point at a link in the result (on a phone, tap it) and watch it change.', 'color: peachpuff هو لون الرابط أثناء hover. ضع الفأرة على رابط في النتيجة (أو المسه على الهاتف) وشاهد لونه يتغير.'],
+                            ],
+                            previewHtml: "<style>\nnav { display:flex; justify-content:space-between; align-items:center; background:black; padding:16px 32px; }\nul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }\na, .logo { color:white; text-decoration:none; }\n</style>\n".self::NAVBAR_HTML,
+                            pointer: 'nav ul a',
                         ),
                     ],
-                    minutes: 20,
+                    minutes: 15,
                     resources: [
                         $this->video('Kevin Powell: Create a responsive navigation with no JavaScript', 'Kevin Powell: شريط تنقل متجاوب بدون JavaScript', '8QKOaTYvYUA'),
                         $this->resource('MDN: The nav element', 'MDN: عنصر nav', 'Web/HTML/Element/nav'),
@@ -589,17 +696,18 @@ CODE,
                     ],
                 ),
                 'hero' => $this->lessonsGuide(
-                    objective: ['Build the first big area visitors see: your name, one sentence and a button.', 'تبني أول مساحة كبيرة يشوفها الزائر: اسمك، جملة، وزر.'],
+                    objective: ['Build the first big area visitors see: your name, one sentence and a button.', 'تبني أول مساحة كبيرة يراها الزائر: اسمك، وجملة، وزر.'],
                     concepts: [
-                        ['<section> groups one part of the page.', 'العنصر <section> يجمع جزء واحد من الصفحة.'],
-                        ['<h1> is the main title. Use it once per page.', 'العنصر <h1> هو العنوان الرئيسي. استخدمه مرة وحدة في الصفحة.'],
+                        ['<section> groups one part of the page.', 'العنصر <section> يجمع جزءاً واحداً من الصفحة.'],
+                        ['<h1> is the main title. Use it once per page.', 'العنصر <h1> هو العنوان الرئيسي. استخدمه مرة واحدة في الصفحة.'],
                         ['text-align, font-size and margin shape the text.', 'text-align وfont-size وmargin يشكّلون النص.'],
-                        ['A link can look like a button.', 'الرابط يقدر يبان مثل زر.'],
+                        ['background-color and background-image put a color or a picture behind the hero.', 'background-color وbackground-image يضعان لوناً أو صورة خلف قسم hero.'],
+                        ['A link can look like a button.', 'يمكن أن يبدو الرابط مثل زر.'],
                     ],
                     requirements: [
-                        ['In the HTML tab, add a <section class="hero"> with an <h1>, a <p> and a link with class="btn" to #projects.', 'في تبويب HTML أضف <section class="hero"> فيه <h1> و<p> ورابط class="btn" إلى #projects.'],
-                        ['In the CSS tab, center the hero text and add space around it.', 'في تبويب CSS خلّي نص الـ hero في الوسط وأضف مسافة حواليه.'],
-                        ['Make the h1 bigger than the paragraph.', 'خلّي الـ h1 أكبر من الفقرة.'],
+                        ['In index.html (the page content), add a <section class="hero"> with an <h1>, a <p> and a link with class="btn" to #projects.', 'في الملف index.html أضف <section class="hero"> فيه <h1> و<p> ورابط class="btn" إلى #projects.'],
+                        ['In style.css (the look), center the hero text and add space around it.', 'في الملف style.css اجعل نص قسم hero في الوسط وأضف مسافة حوله.'],
+                        ['Make the h1 bigger than the paragraph.', 'اجعل العنوان h1 أكبر من الفقرة.'],
                         ['Style .btn like a button with a :hover color.', 'نسّق .btn مثل زر مع لون عند :hover.'],
                     ],
                     lessons: [
@@ -608,7 +716,7 @@ CODE,
                             title: ['Name, sentence, button', 'اسم، جملة، زر'],
                             intro: [
                                 'The hero says who you are, what you do, and where to click.',
-                                'الـ hero يقول من أنت، شنو تسوي، ووين تضغط.',
+                                'قسم hero يخبر الزائر من أنت، وماذا تعمل، وأين يضغط.',
                             ],
                             tags: ['section', 'h1', 'p', 'a', 'class'],
                             language: 'html',
@@ -623,15 +731,21 @@ CODE,
                                 ['<section class="hero">', 'One part of the page, with a class for CSS.', 'جزء من الصفحة، مع class لـ CSS.'],
                                 ['<h1>', 'The biggest title: your name.', 'أكبر عنوان: اسمك.'],
                                 ['<p>', 'One short sentence about you.', 'جملة قصيرة عنك.'],
-                                ['class="btn"', 'CSS will turn this link into a button.', 'CSS حيحوّل هذا الرابط لزر.'],
+                                ['class="btn"', 'CSS will turn this link into a button.', 'سيحوّل CSS هذا الرابط إلى زر.'],
                             ],
                             logic: [
                                 'HTML gives the meaning. CSS gives the looks in the next lessons.',
-                                'HTML يعطي المعنى. وCSS يعطي الشكل في الدروس الجاية.',
+                                'HTML يعطي المعنى، وCSS يعطي الشكل في الدروس القادمة.',
                             ],
                             try: [
                                 'Write your own name and sentence.',
                                 'اكتب اسمك وجملتك.',
+                            ],
+                            steps: [
+                                [[1, 5], '.hero', '<section class="hero"> is one part of the page. It is empty for now.', '<section class="hero"> جزء من الصفحة. وهو فارغ الآن.'],
+                                [[2], 'h1', '<h1> is the biggest title: your name.', '<h1> أكبر عنوان: اسمك.'],
+                                [[3], 'p', '<p> is one short sentence about you.', '<p> جملة قصيرة عنك.'],
+                                [[4], '.btn', 'A link with class="btn". It looks like a normal link until CSS makes it a button.', 'رابط له class="btn". يبدو رابطاً عادياً حتى يجعله CSS زراً.'],
                             ],
                         ),
 
@@ -640,7 +754,7 @@ CODE,
                             title: ['Center and size', 'التوسيط والحجم'],
                             intro: [
                                 'Center the text, add space, and make the title the biggest.',
-                                'وسّط النص، أضف مسافة، وخلّي العنوان الأكبر.',
+                                'وسّط النص، وأضف مسافة، واجعل العنوان هو الأكبر.',
                             ],
                             tags: ['css-text-align', 'css-padding', 'css-font-size', 'css-margin', 'css-color'],
                             language: 'css',
@@ -657,31 +771,81 @@ CODE,
 
 .hero p {
   font-size: 20px;
-  color: #6e5b70;
+  color: dimgray;
 }
 CODE,
                             explain: [
                                 ['text-align: center;', 'Text in the middle.', 'النص في الوسط.'],
                                 ['padding: 40px 20px;', 'Space inside the hero.', 'مسافة داخلية حول النص.'],
-                                ['.hero h1', 'The h1 inside .hero.', 'عنوان h1 اللي داخل القسم.'],
+                                ['.hero h1', 'The h1 inside .hero.', 'عنوان h1 الموجود داخل القسم.'],
                                 ['font-size: 48px;', 'Bigger number, bigger letters.', 'رقم أكبر، حروف أكبر.'],
                                 ['margin: 0 0 12px;', 'Space outside: only 12px under the title.', 'مسافة خارجية: 12px فقط تحت العنوان.'],
                             ],
                             logic: [
                                 'Padding is space inside a box. Margin is space outside it.',
-                                'الـ padding مسافة داخل الصندوق. والـ margin مسافة خارجه.',
+                                'padding مسافة داخل الصندوق. وmargin مسافة خارجه.',
                             ],
                             try: [
                                 'Change the h1 size to 64px.',
-                                'غيّر حجم الـ h1 إلى 64px.',
+                                'غيّر حجم العنوان h1 إلى 64px.',
                             ],
                             compare: true,
                             previewHtml: self::HERO_HTML,
+                            steps: [
+                                [[1, 2, 4], '.hero', 'text-align: center moves all the text of the hero to the middle.', 'text-align: center ينقل كل نص قسم hero إلى الوسط.'],
+                                [[3], '.hero', 'padding: 40px 20px adds space inside the hero: 40px above and below, 20px on the sides.', 'padding: 40px 20px يضيف مسافة داخل قسم hero: 40px أعلى وأسفل، و20px على الجانبين.'],
+                                [[5, 6, 7, 9], '.hero h1', '.hero h1 picks the h1 inside the hero. font-size: 48px makes it bigger.', '.hero h1 يختار العنوان h1 داخل قسم hero. و font-size: 48px يجعله أكبر.'],
+                                [[8], '.hero h1', 'margin: 0 0 12px leaves only 12px of space under the title.', 'margin: 0 0 12px يترك مسافة 12px فقط تحت العنوان.'],
+                                [[10, 11, 12, 14], '.hero p', 'font-size: 20px makes the sentence a little bigger than normal text.', 'font-size: 20px يجعل الجملة أكبر قليلاً من النص العادي.'],
+                                [[13], '.hero p', 'color: dimgray makes the sentence a softer color than the title.', 'color: dimgray يجعل لون الجملة أهدأ من العنوان.'],
+                            ],
                         ),
 
                         // 3
                         $this->lesson(
-                            title: ['Make a button', 'اصنع زر'],
+                            title: ['A color or a picture behind', 'لون أو صورة في الخلفية'],
+                            intro: [
+                                'Give the hero a background: a color, a picture, or both.',
+                                'أعطِ قسم hero خلفية: لوناً، أو صورة، أو الاثنين معاً.',
+                            ],
+                            tags: ['css-background', 'css-background-image'],
+                            language: 'css',
+                            code: <<<'CODE'
+.hero {
+  background-color: lavender;
+  background-image: url("/images/guide/hero.svg");
+  background-size: cover;
+  background-position: center;
+}
+CODE,
+                            explain: [
+                                ['background-color: lavender;', 'A light color behind the hero.', 'لون فاتح خلف قسم hero.'],
+                                ['background-image: url("/images/guide/hero.svg");', 'A picture on top of the color. url() holds the address of the picture.', 'صورة فوق اللون. وurl() يحمل عنوان الصورة.'],
+                                ['background-size: cover;', 'The picture fills the whole hero without being squashed.', 'الصورة تملأ قسم hero كله دون أن تتشوه.'],
+                                ['background-position: center;', 'The middle of the picture stays in view.', 'يبقى منتصف الصورة ظاهراً.'],
+                            ],
+                            logic: [
+                                'Keep the color even when you use a picture: it shows while the picture loads, or if the picture is missing. Pick a light picture so the dark text stays easy to read.',
+                                'احتفظ باللون حتى عند استخدام صورة: فهو يظهر أثناء تحميل الصورة، أو إذا لم توجد. واختر صورة فاتحة حتى يبقى النص الداكن سهل القراءة.',
+                            ],
+                            try: [
+                                'Delete the background-image line to keep only the color, then change lavender to peachpuff.',
+                                'احذف سطر background-image لتبقى الخلفية لوناً فقط، ثم غيّر lavender إلى peachpuff.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n.hero { text-align:center; padding:40px 20px; }\n.hero h1 { font-size:48px; margin:0 0 12px; }\n.hero p { font-size:20px; color:dimgray; }\n</style>\n".self::HERO_HTML,
+                            steps: [
+                                [[1, 6], '.hero', '.hero { } picks the hero again. It is empty, so nothing changes yet.', '.hero { } يختار قسم hero مرة أخرى. وهو فارغ، لذلك لا يتغير شيء بعد.'],
+                                [[2], '.hero', 'background-color: lavender paints the hero a light purple. If you only want a color, you can stop here.', 'background-color: lavender يلوّن قسم hero بلون بنفسجي فاتح. إذا أردت لوناً فقط، يمكنك التوقف هنا.'],
+                                [[3], '.hero', 'background-image puts a picture on top of the color. url("…") is the address of the picture.', 'background-image يضع صورة فوق اللون. و url("…") هو عنوان الصورة.'],
+                                [[4], '.hero', 'background-size: cover makes the picture fill the whole hero, without squashing it.', 'background-size: cover يجعل الصورة تملأ قسم hero كله دون أن تتشوه.'],
+                                [[5], '.hero', 'background-position: center keeps the middle of the picture in view when the screen is narrow.', 'background-position: center يُبقي منتصف الصورة ظاهراً عندما تكون الشاشة ضيقة.'],
+                            ],
+                        ),
+
+                        // 4
+                        $this->lesson(
+                            title: ['Make a button', 'اصنع زراً'],
                             intro: [
                                 'A button is a link with a background, space and round corners.',
                                 'الزر هو رابط له خلفية ومسافة وزوايا مدورة.',
@@ -691,7 +855,7 @@ CODE,
                             code: <<<'CODE'
 .btn {
   display: inline-block;
-  background: #502d55;
+  background: purple;
   color: white;
   padding: 12px 28px;
   border-radius: 8px;
@@ -699,25 +863,35 @@ CODE,
 }
 
 .btn:hover {
-  background: #935073;
+  background: indigo;
 }
 CODE,
                             explain: [
-                                ['display: inline-block;', 'Lets the link take padding.', 'يخلي الرابط يقبل padding.'],
-                                ['padding: 12px 28px;', 'Big enough to click.', 'كبير كفاية للضغط.'],
+                                ['display: inline-block;', 'Lets the link take padding.', 'يجعل الرابط يقبل padding.'],
+                                ['padding: 12px 28px;', 'Big enough to click.', 'كبير بما يكفي للضغط.'],
                                 ['border-radius: 8px;', 'Round corners.', 'زوايا مدورة.'],
-                                ['.btn:hover', 'Another color under the mouse.', 'لون ثاني تحت الفأرة.'],
+                                ['.btn:hover', 'Another color under the mouse.', 'لون آخر تحت الفأرة.'],
                             ],
                             logic: [
                                 'The hover color tells the visitor the button can be clicked.',
-                                'لون الـ hover يقول للزائر إن الزر ينضغط.',
+                                'لون hover يخبر الزائر أن الزر قابل للضغط.',
                             ],
                             try: [
-                                'Change the button background color.',
-                                'غيّر لون خلفية الزر.',
+                                'Change the button background color to teal or crimson.',
+                                'غيّر لون خلفية الزر، مثل teal أو crimson.',
                             ],
                             compare: true,
-                            previewHtml: "<style>\n.hero { text-align:center; padding:40px 20px; }\n.hero h1 { font-size:48px; margin:0 0 12px; }\n.hero p { font-size:20px; color:#6e5b70; }\n</style>\n".self::HERO_HTML,
+                            previewHtml: "<style>\n.hero { text-align:center; padding:40px 20px; }\n.hero h1 { font-size:48px; margin:0 0 12px; }\n.hero p { font-size:20px; color:dimgray; }\n</style>\n".self::HERO_HTML,
+                            steps: [
+                                [[1, 2, 8], '.btn', 'display: inline-block lets the link take space around it, so the next lines can work.', 'display: inline-block يسمح للرابط بأن يأخذ مسافة حوله، حتى تعمل الأسطر التالية.'],
+                                [[3], '.btn', 'background: purple gives the link a purple background.', 'background: purple يعطي الرابط خلفية بنفسجية.'],
+                                [[4], '.btn', 'color: white makes the text easy to read on that background.', 'color: white يجعل النص سهل القراءة على هذه الخلفية.'],
+                                [[5], '.btn', 'padding: 12px 28px adds space inside, so the button is big enough to click.', 'padding: 12px 28px يضيف مسافة داخلية، فيصبح الزر كبيراً بما يكفي للضغط.'],
+                                [[6], '.btn', 'border-radius: 8px rounds the corners.', 'border-radius: 8px يجعل الزوايا مدورة.'],
+                                [[7], '.btn', 'text-decoration: none removes the line under the text.', 'text-decoration: none يزيل الخط تحت النص.'],
+                                [[9, 10, 12], '.btn', '.btn:hover { } picks the button while the mouse is on it. It is empty, so nothing changes yet.', '.btn:hover { } يختار الزر عندما تكون الفأرة فوقه. وهو فارغ، لذلك لا يتغير شيء بعد.'],
+                                [[11], '.btn', 'background: indigo is the hover color. Point at the button in the result (or tap it).', 'background: indigo هو لون hover. ضع الفأرة على الزر في النتيجة (أو المسه).'],
+                            ],
                         ),
                     ],
                     minutes: 15,
@@ -728,116 +902,610 @@ CODE,
                         $this->resource('MDN: border-radius', 'MDN: border-radius', 'Web/CSS/border-radius'),
                     ],
                 ),
-                'about' => $this->content(
-                    objective: ['Tell visitors about yourself and list the skills you have.', 'تعرّف الزائر بنفسك وتعرض مهاراتك.'],
+                'about' => $this->lessonsGuide(
+                    objective: ['Tell visitors who you are in a short paragraph, and show your skills as small tags.', 'تعرّف الزائر بنفسك في فقرة قصيرة، وتعرض مهاراتك على شكل وسوم صغيرة.'],
                     concepts: [
-                        ['<section id="about"> is the target of the "About" link.', 'القسم <section id="about"> هو وجهة رابط "من أنا".'],
-                        ['<h2> titles each section under the page <h1>.', 'العنوان <h2> يسمّي كل قسم تحت عنوان الصفحة <h1>.'],
-                        ['A <ul> list shows your skills one per line.', 'القائمة <ul> تعرض مهاراتك واحدة في كل سطر.'],
+                        ['<section id="about"> is where the "About" link in the navbar takes you.', 'القسم <section id="about"> هو المكان الذي ينقلك إليه رابط "About" في شريط التنقل.'],
+                        ['<h2> is the title of a section, under the page <h1>.', 'العنوان <h2> هو عنوان القسم، وهو أصغر من عنوان الصفحة <h1>.'],
+                        ['A <ul> list holds your skills, one <li> each.', 'القائمة <ul> تحمل مهاراتك، ولكل مهارة عنصر <li>.'],
+                        ['Flexbox with flex-wrap turns the list into a row of tags.', 'Flexbox مع flex-wrap يحوّل القائمة إلى صف من الوسوم.'],
                     ],
                     requirements: [
-                        ['Give the section id="about".', 'أعطِ القسم id="about".'],
-                        ['Write a short paragraph about yourself.', 'اكتب فقرة قصيرة عن نفسك.'],
-                        ['List at least three skills.', 'اعرض ثلاث مهارات على الأقل.'],
-                        ['Style the skills as small tags.', 'نسّق المهارات على شكل وسوم صغيرة.'],
+                        ['In index.html (the page content), add a <section id="about"> with an <h2> and a short paragraph about you.', 'في الملف index.html أضف <section id="about"> فيه <h2> وفقرة قصيرة عنك.'],
+                        ['Add a <ul class="skills"> with at least three skills.', 'أضف <ul class="skills"> فيها ثلاث مهارات على الأقل.'],
+                        ['In style.css (the look), put the skills in a row that wraps and remove the bullets.', 'في الملف style.css ضع المهارات في صف يلتف، وأزل النقاط.'],
+                        ['Give each skill a background, padding and round corners.', 'أعطِ كل مهارة خلفية ومسافة داخلية وزوايا مدورة.'],
                     ],
-                    examples: [
-                        $this->example('About and skills', 'من أنا والمهارات', 'html', "<section id=\"about\">\n  <h2>About me</h2>\n  <p>I'm a student who loves design and code.</p>\n  <ul class=\"skills\">\n    <li>HTML</li>\n    <li>CSS</li>\n    <li>JavaScript</li>\n  </ul>\n</section>"),
-                        $this->example('Skills as tags', 'المهارات كوسوم', 'css', ".skills {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  list-style: none;\n}\n\n.skills li {\n  background: #F6DBC0;\n  padding: 4px 12px;\n  border-radius: 999px;\n}"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['A few words about you', 'كلمات قليلة عنك'],
+                            intro: [
+                                'A title, one short paragraph, and a list of the things you can do.',
+                                'عنوان، وفقرة قصيرة، وقائمة بالأشياء التي تجيدها.',
+                            ],
+                            tags: ['section', 'id', 'h2', 'p', 'ul', 'li'],
+                            language: 'html',
+                            code: self::ABOUT_HTML,
+                            explain: [
+                                ['<section id="about">', 'The navbar link #about jumps here.', 'رابط #about في شريط التنقل ينقلك إلى هنا.'],
+                                ['<h2>', 'The title of this section.', 'عنوان هذا القسم.'],
+                                ['<ul class="skills">', 'The list of skills, with a class for CSS.', 'قائمة المهارات، مع class لـ CSS.'],
+                                ['<li>', 'One skill.', 'مهارة واحدة.'],
+                            ],
+                            logic: [
+                                'Your navbar links now have a place to go: click About and the page jumps here.',
+                                'أصبح لروابط شريط التنقل مكان تذهب إليه: اضغط About وستنتقل الصفحة إلى هنا.',
+                            ],
+                            try: [
+                                'Write your own sentence and add one more skill.',
+                                'اكتب جملتك الخاصة، وأضف مهارة أخرى.',
+                            ],
+                            steps: [
+                                [[1, 9], '#about', '<section id="about"> is the About part. The navbar link #about jumps here.', '<section id="about"> هو قسم "من أنا". ورابط #about في شريط التنقل ينقلك إلى هنا.'],
+                                [[2], 'h2', '<h2> is the title of this section.', '<h2> عنوان هذا القسم.'],
+                                [[3], 'p', '<p> is one sentence about you.', '<p> جملة عنك.'],
+                                [[4, 8], '.skills', '<ul class="skills"> starts the list of your skills. It is empty for now.', '<ul class="skills"> يبدأ قائمة مهاراتك. وهي فارغة الآن.'],
+                                [[5], '.skills li', '<li> is one skill, with a bullet in front of it.', '<li> مهارة واحدة، وأمامها نقطة.'],
+                                [[6, 7], '.skills li:nth-child(n+2)', 'Two more skills, one <li> each.', 'مهارتان أخريان، لكل واحدة <li>.'],
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['A row of skills', 'صف من المهارات'],
+                            intro: [
+                                'Flexbox puts the skills side by side, and flex-wrap moves them to a new line when there is no room.',
+                                'Flexbox يضع المهارات بجانب بعضها، وflex-wrap ينقلها إلى سطر جديد عندما لا تتسع المساحة.',
+                            ],
+                            tags: ['css-display-flex', 'css-flex-wrap', 'css-gap', 'css-list-style'],
+                            language: 'css',
+                            code: <<<'CODE'
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+}
+CODE,
+                            explain: [
+                                ['display: flex;', 'The skills in one row.', 'المهارات في صف واحد.'],
+                                ['flex-wrap: wrap;', 'No room? The next skill goes to a new line.', 'لا توجد مساحة؟ تنتقل المهارة التالية إلى سطر جديد.'],
+                                ['list-style: none;', 'Removes the bullets.', 'يزيل النقاط.'],
+                                ['padding: 0;', 'Removes the space a list has on its start side.', 'يزيل المسافة التي تكون في بداية القائمة.'],
+                            ],
+                            logic: [
+                                'A list is still a list for screen readers, even when it looks like a row.',
+                                'تبقى القائمة قائمةً لقارئات الشاشة، حتى عندما تبدو صفاً.',
+                            ],
+                            try: [
+                                'Change gap: 8px to gap: 24px.',
+                                'غيّر gap: 8px إلى gap: 24px.',
+                            ],
+                            compare: true,
+                            previewHtml: self::ABOUT_HTML,
+                            steps: [
+                                [[1, 2, 7], '.skills', 'display: flex puts the skills in one row.', 'display: flex يضع المهارات في صف واحد.'],
+                                [[3], '.skills', 'flex-wrap: wrap lets them move to a new line when the row is full.', 'flex-wrap: wrap يسمح لها بالانتقال إلى سطر جديد عندما يمتلئ الصف.'],
+                                [[4], '.skills', 'gap: 8px puts space between the skills.', 'gap: 8px يضع مسافة بين المهارات.'],
+                                [[5], '.skills', 'list-style: none removes the bullets.', 'list-style: none يزيل النقاط.'],
+                                [[6], '.skills', 'padding: 0 removes the space a list has by itself on the side.', 'padding: 0 يزيل المسافة التي تأخذها القائمة تلقائياً على الجانب.'],
+                            ],
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['Skills as tags', 'المهارات كوسوم'],
+                            intro: [
+                                'A soft background, some space and very round corners turn each skill into a tag.',
+                                'خلفية هادئة، ومسافة صغيرة، وزوايا مدورة جداً تحوّل كل مهارة إلى وسم.',
+                            ],
+                            tags: ['css-background', 'css-padding', 'css-border-radius'],
+                            language: 'css',
+                            code: <<<'CODE'
+.skills li {
+  background: peachpuff;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+CODE,
+                            explain: [
+                                ['.skills li', 'Every <li> inside .skills.', 'كل <li> داخل .skills.'],
+                                ['padding: 4px 12px;', 'A little space inside each tag.', 'مسافة صغيرة داخل كل وسم.'],
+                                ['border-radius: 999px;', 'A very big number gives fully round ends.', 'الرقم الكبير جداً يجعل الطرفين مستديرين تماماً.'],
+                            ],
+                            logic: [
+                                'One rule styles every skill: add a new <li> and it looks right at once.',
+                                'قاعدة واحدة تنسّق كل المهارات: أضف <li> جديداً وسيظهر بالشكل الصحيح مباشرة.',
+                            ],
+                            try: [
+                                'Change border-radius to 4px.',
+                                'غيّر border-radius إلى 4px.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n".self::ABOUT_CSS."</style>\n".self::ABOUT_HTML,
+                            steps: [
+                                [[1, 5], '.skills li', '.skills li picks every skill. The rule is empty, so nothing changes yet.', '.skills li يختار كل مهارة. القاعدة فارغة، لذلك لا يتغير شيء بعد.'],
+                                [[2], '.skills li', 'background: peachpuff gives each skill a soft peach background.', 'background: peachpuff يعطي كل مهارة خلفية بلون الخوخ الهادئ.'],
+                                [[3], '.skills li', 'padding: 4px 12px adds space around the word.', 'padding: 4px 12px يضيف مسافة حول الكلمة.'],
+                                [[4], '.skills li', 'border-radius: 999px makes the ends fully round, like a tag.', 'border-radius: 999px يجعل الطرفين مدورين تماماً، مثل البطاقة.'],
+                            ],
+                        ),
                     ],
-                    minutes: 20,
+                    minutes: 15,
                     resources: [
                         $this->video('Build a website with HTML & CSS: the About Me section', 'بناء موقع بـ HTML و CSS: قسم من أنا', 'dRaZR1O-nuI'),
                         $this->resource('MDN: The <section> element', 'MDN: العنصر <section>', 'Web/HTML/Element/section'),
                         $this->resource('MDN: Lists', 'MDN: القوائم', 'Web/HTML/Element/ul'),
+                        $this->resource('MDN: flex-wrap', 'MDN: الخاصية flex-wrap', 'Web/CSS/flex-wrap'),
                     ],
                 ),
-                'projects' => $this->content(
-                    objective: ['Show your best work as a grid of project cards.', 'تعرض أفضل أعمالك في شبكة من بطاقات المشاريع.'],
+                'projects' => $this->lessonsGuide(
+                    objective: ['Show your best work as a grid of project cards that fits any screen.', 'تعرض أفضل أعمالك في شبكة من بطاقات المشاريع تناسب أي شاشة.'],
                     concepts: [
-                        ['<article> wraps one project: picture, title, short text, link.', 'العنصر <article> يحتوي مشروعاً واحداً: صورة وعنوان ونص قصير ورابط.'],
+                        ['<article> holds one project: a title, a sentence and a link.', 'العنصر <article> يحمل مشروعاً واحداً: عنواناً وجملة ورابطاً.'],
                         ['CSS Grid places the cards in columns.', 'CSS Grid يرتّب البطاقات في أعمدة.'],
-                        ['repeat(auto-fit, minmax(…)) makes the grid fit any screen.', 'الدالة repeat(auto-fit, minmax(…)) تجعل الشبكة تناسب أي شاشة.'],
+                        ['repeat(auto-fit, minmax(…)) fits as many columns as the screen allows.', 'repeat(auto-fit, minmax(…)) يضع عدد الأعمدة الذي تسمح به الشاشة.'],
+                        ['A border and :hover make each card feel clickable.', 'الإطار و:hover يجعلان كل بطاقة تبدو قابلة للضغط.'],
                     ],
                     requirements: [
-                        ['Give the section id="projects".', 'أعطِ القسم id="projects".'],
-                        ['Add at least three project cards.', 'أضف ثلاث بطاقات مشاريع على الأقل.'],
-                        ['Each card has a title, a sentence and a link.', 'لكل بطاقة عنوان وجملة ورابط.'],
-                        ['Lay the cards out with CSS Grid.', 'رتّب البطاقات باستخدام CSS Grid.'],
+                        ['In index.html (the page content), add a <section id="projects"> with an <h2> and a <div class="grid">.', 'في الملف index.html أضف <section id="projects"> فيه <h2> و<div class="grid">.'],
+                        ['Inside the grid, add at least three <article class="card">, each with an <h3>, a <p> and a link.', 'داخل الشبكة أضف ثلاثة <article class="card"> على الأقل، في كل منها <h3> و<p> ورابط.'],
+                        ['In style.css (the look), lay the cards out with display: grid and repeat(auto-fit, minmax(…)).', 'في الملف style.css رتّب البطاقات باستخدام display: grid وrepeat(auto-fit, minmax(…)).'],
+                        ['Give the cards a border, round corners and a :hover border color.', 'أعطِ البطاقات إطاراً وزوايا مدورة ولون إطار عند :hover.'],
                     ],
-                    examples: [
-                        $this->example('A project card', 'بطاقة مشروع', 'html', "<section id=\"projects\">\n  <h2>Projects</h2>\n  <div class=\"grid\">\n    <article class=\"card\">\n      <h3>Recipe site</h3>\n      <p>A page for my family's recipes.</p>\n      <a href=\"https://example.com\">View project</a>\n    </article>\n  </div>\n</section>"),
-                        $this->example('A grid that fits any screen', 'شبكة تناسب أي شاشة', 'css', ".grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n  gap: 24px;\n}\n\n.card {\n  border: 1px solid #ECE4DC;\n  border-radius: 12px;\n  padding: 20px;\n}"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['One card per project', 'بطاقة لكل مشروع'],
+                            intro: [
+                                'Each project gets a card: its name, one sentence and a link to see it.',
+                                'لكل مشروع بطاقة: اسمه، وجملة واحدة، ورابط لمشاهدته.',
+                            ],
+                            tags: ['section', 'h2', 'article', 'h3', 'a', 'class'],
+                            language: 'html',
+                            code: self::PROJECTS_HTML,
+                            explain: [
+                                ['<section id="projects">', 'The navbar link #projects jumps here.', 'رابط #projects في شريط التنقل ينقلك إلى هنا.'],
+                                ['<div class="grid">', 'Holds the cards. CSS will turn it into a grid.', 'يحمل البطاقات، وسيحوّله CSS إلى شبكة.'],
+                                ['<article class="card">', 'One project.', 'مشروع واحد.'],
+                                ['<h3>', 'The project name, under the section <h2>.', 'اسم المشروع، وهو أصغر من عنوان القسم <h2>.'],
+                            ],
+                            logic: [
+                                'Every card has the same parts in the same order, so visitors can compare them quickly.',
+                                'لكل بطاقة الأجزاء نفسها بالترتيب نفسه، فيستطيع الزائر المقارنة بينها بسرعة.',
+                            ],
+                            try: [
+                                'Write the name and the sentence of one of your own projects.',
+                                'اكتب اسم مشروع من مشاريعك وجملة عنه.',
+                            ],
+                            steps: [
+                                [[1, 20], '#projects', '<section id="projects"> is the Projects part. The navbar link #projects jumps here.', '<section id="projects"> هو قسم المشاريع. ورابط #projects في شريط التنقل ينقلك إلى هنا.'],
+                                [[2], 'h2', '<h2> is the title of this section.', '<h2> عنوان هذا القسم.'],
+                                [[3, 19], '.grid', '<div class="grid"> is a box that will hold the cards. It is empty for now.', '<div class="grid"> صندوق سيحمل البطاقات. وهو فارغ الآن.'],
+                                [[4, 8], '.card', '<article class="card"> is one card: one project.', '<article class="card"> بطاقة واحدة: مشروع واحد.'],
+                                [[5], '.card h3', '<h3> is the name of the project.', '<h3> اسم المشروع.'],
+                                [[6], '.card p', '<p> says what the project is in one sentence.', '<p> يصف المشروع في جملة واحدة.'],
+                                [[7], '.card a', 'A link to see the project.', 'رابط لرؤية المشروع.'],
+                                [[9, 10, 11, 12, 13, 14, 15, 16, 17, 18], '.card:nth-child(n+2)', 'Two more cards with the same parts: a name, a sentence and a link.', 'بطاقتان أخريان بالأجزاء نفسها: اسم وجملة ورابط.'],
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['A grid that fits any screen', 'شبكة تناسب أي شاشة'],
+                            intro: [
+                                'One line of grid makes as many columns as fit: three on a laptop, one on a phone.',
+                                'سطر واحد من grid يصنع عدد الأعمدة الذي يتسع: ثلاثة على الحاسوب، وواحد على الهاتف.',
+                            ],
+                            tags: ['css-display-grid', 'css-grid-template-columns', 'css-gap'],
+                            language: 'css',
+                            code: <<<'CODE'
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+CODE,
+                            explain: [
+                                ['display: grid;', 'The cards go into a grid.', 'توضع البطاقات في شبكة.'],
+                                ['minmax(160px, 1fr)', 'A column is at least 160px wide, and shares the rest equally.', 'عرض العمود 160px على الأقل، ويتقاسم المساحة الباقية بالتساوي.'],
+                                ['repeat(auto-fit, …)', 'As many of those columns as fit in the row.', 'عدد الأعمدة الذي يتسع له الصف.'],
+                                ['gap: 16px;', 'Space between the cards.', 'مسافة بين البطاقات.'],
+                            ],
+                            logic: [
+                                'No media query needed: the grid counts the columns for you.',
+                                'لا تحتاج إلى media query: الشبكة تحسب عدد الأعمدة بنفسها.',
+                            ],
+                            try: [
+                                'Change 160px to 300px and watch the number of columns change.',
+                                'غيّر 160px إلى 300px، ولاحظ كيف يتغير عدد الأعمدة.',
+                            ],
+                            compare: true,
+                            previewHtml: self::PROJECTS_HTML,
+                            steps: [
+                                [[1, 2, 5], '.grid', 'display: grid turns the box into a grid. With no columns yet, the cards stay one under the other.', 'display: grid يحوّل الصندوق إلى شبكة. ولأنه لا توجد أعمدة بعد، تبقى البطاقات واحدة تحت الأخرى.'],
+                                [[3], '.grid', 'This line makes as many columns as fit, each at least 160px wide. Wide screen: more columns.', 'هذا السطر يصنع أكبر عدد من الأعمدة يتسع له المكان، وعرض كل عمود 160px على الأقل. شاشة أعرض: أعمدة أكثر.'],
+                                [[4], '.grid', 'gap: 16px puts space between the cards.', 'gap: 16px يضع مسافة بين البطاقات.'],
+                            ],
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['Cards you want to click', 'بطاقات تدعوك إلى الضغط'],
+                            intro: [
+                                'A thin border, round corners and a hover color make each project look like a card.',
+                                'إطار رفيع، وزوايا مدورة، ولون عند مرور الفأرة تجعل كل مشروع يبدو بطاقة.',
+                            ],
+                            tags: ['css-border', 'css-border-radius', 'css-padding', 'css-hover'],
+                            language: 'css',
+                            code: <<<'CODE'
+.card {
+  border: 1px solid lightgray;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.card:hover {
+  border-color: indigo;
+}
+CODE,
+                            explain: [
+                                ['border: 1px solid lightgray;', 'A thin light line around the card.', 'خط رفيع فاتح حول البطاقة.'],
+                                ['border-radius: 12px;', 'Round corners.', 'زوايا مدورة.'],
+                                ['.card:hover', 'The card while the mouse is on it.', 'البطاقة عندما تكون الفأرة فوقها.'],
+                                ['border-color: indigo;', 'Only the border color changes.', 'يتغير لون الإطار فقط.'],
+                            ],
+                            logic: [
+                                'Move the mouse over a card in the result: the border lights up.',
+                                'حرّك الفأرة فوق بطاقة في النتيجة: سيتغير لون الإطار.',
+                            ],
+                            try: [
+                                'Change the hover border color to teal or orange.',
+                                'غيّر لون الإطار عند مرور الفأرة، مثل teal أو orange.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n".self::PROJECTS_GRID_CSS."</style>\n".self::PROJECTS_HTML,
+                            steps: [
+                                [[1, 5], '.card', '.card picks every card. The rule is empty, so nothing changes yet.', '.card يختار كل بطاقة. القاعدة فارغة، لذلك لا يتغير شيء بعد.'],
+                                [[2], '.card', 'border: 1px solid lightgray draws a thin light line around each card.', 'border: 1px solid lightgray يرسم خطاً رفيعاً فاتحاً حول كل بطاقة.'],
+                                [[3], '.card', 'border-radius: 12px rounds the corners.', 'border-radius: 12px يجعل الزوايا مدورة.'],
+                                [[4], '.card', 'padding: 16px adds space between the line and the text.', 'padding: 16px يضيف مسافة بين الخط والنص.'],
+                                [[6, 7, 9], '.card', '.card:hover { } picks a card while the mouse is on it. It is empty for now.', '.card:hover { } يختار البطاقة عندما تكون الفأرة فوقها. وهو فارغ الآن.'],
+                                [[8], '.card', 'border-color: indigo colors the line on hover. Point at a card in the result (or tap it).', 'border-color: indigo يلوّن الخط عند hover. ضع الفأرة على بطاقة في النتيجة (أو المسها).'],
+                            ],
+                        ),
                     ],
-                    minutes: 30,
+                    minutes: 20,
                     resources: [
                         $this->video('Kevin Powell: Learn CSS Grid the easy way', 'Kevin Powell: تعلّم CSS Grid بطريقة سهلة', 'rg7Fvvl3taU'),
                         $this->resource('MDN: CSS Grid layout', 'MDN: تخطيط CSS Grid', 'Learn/CSS/CSS_layout/Grids'),
                         $this->resource('MDN: The <article> element', 'MDN: العنصر <article>', 'Web/HTML/Element/article'),
                     ],
                 ),
-                'contact' => $this->content(
-                    objective: ['Give visitors a way to reach you with a simple contact form.', 'تمنح الزائر طريقة للتواصل معك عبر نموذج بسيط.'],
+                'contact' => $this->lessonsGuide(
+                    objective: ['Give visitors a simple form to write to you: name, email and message.', 'تمنح الزائر نموذجاً بسيطاً ليراسلك: الاسم والبريد والرسالة.'],
                     concepts: [
-                        ['<form> groups inputs that are sent together.', 'العنصر <form> يجمع الحقول التي تُرسل معاً.'],
-                        ['Every <input> needs a <label> linked with for and id.', 'كل حقل <input> يحتاج <label> مربوطاً بواسطة for و id.'],
-                        ['type="email" and required let the browser check the input.', 'الخاصيتان type="email" و required تجعلان المتصفح يتحقق من الإدخال.'],
+                        ['<form> groups the fields that are sent together.', 'العنصر <form> يجمع الحقول التي تُرسل معاً.'],
+                        ['Every field has a <label>, linked with for and id.', 'لكل حقل عنوان <label>، ويُربطان بواسطة for وid.'],
+                        ['type="email" and required let the browser check the input.', 'type="email" وrequired يجعلان المتصفح يتحقق من الإدخال.'],
+                        [':focus shows which field you are typing in.', ':focus يوضح الحقل الذي تكتب فيه الآن.'],
                     ],
                     requirements: [
-                        ['Give the section id="contact".', 'أعطِ القسم id="contact".'],
-                        ['Add name, email and message fields, each with a label.', 'أضف حقول الاسم والبريد والرسالة، ولكل حقل عنوان.'],
-                        ['Make all fields required.', 'اجعل كل الحقول مطلوبة.'],
-                        ['Add a send button.', 'أضف زر إرسال.'],
+                        ['In index.html (the page content), add a <section id="contact"> with an <h2> and a <form>.', 'في الملف index.html أضف <section id="contact"> فيه <h2> و<form>.'],
+                        ['Add name, email and message fields, each with a <label>, and make them required.', 'أضف حقول الاسم والبريد والرسالة، لكل منها <label>، واجعلها مطلوبة.'],
+                        ['Add a send <button>.', 'أضف زر إرسال <button>.'],
+                        ['In style.css (the look), stack the fields neatly and style them for :focus.', 'في الملف style.css رتّب الحقول تحت بعضها، ونسّقها لحالة :focus.'],
                     ],
-                    examples: [
-                        $this->example('A contact form', 'نموذج تواصل', 'html', "<section id=\"contact\">\n  <h2>Contact</h2>\n  <form>\n    <label for=\"name\">Name</label>\n    <input id=\"name\" type=\"text\" required>\n\n    <label for=\"email\">Email</label>\n    <input id=\"email\" type=\"email\" required>\n\n    <label for=\"message\">Message</label>\n    <textarea id=\"message\" required></textarea>\n\n    <button type=\"submit\">Send</button>\n  </form>\n</section>"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['Three fields and a button', 'ثلاثة حقول وزر'],
+                            intro: [
+                                'A name, an email and a message: everything you need to reply.',
+                                'الاسم والبريد والرسالة: كل ما تحتاجه للرد.',
+                            ],
+                            tags: ['form', 'label', 'input', 'textarea', 'button'],
+                            language: 'html',
+                            code: self::CONTACT_HTML,
+                            explain: [
+                                ['<label for="name">', 'The name of the field. for matches the id of the input.', 'اسم الحقل، وقيمة for تطابق id الحقل.'],
+                                ['type="email"', 'The browser checks that it looks like an email.', 'يتحقق المتصفح من أنه يشبه بريداً إلكترونياً.'],
+                                ['required', 'The form is not sent while this field is empty.', 'لا يُرسل النموذج ما دام هذا الحقل فارغاً.'],
+                                ['<textarea>', 'A big field for a message of several lines.', 'حقل كبير لرسالة من عدة أسطر.'],
+                            ],
+                            logic: [
+                                'Click a label in the result: the cursor jumps into its field.',
+                                'اضغط على عنوان حقل في النتيجة: سينتقل المؤشر إلى حقله.',
+                            ],
+                            try: [
+                                'Change the button text to "Send message".',
+                                'غيّر نص الزر إلى "Send message".',
+                            ],
+                            steps: [
+                                [[1, 15], '#contact', '<section id="contact"> is the Contact part. The navbar link #contact jumps here.', '<section id="contact"> هو قسم التواصل. ورابط #contact في شريط التنقل ينقلك إلى هنا.'],
+                                [[2], 'h2', '<h2> is the title of this section.', '<h2> عنوان هذا القسم.'],
+                                [[3, 14], 'form', '<form> holds the fields people fill in. It is empty for now.', '<form> يحمل الحقول التي يملؤها الزوار. وهو فارغ الآن.'],
+                                [[4], 'label[for="name"]', '<label> is the word above a field. for="name" ties it to the field with id="name".', '<label> هو الكلمة فوق الحقل. و for="name" يربطه بالحقل الذي له id="name".'],
+                                [[5], '#name', '<input> is a box to type in. required means it cannot be sent empty. Click the word Name: the box gets ready for typing.', '<input> صندوق للكتابة. و required يعني أنه لا يمكن إرساله فارغاً. اضغط كلمة Name: يصبح الصندوق جاهزاً للكتابة.'],
+                                [[6, 7, 8], '#email', 'A label and a box for the email. type="email" checks that it looks like an email.', 'عنوان وصندوق للبريد. و type="email" يتأكد أنه يشبه بريداً إلكترونياً.'],
+                                [[9, 10, 11], '#message', '<textarea> is a bigger box for a longer message.', '<textarea> صندوق أكبر لرسالة أطول.'],
+                                [[12, 13], 'button', '<button type="submit"> sends the form.', '<button type="submit"> يرسل النموذج.'],
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['A tidy form', 'نموذج مرتب'],
+                            intro: [
+                                'Grid stacks the fields with the same space between them, and max-width keeps them from getting too wide.',
+                                'Grid يرتّب الحقول تحت بعضها بمسافات متساوية، وmax-width يمنعها من أن تصبح عريضة جداً.',
+                            ],
+                            tags: ['css-display-grid', 'css-gap', 'css-max-width', 'css-padding', 'css-border'],
+                            language: 'css',
+                            code: <<<'CODE'
+form {
+  display: grid;
+  gap: 8px;
+  max-width: 320px;
+}
+
+input,
+textarea {
+  padding: 8px;
+  border: 1px solid lightgray;
+  border-radius: 8px;
+  font: inherit;
+}
+CODE,
+                            explain: [
+                                ['display: grid; gap: 8px;', 'One field under the other, 8px apart.', 'حقل تحت الآخر، وبينهما 8px.'],
+                                ['max-width: 320px;', 'The form is never wider than 320px.', 'لا يصبح النموذج أعرض من 320px.'],
+                                ['input, textarea', 'A comma gives both the same style.', 'الفاصلة تعطي الاثنين التنسيق نفسه.'],
+                                ['font: inherit;', 'The fields use the same font as the page.', 'تستخدم الحقول خط الصفحة نفسه.'],
+                            ],
+                            logic: [
+                                'Fields of the same width, one under the other, are the easiest to fill in.',
+                                'الحقول ذات العرض الواحد، المرتبة تحت بعضها، هي الأسهل في التعبئة.',
+                            ],
+                            try: [
+                                'Change max-width to 220px.',
+                                'غيّر max-width إلى 220px.',
+                            ],
+                            compare: true,
+                            previewHtml: self::CONTACT_HTML,
+                            steps: [
+                                [[1, 2, 5], 'form', 'display: grid puts each label, field and the button on its own line.', 'display: grid يضع كل عنوان وحقل والزر في سطر خاص.'],
+                                [[3], 'form', 'gap: 8px puts space between them.', 'gap: 8px يضع مسافة بينها.'],
+                                [[4], 'form', 'max-width: 320px stops the form from getting too wide.', 'max-width: 320px يمنع النموذج من أن يصبح عريضاً جداً.'],
+                                [[6, 7, 8, 13], 'input, textarea', 'input, textarea picks both kinds of boxes (the comma means "and"). Empty for now.', 'input, textarea يختار نوعي الصناديق (الفاصلة تعني "و"). فارغ الآن.'],
+                                [[9], 'input, textarea', 'padding: 8px adds space inside the boxes.', 'padding: 8px يضيف مسافة داخل الصناديق.'],
+                                [[10], 'input, textarea', 'border: 1px solid lightgray draws a thin grey line around them.', 'border: 1px solid lightgray يرسم خطاً رمادياً رفيعاً حولها.'],
+                                [[11], 'input, textarea', 'border-radius: 8px rounds the corners.', 'border-radius: 8px يجعل الزوايا مدورة.'],
+                                [[12], 'input, textarea', 'font: inherit uses the page font inside the boxes too.', 'font: inherit يستخدم خط الصفحة داخل الصناديق أيضاً.'],
+                            ],
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['Where am I typing?', 'أين أكتب الآن؟'],
+                            intro: [
+                                ':focus colors the field you are typing in, and the button gets its brand color.',
+                                ':focus يلوّن الحقل الذي تكتب فيه، ويأخذ الزر لون الهوية.',
+                            ],
+                            tags: ['css-focus', 'css-background', 'css-hover'],
+                            language: 'css',
+                            code: <<<'CODE'
+input:focus,
+textarea:focus {
+  outline: 2px solid indigo;
+  border-color: indigo;
+}
+
+button {
+  background: purple;
+  color: white;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+}
+
+button:hover {
+  background: indigo;
+}
+CODE,
+                            explain: [
+                                ['input:focus', 'The field you are typing in.', 'الحقل الذي تكتب فيه.'],
+                                ['outline: 2px solid indigo;', 'A clear colored line around it.', 'خط ملوّن واضح حوله.'],
+                                ['border: none;', 'Removes the grey line of the button.', 'يزيل الإطار الرمادي للزر.'],
+                                ['button:hover', 'A darker color under the mouse.', 'لون أغمق تحت الفأرة.'],
+                            ],
+                            logic: [
+                                'Press Tab in the result: the colored line moves from field to field.',
+                                'اضغط مفتاح Tab في النتيجة: سينتقل الخط الملوّن من حقل إلى آخر.',
+                            ],
+                            try: [
+                                'Change the outline to 3px.',
+                                'غيّر سُمك الخط إلى 3px.',
+                            ],
+                            compare: true,
+                            previewHtml: "<style>\n".self::CONTACT_FORM_CSS."</style>\n".self::CONTACT_HTML,
+                            steps: [
+                                [[1, 2, 5], 'input, textarea', ':focus picks the box you are typing in. The rule is empty for now.', ':focus يختار الصندوق الذي تكتب فيه. القاعدة فارغة الآن.'],
+                                [[3], null, 'outline: 2px solid indigo draws a line around that box. Click into a box in the result.', 'outline: 2px solid indigo يرسم خطاً حول ذلك الصندوق. اضغط داخل صندوق في النتيجة.'],
+                                [[4], 'input, textarea', 'border-color: indigo colors its border the same way.', 'border-color: indigo يلوّن حدوده باللون نفسه.'],
+                                [[6, 7, 13], 'button', 'button { } picks the button. Empty for now.', 'button { } يختار الزر. فارغ الآن.'],
+                                [[8, 9], 'button', 'A purple background and white text.', 'خلفية بنفسجية ونص أبيض.'],
+                                [[10], 'button', 'padding: 10px adds space inside the button.', 'padding: 10px يضيف مسافة داخل الزر.'],
+                                [[11, 12], 'button', 'border: none removes the default line, and border-radius: 8px rounds the corners.', 'border: none يزيل الخط الافتراضي، و border-radius: 8px يجعل الزوايا مدورة.'],
+                                [[14, 15, 17], 'button', 'button:hover { } picks the button while the mouse is on it. Empty for now.', 'button:hover { } يختار الزر عندما تكون الفأرة فوقه. فارغ الآن.'],
+                                [[16], 'button', 'background: indigo is the hover color. Point at the button in the result (or tap it).', 'background: indigo هو لون hover. ضع الفأرة على الزر في النتيجة (أو المسه).'],
+                            ],
+                        ),
                     ],
-                    minutes: 25,
+                    minutes: 20,
                     resources: [
                         $this->video('Web Dev Simplified: Learn HTML forms in 25 minutes', 'Web Dev Simplified: تعلّم نماذج HTML في 25 دقيقة', 'fNcJuPIZ2WE'),
                         $this->resource('MDN: Your first form', 'MDN: نموذجك الأول', 'Learn/Forms/Your_first_form'),
                         $this->resource('MDN: The <label> element', 'MDN: العنصر <label>', 'Web/HTML/Element/label'),
+                        $this->resource('MDN: :focus', 'MDN: الحالة ‎:focus', 'Web/CSS/:focus'),
                     ],
                 ),
-                'footer' => $this->content(
-                    objective: ['Finish your portfolio with a footer that holds your links and copyright.', 'تُنهي معرض أعمالك بتذييل يحتوي روابطك وحقوق النشر.'],
+                'footer' => $this->lessonsGuide(
+                    objective: ['Finish your portfolio with a footer: links to your profiles and a copyright line that always shows this year.', 'تُنهي معرض أعمالك بتذييل: روابط حساباتك، وسطر حقوق نشر يعرض السنة الحالية دائماً.'],
                     concepts: [
-                        ['<footer> sits at the end of the page.', 'العنصر <footer> يكون في نهاية الصفحة.'],
-                        ['target="_blank" opens a link in a new tab.', 'الخاصية target="_blank" تفتح الرابط في تبويب جديد.'],
-                        ['JavaScript can write the current year for you.', 'يمكن لـ JavaScript كتابة السنة الحالية تلقائياً.'],
+                        ['<footer> sits at the very end of the page.', 'العنصر <footer> يكون في نهاية الصفحة تماماً.'],
+                        ['target="_blank" opens your profiles in a new tab.', 'target="_blank" يفتح حساباتك في تبويب جديد.'],
+                        ['JavaScript can write the current year for you.', 'يستطيع JavaScript كتابة السنة الحالية نيابةً عنك.'],
                     ],
                     requirements: [
-                        ['Add links to two of your profiles (for example GitHub, LinkedIn).', 'أضف رابطين لحساباتك (مثل GitHub و LinkedIn).'],
-                        ['Open the profile links in a new tab.', 'افتح روابط الحسابات في تبويب جديد.'],
-                        ['Show the copyright with the current year from JavaScript.', 'اعرض حقوق النشر مع السنة الحالية من JavaScript.'],
+                        ['In index.html (the page content), add a <footer> with links to two of your profiles (for example GitHub and LinkedIn).', 'في الملف index.html أضف <footer> فيه رابطان لحسابين من حساباتك (مثل GitHub وLinkedIn).'],
+                        ['Open the profile links in a new tab (target="_blank").', 'افتح روابط الحسابات في تبويب جديد (target="_blank").'],
+                        ['Add a copyright line with an empty <span id="year">.', 'أضف سطر حقوق النشر وفيه <span id="year"> فارغ.'],
+                        ['In style.css (the look), style the footer; in script.js (what the page does), write the current year into #year.', 'في الملف style.css نسّق التذييل، وفي الملف script.js اكتب السنة الحالية في #year.'],
                     ],
-                    examples: [
-                        $this->example('A footer', 'تذييل', 'html', "<footer>\n  <a href=\"https://github.com/\" target=\"_blank\">GitHub</a>\n  <a href=\"https://linkedin.com/\" target=\"_blank\">LinkedIn</a>\n  <p>&copy; <span id=\"year\"></span> Sara</p>\n</footer>"),
-                        $this->example('The current year', 'السنة الحالية', 'javascript', "document.getElementById('year').textContent = new Date().getFullYear();"),
+                    lessons: [
+                        // 1
+                        $this->lesson(
+                            title: ['Your profiles', 'حساباتك'],
+                            intro: [
+                                'The footer links to your profiles and says the work is yours.',
+                                'التذييل يربط إلى حساباتك، ويوضح أن هذا العمل لك.',
+                            ],
+                            tags: ['footer', 'a', 'target', 'id'],
+                            language: 'html',
+                            code: self::PORTFOLIO_FOOTER_HTML,
+                            explain: [
+                                ['<footer>', 'The last part of the page.', 'آخر جزء في الصفحة.'],
+                                ['target="_blank"', 'GitHub opens in a new tab, so your portfolio stays open.', 'يُفتح GitHub في تبويب جديد، ويبقى معرض أعمالك مفتوحاً.'],
+                                ['&copy;', 'Writes the © sign.', 'يكتب علامة ©.'],
+                                ['<span id="year"></span>', 'Empty for now. JavaScript fills it in lesson 3.', 'فارغ الآن، وسيملؤه JavaScript في الدرس 3.'],
+                            ],
+                            logic: [
+                                'Links inside your page use #. Links to other sites use the full address.',
+                                'الروابط داخل صفحتك تستخدم #، والروابط إلى مواقع أخرى تستخدم العنوان كاملاً.',
+                            ],
+                            try: [
+                                'Put your own GitHub address in the first link.',
+                                'ضع عنوان حسابك في GitHub في الرابط الأول.',
+                            ],
+                            steps: [
+                                [[1, 5], 'footer', '<footer> is the last part of the page. It is empty for now.', '<footer> هو آخر جزء في الصفحة. وهو فارغ الآن.'],
+                                [[2], 'footer a:first-of-type', 'A link to your GitHub. target="_blank" opens it in a new tab.', 'رابط إلى حسابك في GitHub. و target="_blank" يفتحه في تبويب جديد.'],
+                                [[3], 'footer a:nth-of-type(2)', 'A link to your LinkedIn, the same way.', 'رابط إلى حسابك في LinkedIn بالطريقة نفسها.'],
+                                [[4], 'footer p', '&copy; shows ©. The empty <span id="year"> is where JavaScript will write the year.', '&copy; يعرض ©. و <span id="year"> الفارغ هو المكان الذي سيكتب فيه JavaScript السنة.'],
+                            ],
+                        ),
+
+                        // 2
+                        $this->lesson(
+                            title: ['A dark ending', 'نهاية داكنة'],
+                            intro: [
+                                'The same dark color as the navbar closes the page, with the text in the middle.',
+                                'اللون الداكن نفسه الموجود في شريط التنقل يُغلق الصفحة، والنص في الوسط.',
+                            ],
+                            tags: ['css-background', 'css-text-align', 'css-padding', 'css-margin'],
+                            language: 'css',
+                            code: <<<'CODE'
+footer {
+  background: black;
+  color: white;
+  text-align: center;
+  padding: 24px;
+}
+
+footer a {
+  color: peachpuff;
+  margin: 0 8px;
+}
+CODE,
+                            explain: [
+                                ['background: black;', 'The navbar color, so the page starts and ends the same way.', 'لون شريط التنقل، فتبدأ الصفحة وتنتهي بالطريقة نفسها.'],
+                                ['text-align: center;', 'The links and the copyright in the middle.', 'الروابط وحقوق النشر في الوسط.'],
+                                ['footer a', 'Only the links inside the footer.', 'الروابط الموجودة داخل التذييل فقط.'],
+                                ['margin: 0 8px;', 'Space on the left and right of each link.', 'مسافة على يمين كل رابط ويساره.'],
+                            ],
+                            logic: [
+                                'Using the navbar color again ties the whole page together.',
+                                'استخدام لون شريط التنقل مرة أخرى يربط الصفحة كلها ببعضها.',
+                            ],
+                            try: [
+                                'Change the link color to white.',
+                                'غيّر لون الروابط إلى white.',
+                            ],
+                            compare: true,
+                            previewHtml: self::PORTFOLIO_FOOTER_HTML,
+                            steps: [
+                                [[1, 6], 'footer', 'footer { } picks the footer. Empty for now.', 'footer { } يختار عنصر footer. فارغ الآن.'],
+                                [[2], 'footer', 'background: black is the same dark color as the navbar.', 'background: black هو اللون الداكن نفسه الذي في شريط التنقل.'],
+                                [[3], 'footer', 'color: white makes the text readable on it.', 'color: white يجعل النص مقروءاً عليه.'],
+                                [[4], 'footer', 'text-align: center puts everything in the middle.', 'text-align: center يضع كل شيء في الوسط.'],
+                                [[5], 'footer', 'padding: 24px adds space inside the footer.', 'padding: 24px يضيف مسافة داخل عنصر footer.'],
+                                [[7, 8, 11], 'footer a', 'footer a picks the links inside the footer. Empty for now.', 'footer a يختار الروابط داخل عنصر footer. فارغ الآن.'],
+                                [[9], 'footer a', 'color: peachpuff makes the links peach, so they stand out.', 'color: peachpuff يجعل الروابط بلون الخوخ، فتظهر بوضوح.'],
+                                [[10], 'footer a', 'margin: 0 8px adds 8px of space on each side of every link.', 'margin: 0 8px يضيف مسافة 8px على جانبي كل رابط.'],
+                            ],
+                        ),
+
+                        // 3
+                        $this->lesson(
+                            title: ['This year, every year', 'هذه السنة، كل سنة'],
+                            intro: [
+                                'Two lines of JavaScript write the current year, so you never update it by hand.',
+                                'سطران من JavaScript يكتبان السنة الحالية، فلن تحتاج إلى تغييرها يدوياً أبداً.',
+                            ],
+                            tags: ['script', 'id'],
+                            language: 'javascript',
+                            code: <<<'CODE'
+const year = document.getElementById('year');
+year.textContent = new Date().getFullYear();
+CODE,
+                            explain: [
+                                ["document.getElementById('year')", 'Finds the span with id="year".', 'يجد عنصر span الذي له id="year".'],
+                                ['const year =', 'Keeps it under the name year.', 'يحفظه باسم year.'],
+                                ['new Date().getFullYear()', "Today's year, like 2026.", 'سنة اليوم، مثل 2026.'],
+                                ['year.textContent =', 'Puts that year inside the span.', 'يضع هذه السنة داخل عنصر span.'],
+                            ],
+                            logic: [
+                                'At the start of next year the page shows the new year by itself.',
+                                'في بداية السنة القادمة ستعرض الصفحة السنة الجديدة تلقائياً.',
+                            ],
+                            try: [
+                                "Change the last line to year.textContent = 'Next year';",
+                                "غيّر السطر الأخير إلى year.textContent = 'Next year';",
+                            ],
+                            previewHtml: "<style>\n".self::PORTFOLIO_FOOTER_CSS."</style>\n".self::PORTFOLIO_FOOTER_HTML,
+                            steps: [
+                                [[1], '#year', 'Finds the empty <span id="year"> and keeps it as year. The page looks the same.', 'يجد <span id="year"> الفارغ ويحفظه باسم year. تبقى الصفحة كما هي.'],
+                                [[2], '#year', 'Writes this year into it. Next year it updates by itself.', 'يكتب السنة الحالية داخله. وفي السنة القادمة يتغير وحده.'],
+                            ],
+                        ),
                     ],
                     minutes: 15,
                     resources: [
                         $this->video('How to make a footer in HTML and CSS for beginners', 'كيف تصنع تذييلاً بـ HTML و CSS للمبتدئين', '5WoQm7tR6EA'),
                         $this->resource('MDN: The <footer> element', 'MDN: العنصر <footer>', 'Web/HTML/Element/footer'),
                         $this->resource('MDN: The <a> element', 'MDN: العنصر <a>', 'Web/HTML/Element/a'),
+                        $this->resource('MDN: Date.getFullYear()', 'MDN: الدالة Date.getFullYear()', 'Web/JavaScript/Reference/Global_Objects/Date/getFullYear'),
                     ],
                 ),
             ],
 
             'landing-page' => [
                 'header' => $this->lessonsGuide(
-                    objective: ['Build the top bar of your landing page: the product name, a link and one sign-up button.', 'تبني الشريط العلوي لصفحة الهبوط: اسم المنتج، رابط، وزر تسجيل واحد.'],
+                    objective: ['Build the top bar of your landing page: the product name, a link and one sign-up button.', 'تبني الشريط العلوي للصفحة التعريفية: اسم المنتج، رابط، وزر تسجيل واحد.'],
                     concepts: [
                         ['<header> holds the brand and the main links.', 'العنصر <header> يحمل اسم المنتج والروابط الرئيسية.'],
-                        ['Flexbox puts the name and the links in one row.', 'Flexbox يحط الاسم والروابط في صف واحد.'],
-                        ['One button stands out: the thing you want visitors to do.', 'زر واحد يبرز: الشي اللي تبي الزائر يسويه.'],
-                        ['position: sticky keeps the header on screen while scrolling.', 'position: sticky يخلي الترويسة ظاهرة وقت التمرير.'],
+                        ['Flexbox puts the name and the links in one row.', 'Flexbox يضع الاسم والروابط في صف واحد.'],
+                        ['One button stands out: the thing you want visitors to do.', 'زر واحد بارز: الشيء الذي تريد أن يفعله الزائر.'],
+                        ['position: sticky keeps the header on screen while scrolling.', 'position: sticky يُبقي رأس الصفحة ظاهراً أثناء التمرير.'],
                     ],
                     requirements: [
-                        ['In the HTML tab, build a <header class="site-header"> with the product name (class="brand") and a <nav>.', 'في تبويب HTML ابنِ <header class="site-header"> فيه اسم المنتج (class="brand") و<nav>.'],
+                        ['In index.html (the page content), build a <header class="site-header"> with the product name (class="brand") and a <nav>.', 'في الملف index.html ابنِ <header class="site-header"> فيه اسم المنتج (class="brand") و<nav>.'],
                         ['Inside the <nav>, link to #features and add a sign-up link with class="button" to #signup.', 'داخل الـ <nav> اربط إلى #features وأضف رابط تسجيل class="button" إلى #signup.'],
-                        ['In the CSS tab, put the name and the links in one row.', 'في تبويب CSS حط الاسم والروابط في صف واحد.'],
-                        ['Style .button so it stands out, and keep the header at the top while scrolling.', 'نسّق .button عشان يبرز، وخلّ الترويسة ثابتة في الأعلى وقت التمرير.'],
+                        ['In style.css (the look), put the name and the links in one row.', 'في الملف style.css ضع الاسم والروابط في صف واحد.'],
+                        ['Style .button so it stands out, and keep the header at the top while scrolling.', 'نسّق .button ليكون بارزاً، واجعل رأس الصفحة ثابتاً في الأعلى أثناء التمرير.'],
                     ],
                     lessons: [
                         // 1
@@ -845,24 +1513,31 @@ CODE,
                             title: ['Name, link, button', 'اسم، رابط، زر'],
                             intro: [
                                 'The header shows the product name and the way to sign up.',
-                                'الترويسة تعرض اسم المنتج وطريقة التسجيل.',
+                                'رأس الصفحة يعرض اسم المنتج وطريقة التسجيل.',
                             ],
                             tags: ['header', 'nav', 'a', 'class'],
                             language: 'html',
                             code: self::LANDING_HEADER_HTML,
                             explain: [
                                 ['<header class="site-header">', 'The top bar, with a class for CSS.', 'الشريط العلوي، مع class لـ CSS.'],
-                                ['<a href="#" class="brand">', 'The product name. It takes you back to the top.', 'اسم المنتج. يرجعك لأعلى الصفحة.'],
-                                ['<a href="#features">', 'Jumps to the features section.', 'ينقلك لقسم المميزات.'],
-                                ['class="button"', 'CSS will make this link stand out.', 'CSS حيخلي هذا الرابط يبرز.'],
+                                ['<a href="#" class="brand">', 'The product name. It takes you back to the top.', 'اسم المنتج. يعيدك إلى أعلى الصفحة.'],
+                                ['<a href="#features">', 'Jumps to the features section.', 'ينقلك إلى قسم المميزات.'],
+                                ['class="button"', 'CSS will make this link stand out.', 'سيجعل CSS هذا الرابط بارزاً.'],
                             ],
                             logic: [
                                 'Only one link is a button: the visitor sees right away what to do.',
-                                'رابط واحد بس يكون زر: الزائر يعرف على طول شنو يسوي.',
+                                'رابط واحد فقط يكون زراً، فيعرف الزائر مباشرةً ماذا يفعل.',
                             ],
                             try: [
                                 'Change Bloom to your own product name.',
-                                'غيّر Bloom لاسم منتجك.',
+                                'غيّر Bloom إلى اسم منتجك.',
+                            ],
+                            steps: [
+                                [[1, 7], '.site-header', '<header class="site-header"> is the top bar. It is empty for now.', '<header class="site-header"> هو الشريط العلوي. وهو فارغ الآن.'],
+                                [[2], '.brand', 'The logo spot: the product name, first in the bar. It is a link with href="#": a # alone means "the top of this page". class="brand" is its name tag for CSS.', 'مكان الشعار: اسم المنتج، أول شيء في الشريط. وهو رابط له href="#": وعلامة # وحدها تعني "أعلى هذه الصفحة". و class="brand" اسم مميِّز له يستخدمه CSS.'],
+                                [[3, 6], 'nav', '<nav> will hold the menu links. Empty for now.', '<nav> سيحمل روابط القائمة. فارغ الآن.'],
+                                [[4], 'nav a:first-child', 'A link to the Features section. href="#features" means "on this page, the part with id="features"", which you build in a later stage.', 'رابط إلى قسم المزايا. و href="#features" يعني "في هذه الصفحة، الجزء الذي له id="features""، وهو قسم تبنيه في مرحلة قادمة.'],
+                                [[5], '.button', 'The main link, with class="button". CSS will make it a button.', 'الرابط الرئيسي، له class="button". سيجعله CSS زراً.'],
                             ],
                         ),
 
@@ -871,7 +1546,7 @@ CODE,
                             title: ['One row', 'صف واحد'],
                             intro: [
                                 'Flexbox puts the name at one end and the links at the other.',
-                                'Flexbox يحط الاسم في طرف والروابط في الطرف الثاني.',
+                                'Flexbox يضع الاسم في طرف والروابط في الطرف الآخر.',
                             ],
                             tags: ['css-display-flex', 'css-justify-content', 'css-align-items', 'css-gap'],
                             language: 'css',
@@ -890,14 +1565,14 @@ nav {
 }
 CODE,
                             explain: [
-                                ['display: flex;', 'Children in one row.', 'الأبناء في صف واحد.'],
-                                ['justify-content: space-between;', 'Name at one end, links at the other.', 'الاسم في طرف والروابط في الطرف الثاني.'],
-                                ['align-items: center;', 'Lines them up in the middle.', 'يصفّهم في المنتصف.'],
+                                ['display: flex;', 'Puts the things inside it (its children) side by side in one row.', 'يضع العناصر التي بداخله (أبناءه) جنباً إلى جنب في صف واحد.'],
+                                ['justify-content: space-between;', 'Name at one end, links at the other.', 'الاسم في طرف والروابط في الطرف الآخر.'],
+                                ['align-items: center;', 'Lines them up in the middle.', 'يحاذيها في المنتصف.'],
                                 ['gap: 16px;', 'Space between the links.', 'مسافة بين الروابط.'],
                             ],
                             logic: [
                                 'flex is used twice: the header is a row (name + nav), and the nav is a row (the links).',
-                                'استخدمنا flex مرتين: الترويسة صف (الاسم + الـ nav)، والـ nav صف (الروابط).',
+                                'استخدمنا flex مرتين: رأس الصفحة صف (الاسم + عنصر nav)، وعنصر nav صف (الروابط).',
                             ],
                             try: [
                                 'Change gap: 16px to gap: 40px.',
@@ -905,20 +1580,29 @@ CODE,
                             ],
                             compare: true,
                             previewHtml: self::LANDING_HEADER_HTML,
+                            steps: [
+                                [[1, 2, 6], '.site-header', 'display: flex puts the name and the nav in one row.', 'display: flex يضع الاسم وعنصر nav في صف واحد.'],
+                                [[3], '.site-header', 'justify-content: space-between pushes them to the two ends.', 'justify-content: space-between يدفعهما إلى الطرفين.'],
+                                [[4], '.site-header', 'align-items: center lines them up in the middle.', 'align-items: center يحاذيهما في المنتصف.'],
+                                [[5], '.site-header', 'padding: 16px 24px adds space inside the bar.', 'padding: 16px 24px يضيف مسافة داخل الشريط.'],
+                                [[7, 8, 9, 12], 'nav', 'The nav gets display: flex too, so its links sit in one row.', 'عنصر nav أيضاً يأخذ display: flex، فتكون روابطه في صف واحد.'],
+                                [[10], 'nav', 'align-items: center lines the links up in the middle.', 'align-items: center يحاذي الروابط في المنتصف.'],
+                                [[11], 'nav', 'gap: 16px puts space between the links.', 'gap: 16px يضع مسافة بين الروابط.'],
+                            ],
                         ),
 
                         // 3
                         $this->lesson(
-                            title: ['The button that stands out', 'الزر اللي يبرز'],
+                            title: ['The button that stands out', 'الزر البارز'],
                             intro: [
                                 'A background, space inside and round corners turn the link into a button.',
-                                'خلفية، مسافة داخلية، وزوايا مدورة تحوّل الرابط لزر.',
+                                'الخلفية والمسافة الداخلية والزوايا المدورة تحوّل الرابط إلى زر.',
                             ],
                             tags: ['css-background', 'css-padding', 'css-border-radius', 'css-hover'],
                             language: 'css',
                             code: <<<'CODE'
 .button {
-  background: #502d55;
+  background: purple;
   color: white;
   padding: 10px 20px;
   border-radius: 8px;
@@ -926,33 +1610,43 @@ CODE,
 }
 
 .button:hover {
-  background: #935073;
+  background: indigo;
 }
 CODE,
                             explain: [
-                                ['.button', 'Only the links with class="button".', 'بس الروابط اللي لها class="button".'],
-                                ['padding: 10px 20px;', 'Big enough to click.', 'كبير كفاية للضغط.'],
+                                ['.button', 'Only the links with class="button".', 'الروابط التي لها class="button" فقط.'],
+                                ['padding: 10px 20px;', 'Big enough to click.', 'كبير بما يكفي للضغط.'],
                                 ['border-radius: 8px;', 'Round corners.', 'زوايا مدورة.'],
-                                ['.button:hover', 'Another color under the mouse.', 'لون ثاني تحت الفأرة.'],
+                                ['.button:hover', 'Another color under the mouse.', 'لون آخر تحت الفأرة.'],
                             ],
                             logic: [
                                 'The other links stay plain, so the button is the first thing the eye finds.',
-                                'باقي الروابط تبقى عادية، عشان الزر يكون أول شي تلقاه العين.',
+                                'تبقى بقية الروابط عادية، ليكون الزر أول ما تراه العين.',
                             ],
                             try: [
-                                'Change the button background color.',
-                                'غيّر لون خلفية الزر.',
+                                'Change the button background color to teal or crimson.',
+                                'غيّر لون خلفية الزر، مثل teal أو crimson.',
                             ],
                             compare: true,
                             previewHtml: "<style>\n".self::LANDING_HEADER_CSS."</style>\n".self::LANDING_HEADER_HTML,
+                            steps: [
+                                [[1, 7], '.button', '.button picks the main link. Empty for now.', '.button يختار الرابط الرئيسي. فارغ الآن.'],
+                                [[2], '.button', 'background: purple gives it a purple background.', 'background: purple يعطيه خلفية بنفسجية.'],
+                                [[3], '.button', 'color: white makes the text readable on it.', 'color: white يجعل النص مقروءاً عليه.'],
+                                [[4], '.button', 'padding: 10px 20px makes it big enough to click.', 'padding: 10px 20px يجعله كبيراً بما يكفي للضغط.'],
+                                [[5], '.button', 'border-radius: 8px rounds the corners.', 'border-radius: 8px يجعل الزوايا مدورة.'],
+                                [[6], '.button', 'text-decoration: none removes the line under the text.', 'text-decoration: none يزيل الخط تحت النص.'],
+                                [[8, 9, 11], '.button', '.button:hover { } picks it while the mouse is on it. Empty for now.', '.button:hover { } يختاره عندما تكون الفأرة فوقه. فارغ الآن.'],
+                                [[10], '.button', 'background: indigo is the hover color. Point at the button in the result (or tap it).', 'background: indigo هو لون hover. ضع الفأرة على الزر في النتيجة (أو المسه).'],
+                            ],
                         ),
 
                         // 4
                         $this->lesson(
-                            title: ['Stay on top', 'خلّك فوق'],
+                            title: ['Stay on top', 'ابقَ في الأعلى'],
                             intro: [
                                 'position: sticky keeps the header at the top while the page scrolls.',
-                                'position: sticky يخلي الترويسة في الأعلى وقت ما الصفحة تتحرك.',
+                                'position: sticky يُبقي رأس الصفحة في الأعلى أثناء تمرير الصفحة.',
                             ],
                             tags: ['css-position-sticky', 'css-background'],
                             language: 'css',
@@ -964,41 +1658,47 @@ CODE,
 }
 CODE,
                             explain: [
-                                ['position: sticky;', 'The header sticks when it reaches the edge.', 'الترويسة تثبت لما توصل للحافة.'],
+                                ['position: sticky;', 'The header sticks when it reaches the edge.', 'يثبت رأس الصفحة عندما يصل إلى الحافة.'],
                                 ['top: 0;', 'The edge is the very top of the screen.', 'الحافة هي أعلى الشاشة تماماً.'],
-                                ['background: white;', 'The text below slides under it, not through it.', 'النص اللي تحت يمر من تحتها، مو من خلالها.'],
+                                ['background: white;', 'The text below slides under it, not through it.', 'يمر النص الذي أسفله من تحته، لا من خلاله.'],
                             ],
                             logic: [
                                 'Scroll inside the result: the sign-up button never leaves the screen.',
-                                'مرّر داخل النتيجة: زر التسجيل ما يطلع من الشاشة أبداً.',
+                                'مرّر داخل النتيجة: لن يختفي زر التسجيل من الشاشة أبداً.',
                             ],
                             try: [
                                 'Change top: 0 to top: 20px and scroll again.',
-                                'غيّر top: 0 إلى top: 20px ومرّر مرة ثانية.',
+                                'غيّر top: 0 إلى top: 20px ومرّر مرة أخرى.',
                             ],
                             previewHtml: "<style>\n".self::LANDING_HEADER_CSS.self::LANDING_BUTTON_CSS."</style>\n".self::LANDING_HEADER_HTML."\n".str_repeat("<p>Scroll down inside this result.</p>\n", 12),
+                            steps: [
+                                [[1, 5], '.site-header', '.site-header picks the top bar again. Empty for now.', '.site-header يختار الشريط العلوي مرة أخرى. فارغ الآن.'],
+                                [[2], '.site-header', 'position: sticky keeps the bar at the top while the page scrolls. This short page does not scroll, so it looks the same.', 'position: sticky يُبقي الشريط في الأعلى أثناء تمرير الصفحة. هذه الصفحة قصيرة ولا تتحرك، لذلك تبدو كما هي.'],
+                                [[3], '.site-header', 'top: 0 says where it sticks: right at the top edge.', 'top: 0 يحدد مكان ثباته: عند الحافة العليا تماماً.'],
+                                [[4], '.site-header', 'background: white hides the page that scrolls under it.', 'background: white يُخفي الصفحة التي تمر تحته.'],
+                            ],
                         ),
                     ],
                     minutes: 20,
                     resources: [
-                        $this->video('Kevin Powell: CSS position deep dive (sticky headers)', 'Kevin Powell: شرح position في CSS (الترويسة الثابتة)', 'fF_NVrd1s14'),
+                        $this->video('Kevin Powell: CSS position deep dive (sticky headers)', 'Kevin Powell: شرح position في CSS (رأس الصفحة الثابت)', 'fF_NVrd1s14'),
                         $this->resource('MDN: The <header> element', 'MDN: العنصر <header>', 'Web/HTML/Element/header'),
                         $this->resource('MDN: position', 'MDN: الخاصية position', 'Web/CSS/position'),
                     ],
                 ),
                 'hero' => $this->lessonsGuide(
-                    objective: ['Say in one big sentence what the product does for the visitor, with the sign-up button under it.', 'تقول في جملة كبيرة وحدة شنو يسوي المنتج للزائر، وتحتها زر التسجيل.'],
+                    objective: ['Say in one big sentence what the product does for the visitor, with the sign-up button under it.', 'تقول في جملة كبيرة واحدة ماذا يقدّم المنتج للزائر، وتحتها زر التسجيل.'],
                     concepts: [
-                        ['The <h1> says the main benefit, not the product name.', 'العنوان <h1> يقول الفائدة الرئيسية، مو اسم المنتج.'],
+                        ['The <h1> says the main benefit, not the product name.', 'العنوان <h1> يذكر الفائدة الرئيسية، وليس اسم المنتج.'],
                         ['A short paragraph adds the detail under it.', 'فقرة قصيرة تضيف التفاصيل تحته.'],
-                        ['A class can be used again: the hero button reuses .button.', 'الـ class ينعاد استخدامه: زر الـ hero يستخدم .button مرة ثانية.'],
-                        ['max-width keeps lines short and easy to read.', 'max-width يخلي الأسطر قصيرة وسهلة القراءة.'],
+                        ['A class can be used again: the hero button reuses .button.', 'يمكن إعادة استخدام class: زر قسم hero يستخدم .button مرة أخرى.'],
+                        ['max-width keeps lines short and easy to read.', 'max-width يجعل الأسطر قصيرة وسهلة القراءة.'],
                     ],
                     requirements: [
-                        ['In the HTML tab, add a <section class="hero"> with an <h1> that says the main benefit.', 'في تبويب HTML أضف <section class="hero"> فيه <h1> يقول الفائدة الرئيسية.'],
-                        ['Add one supporting sentence in a <p>.', 'أضف جملة داعمة وحدة في <p>.'],
+                        ['In index.html (the page content), add a <section class="hero"> with an <h1> that says the main benefit.', 'في الملف index.html أضف <section class="hero"> فيه <h1> يقول الفائدة الرئيسية.'],
+                        ['Add one supporting sentence in a <p>.', 'أضف جملة داعمة واحدة في <p>.'],
                         ['Add a sign-up link with class="button" to #signup.', 'أضف رابط تسجيل class="button" إلى #signup.'],
-                        ['In the CSS tab, give the hero a background, center the text and keep the paragraph narrow.', 'في تبويب CSS أعطِ الـ hero خلفية، وسّط النص، وخلّ الفقرة ضيقة.'],
+                        ['In style.css (the look), give the hero a background, center the text and keep the paragraph narrow.', 'في الملف style.css أعطِ قسم hero خلفية، ووسّط النص، واجعل الفقرة ضيقة.'],
                     ],
                     lessons: [
                         // 1
@@ -1006,24 +1706,30 @@ CODE,
                             title: ['Benefit, detail, button', 'الفائدة، التفاصيل، الزر'],
                             intro: [
                                 'The hero tells visitors why the product helps them, then where to click.',
-                                'الـ hero يقول للزائر ليش المنتج يفيده، وبعدها وين يضغط.',
+                                'قسم hero يخبر الزائر لماذا يفيده المنتج، ثم أين يضغط.',
                             ],
                             tags: ['section', 'h1', 'p', 'a', 'class'],
                             language: 'html',
                             code: self::LANDING_HERO_HTML,
                             explain: [
                                 ['<section class="hero">', 'One part of the page, with a class for CSS.', 'جزء من الصفحة، مع class لـ CSS.'],
-                                ['<h1>', 'The benefit, in the biggest letters.', 'الفائدة، بأكبر حروف.'],
-                                ['<p>', 'One sentence with the detail.', 'جملة وحدة فيها التفاصيل.'],
-                                ['class="button"', 'The same class as the header button.', 'نفس الـ class حق زر الترويسة.'],
+                                ['<h1>', 'The benefit, in the biggest letters.', 'الفائدة، بأكبر خط.'],
+                                ['<p>', 'One sentence with the detail.', 'جملة واحدة فيها التفاصيل.'],
+                                ['class="button"', 'The same class as the header button.', 'class نفسه الذي يستخدمه زر رأس الصفحة.'],
                             ],
                             logic: [
                                 'People ask "what is in it for me?" first. The h1 answers that.',
-                                'الناس يسألون أول شي "شنو الفايدة لي؟". والـ h1 يجاوب على هذا.',
+                                'أول ما يسأله الناس: "ما الفائدة لي؟". والعنوان h1 يجيب عن هذا السؤال.',
                             ],
                             try: [
                                 'Write the benefit of your own product in the h1.',
-                                'اكتب فائدة منتجك في الـ h1.',
+                                'اكتب فائدة منتجك في العنوان h1.',
+                            ],
+                            steps: [
+                                [[1, 5], '.hero', '<section class="hero"> is the first big part of the page. Empty for now.', '<section class="hero"> أول جزء كبير في الصفحة. فارغ الآن.'],
+                                [[2], 'h1', '<h1> says what visitors get, in one line.', '<h1> يقول ماذا يحصل عليه الزائر، في سطر واحد.'],
+                                [[3], 'p', '<p> adds one detail.', '<p> يضيف تفصيلاً واحداً.'],
+                                [[4], '.button', 'The button: the one thing you want visitors to do.', 'الزر: الشيء الوحيد الذي تريد من الزائر أن يفعله.'],
                             ],
                         ),
 
@@ -1032,13 +1738,13 @@ CODE,
                             title: ['A calm background', 'خلفية هادئة'],
                             intro: [
                                 'A soft background, space and centered text make the hero feel like one block.',
-                                'خلفية هادئة، مسافة، ونص في الوسط يخلون الـ hero يبان مثل قطعة وحدة.',
+                                'الخلفية الهادئة والمسافة والنص في الوسط تجعل قسم hero يبدو كتلة واحدة.',
                             ],
                             tags: ['css-background', 'css-padding', 'css-text-align', 'css-font-size', 'css-margin'],
                             language: 'css',
                             code: <<<'CODE'
 .hero {
-  background: #f8f4e9;
+  background: ivory;
   padding: 48px 20px;
   text-align: center;
 }
@@ -1049,21 +1755,30 @@ CODE,
 }
 CODE,
                             explain: [
-                                ['background: #f8f4e9;', 'A light color behind the hero.', 'لون فاتح خلف الـ hero.'],
-                                ['padding: 48px 20px;', 'Space inside: a lot on top and bottom.', 'مسافة داخلية: كثيرة فوق وتحت.'],
+                                ['background: ivory;', 'A light color behind the hero.', 'لون فاتح خلف قسم hero.'],
+                                ['padding: 48px 20px;', 'Space inside: a lot on top and bottom.', 'مسافة داخلية: كبيرة في الأعلى والأسفل.'],
                                 ['text-align: center;', 'Text and button in the middle.', 'النص والزر في الوسط.'],
                                 ['font-size: 36px;', 'The benefit is the biggest text on the page.', 'الفائدة هي أكبر نص في الصفحة.'],
                             ],
                             logic: [
                                 'The button already looks right: it uses the .button style from your header.',
-                                'الزر شكله صحيح من الحين: يستخدم تنسيق .button من الترويسة.',
+                                'شكل الزر صحيح منذ الآن، فهو يستخدم تنسيق .button من رأس الصفحة.',
                             ],
                             try: [
-                                'Change the background to #f6dbc0.',
-                                'غيّر الخلفية إلى #f6dbc0.',
+                                'Change the background to peachpuff.',
+                                'غيّر الخلفية إلى peachpuff.',
                             ],
                             compare: true,
                             previewHtml: "<style>\n".self::LANDING_BUTTON_CSS."</style>\n".self::LANDING_HERO_HTML,
+                            steps: [
+                                [[1, 5], '.hero', '.hero picks the hero. Empty for now.', '.hero يختار قسم hero. فارغ الآن.'],
+                                [[2], '.hero', 'background: ivory gives it a calm ivory color.', 'background: ivory يعطيه لوناً عاجياً هادئاً.'],
+                                [[3], '.hero', 'padding: 48px 20px adds space inside: 48px above and below, 20px on the sides.', 'padding: 48px 20px يضيف مسافة داخلية: 48px أعلى وأسفل، و20px على الجانبين.'],
+                                [[4], '.hero', 'text-align: center puts the text in the middle.', 'text-align: center يضع النص في الوسط.'],
+                                [[6, 7, 10], '.hero h1', '.hero h1 picks the title. Empty for now.', '.hero h1 يختار العنوان. فارغ الآن.'],
+                                [[8], '.hero h1', 'font-size: 36px sets the size of the title.', 'font-size: 36px يحدد حجم العنوان.'],
+                                [[9], '.hero h1', 'margin: 0 0 12px leaves only 12px under the title.', 'margin: 0 0 12px يترك 12px فقط تحت العنوان.'],
+                            ],
                         ),
 
                         // 3
@@ -1071,7 +1786,7 @@ CODE,
                             title: ['Short lines', 'أسطر قصيرة'],
                             intro: [
                                 'Long lines are hard to read. max-width stops the paragraph from getting too wide.',
-                                'الأسطر الطويلة صعبة القراءة. max-width يمنع الفقرة من إنها تصير عريضة جداً.',
+                                'الأسطر الطويلة صعبة القراءة. max-width يمنع الفقرة من أن تصبح عريضة جداً.',
                             ],
                             tags: ['css-max-width', 'css-margin'],
                             language: 'css',
@@ -1082,8 +1797,8 @@ CODE,
 }
 CODE,
                             explain: [
-                                ['max-width: 280px;', 'The paragraph is never wider than 280px.', 'الفقرة ما تصير أعرض من 280px أبداً.'],
-                                ['margin: 0 auto 24px;', 'auto on the sides puts the box in the middle; 24px under it.', 'auto على الجانبين يحط الصندوق في الوسط، و24px تحته.'],
+                                ['max-width: 280px;', 'The paragraph is never wider than 280px.', 'لن تصبح الفقرة أعرض من 280px أبداً.'],
+                                ['margin: 0 auto 24px;', 'auto on the sides puts the box in the middle; 24px under it.', 'auto على الجانبين تضع الصندوق في الوسط، و24px أسفله.'],
                             ],
                             logic: [
                                 'text-align centers the words; margin auto centers the narrow box itself.',
@@ -1095,6 +1810,11 @@ CODE,
                             ],
                             compare: true,
                             previewHtml: "<style>\n".self::LANDING_BUTTON_CSS.self::LANDING_HERO_CSS."</style>\n".self::LANDING_HERO_HTML,
+                            steps: [
+                                [[1, 4], '.hero p', '.hero p picks the sentence. Empty for now.', '.hero p يختار الجملة. فارغ الآن.'],
+                                [[2], '.hero p', 'max-width: 280px keeps the lines short, so they are easy to read.', 'max-width: 280px يجعل الأسطر قصيرة، فتكون سهلة القراءة.'],
+                                [[3], '.hero p', 'margin: 0 auto 24px centers the sentence (auto on the sides) and leaves 24px under it.', 'margin: 0 auto 24px يضع الجملة في الوسط (auto على الجانبين) ويترك 24px تحتها.'],
+                            ],
                         ),
                     ],
                     minutes: 15,
@@ -1105,17 +1825,17 @@ CODE,
                     ],
                 ),
                 'features' => $this->lessonsGuide(
-                    objective: ['Show three reasons to use the product as cards side by side.', 'تعرض ثلاثة أسباب لاستخدام المنتج كبطاقات جنب بعض.'],
+                    objective: ['Show three reasons to use the product as cards side by side.', 'تعرض ثلاثة أسباب لاستخدام المنتج في بطاقات متجاورة.'],
                     concepts: [
-                        ['Each feature is a small title (<h3>) and one sentence.', 'كل ميزة عنوان صغير (<h3>) وجملة وحدة.'],
-                        ['CSS Grid puts the cards in equal columns.', 'CSS Grid يحط البطاقات في أعمدة متساوية.'],
-                        ['A media query gives phones one column and wide screens three.', 'الـ media query يعطي الجوال عمود واحد والشاشات العريضة ثلاثة.'],
+                        ['Each feature is a small title (<h3>) and one sentence.', 'كل ميزة عنوان صغير (<h3>) وجملة واحدة.'],
+                        ['CSS Grid puts the cards in equal columns.', 'CSS Grid يضع البطاقات في أعمدة متساوية.'],
+                        ['A media query gives phones one column and wide screens three.', 'media query يعطي الهاتف عموداً واحداً والشاشات العريضة ثلاثة أعمدة.'],
                     ],
                     requirements: [
-                        ['In the HTML tab, add a <section id="features" class="features">.', 'في تبويب HTML أضف <section id="features" class="features">.'],
-                        ['Add three <div class="feature"> cards, each with an <h3> and a <p>.', 'أضف ثلاث بطاقات <div class="feature">، كل وحدة فيها <h3> و<p>.'],
-                        ['In the CSS tab, style the cards with a background, padding and round corners.', 'في تبويب CSS نسّق البطاقات بخلفية ومسافة داخلية وزوايا مدورة.'],
-                        ['Show one column on phones and three columns on wide screens.', 'اعرض عمود واحد على الجوال وثلاثة أعمدة على الشاشات العريضة.'],
+                        ['In index.html (the page content), add a <section id="features" class="features">.', 'في الملف index.html أضف <section id="features" class="features">.'],
+                        ['Add three <div class="feature"> cards, each with an <h3> and a <p>.', 'أضف ثلاث بطاقات <div class="feature">، في كل منها <h3> و<p>.'],
+                        ['In style.css (the look), style the cards with a background, padding and round corners.', 'في الملف style.css نسّق البطاقات بخلفية ومسافة داخلية وزوايا مدورة.'],
+                        ['Show one column on phones and three columns on wide screens.', 'اعرض عموداً واحداً على الهاتف وثلاثة أعمدة على الشاشات العريضة.'],
                     ],
                     lessons: [
                         // 1
@@ -1123,33 +1843,40 @@ CODE,
                             title: ['Three reasons', 'ثلاثة أسباب'],
                             intro: [
                                 'Each card gives one reason to use the product.',
-                                'كل بطاقة تعطي سبب واحد لاستخدام المنتج.',
+                                'كل بطاقة تعطي سبباً واحداً لاستخدام المنتج.',
                             ],
                             tags: ['section', 'id', 'h3', 'p', 'class'],
                             language: 'html',
                             code: self::FEATURES_HTML,
                             explain: [
-                                ['id="features"', 'The header link #features jumps here.', 'رابط #features في الترويسة ينقلك هنا.'],
-                                ['<div class="feature">', 'One card. The three cards share the same class.', 'بطاقة وحدة. والبطاقات الثلاث لها نفس الـ class.'],
+                                ['id="features"', 'The header link #features jumps here.', 'رابط #features في رأس الصفحة ينقلك هنا.'],
+                                ['<div class="feature">', 'One card. The three cards share the same class.', 'بطاقة واحدة. والبطاقات الثلاث لها class واحد مشترك.'],
                                 ['<h3>', 'The short title of the card.', 'العنوان القصير للبطاقة.'],
-                                ['<p>', 'One sentence about it.', 'جملة وحدة عنها.'],
+                                ['<p>', 'One sentence about it.', 'جملة واحدة عنها.'],
                             ],
                             logic: [
                                 'Three short reasons are read; ten long ones are skipped.',
-                                'ثلاثة أسباب قصيرة تنقرا، وعشرة طويلة يتم تجاهلها.',
+                                'ثلاثة أسباب قصيرة تُقرأ، أما عشرة أسباب طويلة فيتجاهلها الزائر.',
                             ],
                             try: [
                                 'Write your own three features.',
                                 'اكتب ثلاث مميزات لمنتجك.',
                             ],
+                            steps: [
+                                [[1, 14], '.features', '<section class="features"> holds the reasons. Empty for now.', '<section class="features"> يحمل الأسباب. فارغ الآن.'],
+                                [[2, 5], '.feature', '<div class="feature"> is one reason.', '<div class="feature"> سبب واحد.'],
+                                [[3], '.feature h3', '<h3> is the name of the reason.', '<h3> اسم السبب.'],
+                                [[4], '.feature p', '<p> says it in one sentence.', '<p> يشرحه في جملة واحدة.'],
+                                [[6, 7, 8, 9, 10, 11, 12, 13], '.feature:nth-child(n+2)', 'Two more reasons, with the same parts.', 'سببان آخران بالأجزاء نفسها.'],
+                            ],
                         ),
 
                         // 2
                         $this->lesson(
-                            title: ['Side by side', 'جنب بعض'],
+                            title: ['Side by side', 'بجانب بعضها'],
                             intro: [
                                 'Grid puts the cards in columns of the same width.',
-                                'الـ Grid يحط البطاقات في أعمدة بنفس العرض.',
+                                'Grid يضع البطاقات في أعمدة بالعرض نفسه.',
                             ],
                             tags: ['css-display-grid', 'css-grid-template-columns', 'css-gap'],
                             language: 'css',
@@ -1162,12 +1889,12 @@ CODE,
 CODE,
                             explain: [
                                 ['display: grid;', 'The children go into a grid.', 'الأبناء يدخلون في شبكة.'],
-                                ['repeat(3, 1fr)', 'Three columns, each one equal part (fr).', 'ثلاثة أعمدة، كل واحد جزء متساوي (fr).'],
+                                ['repeat(3, 1fr)', 'Three columns, each one equal part (fr).', 'ثلاثة أعمدة، كل عمود جزء متساوٍ (fr).'],
                                 ['gap: 16px;', 'Space between the cards.', 'مسافة بين البطاقات.'],
                             ],
                             logic: [
                                 'Like flex, grid is written on the parent. The cards move by themselves.',
-                                'مثل flex، الـ grid ينكتب على الأب. والبطاقات تتحرك لحالها.',
+                                'مثل flex، يُكتب grid على العنصر الأب، والبطاقات تترتب تلقائياً.',
                             ],
                             try: [
                                 'Change repeat(3, 1fr) to repeat(2, 1fr).',
@@ -1175,6 +1902,11 @@ CODE,
                             ],
                             compare: true,
                             previewHtml: self::FEATURES_HTML,
+                            steps: [
+                                [[1, 2, 5], '.features', 'display: grid turns the section into a grid. With no columns yet, the reasons stay one under the other.', 'display: grid يحوّل القسم إلى شبكة. ولأنه لا توجد أعمدة بعد، تبقى الأسباب واحداً تحت الآخر.'],
+                                [[3], '.features', 'repeat(3, 1fr) makes three equal columns, so the reasons sit side by side.', 'repeat(3, 1fr) يصنع ثلاثة أعمدة متساوية، فتصبح الأسباب جنباً إلى جنب.'],
+                                [[4], '.features', 'gap: 16px puts space between them.', 'gap: 16px يضع مسافة بينها.'],
+                            ],
                         ),
 
                         // 3
@@ -1182,13 +1914,13 @@ CODE,
                             title: ['Look like cards', 'شكل البطاقة'],
                             intro: [
                                 'A background, space inside and round corners turn each block into a card.',
-                                'خلفية، مسافة داخلية، وزوايا مدورة تحوّل كل قطعة لبطاقة.',
+                                'الخلفية والمسافة الداخلية والزوايا المدورة تحوّل كل كتلة إلى بطاقة.',
                             ],
                             tags: ['css-background', 'css-padding', 'css-border-radius', 'css-margin'],
                             language: 'css',
                             code: <<<'CODE'
 .feature {
-  background: #f8f4e9;
+  background: ivory;
   padding: 16px;
   border-radius: 12px;
 }
@@ -1198,14 +1930,14 @@ CODE,
 }
 CODE,
                             explain: [
-                                ['.feature', 'All three cards at once, by their class.', 'البطاقات الثلاث مرة وحدة، عن طريق الـ class.'],
-                                ['padding: 16px;', 'The text does not touch the edge.', 'النص ما يلمس الحافة.'],
+                                ['.feature', 'All three cards at once, by their class.', 'البطاقات الثلاث دفعة واحدة، عن طريق class.'],
+                                ['padding: 16px;', 'The text does not touch the edge.', 'لا يلمس النص الحافة.'],
                                 ['border-radius: 12px;', 'Round corners.', 'زوايا مدورة.'],
-                                ['margin: 0 0 8px;', 'Only a little space under the title.', 'مسافة صغيرة بس تحت العنوان.'],
+                                ['margin: 0 0 8px;', 'Only a little space under the title.', 'مسافة صغيرة فقط تحت العنوان.'],
                             ],
                             logic: [
                                 'One rule styles every card: change it once, all three change.',
-                                'قاعدة وحدة تنسق كل البطاقات: غيّرها مرة، والثلاث يتغيرون.',
+                                'قاعدة واحدة تنسّق كل البطاقات: غيّرها مرة واحدة فتتغير البطاقات الثلاث.',
                             ],
                             try: [
                                 'Change border-radius to 0.',
@@ -1213,14 +1945,22 @@ CODE,
                             ],
                             compare: true,
                             previewHtml: "<style>\n".self::FEATURES_GRID_CSS."</style>\n".self::FEATURES_HTML,
+                            steps: [
+                                [[1, 5], '.feature', '.feature picks each reason. Empty for now.', '.feature يختار كل سبب. فارغ الآن.'],
+                                [[2], '.feature', 'background: ivory gives each one a soft background.', 'background: ivory يعطي كل سبب خلفية هادئة.'],
+                                [[3], '.feature', 'padding: 16px adds space inside.', 'padding: 16px يضيف مسافة داخلية.'],
+                                [[4], '.feature', 'border-radius: 12px rounds the corners, so they look like cards.', 'border-radius: 12px يجعل الزوايا مدورة، فتبدو مثل البطاقات.'],
+                                [[6, 7, 9], '.feature h3', '.feature h3 picks the titles of the cards. Empty for now.', '.feature h3 يختار عناوين البطاقات. فارغ الآن.'],
+                                [[8], '.feature h3', 'margin: 0 0 8px leaves only 8px under each title.', 'margin: 0 0 8px يترك 8px فقط تحت كل عنوان.'],
+                            ],
                         ),
 
                         // 4
                         $this->lesson(
-                            title: ['Phones get one column', 'الجوال عمود واحد'],
+                            title: ['Phones get one column', 'عمود واحد للهاتف'],
                             intro: [
                                 'Three columns are too narrow on a phone. A media query adds them only on wide screens.',
-                                'ثلاثة أعمدة ضيقة مرة على الجوال. الـ media query يضيفها بس على الشاشات العريضة.',
+                                'ثلاثة أعمدة ضيقة جداً على الهاتف. media query يضيفها على الشاشات العريضة فقط.',
                             ],
                             tags: ['css-media', 'css-grid-template-columns'],
                             language: 'css',
@@ -1237,18 +1977,25 @@ CODE,
 CODE,
                             explain: [
                                 ['grid-template-columns: 1fr;', 'First, for every screen: one column.', 'أولاً، لكل الشاشات: عمود واحد.'],
-                                ['@media (min-width: 600px)', 'Only when the screen is 600px wide or more.', 'بس لما الشاشة عرضها 600px أو أكثر.'],
-                                ['repeat(3, 1fr)', 'Then: three columns.', 'وقتها: ثلاثة أعمدة.'],
+                                ['@media (min-width: 600px)', 'Only when the screen is 600px wide or more.', 'فقط عندما يكون عرض الشاشة 600px أو أكثر.'],
+                                ['repeat(3, 1fr)', 'Then: three columns.', 'عندها: ثلاثة أعمدة.'],
                             ],
                             logic: [
                                 'Write the phone layout first, then add the wide layout inside @media.',
-                                'اكتب ترتيب الجوال أول، وبعدها أضف ترتيب الشاشة العريضة داخل @media.',
+                                'اكتب ترتيب الهاتف أولاً، ثم أضف ترتيب الشاشة العريضة داخل @media.',
                             ],
                             try: [
                                 'Change 600px to 2000px: no screen here is that wide, so you see one column.',
-                                'غيّر 600px إلى 2000px: ما فيه شاشة هنا بهذا العرض، فتشوف عمود واحد.',
+                                'غيّر 600px إلى 2000px: لا توجد شاشة هنا بهذا العرض، فسترى عموداً واحداً.',
                             ],
                             previewHtml: "<style>\n.features { display:grid; gap:16px; }\n".self::FEATURES_CARD_CSS."</style>\n".self::FEATURES_HTML,
+                            steps: [
+                                [[1, 3], '.features', '.features picks the section. Empty for now.', '.features يختار القسم. فارغ الآن.'],
+                                [[2], '.features', 'grid-template-columns: 1fr makes one column: the size for phones.', 'grid-template-columns: 1fr يصنع عموداً واحداً: الحجم المناسب للهاتف.'],
+                                [[4, 5, 9], '.features', '@media (min-width: 600px) { } holds rules that work only on screens 600px wide or more. Empty for now.', '@media (min-width: 600px) { } يحمل قواعد تعمل فقط على الشاشات التي عرضها 600px أو أكثر. فارغ الآن.'],
+                                [[6, 8], '.features', 'Inside it, .features picks the section again, for wide screens only.', 'بداخله، .features يختار القسم مرة أخرى، للشاشات العريضة فقط.'],
+                                [[7], '.features', 'Three columns on wide screens. This result box is narrow, so it still shows one column.', 'ثلاثة أعمدة على الشاشات العريضة. صندوق النتيجة هنا ضيق، لذلك يعرض عموداً واحداً.'],
+                            ],
                         ),
                     ],
                     minutes: 20,
@@ -1259,58 +2006,66 @@ CODE,
                     ],
                 ),
                 'cta' => $this->lessonsGuide(
-                    objective: ['Ask visitors to sign up with a clear heading, an email field and one button.', 'تطلب من الزائر التسجيل بعنوان واضح، حقل بريد، وزر واحد.'],
+                    objective: ['Ask visitors to sign up with a clear heading, an email field and one button.', 'تطلب من الزائر التسجيل بعنوان واضح، وحقل بريد، وزر واحد.'],
                     concepts: [
-                        ['A call to action asks for one thing only.', 'الدعوة لاتخاذ إجراء تطلب شي واحد بس.'],
-                        ['Every <input> has a <label>, linked with for and id.', 'كل <input> له <label>، مربوطين بـ for وid.'],
-                        ['The button text says what happens: "Create my account".', 'نص الزر يقول شنو يصير: "أنشئ حسابي".'],
-                        [':hover and :focus show that the button can be pressed.', ':hover و:focus يوضحون إن الزر ينضغط.'],
+                        ['A call to action asks for one thing only.', 'الدعوة لاتخاذ إجراء تطلب شيئاً واحداً فقط.'],
+                        ['Every <input> has a <label>, linked with for and id.', 'لكل <input> عنوان <label>، ويُربطان بـ for وid.'],
+                        ['The button text says what happens: "Create my account".', 'نص الزر يوضح ما سيحدث: "أنشئ حسابي".'],
+                        [':hover and :focus show that the button can be pressed.', ':hover و:focus يوضحان أن الزر قابل للضغط.'],
                     ],
                     requirements: [
-                        ['In the HTML tab, add a <section id="signup" class="cta"> with an <h2> that asks for the action.', 'في تبويب HTML أضف <section id="signup" class="cta"> فيه <h2> يطلب الإجراء.'],
+                        ['In index.html (the page content), add a <section id="signup" class="cta"> with an <h2> that asks for the action.', 'في الملف index.html أضف <section id="signup" class="cta"> فيه <h2> يطلب الإجراء.'],
                         ['Add a <form> with a <label>, an email <input> and one <button>.', 'أضف <form> فيه <label> وحقل بريد <input> وزر <button> واحد.'],
-                        ['In the CSS tab, give the section a dark background and put the form in one row.', 'في تبويب CSS أعطِ القسم خلفية غامقة وحط النموذج في صف واحد.'],
+                        ['In style.css (the look), give the section a dark background and put the form in one row.', 'في الملف style.css أعطِ القسم خلفية داكنة وضع النموذج في صف واحد.'],
                         ['Style the button for :hover and :focus.', 'نسّق الزر لحالتي :hover و:focus.'],
                     ],
                     lessons: [
                         // 1
                         $this->lesson(
-                            title: ['Ask for one thing', 'اطلب شي واحد'],
+                            title: ['Ask for one thing', 'اطلب شيئاً واحداً'],
                             intro: [
                                 'A heading that asks, one email field, and one button.',
-                                'عنوان يطلب، حقل بريد واحد، وزر واحد.',
+                                'عنوان يطلب، وحقل بريد واحد، وزر واحد.',
                             ],
                             tags: ['h2', 'form', 'label', 'input', 'button'],
                             language: 'html',
                             code: self::CTA_HTML,
                             explain: [
-                                ['id="signup"', 'Both "Get started" buttons jump here.', 'زرّين "Get started" ينقلونك هنا.'],
+                                ['id="signup"', 'Both "Get started" buttons jump here.', 'زرّا "Get started" ينقلانك إلى هنا.'],
                                 ['<label for="email">', 'The name of the field. for matches the id of the input.', 'اسم الحقل. for يطابق id الحقل.'],
-                                ['type="email" required', 'The browser checks it is an email and not empty.', 'المتصفح يتأكد إنه بريد ومو فاضي.'],
-                                ['<button type="submit">', 'Sends the form. Its text says what happens.', 'يرسل النموذج. ونصه يقول شنو يصير.'],
+                                ['type="email" required', 'The browser checks it is an email and not empty.', 'يتحقق المتصفح من أنه بريد إلكتروني وأنه ليس فارغاً.'],
+                                ['<button type="submit">', 'Sends the form. Its text says what happens.', 'يرسل النموذج، ونصه يوضح ما سيحدث.'],
                             ],
                             logic: [
                                 'Clicking the label puts the cursor in the field: try it in the result.',
-                                'الضغط على العنوان يحط المؤشر في الحقل: جرّبه في النتيجة.',
+                                'الضغط على العنوان يضع المؤشر في الحقل: جرّب ذلك في النتيجة.',
                             ],
                             try: [
                                 'Change the button text to say what your visitor gets.',
-                                'غيّر نص الزر عشان يقول شنو ياخذ الزائر.',
+                                'غيّر نص الزر ليوضح ما سيحصل عليه الزائر.',
+                            ],
+                            steps: [
+                                [[1, 8], '.cta', '<section class="cta"> asks visitors to do one thing. Empty for now.', '<section class="cta"> يطلب من الزائر شيئاً واحداً. فارغ الآن.'],
+                                [[2], 'h2', '<h2> says what to do.', '<h2> يقول ماذا يفعل.'],
+                                [[3, 7], 'form', '<form> holds the field and the button. Empty for now.', '<form> يحمل الحقل والزر. فارغ الآن.'],
+                                [[4], 'label', '<label> is the word for the field. for="email" ties it to the box.', '<label> هو اسم الحقل. و for="email" يربطه بالصندوق.'],
+                                [[5], 'input', '<input type="email"> is the box for the email. required: it cannot be empty.', '<input type="email"> صندوق البريد. و required: لا يمكن أن يكون فارغاً.'],
+                                [[6], 'button', '<button type="submit"> sends the form.', '<button type="submit"> يرسل النموذج.'],
                             ],
                         ),
 
                         // 2
                         $this->lesson(
-                            title: ['A dark box', 'صندوق غامق'],
+                            title: ['A dark box', 'صندوق داكن'],
                             intro: [
                                 'A dark background makes the sign-up box stand out from the rest of the page.',
-                                'الخلفية الغامقة تخلي صندوق التسجيل يبرز عن باقي الصفحة.',
+                                'الخلفية الداكنة تجعل صندوق التسجيل بارزاً عن بقية الصفحة.',
                             ],
                             tags: ['css-background', 'css-color', 'css-text-align', 'css-display-flex', 'css-flex-wrap', 'css-gap'],
                             language: 'css',
                             code: <<<'CODE'
 .cta {
-  background: #502d55;
+  background: purple;
   color: white;
   text-align: center;
   padding: 40px 20px;
@@ -1326,21 +2081,34 @@ CODE,
 }
 CODE,
                             explain: [
-                                ['background: #502d55;', 'A dark color behind the box.', 'لون غامق خلف الصندوق.'],
-                                ['color: white;', 'Light text, easy to read on dark.', 'نص فاتح، سهل القراءة على الغامق.'],
-                                ['.cta form', 'The form inside the call to action.', 'النموذج اللي داخل الدعوة.'],
-                                ['flex-wrap: wrap;', 'On a small screen the button moves to the next line.', 'على الشاشة الصغيرة الزر ينزل للسطر الجاي.'],
+                                ['background: purple;', 'A dark color behind the box.', 'لون داكن خلف الصندوق.'],
+                                ['color: white;', 'Light text, easy to read on dark.', 'نص فاتح، سهل القراءة على الخلفية الداكنة.'],
+                                ['.cta form', 'The form inside the call to action.', 'النموذج الموجود داخل الدعوة.'],
+                                ['flex-wrap: wrap;', 'On a small screen the button moves to the next line.', 'على الشاشة الصغيرة ينتقل الزر إلى السطر التالي.'],
                             ],
                             logic: [
                                 'The rest of the page is light, so a dark box catches the eye.',
-                                'باقي الصفحة فاتحة، فالصندوق الغامق يلفت النظر.',
+                                'بقية الصفحة فاتحة، لذلك يلفت الصندوق الداكن النظر.',
                             ],
                             try: [
-                                'Change the background to #935073.',
-                                'غيّر الخلفية إلى #935073.',
+                                'Change the background to indigo.',
+                                'غيّر الخلفية إلى indigo.',
                             ],
                             compare: true,
                             previewHtml: self::CTA_HTML,
+                            steps: [
+                                [[1, 7], '.cta', '.cta picks the section. Empty for now.', '.cta يختار القسم. فارغ الآن.'],
+                                [[2], '.cta', 'background: purple makes it purple, so it stands out.', 'background: purple يجعله بنفسجياً، فيظهر بوضوح.'],
+                                [[3], '.cta', 'color: white makes the text readable.', 'color: white يجعل النص مقروءاً.'],
+                                [[4], '.cta', 'text-align: center puts the text in the middle.', 'text-align: center يضع النص في الوسط.'],
+                                [[5], '.cta', 'padding: 40px 20px adds space inside.', 'padding: 40px 20px يضيف مسافة داخلية.'],
+                                [[6], '.cta', 'border-radius: 12px rounds the corners.', 'border-radius: 12px يجعل الزوايا مدورة.'],
+                                [[8, 9, 10, 15], '.cta form', 'display: flex puts the label, the box and the button in one row.', 'display: flex يضع العنوان والصندوق والزر في صف واحد.'],
+                                [[11], '.cta form', 'flex-wrap: wrap moves them to a new line when the row is full.', 'flex-wrap: wrap ينقلها إلى سطر جديد عندما يمتلئ الصف.'],
+                                [[12], '.cta form', 'justify-content: center puts the row in the middle.', 'justify-content: center يضع الصف في الوسط.'],
+                                [[13], '.cta form', 'align-items: center lines them up in the middle.', 'align-items: center يحاذيها في المنتصف.'],
+                                [[14], '.cta form', 'gap: 8px puts space between them.', 'gap: 8px يضع مسافة بينها.'],
+                            ],
                         ),
 
                         // 3
@@ -1348,7 +2116,7 @@ CODE,
                             title: ['Ready to press', 'جاهز للضغط'],
                             intro: [
                                 'The button changes color under the mouse and when the keyboard reaches it.',
-                                'الزر يتغير لونه تحت الفأرة ولما توصله لوحة المفاتيح.',
+                                'يتغير لون الزر تحت الفأرة وعندما تصل إليه لوحة المفاتيح.',
                             ],
                             tags: ['css-padding', 'css-border-radius', 'css-hover', 'css-focus'],
                             language: 'css',
@@ -1361,8 +2129,8 @@ CODE,
 }
 
 .cta button {
-  background: #f6dbc0;
-  color: #2b1730;
+  background: peachpuff;
+  color: black;
   font-weight: bold;
 }
 
@@ -1373,20 +2141,32 @@ CODE,
 CODE,
                             explain: [
                                 ['.cta input, .cta button', 'A comma gives both the same style.', 'الفاصلة تعطي الاثنين نفس التنسيق.'],
-                                ['border: none;', 'Removes the grey line around them.', 'يشيل الخط الرمادي حولهم.'],
+                                ['border: none;', 'Removes the grey line around them.', 'يزيل الإطار الرمادي حولهما.'],
                                 ['.cta button:hover', 'Under the mouse.', 'تحت الفأرة.'],
-                                ['.cta button:focus', 'When the Tab key reaches it.', 'لما يوصله زر Tab.'],
+                                ['.cta button:focus', 'When the Tab key reaches it.', 'عندما يصل إليه مفتاح Tab.'],
                             ],
                             logic: [
                                 'Not everyone uses a mouse. :focus shows keyboard users where they are.',
-                                'مو الكل يستخدم الفأرة. :focus يوري مستخدمي لوحة المفاتيح وين هم.',
+                                'ليس الجميع يستخدمون الفأرة. :focus يُظهر لمستخدمي لوحة المفاتيح مكانهم في الصفحة.',
                             ],
                             try: [
-                                'Pick another hover color for the button.',
-                                'اختر لون hover ثاني للزر.',
+                                'Pick another hover color for the button, like gold or white.',
+                                'اختر لوناً آخر للزر عند hover، مثل gold أو white.',
                             ],
                             compare: true,
                             previewHtml: "<style>\n".self::CTA_BOX_CSS."</style>\n".self::CTA_HTML,
+                            steps: [
+                                [[1, 2, 6], '.cta input, .cta button', 'This picks the box and the button (the comma means "and"). Empty for now.', 'هذا يختار الصندوق والزر (الفاصلة تعني "و"). فارغ الآن.'],
+                                [[3], '.cta input, .cta button', 'padding: 10px 14px makes both the same comfortable size.', 'padding: 10px 14px يجعلهما بالحجم المريح نفسه.'],
+                                [[4], '.cta input, .cta button', 'border: none removes the default line.', 'border: none يزيل الخط الافتراضي.'],
+                                [[5], '.cta input, .cta button', 'border-radius: 8px rounds the corners.', 'border-radius: 8px يجعل الزوايا مدورة.'],
+                                [[7, 8, 12], '.cta button', '.cta button picks only the button. Empty for now.', '.cta button يختار الزر فقط. فارغ الآن.'],
+                                [[9], '.cta button', 'background: peachpuff makes it light peach on the dark box.', 'background: peachpuff يجعله بلون الخوخ الفاتح على الصندوق الداكن.'],
+                                [[10], '.cta button', 'color: black makes its text dark, so it is easy to read.', 'color: black يجعل نصه داكناً، فيكون سهل القراءة.'],
+                                [[11], '.cta button', 'font-weight: bold makes the text thicker.', 'font-weight: bold يجعل النص أعرض.'],
+                                [[13, 14, 15, 17], '.cta button', ':hover and :focus pick the button under the mouse or the keyboard. Empty for now.', ':hover و :focus يختاران الزر تحت الفأرة أو عند الوصول إليه بلوحة المفاتيح. فارغ الآن.'],
+                                [[16], '.cta button', 'background: white is that color. Point at the button in the result (or tap it).', 'background: white هو ذلك اللون. ضع الفأرة على الزر في النتيجة (أو المسه).'],
+                            ],
                         ),
                     ],
                     minutes: 15,
@@ -1398,18 +2178,18 @@ CODE,
                     ],
                 ),
                 'footer' => $this->lessonsGuide(
-                    objective: ['Close the landing page with useful links and a copyright line that always shows this year.', 'تُنهي صفحة الهبوط بروابط مفيدة وسطر حقوق نشر يعرض السنة الحالية دائماً.'],
+                    objective: ['Close the landing page with useful links and a copyright line that always shows this year.', 'تُنهي الصفحة التعريفية بروابط مفيدة وسطر حقوق نشر يعرض السنة الحالية دائماً.'],
                     concepts: [
-                        ['<footer> holds the links people look for last.', 'العنصر <footer> يحمل الروابط اللي يدورها الناس في الأخير.'],
-                        ['target="_blank" opens a link to another site in a new tab.', 'target="_blank" يفتح رابط موقع ثاني في تبويب جديد.'],
-                        ['flex-wrap keeps the links tidy on small screens.', 'flex-wrap يخلي الروابط مرتبة في الشاشات الصغيرة.'],
-                        ['JavaScript can write the current year for you.', 'JavaScript يقدر يكتب السنة الحالية بدالك.'],
+                        ['<footer> holds the links people look for last.', 'العنصر <footer> يحمل الروابط التي يبحث عنها الناس في النهاية.'],
+                        ['target="_blank" opens a link to another site in a new tab.', 'target="_blank" يفتح رابط موقع آخر في تبويب جديد.'],
+                        ['flex-wrap keeps the links tidy on small screens.', 'flex-wrap يُبقي الروابط مرتبة في الشاشات الصغيرة.'],
+                        ['JavaScript can write the current year for you.', 'يستطيع JavaScript كتابة السنة الحالية نيابةً عنك.'],
                     ],
                     requirements: [
-                        ['In the HTML tab, add a <footer class="site-footer"> with links to #features and #signup.', 'في تبويب HTML أضف <footer class="site-footer"> فيه روابط إلى #features و#signup.'],
+                        ['In index.html (the page content), add a <footer class="site-footer"> with links to #features and #signup.', 'في الملف index.html أضف <footer class="site-footer"> فيه روابط إلى #features ثم #signup.'],
                         ['Add one social link that opens in a new tab (target="_blank").', 'أضف رابط حساب واحد يفتح في تبويب جديد (target="_blank").'],
-                        ['Add a copyright line with an empty <span id="year">.', 'أضف سطر حقوق نشر فيه <span id="year"> فاضي.'],
-                        ['In the CSS tab, put the links in a row that wraps; in the JS tab, write the current year into #year.', 'في تبويب CSS حط الروابط في صف يلتف، وفي تبويب JS اكتب السنة الحالية في #year.'],
+                        ['Add a copyright line with an empty <span id="year">.', 'أضف سطر حقوق النشر وفيه <span id="year"> فارغ.'],
+                        ['In style.css (the look), put the links in a row that wraps; in script.js (what the page does), write the current year into #year.', 'في الملف style.css ضع الروابط في صف يلتف، وفي الملف script.js اكتب السنة الحالية في #year.'],
                     ],
                     lessons: [
                         // 1
@@ -1426,15 +2206,22 @@ CODE,
                                 ['<footer class="site-footer">', 'The last part of the page.', 'آخر جزء في الصفحة.'],
                                 ['target="_blank"', 'Instagram opens in a new tab, so your page stays open.', 'Instagram يفتح في تبويب جديد، وصفحتك تبقى مفتوحة.'],
                                 ['&copy;', 'Writes the © sign.', 'يكتب علامة ©.'],
-                                ['<span id="year"></span>', 'Empty for now. JavaScript fills it in lesson 3.', 'فاضي الحين. JavaScript يعبيه في الدرس 3.'],
+                                ['<span id="year"></span>', 'Empty for now. JavaScript fills it in lesson 3.', 'فارغ الآن، وسيملؤه JavaScript في الدرس 3.'],
                             ],
                             logic: [
                                 'Links inside your page use #. Links to other sites use the full address.',
-                                'الروابط داخل صفحتك تستخدم #. والروابط لمواقع ثانية تستخدم العنوان كامل.',
+                                'الروابط داخل صفحتك تستخدم #، والروابط إلى مواقع أخرى تستخدم العنوان كاملاً.',
                             ],
                             try: [
                                 'Change Bloom in the copyright to your product name.',
-                                'غيّر Bloom في حقوق النشر لاسم منتجك.',
+                                'غيّر Bloom في حقوق النشر إلى اسم منتجك.',
+                            ],
+                            steps: [
+                                [[1, 6], '.site-footer', '<footer class="site-footer"> is the last part of the page. Empty for now.', '<footer class="site-footer"> آخر جزء في الصفحة. فارغ الآن.'],
+                                [[2], 'a[href="#features"]', 'A link back to the Features section.', 'رابط يعود إلى قسم المزايا.'],
+                                [[3], 'a[href="#signup"]', 'A link to the sign-up box.', 'رابط إلى صندوق التسجيل.'],
+                                [[4], 'a[target="_blank"]', 'A link to Instagram. target="_blank" opens it in a new tab.', 'رابط إلى Instagram. و target="_blank" يفتحه في تبويب جديد.'],
+                                [[5], '.site-footer p', '&copy; shows ©. The empty <span id="year"> is where JavaScript will write the year.', '&copy; يعرض ©. و <span id="year"> الفارغ هو المكان الذي سيكتب فيه JavaScript السنة.'],
                             ],
                         ),
 
@@ -1443,7 +2230,7 @@ CODE,
                             title: ['A row that wraps', 'صف يلتف'],
                             intro: [
                                 'The links sit in one row and move to a new line when there is no room.',
-                                'الروابط في صف واحد وتنزل لسطر جديد لما ما يكون فيه مكان.',
+                                'الروابط في صف واحد، وتنتقل إلى سطر جديد عندما لا تتسع المساحة.',
                             ],
                             tags: ['css-display-flex', 'css-flex-wrap', 'css-justify-content', 'css-gap', 'css-background'],
                             language: 'css',
@@ -1453,29 +2240,29 @@ CODE,
   flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
-  background: #2a1630;
+  background: black;
   padding: 24px;
 }
 
 .site-footer a {
-  color: #f8f4e9;
+  color: ivory;
 }
 
 .site-footer p {
   width: 100%;
   text-align: center;
-  color: #f6dbc0;
+  color: peachpuff;
 }
 CODE,
                             explain: [
-                                ['flex-wrap: wrap;', 'No room? The next item goes to a new line.', 'ما فيه مكان؟ العنصر الجاي ينزل لسطر جديد.'],
+                                ['flex-wrap: wrap;', 'No room? The next item goes to a new line.', 'لا توجد مساحة؟ ينتقل العنصر التالي إلى سطر جديد.'],
                                 ['justify-content: center;', 'The links sit in the middle.', 'الروابط في الوسط.'],
-                                ['.site-footer a', 'Light links on the dark footer.', 'روابط فاتحة على التذييل الغامق.'],
-                                ['width: 100%;', 'The copyright takes a whole line of its own.', 'حقوق النشر تاخذ سطر كامل لحالها.'],
+                                ['.site-footer a', 'Light links on the dark footer.', 'روابط فاتحة على التذييل الداكن.'],
+                                ['width: 100%;', 'The copyright takes a whole line of its own.', 'حقوق النشر تأخذ سطراً كاملاً وحدها.'],
                             ],
                             logic: [
                                 'Without wrap, the links would squeeze or run off a phone screen.',
-                                'بدون wrap، الروابط تنضغط أو تطلع برا شاشة الجوال.',
+                                'من دون wrap، تنضغط الروابط أو تخرج عن شاشة الهاتف.',
                             ],
                             try: [
                                 'Change gap: 16px to gap: 48px.',
@@ -1483,14 +2270,29 @@ CODE,
                             ],
                             compare: true,
                             previewHtml: self::LANDING_FOOTER_HTML,
+                            steps: [
+                                [[1, 8], '.site-footer', '.site-footer picks the footer. Empty for now.', '.site-footer يختار عنصر footer. فارغ الآن.'],
+                                [[2], '.site-footer', 'display: flex puts the links and the line in one row.', 'display: flex يضع الروابط والسطر في صف واحد.'],
+                                [[3], '.site-footer', 'flex-wrap: wrap lets them move to a new line when the row is full.', 'flex-wrap: wrap يسمح لها بالانتقال إلى سطر جديد عندما يمتلئ الصف.'],
+                                [[4], '.site-footer', 'justify-content: center puts them in the middle.', 'justify-content: center يضعها في الوسط.'],
+                                [[5], '.site-footer', 'gap: 16px puts space between them.', 'gap: 16px يضع مسافة بينها.'],
+                                [[6], '.site-footer', 'background: black makes the footer dark.', 'background: black يجعل عنصر footer داكناً.'],
+                                [[7], '.site-footer', 'padding: 24px adds space inside.', 'padding: 24px يضيف مسافة داخلية.'],
+                                [[9, 10, 12], '.site-footer a', '.site-footer a picks the links. Empty for now.', '.site-footer a يختار الروابط. فارغ الآن.'],
+                                [[11], '.site-footer a', 'color: ivory makes them light, so they show on the dark footer.', 'color: ivory يجعلها فاتحة، فتظهر على عنصر footer الداكن.'],
+                                [[13, 14, 18], '.site-footer p', '.site-footer p picks the last line. Empty for now.', '.site-footer p يختار السطر الأخير. فارغ الآن.'],
+                                [[15], '.site-footer p', 'width: 100% makes it take a whole row, under the links.', 'width: 100% يجعله يأخذ صفاً كاملاً تحت الروابط.'],
+                                [[16], '.site-footer p', 'text-align: center puts its text in the middle.', 'text-align: center يضع نصه في الوسط.'],
+                                [[17], '.site-footer p', 'color: peachpuff makes it peach.', 'color: peachpuff يجعله بلون الخوخ.'],
+                            ],
                         ),
 
                         // 3
                         $this->lesson(
-                            title: ['This year, every year', 'هذي السنة، كل سنة'],
+                            title: ['This year, every year', 'هذه السنة، كل سنة'],
                             intro: [
                                 'Two lines of JavaScript write the current year, so you never update it by hand.',
-                                'سطرين JavaScript يكتبون السنة الحالية، فما تحتاج تغيرها بيدك أبداً.',
+                                'سطران من JavaScript يكتبان السنة الحالية، فلن تحتاج إلى تغييرها يدوياً أبداً.',
                             ],
                             tags: ['script', 'id'],
                             language: 'javascript',
@@ -1499,20 +2301,24 @@ const year = document.getElementById('year');
 year.textContent = new Date().getFullYear();
 CODE,
                             explain: [
-                                ["document.getElementById('year')", 'Finds the span with id="year".', 'يلقى الـ span اللي له id="year".'],
+                                ["document.getElementById('year')", 'Finds the span with id="year".', 'يجد عنصر span الذي له id="year".'],
                                 ['const year =', 'Keeps it under the name year.', 'يحفظه تحت اسم year.'],
                                 ['new Date().getFullYear()', "Today's year, like 2026.", 'سنة اليوم، مثل 2026.'],
-                                ['year.textContent =', 'Puts that year inside the span.', 'يحط هذي السنة داخل الـ span.'],
+                                ['year.textContent =', 'Puts that year inside the span.', 'يضع هذه السنة داخل عنصر span.'],
                             ],
                             logic: [
                                 'Next January the page shows the new year by itself.',
-                                'في يناير الجاي الصفحة تعرض السنة الجديدة لحالها.',
+                                'في بداية السنة القادمة ستعرض الصفحة السنة الجديدة تلقائياً.',
                             ],
                             try: [
                                 "Change the last line to year.textContent = 'Next year';",
                                 "غيّر السطر الأخير إلى year.textContent = 'Next year';",
                             ],
                             previewHtml: "<style>\n".self::LANDING_FOOTER_CSS."</style>\n".self::LANDING_FOOTER_HTML,
+                            steps: [
+                                [[1], '#year', 'Finds the empty <span id="year"> and keeps it as year. The page looks the same.', 'يجد <span id="year"> الفارغ ويحفظه باسم year. تبقى الصفحة كما هي.'],
+                                [[2], '#year', 'Writes this year into it. Next year it updates by itself.', 'يكتب السنة الحالية داخله. وفي السنة القادمة يتغير وحده.'],
+                            ],
                         ),
                     ],
                     minutes: 15,
@@ -1574,14 +2380,6 @@ CODE,
     }
 
     /**
-     * @return array{title_en: string, title_ar: string, language: string, code: string}
-     */
-    private function example(string $titleEn, string $titleAr, string $language, string $code): array
-    {
-        return ['title_en' => $titleEn, 'title_ar' => $titleAr, 'language' => $language, 'code' => $code];
-    }
-
-    /**
      * @return array{title_en: string, title_ar: string, url: string, type: string}
      */
     private function resource(string $titleEn, string $titleAr, string $mdnPath): array
@@ -1613,6 +2411,7 @@ CODE,
      * @param  list<array{0: string, 1: string, 2: string}>  $explain  [code, en, ar]
      * @param  array{0: string, 1: string}  $logic
      * @param  array{0: string, 1: string}  $try
+     * @param  list<array{0: list<int>, 1: ?string, 2: string, 3: string}>  $steps  [lines, selector to outline, en, ar]
      * @return array<string, mixed>
      */
     private function lesson(
@@ -1627,8 +2426,10 @@ CODE,
         bool $preview = true,
         bool $compare = false,
         ?string $previewHtml = null,
+        array $steps = [],
+        ?string $pointer = null,
     ): array {
-        return [
+        $lesson = [
             'title_en' => $title[0],
             'title_ar' => $title[1],
             'intro_en' => $intro[0],
@@ -1646,5 +2447,22 @@ CODE,
             'try_en' => $try[0],
             'try_ar' => $try[1],
         ];
+
+        // A drawn mouse pointer moves over these elements in the result and shows their :hover style
+        if ($pointer !== null) {
+            $lesson['pointer'] = $pointer;
+        }
+
+        // Step by step: [line numbers of the code it adds, CSS selector to outline in the result (or null), en, ar]
+        if ($steps !== []) {
+            $lesson['steps'] = array_map(fn (array $step): array => [
+                'lines' => $step[0],
+                'mark' => $step[1],
+                'text_en' => $step[2],
+                'text_ar' => $step[3],
+            ], $steps);
+        }
+
+        return $lesson;
     }
 }

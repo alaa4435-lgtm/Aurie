@@ -6,7 +6,7 @@ return [
     'create_project' => 'إنشاء مشروع',
     'select_template' => 'اختار قالب',
     'portfolio_website' => 'موقع معرض الأعمال', // #تغيير
-    'landing_page' => 'صفحة هبوط', // #تغيير
+    'landing_page' => 'صفحة تعريفية', // #تغيير
     'in_progress' => 'قيد التنفيذ',
     'completed' => 'مكتمل',
     'you_are_logged_in' => 'تم تسجيل دخولك بنجاح',

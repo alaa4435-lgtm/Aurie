@@ -1,0 +1,179 @@
+<?php
+
+use Illuminate\Support\Str;
+
+/**
+ * The desktop "On this page" list (<nav … data-toc> … </nav>) of a page.
+ */
+function desktopToc(string $html): string
+{
+    return Str::betweenFirst($html, 'data-toc>', '</nav>');
+}
+
+/**
+ * The slim sticky bar (<div class="legal-bar" … </nav>) of a page.
+ */
+function slimBar(string $html): string
+{
+    return Str::betweenFirst($html, '<div class="legal-bar" data-legal-bar inert>', '</nav>');
+}
+
+/**
+ * @return array<int, string>
+ */
+function speculationUrls(string $html): array
+{
+    $json = json_decode(trim(Str::betweenFirst($html, '<script type="speculationrules">', '</script>')), true);
+
+    return $json['prerender'][0]['urls'];
+}
+
+test('the table of contents has one short item per section, each pointing at a section that exists', function (string $routeName, string $sectionsKey, string $locale) {
+    $html = $this->withSession(['locale' => $locale])->get(route($routeName))->assertOk()->getContent();
+    $sections = trans($sectionsKey, [], $locale);
+    $toc = desktopToc($html);
+
+    expect(substr_count($toc, 'data-toc-link'))->toBe(count($sections))
+        ->and(substr_count($html, '<section id="section-'))->toBe(count($sections));
+
+    foreach ($sections as $index => $section) {
+        $anchor = 'section-'.($index + 1);
+
+        expect($toc)->toContain('href="#'.$anchor.'"')
+            ->toContain('>'.e($section['toc']).'</a>')
+            ->and($html)->toContain('<section id="'.$anchor.'"')
+            // the headings keep their numbers and full titles, the list does not
+            ->toContain('<h2>'.e($section['heading']).'</h2>')
+            ->and($section['toc'])->not->toMatch('/^\d/');
+    }
+})->with([
+    'terms' => ['terms', 'terms.terms_sections'],
+    'privacy' => ['privacy', 'privacy.privacy_sections'],
+])->with(['en', 'ar']);
+
+test('the terms list uses the agreed short labels', function () {
+    expect(array_column(__('terms.terms_sections'), 'toc'))->toBe([
+        'About Aurie', 'Your account', 'Acceptable use', 'Projects and content', 'AI assistant', 'Simulated deployment',
+        'Suspension', 'Availability', 'Liability', 'Changes to these terms', 'Contact',
+    ]);
+});
+
+test('exactly one table of contents item is active, in plum with a line on the start side', function (string $routeName) {
+    $toc = desktopToc($this->get(route($routeName))->getContent());
+
+    expect(substr_count($toc, 'aria-current="location"'))->toBe(1)
+        ->and($toc)->toMatch('#href="\#section-1"[^>]*aria-current="location"#')
+        ->toContain('aria-[current=location]:border-[#502D55]')
+        ->toContain('aria-[current=location]:text-[#502D55]')
+        ->toContain('border-s-2')
+        ->toContain('text-[13px]')
+        ->toContain('py-[5px]')
+        ->not->toContain('border-l');
+})->with(['terms', 'privacy']);
+
+test('the table of contents highlights with IntersectionObserver and scrolls smoothly unless motion is reduced', function () {
+    $html = $this->get(route('terms'))->getContent();
+
+    expect($html)->toContain('new IntersectionObserver(pick')
+        ->toContain("behavior: reduced ? 'auto' : 'smooth'")
+        ->toContain('history.pushState(null, \'\', link.hash)')
+        ->toContain('<p class="text-[11px] font-medium text-[#6E5B70]">'.__('terms.on_this_page').'</p>');
+});
+
+test('contact has no table of contents, and keeps its working form', function () {
+    $html = $this->get(route('contact'))->assertOk()->getContent();
+
+    expect($html)->not->toContain('data-toc')
+        ->toContain('name="_token"')
+        ->toContain('action="'.route('contact.store').'"');
+});
+
+test('every legal page has the slim bar with the title and the three icon links, the current one highlighted', function (string $routeName, int $index, string $locale) {
+    $html = $this->withSession(['locale' => $locale])->get(route($routeName))->getContent();
+    $bar = slimBar($html);
+
+    expect($html)->toContain('<div class="legal-bar-slot">')
+        ->toContain('position: sticky;')
+        ->toContain('top: 4rem;')
+        ->toContain('height: 2.75rem;')
+        ->toContain('.legal-bar__link[aria-current="page"] {')
+        ->toContain('color: #F6DBC0;')
+        ->and(substr_count($bar, 'data-legal-bar-link='))->toBe(3)
+        ->and(substr_count($bar, 'aria-current="page"'))->toBe(1)
+        ->and($bar)->toMatch('#data-legal-bar-link="'.$index.'"[^>]*aria-current="page"#')
+        ->toContain('<p class="truncate text-sm font-medium text-[#F8F4E9]">')
+        ->not->toContain(__('terms.last_updated'))
+        ->not->toContain(__('terms.breadcrumb'));
+})->with([['terms', 0], ['privacy', 1], ['contact', 2]])->with(['en', 'ar']);
+
+test('the slim bar shows after 80px with a passive scroll listener and stays out of the tab order while hidden', function () {
+    $html = $this->get(route('privacy'))->getContent();
+
+    expect($html)->toContain('window.scrollY > 80')
+        ->toContain('{ passive: true }')
+        ->toContain('bar.inert = ! show;')
+        ->toContain('transition: opacity 150ms ease')
+        ->toContain('inset-inline: 0;');
+});
+
+test('the speculation rules prerender only the other two legal pages, keeping where the learner came from', function (string $routeName, array $others) {
+    $html = $this->get(route($routeName, ['from' => 'dashboard']))->getContent();
+
+    expect(speculationUrls($html))->toBe(array_map(fn (string $other) => route($other, ['from' => 'dashboard']), $others))
+        ->toHaveCount(2)
+        ->and($html)->toContain('"eagerness":"moderate"')
+        // GET pages only: the rules never name the form's POST action or the language switch
+        ->and(Str::betweenFirst($html, '<script type="speculationrules">', '</script>'))->not->toContain('language');
+})->with([
+    'terms' => ['terms', ['privacy', 'contact']],
+    'privacy' => ['privacy', ['terms', 'contact']],
+    'contact' => ['contact', ['terms', 'privacy']],
+]);
+
+test('only the legal pages have speculation rules and the slim bar', function () {
+    $this->get(route('welcome'))->assertDontSee('speculationrules', false)->assertDontSee('data-legal-bar', false);
+    $this->get(route('login'))->assertDontSee('speculationrules', false)->assertDontSee('data-legal-bar', false);
+});
+
+test('the legal pages use view transitions, load no alpine bundle and only the font of their language', function () {
+    $english = $this->get(route('terms'))->getContent();
+    $arabic = $this->withSession(['locale' => 'ar'])->get(route('terms'))->getContent();
+
+    expect($english)->toContain('@view-transition')
+        ->toContain('navigation: auto;')
+        ->toContain('view-transition-name: legal-hero;')
+        ->not->toContain('resources/js/app.js')
+        ->not->toContain('x-data')
+        ->toContain('family=Inter:')
+        ->not->toContain('family=Tajawal')
+        ->and($arabic)->toContain('family=Tajawal:')
+        ->not->toContain('family=Inter:');
+});
+
+test('hero, tab nav, table of contents and content share one centred container', function () {
+    $html = $this->get(route('terms'))->getContent();
+
+    expect($html)->toContain('max-width: 70rem;')
+        ->toContain('margin-inline: auto;')
+        ->toContain('padding-inline: 1.5rem;')
+        ->toContain('<div class="legal-container pt-10 pb-10 lg:pt-14 lg:pb-12">')
+        ->toContain('<div class="legal-container" data-legal-nav-slot>')
+        ->toContain('legal-container pt-14 pb-12 lg:pt-16 lg:pb-16 lg:grid')
+        ->and(substr_count(Str::betweenFirst($html, '<main', '</main>'), 'max-w-6xl'))->toBe(0);
+});
+
+test('a prerendered page waits until it is shown before running the tab slide', function () {
+    expect($this->get(route('terms'))->getContent())
+        ->toContain("document.prerendering ? document.addEventListener('prerenderingchange', run, { once: true }) : run()");
+});
+
+test('the language switch and the dashboard back link keep working on the legal pages', function () {
+    $this->from(route('privacy', ['from' => 'dashboard']))
+        ->get(route('language.switch', ['locale' => 'ar']))
+        ->assertRedirect(route('privacy', ['from' => 'dashboard']));
+
+    $html = $this->withSession(['locale' => 'ar'])->get(route('privacy', ['from' => 'dashboard']))->getContent();
+
+    expect($html)->toContain('<html lang="ar" dir="rtl">')
+        ->toContain('href="'.route('dashboard').'" class="hover:text-[#F6DBC0] transition-colors" data-breadcrumb-origin="dashboard"');
+});

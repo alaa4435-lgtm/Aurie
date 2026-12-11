@@ -46,14 +46,16 @@ return [
 
     // "Stage N completed" card, shown on the roadmap after a build step is completed
     'stage_done' => [
-        'title' => 'Stage :number Completed!',
-        'text' => 'Fantastic work, :name! Your :stage is done and checked. The next stage, :next, is open now.',
-        'text_last' => 'Fantastic work, :name! Your :stage is done, and with it your whole :template.',
+        'title' => ':stage completed',
+        'text' => 'Great work, :name. :next is open now.',
+        'title_last' => 'Project complete',
+        'text_last' => 'Your website is ready.',
         'progress' => 'Project progress',
-        'percent' => ':percent% Complete',
-        'continue' => 'Continue to Next Stage',
+        'percent' => ':percent% complete',
+        'continue' => 'Continue to :next',
+        'view_site' => 'View my website',
         'view_roadmap' => 'View your roadmap',
-        'dashboard' => 'Back to Dashboard',
+        'dashboard' => 'Back to dashboard',
         'close' => 'Close',
     ],
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+  <title>An open notebook and a pencil</title>
+  <rect width="600" height="400" fill="#F6DBC0"/>
+  <rect x="110" y="70" width="380" height="260" rx="12" fill="#502D55"/>
+  <rect x="124" y="82" width="172" height="236" rx="6" fill="#F8F4E9"/>
+  <rect x="304" y="82" width="172" height="236" rx="6" fill="#F8F4E9"/>
+  <rect x="296" y="82" width="8" height="236" fill="#ECE4DC"/>
+  <g fill="#ECE4DC">
+    <rect x="142" y="120" width="136" height="4" rx="2"/><rect x="142" y="150" width="136" height="4" rx="2"/>
+    <rect x="142" y="180" width="136" height="4" rx="2"/><rect x="142" y="210" width="136" height="4" rx="2"/>
+    <rect x="142" y="240" width="136" height="4" rx="2"/><rect x="142" y="270" width="136" height="4" rx="2"/>
+    <rect x="322" y="180" width="136" height="4" rx="2"/><rect x="322" y="210" width="136" height="4" rx="2"/>
+    <rect x="322" y="240" width="136" height="4" rx="2"/><rect x="322" y="270" width="136" height="4" rx="2"/>
+  </g>
+  <rect x="142" y="104" width="90" height="10" rx="5" fill="#935073"/>
+  <rect x="322" y="104" width="110" height="10" rx="5" fill="#935073"/>
+  <rect x="322" y="128" width="136" height="36" rx="6" fill="#F6DBC0"/>
+  <g transform="rotate(-35 430 300)">
+    <rect x="360" y="292" width="150" height="18" rx="3" fill="#935073"/>
+    <rect x="360" y="292" width="20" height="18" rx="3" fill="#2B1730"/>
+    <path d="M510 292 L536 301 L510 310 Z" fill="#F8F4E9"/>
+    <path d="M528 298 L536 301 L528 304 Z" fill="#2B1730"/>
+  </g>
+</svg>

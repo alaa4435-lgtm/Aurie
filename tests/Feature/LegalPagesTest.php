@@ -16,8 +16,8 @@ test('document tabs mark the current page', function (string $routeName) {
 
     expect($html)
         ->toMatch('#href="'.preg_quote(route($routeName), '#').'" class="legal-nav__tab"[^>]*aria-current="page"#')
-        // One in the breadcrumb, one on the active tab (attributes only, not the CSS selector).
-        ->and(preg_match_all('/\saria-current="page"/', $html))->toBe(2);
+        // The breadcrumb, the active hero tab and the active slim-bar icon (attributes only, not the CSS selector).
+        ->and(preg_match_all('/\saria-current="page"/', $html))->toBe(3);
 })->with(['terms', 'privacy', 'contact']);
 
 test('terms and privacy list every section under on this page', function (string $routeName, string $sectionsKey) {
@@ -64,13 +64,16 @@ test('long documents have a collapsible section list on mobile', function () {
     $html = $this->get(route('terms'))->getContent();
 
     expect($html)
-        ->toContain('<details class="lg:hidden')
+        ->toContain('<details class="legal-toc mb-8 rounded-lg border border-[#ECE4DC] lg:hidden" data-toc-mobile>')
+        ->not->toContain('<details class="legal-toc mb-8 rounded-lg border border-[#ECE4DC] lg:hidden" data-toc-mobile open')
         ->and(substr_count($html, 'href="#section-1"'))->toBe(2);
 });
 
-test('document pages keep anchors and focus clear of the sticky header', function () {
+test('document pages keep anchors and focus clear of the sticky header and the slim bar', function () {
     $this->get(route('privacy'))
-        ->assertSee('scroll-padding-top: 5.5rem;', false)
+        ->assertSee('[&_section]:scroll-mt-[7.75rem]', false)
+        ->assertSee('class="sticky top-[7.5rem]" data-toc', false)
+        ->assertDontSee('scroll-padding-top: 5.5rem;', false)
         ->assertSee('a:focus-visible', false)
         ->assertSee('@media (prefers-reduced-motion: no-preference)', false);
 });
@@ -88,9 +91,9 @@ function legalNav(string $html): string
 test('the legal nav hangs from the bottom of the hero like a tab, on the start side', function () {
     $html = $this->get(route('privacy'))->getContent();
     $bandStart = strpos($html, '<div class="doc-band">');
-    $slot = strpos($html, '<div class="max-w-6xl mx-auto px-6 lg:px-10" data-legal-nav-slot>');
+    $slot = strpos($html, '<div class="legal-container" data-legal-nav-slot>');
 
-    expect($html)->toContain('<div class="max-w-6xl mx-auto px-6 lg:px-10 pt-10 pb-10 lg:pt-14 lg:pb-12">')
+    expect($html)->toContain('<div class="legal-container pt-10 pb-10 lg:pt-14 lg:pb-12">')
         ->not->toContain('md:justify-between')
         ->not->toContain('class="doc-tabs')
         // the circle hangs below the tab: the body starts a little lower

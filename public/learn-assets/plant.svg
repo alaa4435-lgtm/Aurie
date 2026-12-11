@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+  <title>A plant in a pot</title>
+  <rect width="600" height="400" fill="#F8F4E9"/>
+  <rect x="0" y="330" width="600" height="70" fill="#ECE4DC"/>
+  <rect x="120" y="70" width="120" height="150" rx="8" fill="#F6DBC0"/>
+  <rect x="132" y="82" width="96" height="126" rx="4" fill="#F8F4E9"/>
+  <path d="M300 250 C 300 190 300 150 300 110" stroke="#502D55" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M300 200 C 250 190 222 150 226 112 C 268 118 296 150 300 200 Z" fill="#935073"/>
+  <path d="M300 170 C 350 160 380 122 376 84 C 332 92 304 124 300 170 Z" fill="#502D55"/>
+  <path d="M300 230 C 352 226 386 196 396 160 C 350 160 312 186 300 230 Z" fill="#935073"/>
+  <path d="M300 130 C 276 112 270 84 280 60 C 304 74 312 104 300 130 Z" fill="#502D55"/>
+  <path d="M236 250 H364 L346 340 H254 Z" fill="#2B1730"/>
+  <rect x="226" y="240" width="148" height="20" rx="6" fill="#502D55"/>
+</svg>

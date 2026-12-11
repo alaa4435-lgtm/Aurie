@@ -45,8 +45,8 @@
 .tok-punct { color: var(--code-punct); }
 
 /*
- * "Try it yourself" editor: one plain textarea with visible text (no coloured layer underneath),
- * so the cursor and the selection always sit exactly on the letters you see.
+ * "Try it yourself" editor: one real textarea. public/js/editor/colored-textarea.js draws its code coloured
+ * underneath (copying this font and box from the textarea itself), so the cursor and selection stay on the letters.
  */
 .code-input {
     font-size: 14px;
@@ -56,5 +56,7 @@
     overflow-wrap: anywhere;
     caret-color: var(--code-text);
 }
+/* A coloured editor's letters are see-through; its caret never is (light, like the code text, on the dark editor). */
+textarea[data-colored] { caret-color: var(--code-text) !important; }
 /* Selected code: a see-through highlight, the text keeps its colour. */
 textarea.code-font::selection { color: inherit; background: var(--code-selection); }

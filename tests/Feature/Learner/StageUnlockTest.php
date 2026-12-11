@@ -322,7 +322,7 @@ it('shows the roadmap in arabic', function () {
         ->withSession(['locale' => 'ar'])
         ->get(route('projects.show', $project))
         ->assertSee('<span data-parts-counter>0/5</span>', false)
-        ->assertSeeText(['الترويسة', 'المراحل المكتملة', __('project.enter_guide', [], 'ar')]);
+        ->assertSeeText(['رأس الصفحة', 'المراحل المكتملة', __('project.enter_guide', [], 'ar')]);
 });
 
 it('has every step translation key in both locales', function () {
@@ -343,8 +343,9 @@ it('shows a green dot and the title next to the logo in the roadmap header', fun
             'data-parts-counter',
         ], false)
         // the dot replaces the visible "Active project |" label; the words stay for screen readers + tooltip
-        ->assertSee('rounded-full bg-emerald-500"', false) // plain dot, no halo
-        ->assertDontSee('ring-emerald-500', false)
+        // plain dot, no halo, in the brand mauve (the house rules allow no Tailwind greens)
+        ->assertSee('<span class="h-2 w-2 shrink-0 rounded-full bg-[#935073]" title="'.__('project.active_project').'" aria-hidden="true" data-active-dot></span>', false)
+        ->assertDontSee('emerald', false)
         ->assertSee('<span class="sr-only">'.__('project.active_project').':</span>', false)
         ->assertSee('title="'.__('project.active_project').'"', false)
         ->assertDontSee('<span class="text-slate-300" aria-hidden="true">|</span>', false);
@@ -356,4 +357,13 @@ it('shows the active project label in arabic', function () {
 
     $this->actingAs($user)->withSession(['locale' => 'ar'])->get(route('projects.show', $project))
         ->assertSeeInOrder(['data-active-dot', 'المشروع الحالي', 'My Site'], false);
+});
+
+it('puts no decorative arrows on the roadmap buttons', function () {
+    $user = unlockLearner();
+    $project = unlockProject($user);
+
+    $this->actingAs($user)->get(route('projects.show', $project))
+        ->assertSee('data-roadmap-action', false)
+        ->assertDontSee('<polyline points="12 5 19 12 12 19"/>', false);
 });

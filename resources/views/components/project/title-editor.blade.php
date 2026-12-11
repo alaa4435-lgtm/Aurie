@@ -6,6 +6,8 @@
     Usage: <x-project.title-editor :project="$project" as="h2" text-class="font-serif text-xl text-ink" />
     Plain JS (the learner layout has no Alpine); without JS the name shows without the pencil.
     Visibility uses the `hidden` CLASS, never the hidden attribute: Tailwind's `flex` would override the attribute.
+    While renaming, elements marked data-hide-while-renaming inside the same [data-project-card] (the status badge,
+    the line under the name) are hidden, so the field, Save and Cancel stay on one line.
 --}}
 @props([
     'project',
@@ -39,7 +41,7 @@
         <input id="{{ $fieldId }}" type="text" name="title" required maxlength="255" autocomplete="off" data-title-input
             value="{{ $isOpen ? old('title') : $project->title }}"
             @if ($isOpen) aria-invalid="true" aria-describedby="{{ $fieldId }}-error" autofocus @endif
-            class="min-w-0 flex-1 rounded-lg border border-[#9C8A9E] bg-white px-3 py-1.5 text-[15px] text-[#2B1730] focus:border-[#935073] focus:outline-none focus:ring-2 focus:ring-[#935073]/30 sm:min-w-[12rem]">
+            class="w-0 min-w-0 flex-1 rounded-lg border border-[#9C8A9E] bg-white px-3 py-1.5 text-[15px] text-[#2B1730] focus:border-[#935073] focus:outline-none focus:ring-2 focus:ring-[#935073]/30">
 
         <button type="submit" title="{{ __('project.rename_save') }}" data-title-save
             class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#502D55] text-[#F8F4E9] hover:bg-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073]">
@@ -75,7 +77,16 @@
 
                 show(pencil, true); // the pencil only shows when this script runs
 
+                // The badge and the line under the name step aside while the form is open
+                const aside = [...(editor.closest('[data-project-card]')?.querySelectorAll('[data-hide-while-renaming]') ?? [])];
+                const renaming = (on) => aside.forEach((element) => element.classList.toggle('hidden', on));
+
+                if (! form.classList.contains('hidden')) {
+                    renaming(true); // reopened after a validation error
+                }
+
                 const open = () => {
+                    renaming(true);
                     show(view, false);
                     show(form, true);
                     input.focus();
@@ -88,6 +99,7 @@
                     input.removeAttribute('aria-invalid');
                     show(form, false);
                     show(view, true);
+                    renaming(false);
                     pencil.focus();
                 };
 

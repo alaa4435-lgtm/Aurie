@@ -15,6 +15,11 @@
     $roadmapUrl = route('projects.show', $project);
     $workspaceErrors = $errors->get('workspace');
     $lastIndex = count($tabs) - 1;
+    // The stage goal, one line per file: a line belongs to the file it names (index.html, style.css, script.js)
+    $goal = collect($build->instructions())->map(fn (string $line): array => [
+        'text' => $line,
+        'file' => collect($tabs)->first(fn (string $tab): bool => str_contains($line, $fileNames[$tab])),
+    ])->all();
     $pageTitle = preg_match('/<title[^>]*>(.*?)<\/title>/is', (string) ($code['html'] ?? ''), $titleMatch) ? trim(html_entity_decode(strip_tags($titleMatch[1]))) : '';
 
 
@@ -40,6 +45,8 @@
             'todoCount' => __('workspace.focus.todo_count', ['done' => '__DONE__', 'total' => '__TOTAL__']),
             'checkWork' => __('workspace.check_my_work'),
             'next' => __('workspace.focus.next', ['file' => '__FILE__']),
+            'todoNext' => __('workspace.focus.todo_next', ['item' => '__ITEM__']),
+            'lockedNote' => __('workspace.focus.locked_note', ['file' => '__FILE__', 'done' => '__DONE__', 'total' => '__TOTAL__']),
             'tabLocked' => __('workspace.tab_locked'),
             'tabPassed' => __('workspace.tab_passed'),
             'editor' => collect($tabs)->mapWithKeys(fn (string $tab) => [$tab => __('workspace.editor_label', ['tab' => $fileNames[$tab]])])->all(),
@@ -49,6 +56,9 @@
             'copy' => __('workspace.focus.copy'),
             'copied' => __('workspace.focus.copied'),
             'copyFailed' => __('workspace.focus.copy_failed'),
+            'jsError' => __('workspace.js_error'),
+            // Plain-words messages for likely mistakes (public/js/code-check.js)
+            'codeCheck' => __('code_check'),
         ],
         // The to-do drawer opens by itself the first time each file of THIS stage is opened (localStorage)
         'todoSeenKey' => 'aurie-todo-seen-' . $progress->id,
@@ -96,16 +106,12 @@
         [data-workspace][data-expanded] [data-pane="result"] { display: none; }
     }
 
-    /* To-do drawer: a floating card over the lower part of the editor, anchored above the to-do button.
-       Phones: a bottom sheet, full width minus 16px. The tail is a rotated square pointing at the button. */
-    .ws-drawer { position: absolute; bottom: calc(100% + 12px); inset-inline-start: .75rem; width: min(460px, calc(100vw - 32px)); z-index: 40; border-color: #ECE4DC; box-shadow: 0 1px 2px rgb(43 23 48 / .05), 0 12px 32px rgb(43 23 48 / .12); }
-    .ws-drawer-tail { position: absolute; top: 100%; inset-inline-start: 17px; width: 14px; height: 14px; margin-top: -7px; background: #fff; border-inline-end: 1px solid #ECE4DC; border-bottom: 1px solid #ECE4DC; transform: rotate(45deg); }
-    [data-todo-scroll] { max-height: 45vh; }
-    @media (min-width: 640px) { .ws-drawer { inset-inline-start: 1.25rem; } }
-    @media (max-width: 639.98px) {
-        .ws-drawer { inset-inline: .5rem; width: auto; bottom: calc(100% + 10px); }
-        [data-todo-scroll] { max-height: 50vh; }
-    }
+    /* To-do drawer: part of the page, right above the bottom bar. When it opens, the code and the preview
+       get shorter: it never covers the code. Short screens keep it small so the code stays usable. */
+    .ws-drawer { position: relative; margin: .5rem .5rem 0; border-color: #ECE4DC; box-shadow: 0 1px 2px rgb(43 23 48 / .05); }
+    [data-todo-scroll] { max-height: 32vh; }
+    @media (min-width: 640px) { .ws-drawer { margin: .75rem 1rem 0; } }
+    @media (max-height: 700px) { [data-todo-scroll] { max-height: 26vh; } }
     [data-todo-toggle][aria-expanded="true"] { background: #fff; box-shadow: inset 0 0 0 1px #ECE4DC; }
 
     /* Slim brand scrollbar instead of the grey system one */
@@ -129,7 +135,12 @@
 
     /* A code sample moves to the next line as one piece; it only breaks inside when it is wider than the card */
     [data-todo-panel] code { display: inline-block; max-width: 100%; vertical-align: top; overflow-wrap: anywhere; text-align: left; }
-    [data-todo-toggle] code { white-space: nowrap; }
+    [data-todo-toggle] code { display: inline; white-space: nowrap; }
+
+    /* The goal line of the open file stands out; the other files' lines stay quiet */
+    [data-goal-file][data-current] { background: rgb(246 219 192 / .55); color: #2B1730; font-weight: 500; }
+    /* Short screens (1366×650 laptops, phones): only the open file's goal line, so the checks stay in sight */
+    @media (max-height: 760px), (max-width: 1023px) { [data-goal] li:not([data-current]) { display: none; } }
 
 
     @media (prefers-reduced-motion: no-preference) {
@@ -157,15 +168,19 @@
 
         <div class="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <span class="inline-flex items-center gap-1.5 text-xs text-[#6E5B70]" title="{{ __('workspace.saved') }}">
-                <svg class="hidden h-4 w-4 shrink-0 lg:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg>
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg>
                 <span class="sr-only lg:not-sr-only" role="status" aria-live="polite" data-save-status>{{ __('workspace.saved') }}</span>
             </span>
-            <button type="button" aria-label="{{ __('workspace.focus.save') }}" title="{{ __('workspace.focus.save') }}" data-save-now class="ws-btn ws-btn-icon inline-flex">
+            {{-- Saving is automatic; the button is for learners who want to be sure. Phones: the status icon only. --}}
+            <button type="button" title="{{ __('workspace.focus.save') }}" data-save-now class="ws-btn hidden sm:inline-flex">
                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                <span>{{ __('workspace.focus.save_short') }}</span>
             </button>
             @if ($guideUrl)
-                <a href="{{ $guideUrl }}" aria-label="{{ __('workspace.open_guide') }}" title="{{ __('workspace.open_guide') }}" data-open-guide class="ws-btn ws-btn-icon inline-flex">
+                {{-- A new tab, so the learner can look at the lesson and keep their code open --}}
+                <a href="{{ $guideUrl }}" target="_blank" rel="noopener" title="{{ __('workspace.open_guide') }}" data-open-guide class="ws-btn inline-flex">
                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <span>{{ __('workspace.focus.guide') }}</span><span class="sr-only"> ({{ __('workspace.focus.new_tab') }})</span>
                 </a>
             @endif
             <x-layout.language-switcher class="shrink-0" />
@@ -241,6 +256,8 @@
 
 
         <p class="hidden shrink-0 bg-white px-4 py-2 text-sm text-[#B91C1C]" role="alert" data-save-error></p>
+        {{-- Why a file is still locked, shown when the learner clicks it (a tooltip never shows on phones) --}}
+        <p class="hidden shrink-0 items-center gap-2 border-b border-[#EBE2EA] bg-[#FCF7F6] px-4 py-2 text-sm font-medium text-[#502D55]" role="status" aria-live="polite" data-locked-note></p>
         <p class="hidden shrink-0 bg-[#F6F0F1] px-4 py-2 text-sm text-[#6E5B70]" data-editor-fallback-note>{{ __('workspace.editor_fallback') }}</p>
 
         {{-- The editor is always left-to-right, even on Arabic pages --}}
@@ -254,6 +271,9 @@
                 </div>
             @endforeach
         </div>
+
+        {{-- The first likely mistake of the open file, with its line (public/js/code-check.js). Under the code, never over it. --}}
+        <p class="hidden shrink-0 items-start gap-2 border-t border-[#B91C1C]/20 bg-white px-4 py-2 text-sm font-medium leading-6 text-[#B91C1C]" role="status" aria-live="polite" dir="auto" data-code-problem></p>
     </section>
 
     {{-- ───────── Result ───────── --}}
@@ -261,12 +281,14 @@
         <div class="flex h-12 shrink-0 items-center gap-2 border-b border-[#EBE2EA] ps-4 pe-2">
             <svg class="h-4 w-4 shrink-0 text-[#502D55]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
             <p class="text-[15px] font-semibold text-[#2B1730]">{{ __('workspace.live_preview') }}</p>
-            {{-- The learner's <title>, shown like a browser tab, so a changed title shows at once --}}
+            {{-- The learner's <title>, shown like a browser tab, so a changed title shows at once. A fragment (one part of the site, like a <nav>) has no <title>. --}}
+            @if ($build->mode === \App\Models\StageBuild::MODE_DOCUMENT)
             <p class="ms-auto flex min-w-0 max-w-[55%] items-center gap-2 rounded-md border border-[#EBE2EA] bg-[#FCF7F6] px-2.5 py-1.5 text-[13px] text-[#2B1730]" title="{{ __('workspace.focus.page_title') }}" data-page-title-tab>
                 <svg class="h-3.5 w-3.5 shrink-0 text-[#935073]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
                 <span class="sr-only">{{ __('workspace.focus.page_title') }}:</span>
                 <span class="truncate" dir="auto" data-page-title data-untitled="{{ __('workspace.focus.untitled') }}">{{ $pageTitle ?: __('workspace.focus.untitled') }}</span>
             </p>
+            @endif
         </div>
         <div class="flex min-h-0 flex-1 flex-col bg-white">
             <iframe sandbox="allow-scripts" title="{{ __('workspace.live_preview') }}" class="w-full flex-1 bg-white" data-preview></iframe>
@@ -277,7 +299,7 @@
 
 {{-- ───────── Bottom bar: the to-do summary and ONE button ───────── --}}
 <div class="relative z-30 shrink-0 border-t border-[#EBE2EA] bg-[#FCF7F6]">
-    {{-- ───────── To-do drawer: opens from the to-do button, over the lower part of the editor ───────── --}}
+    {{-- ───────── To-do drawer: opens from the to-do button, above the bar (it pushes the code up, never covers it) ───────── --}}
     <section id="ws-todo" class="ws-drawer ws-card hidden" role="region" aria-labelledby="ws-todo-title" data-todo-panel>
         <div class="ws-scroll overflow-y-auto rounded-2xl px-4 pb-3 pt-1 sm:px-5 sm:pb-4" data-todo-scroll>
             {{-- Step label + the checks: the checks are the one place that says what to do --}}
@@ -288,11 +310,21 @@
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
             </div>
+            {{-- The stage goal, one line per file; the open file's line stands out --}}
+            @if ($goal !== [])
+                <div class="mb-3" data-goal>
+                    <h3 class="text-xs font-semibold uppercase tracking-[0.08em] rtl:tracking-normal rtl:text-[13px] text-[#6E5B70]">{{ __('workspace.focus.goal') }}</h3>
+                    <ul class="mt-1 space-y-0.5 text-sm leading-6 text-[#6E5B70]">
+                        @foreach ($goal as $line)
+                            <li class="rounded-lg px-2 py-0.5" @if ($line['file']) data-goal-file="{{ $line['file'] }}" @endif @if ($line['file'] === $tabs[0]) data-current @endif>{{ \App\Support\GuideText::format($line['text']) }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <p class="text-xs text-[#6E5B70] empty:hidden" aria-live="polite" data-verify-status>{{ __('workspace.checking') }}</p>
             <ul class="space-y-2 text-[15px]" data-checks></ul>
             <div class="pointer-events-none sticky bottom-0 -mx-4 -mt-8 h-8 bg-gradient-to-t from-white sm:-mx-5" aria-hidden="true" data-todo-fade></div>
         </div>
-        <span class="ws-drawer-tail" aria-hidden="true"></span>
     </section>
 
     <div class="flex h-[4.75rem] items-center gap-2 px-3 sm:gap-4 sm:px-5">
@@ -335,5 +367,8 @@
 </div>
 
 <script type="application/json" id="workspace-config">@json($config)</script>
+<script src="{{ asset('js/code-check.js') }}?v={{ filemtime(public_path('js/code-check.js')) }}"></script>
+{{-- The files main.js imports get a version too, so a learner never runs an old copy after an update --}}
+<script type="importmap">@json(['imports' => collect(['js/workspace/preview.js', 'js/editor/monaco-theme.js'])->mapWithKeys(fn ($file) => [asset($file) => asset($file).'?v='.filemtime(public_path($file))])])</script>
 <script type="module" src="{{ asset('js/workspace/main.js') }}?v={{ filemtime(public_path('js/workspace/main.js')) }}"></script>
 @endsection

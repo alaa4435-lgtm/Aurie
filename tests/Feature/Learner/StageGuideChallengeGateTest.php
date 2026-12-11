@@ -38,13 +38,14 @@ it('requires a try for every stage 0 lesson that has a result', function () {
     $expected = array_keys(array_filter($lessons, fn (array $lesson) => $lesson['preview']));
 
     expect(gateService()->requiredTries($this->guide))->toBe($expected)
-        ->and($expected)->toHaveCount(6)
-        ->and($expected)->not->toContain(6); // lesson 7 has no result, so no challenge editor
+        ->and($expected)->toHaveCount(7)
+        ->and($expected)->toBe(range(0, 6)); // every stage 0 lesson has a result and a challenge
 });
 
 it('requires no tries for guides without lessons or for build steps', function () {
     $aboutGuide = $this->project->stageProgress()
         ->whereHas('stage', fn ($query) => $query->where('slug', 'about-guide'))->first();
+    makeClassicGuide($aboutGuide->stage);
     $build = $this->project->stageProgress()
         ->whereHas('stage', fn ($query) => $query->where('slug', 'intro-web-dev-build'))->first();
 
@@ -59,7 +60,7 @@ it('records a try and returns the challenges still missing', function () {
         ->postJson(route('stage-progress.tries', $this->guide), ['lesson' => 2])
         ->assertSuccessful()
         ->assertJsonPath('tried', [2])
-        ->assertJsonCount(5, 'missing');
+        ->assertJsonCount(6, 'missing');
 
     $this->actingAs($this->learner)
         ->postJson(route('stage-progress.tries', $this->guide), ['lesson' => 2])
@@ -76,7 +77,7 @@ it('rejects a try for a lesson without a challenge or out of range', function (m
 
     expect($this->guide->fresh()->triedLessons())->toBe([]);
 })->with([
-    'no result (lesson 7)' => 6,
+    'just past the last lesson' => 7,
     'out of range' => 42,
     'missing' => null,
 ]);
@@ -141,8 +142,8 @@ it('shows the gate progress and the untried challenges on the page', function ()
 
     expect($html)
         ->toContain('id="workspace"')
-        ->toContain('data-gate data-missing="5"')
-        ->toContain(__('stages.guide_page.gate_progress', ['done' => 1, 'total' => 6]))
+        ->toContain('data-gate data-missing="6"')
+        ->toContain(__('stages.guide_page.gate_progress', ['done' => 1, 'total' => 7]))
         ->toContain('aria-valuenow="1"')
         ->toContain('data-tried="1" data-try-url="'.route('stage-progress.tries', $this->guide).'"')
         ->toContain('data-tried="0"')
@@ -205,7 +206,7 @@ it('lists the lessons in a side rail with ticks for tried challenges', function 
     $html = $this->actingAs($this->learner)->get($this->guideUrl)->getContent();
 
     expect(preg_match_all('/data-rail-item="\d+"/', $html))->toBe(7)
-        ->and(substr_count($html, '<svg data-rail-tick'))->toBe(6)
+        ->and(substr_count($html, '<svg data-rail-tick'))->toBe(7)
         ->and($html)->toContain('href="#lesson-1" data-rail-item="0"');
 });
 
@@ -221,4 +222,109 @@ it('moves the roadmap button from the guide to the workspace after the guide', f
         ->assertSuccessful()
         ->assertSee(__('stages.continue_to_workspace'))
         ->assertDontSee('href="'.$this->guideUrl.'"', false);
+});
+
+// ───────────────────────── A quiet "Ready to build" screen ─────────────────────────
+
+/** The gate section of the guide page. */
+function gateHtml(string $html): string
+{
+    $start = strpos($html, '<section id="workspace"');
+
+    return substr($html, $start, strpos($html, '</section>', $start) - $start);
+}
+
+it('shows the bar and the count only while challenges are missing', function () {
+    gateService()->recordTry($this->guide, 0);
+
+    $gate = gateHtml($this->actingAs($this->learner)->get($this->guideUrl)->getContent());
+
+    expect($gate)->toContain('<div class="mt-4" data-gate-pending>')
+        ->toContain('role="progressbar"')
+        ->not->toContain('Try every challenge in this guide')
+        ->toContain('text-[#6E5B70] hidden" data-gate-ready>');
+});
+
+it('swaps the bar for one ready line once every challenge is tried', function () {
+    foreach (gateService()->requiredTries($this->guide) as $lesson) {
+        gateService()->recordTry($this->guide, $lesson);
+    }
+
+    $gate = gateHtml($this->actingAs($this->learner)->get($this->guideUrl)->getContent());
+
+    expect($gate)->toContain('<div class="mt-4 hidden" data-gate-pending>')
+        ->toContain('text-[#6E5B70]" data-gate-ready>'.__('stages.guide_page.gate_ready').'</p>')
+        ->toContain('data-gate-submit');
+});
+
+it('keeps the finished screen to a title, one line and one button, in brand colours', function (string $locale) {
+    foreach (gateService()->requiredTries($this->guide) as $lesson) {
+        gateService()->recordTry($this->guide, $lesson);
+    }
+    $this->actingAs($this->learner)->post(route('stage-progress.complete', $this->guide));
+
+    $html = $this->actingAs($this->learner)->withSession(['locale' => $locale])->get($this->guideUrl)->assertSuccessful()->getContent();
+    $gate = gateHtml($html);
+
+    expect($gate)->toContain(e(__('stages.guide_page.unlocked', [], $locale)))
+        ->toContain(e(__('stages.continue_to_workspace', [], $locale)))
+        ->toContain(e(__('stages.guide_page.back_to_roadmap', [], $locale)))
+        // no big icon, no progress bar, no "try every challenge" text, no green check
+        ->not->toContain('m15 12-8.4 8.4')
+        ->not->toContain('role="progressbar"')
+        ->not->toContain('Try every challenge in this guide')
+        ->and($html)->not->toContain('emerald');
+})->with(['en', 'ar']);
+
+it('updates the gate on the page when the last challenge is tried', function () {
+    $script = file_get_contents(resource_path('views/learner/stage-guide/partials/script.blade.php'));
+
+    expect($script)->toContain("gate.querySelector('[data-gate-pending]')?.classList.toggle('hidden', missing.length === 0);")
+        ->toContain("gate.querySelector('[data-gate-ready]')?.classList.toggle('hidden', missing.length > 0);");
+});
+
+it('lays out the last screen like the brief: heading, checklist, a sketch of the result, the workspace button in the bottom bar', function (string $locale) {
+    $html = $this->actingAs($this->learner)->withSession(['locale' => $locale])->get($this->guideUrl)->assertSuccessful()->getContent();
+    $gate = gateHtml($html);
+    $requirements = __('stages.checklist.intro-web-dev', [], $locale);
+
+    expect($gate)->toContain(e(__('stages.guide_page.gate_title', [], $locale)))
+        ->toContain(e(__('stages.guide_page.gate_heading_intro', [], $locale)))
+        ->toContain('data-gate-checklist')
+        ->toContain('data-result-sketch=')
+        ->toContain(e(__('stages.guide_page.gate_result_label', [], $locale)))
+        ->and(substr_count($gate, 'rounded-full border-2 border-[#935073]'))->toBe(count($requirements))
+        ->and($html)->toContain('data-finish-actions')
+        ->and(substr_count($html, 'data-gate-submit'))->toBe(2)
+        ->and(substr_count($html, e(__('stages.guide_page.back_to_roadmap', [], $locale))))->toBeGreaterThanOrEqual(2);
+})->with(['en', 'ar']);
+
+it('shows three short checklist lines on the last screen, the navbar ones as in the owner mockup', function () {
+    foreach (['en', 'ar'] as $locale) {
+        foreach (['intro-web-dev', 'navbar', 'hero', 'about', 'projects', 'contact', 'footer', 'header', 'features', 'cta'] as $part) {
+            expect(trans("stages.checklist.{$part}", [], $locale))->toBeArray()->toHaveCount(3);
+        }
+    }
+
+    expect(__('stages.checklist.navbar', [], 'en'))->toBe(['Create a list of links in `index.html`', 'Put the logo and links in one row', 'Add a background color and a hover color'])
+        ->and(__('stages.checklist.navbar', [], 'ar'))->toBe(['أنشئ قائمة روابط في `index.html`', 'ضع الشعار والروابط في صف واحد', 'أضف لون خلفية ولوناً عند المرور']);
+
+    $gate = gateHtml($this->actingAs($this->learner)->get($this->guideUrl)->getContent());
+
+    expect($gate)->toContain('class="lesson-title mt-2 font-serif')
+        ->toContain('lg:min-h-[calc(100dvh-12rem)]')
+        ->toContain('>index.html</code>')
+        ->not->toContain(e($this->guideStage->guide->requirements_en[0]));
+});
+
+it('gives every part its own last-screen title, written like the navbar one', function () {
+    foreach (['en', 'ar'] as $locale) {
+        foreach (['navbar', 'hero', 'about', 'projects', 'contact', 'footer', 'header', 'features', 'cta'] as $part) {
+            expect(trans("stages.gate_headings.{$part}", [], $locale))->toBeString()->not->toBe("stages.gate_headings.{$part}");
+        }
+    }
+
+    expect(__('stages.gate_headings.contact', [], 'en'))->toBe('Build the contact section')
+        ->and(__('stages.gate_headings.navbar', [], 'ar'))->toBe('ابنِ شريط التنقل')
+        ->and(file_get_contents(resource_path('views/learner/stage-guide/partials/gate.blade.php')))->toContain("'stages.gate_headings.'.\$part['slug']");
 });

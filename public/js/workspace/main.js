@@ -5,6 +5,7 @@
 
 import { createPreview } from './preview.js';
 import { CALM_OPTIONS, defineAurieTheme, fontReady } from '../editor/monaco-theme.js';
+import { colorTextarea } from '../editor/colored-textarea.js';
 
 const config = JSON.parse(document.getElementById('workspace-config').textContent);
 const labels = config.labels;
@@ -20,7 +21,12 @@ const state = {
     verifySequence: 0,
     loaded: false, // false until the first verify answer: no pops for what was already done
     ticked: {}, // per tab: which to-do lines were true last time
+    problems: {}, // per tab: likely mistakes with their line (code-check.js); they only explain, never decide
+    runtime: null, // the first JavaScript error of the preview: { tab, problem }
+    todoOpenedBy: null, // 'learner' (stays open until they close it) or 'auto' (closes on the first keystroke)
 };
+const CodeCheck = window.CodeCheck;
+const checkTexts = labels.codeCheck ?? {};
 
 const $ = (selector) => document.querySelector(selector);
 const tabButtons = new Map(tabs.map((tab) => [tab, $(`[data-tab="${tab}"]`)]));
@@ -40,6 +46,8 @@ const todoToggle = $('[data-todo-toggle]');
 const todoDots = $('[data-todo-dots]');
 const todoCount = $('[data-todo-count]');
 const todoTitle = $('#ws-todo-title');
+const codeProblem = $('[data-code-problem]');
+const lockedNote = $('[data-locked-note]');
 
 const ICONS = {
     locked: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V6z"/></svg>',
@@ -81,6 +89,8 @@ function show(element, visible, display = 'inline-flex') {
 /** A plain textarea per tab; used until Monaco loads, and for good if it cannot load. */
 function textareaEditor() {
     const areas = new Map(tabs.map((tab) => [tab, $(`[data-fallback="${tab}"]`)]));
+    // Coloured like Monaco while it loads, and for good if it cannot load
+    const colors = new Map(tabs.map((tab) => [tab, colorTextarea(areas.get(tab), LANGUAGES[tab])]));
 
     areas.forEach((area, tab) => area.addEventListener('input', () => onCodeChange(tab, area.value)));
 
@@ -90,6 +100,10 @@ function textareaEditor() {
         },
         setValue(tab, value) {
             areas.get(tab).value = value;
+            colors.get(tab).refresh();
+        },
+        mark() {
+            // A plain textarea cannot underline a line: the message under the code says which line
         },
     };
 }
@@ -122,6 +136,20 @@ function monacoEditor(monaco) {
         },
         setValue(tab, value) {
             models.get(tab).setValue(value);
+        },
+        /** A wavy line under each line with a mistake; the message shows on hover. */
+        mark(tab, problems) {
+            const model = models.get(tab);
+            monaco.editor.setModelMarkers(model, 'aurie', problems
+                .filter((problem) => problem.line && problem.line <= model.getLineCount())
+                .map((problem) => ({
+                    severity: monaco.MarkerSeverity.Error,
+                    message: CodeCheck.describe(problem, checkTexts),
+                    startLineNumber: problem.line,
+                    endLineNumber: problem.line,
+                    startColumn: model.getLineFirstNonWhitespaceColumn(problem.line) || 1,
+                    endColumn: model.getLineMaxColumn(problem.line),
+                })));
         },
     };
 }
@@ -160,6 +188,73 @@ function loadMonaco() {
 
 let editor = textareaEditor();
 
+// ───────────────────────── Likely mistakes, with their line ─────────────────────────
+
+const CHECK_LANGUAGE = { html: 'html', css: 'css', js: 'js' };
+
+/** Every mistake of a file: the static ones (HTML, CSS) and the preview's JavaScript error. */
+function problemsOf(tab) {
+    const found = [...(state.problems[tab] ?? [])];
+
+    if (state.runtime?.tab === tab) {
+        found.push(state.runtime.problem);
+    }
+
+    return found.sort((a, b) => (a.line ?? Infinity) - (b.line ?? Infinity));
+}
+
+function findProblems() {
+    if (!CodeCheck) {
+        return;
+    }
+
+    tabs.forEach((tab) => {
+        state.problems[tab] = CodeCheck.check(CHECK_LANGUAGE[tab], state.code[tab] ?? '');
+    });
+    renderProblems();
+}
+
+/** The first mistake of the open file shows under the code (never covered); every one gets a wavy line. */
+function renderProblems() {
+    if (!CodeCheck) {
+        return;
+    }
+
+    tabs.forEach((tab) => editor.mark(tab, problemsOf(tab)));
+
+    const first = problemsOf(state.active)[0];
+    codeProblem.textContent = first ? CodeCheck.describe(first, checkTexts) : '';
+    show(codeProblem, Boolean(first), 'flex');
+
+    renderChecks(false);
+}
+
+/** The preview's JavaScript errors: the first one, traced back to its file and line. */
+function onPreviewErrors(errors, page) {
+    const error = errors[0];
+    state.runtime = null;
+
+    if (error && CodeCheck) {
+        let tab = tabs.includes('js') ? 'js' : 'html';
+        let line = error.line ? CodeCheck.learnerLine(state.code[tab], page, error.line) : null;
+
+        // A <script> written inside the HTML file
+        if (line === null && tab !== 'html' && error.line) {
+            const htmlLine = CodeCheck.learnerLine(state.code.html, page, error.line);
+            if (htmlLine !== null) {
+                tab = 'html';
+                line = htmlLine;
+            }
+        }
+
+        state.runtime = { tab, problem: CodeCheck.explainJsError(error.message, line, state.code[tab]) };
+    }
+
+    jsError.textContent = state.runtime ? `${labels.files[state.runtime.tab]} · ${CodeCheck.describe(state.runtime.problem, checkTexts)}` : labels.jsError;
+    jsError.classList.toggle('hidden', errors.length === 0);
+    renderProblems();
+}
+
 // ───────────────────────── Steps: one file tab each ─────────────────────────
 
 function tabPassed(tab) {
@@ -172,12 +267,22 @@ function isUnlocked(tab) {
 }
 
 function selectTab(tab) {
-    if (!tab || !isUnlocked(tab)) {
+    if (!tab) {
+        return;
+    }
+
+    if (!isUnlocked(tab)) {
+        showLockedNote(tab);
+
         return;
     }
 
     const changed = state.active !== tab;
     state.active = tab;
+    hideLockedNote();
+
+    // The goal line of this file stands out
+    document.querySelectorAll('[data-goal-file]').forEach((line) => line.toggleAttribute('data-current', line.dataset.goalFile === tab));
 
     tabButtons.forEach((button, name) => button.setAttribute('aria-selected', String(name === tab)));
     editor.show(tab);
@@ -190,13 +295,39 @@ function selectTab(tab) {
     );
 
     renderTabs();
-    renderChecks(false);
+    renderProblems();
     renderBar();
 
     if (changed) {
         showView('code');
         autoOpenTodo(tab);
     }
+}
+
+let lockedTimer = null;
+
+/** Clicking a locked file says why it is locked: which file comes first and how far it is. */
+function showLockedNote(tab) {
+    const blocking = tabs.slice(0, tabs.indexOf(tab)).find((name) => !tabPassed(name));
+    const checks = state.result?.tabs?.[blocking]?.checks ?? [];
+
+    if (!blocking || !lockedNote) {
+        return;
+    }
+
+    lockedNote.textContent = labels.lockedNote
+        .replace('__FILE__', labels.files[blocking])
+        .replace('__DONE__', checks.filter((check) => check.passed).length)
+        .replace('__TOTAL__', checks.length);
+    show(lockedNote, true, 'flex');
+
+    clearTimeout(lockedTimer);
+    lockedTimer = setTimeout(hideLockedNote, 6000);
+}
+
+function hideLockedNote() {
+    clearTimeout(lockedTimer);
+    show(lockedNote, false, 'flex');
 }
 
 function renderTabs() {
@@ -239,6 +370,20 @@ function renderChecks(animate = true) {
         return;
     }
 
+    // Where to look: the first likely mistake of this file, with its line
+    const problem = CodeCheck ? problemsOf(state.active)[0] : null;
+    if (problem) {
+        const item = document.createElement('li');
+        item.className = 'flex items-start gap-3 rounded-xl bg-white px-3 py-2 leading-6 text-[#B91C1C] ring-1 ring-[#B91C1C]/30';
+        item.dataset.lookHere = '';
+        const title = Object.assign(document.createElement('strong'), { className: 'block', textContent: checkTexts.look_here ?? '' });
+        const text = Object.assign(document.createElement('span'), { dir: 'auto', textContent: CodeCheck.describe(problem, checkTexts) });
+        const body = document.createElement('span');
+        body.append(title, text);
+        item.append(body);
+        checksList.appendChild(item);
+    }
+
     checks.forEach((check, index) => {
         const item = document.createElement('li');
         item.className = 'ws-check flex items-start gap-3 rounded-xl px-3 py-2 leading-6 ' + (check.passed ? 'bg-[#F6DBC0]/60' : 'bg-[#F6F0F1]') + ' text-[#2B1730]';
@@ -274,8 +419,9 @@ function updateTodoFade() {
 }
 
 /**
- * The bottom bar: one dot per to-do line and the count (never instruction text),
- * and ONE button: Check My Work, then "Next: style.css", then Complete.
+ * The bottom bar: one dot per to-do line and the next thing to do as one short line
+ * ("Next: add a link to #about"); when the file passes, the count. And ONE button:
+ * Check my work, then "Next: style.css", then Complete.
  */
 function renderBar() {
     const checks = state.result?.tabs?.[state.active]?.checks ?? [];
@@ -292,8 +438,15 @@ function renderBar() {
     const countText = labels.todoCount.replace('__DONE__', done).replace('__TOTAL__', checks.length);
     todoToggle.setAttribute('aria-label', `${$('[data-todo-heading]').textContent}: ${countText}`);
 
-    // The bar only counts: no instruction text, so it never disagrees with the button next to it
-    todoCount.textContent = countText;
+    // The next unfinished item of this file, or the count once everything passes
+    const nextCheck = checks.find((check) => !check.passed);
+    if (nextCheck) {
+        const [before, after = ''] = labels.todoNext.split('__ITEM__');
+        todoCount.replaceChildren(before, formatted(nextCheck), after);
+        todoToggle.setAttribute('aria-label', `${$('[data-todo-heading]').textContent}: ${countText}. ${before}${nextCheck.message}${after}`);
+    } else {
+        todoCount.textContent = countText;
+    }
 
     // ONE button
     const mode = last && allPassed ? 'finish' : (passedHere && !last ? 'next' : 'check');
@@ -310,8 +463,12 @@ function renderBar() {
 
 // ───────────────────────── To-do drawer, Code | Result switch ─────────────────────────
 
-/** Opens or closes the to-do drawer; `moveFocus` takes keyboard users into it (or back to the toggle). */
-function setTodoOpen(open, moveFocus = false) {
+/**
+ * Opens or closes the to-do drawer; `moveFocus` takes keyboard users into it (or back to the toggle).
+ * `by` says who opened it: the learner's own list stays open while they type, an automatic one closes.
+ */
+function setTodoOpen(open, moveFocus = false, by = 'learner') {
+    state.todoOpenedBy = open ? by : null;
     todoPanel.classList.toggle('hidden', !open);
     updateTodoFade();
     todoToggle.setAttribute('aria-expanded', String(open));
@@ -338,7 +495,7 @@ function autoOpenTodo(tab) {
         return;
     }
 
-    setTodoOpen(true);
+    setTodoOpen(true, false, 'auto');
 
     try {
         window.localStorage.setItem(config.todoSeenKey, JSON.stringify([...seen, tab]));
@@ -449,26 +606,34 @@ function verify() {
 // ───────────────────────── Changes ─────────────────────────
 
 const iframe = $('[data-preview]');
-const preview = createPreview(iframe, (errors) => jsError.classList.toggle('hidden', errors.length === 0));
+const preview = createPreview(iframe, onPreviewErrors);
 
 /** The learner's <title>, shown like a browser tab above the preview. DOMParser never runs the page's scripts. */
 function renderPageTitle() {
     const target = $('[data-page-title]');
+    if (!target) {
+        return;
+    }
     const title = new DOMParser().parseFromString(state.code.html ?? '', 'text/html').title.trim();
     target.textContent = title || target.dataset.untitled;
     target.closest('[data-page-title-tab]').classList.toggle('text-[#6E5B70]', !title);
 }
 
+let problemTimer = null;
+
 function onCodeChange(tab, value) {
     state.code[tab] = value;
 
-    // Typing means the learner got going: the drawer steps aside (the bottom button brings it back)
-    if (isTodoOpen()) {
+    // A list that opened by itself steps aside once the learner types; one they opened stays
+    if (isTodoOpen() && state.todoOpenedBy === 'auto') {
         setTodoOpen(false);
     }
 
     saveStatus.textContent = labels.saving;
     preview.schedule(state.code);
+
+    clearTimeout(problemTimer);
+    problemTimer = setTimeout(findProblems, 600);
 
     if (tab === 'html') {
         renderPageTitle();
@@ -488,6 +653,10 @@ function onCodeChange(tab, value) {
 
 tabButtons.forEach((button, tab) => button.addEventListener('click', () => selectTab(tab)));
 document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
+// "View my website" (the project complete card) opens on the result
+if (window.location.hash === '#result') {
+    showView('result');
+}
 
 todoToggle.addEventListener('click', () => setTodoOpen(!isTodoOpen(), true));
 $('[data-todo-close]').addEventListener('click', () => setTodoOpen(false, true));
@@ -499,20 +668,7 @@ $('[data-todo-close]').addEventListener('click', () => setTodoOpen(false, true))
     }
 }));
 
-// A click outside closes it; clicks inside it, on its button or on the big button never do
-document.addEventListener('pointerdown', (event) => {
-    if (isTodoOpen() && ![todoPanel, todoToggle, primary].some((element) => element.contains(event.target))) {
-        setTodoOpen(false);
-    }
-});
-
-// A click in the preview lands in its iframe and never reaches this page: the window loses focus instead
-window.addEventListener('blur', () => setTimeout(() => {
-    if (isTodoOpen() && document.activeElement === iframe) {
-        setTodoOpen(false);
-    }
-}));
-
+// Clicks elsewhere (the code, the preview) never close it: the learner reads it while they work
 // File tabs: arrow keys move between them (flipped on right-to-left pages), Home / End jump to the ends
 $('[role="tablist"]').addEventListener('keydown', (event) => {
     const keys = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' };
@@ -543,7 +699,9 @@ primary.addEventListener('click', () => {
     }
 
     clearTimeout(verifyTimer);
-    setTodoOpen(true, true);
+    if (!isTodoOpen()) {
+        setTodoOpen(true, true, 'auto'); // shows the result of the check; typing puts it away
+    }
     verify();
 });
 
@@ -610,12 +768,14 @@ completeForm?.addEventListener('submit', (event) => {
 
 preview.render(state.code);
 renderPageTitle();
+findProblems();
 verify(); // restores the unlocked files from the saved code
 
 Promise.all([loadMonaco(), fontReady()])
     .then(([monaco]) => {
         editor = monacoEditor(monaco);
         editor.show(state.active);
+        renderProblems(); // the wavy lines need the real editor
     })
     .catch(() => {
         $('[data-editor-fallback-note]').classList.remove('hidden');

@@ -59,7 +59,7 @@
                     <div class="group relative flex cursor-pointer flex-col rounded-3xl border border-[#ECE4DC] bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#935073]/40 hover:shadow-lg focus-within:border-[#935073] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                         data-project-card>
                         <div class="flex items-start justify-between gap-4">
-                            <div class="flex items-center gap-4">
+                            <div class="flex min-w-0 flex-1 items-center gap-4">
                                 <span
                                     class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $isLanding ? 'bg-peach text-mauve' : 'bg-deep/10 text-deep' }}">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -68,9 +68,9 @@
                                         <polyline points="8 6 2 12 8 18" />
                                     </svg>
                                 </span>
-                                <div class="min-w-0">
+                                <div class="min-w-0 flex-1">
                                     <x-project.title-editor :project="$project" as="h2" text-class="font-serif text-xl text-ink" />
-                                    <p class="text-xs text-slate-400">
+                                    <p class="text-xs text-[#6E5B70]" data-hide-while-renaming>
                                         {{ __('catalog.templates.' . $project->template->slug . '.name') }}
                                         ·
                                         {{ __('project.created_on', ['date' => $project->created_at->format('Y-m-d')]) }}
@@ -79,11 +79,11 @@
                             </div>
 
                             @if ($project->status === 'completed')
-                                <span
+                                <span data-hide-while-renaming
                                     class="rounded bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-600">{{ __('project.status_completed') }}</span>
                             @else
-                                <span
-                                    class="rounded bg-mauve/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-mauve">{{ __('project.status_in_progress') }}</span>
+                                <span data-hide-while-renaming
+                                    class="shrink-0 rounded bg-mauve/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-mauve">{{ __('project.status_in_progress') }}</span>
                             @endif
                         </div>
 

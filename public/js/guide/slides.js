@@ -43,6 +43,7 @@ function start(player) {
     const status = player.querySelector('[data-slide-status]');
     const prevButton = player.querySelector('[data-prev]');
     const nextButton = player.querySelector('[data-next]');
+    const finishActions = player.querySelector('[data-finish-actions]');
     const progress = document.querySelector('[data-progress]');
     const progressFill = document.querySelector('[data-progress-fill]');
     const lessonCountLabel = document.querySelector('[data-lesson-count]');
@@ -170,6 +171,7 @@ function start(player) {
         writeStorage();
         history.replaceState(null, '', hashFor(step));
         render();
+        fitBlueprint();
 
         if (scroll) {
             window.scrollTo({ top: 0, behavior: 'auto' });
@@ -214,20 +216,27 @@ function start(player) {
         const shownLesson = step.kind === 'finish' ? lessonCount : Math.max(0, step.lesson + 1);
         lessonCountLabel.textContent = `${shownLesson}/${lessonCount}`;
 
-        // The big button: hidden on the last screen (the workspace button is there), quiet for "Skip for now"
+        // The big button: hidden on the last screen (the workspace button takes its place), quiet for "Skip for now"
         const isLast = current === total - 1;
         nextButton.classList.toggle('hidden', isLast); // a class: the hidden attribute loses to inline-flex
+        finishActions?.classList.toggle('hidden', !isLast);
+        finishActions?.classList.toggle('flex', isLast);
 
         if (!isLast) {
             const label = nextLabel(step);
             nextButton.textContent = label.text;
+            // "Skip for now" is a quiet text link; once the challenge is tried it becomes the primary button again
             nextButton.classList.toggle('bg-[#502D55]', !label.quiet);
-            nextButton.classList.toggle('border-[#502D55]', true);
+            nextButton.classList.toggle('border-[#502D55]', !label.quiet);
             nextButton.classList.toggle('text-white', !label.quiet);
             nextButton.classList.toggle('hover:bg-[#3D2143]', !label.quiet);
-            nextButton.classList.toggle('bg-white', label.quiet);
+            nextButton.classList.toggle('min-w-[9rem]', !label.quiet);
+            nextButton.classList.toggle('sm:min-w-[12rem]', !label.quiet);
+            nextButton.classList.toggle('border-transparent', label.quiet);
+            nextButton.classList.toggle('bg-transparent', label.quiet);
             nextButton.classList.toggle('text-[#502D55]', label.quiet);
-            nextButton.classList.toggle('hover:bg-[#F8F4E9]', label.quiet);
+            nextButton.classList.toggle('hover:text-[#935073]', label.quiet);
+            nextButton.classList.toggle('is-quiet', label.quiet);
         }
 
         prevButton.disabled = current === 0;
@@ -287,6 +296,34 @@ function start(player) {
             show(index);
         }
     });
+
+    // Welcome card: shrink the blueprint until the card fits the screen (no scrollbar inside the card)
+    function fitBlueprint() {
+        const blueprint = player.querySelector('.welcome-blueprint');
+        const card = blueprint?.closest('.guide-band');
+
+        if (!blueprint || !document.documentElement.hasAttribute('data-guide-welcome')) {
+            return;
+        }
+
+        let zoom = 1;
+        blueprint.style.zoom = '';
+
+        // A few passes: zoom changes the layout, so measure again after each step
+        for (let pass = 0; pass < 6 && zoom > 0.5; pass++) {
+            const overflow = card.scrollHeight - card.clientHeight;
+
+            if (overflow <= 0) {
+                break;
+            }
+
+            const height = blueprint.getBoundingClientRect().height;
+            zoom = Math.max(0.5, zoom * (height - overflow - 2) / height);
+            blueprint.style.zoom = zoom.toFixed(3);
+        }
+    }
+
+    window.addEventListener('resize', fitBlueprint);
 
     document.addEventListener('keydown', (event) => {
         const typing = event.target.closest?.('input, textarea, select, summary, [contenteditable="true"]');

@@ -156,3 +156,167 @@ it('returns every check message also as safe html with the code kept left to rig
         ->toContain('&lt;script&gt;')
         ->not->toContain('<script>');
 });
+
+it('accepts any of several selectors and properties, and can require an exact value', function (array $check, string $css, bool $expected) {
+    expect(checkPasses('css', $check, $css))->toBe($expected);
+})->with([
+    'second selector of the list' => [['type' => 'css_rule_sets', 'selector' => ['ul', 'nav ul'], 'property' => 'display'], 'nav ul { display: flex; }', true],
+    'selector not in the list' => [['type' => 'css_rule_sets', 'selector' => ['ul', 'nav ul'], 'property' => 'display'], '.menu { display: flex; }', false],
+    'second property of the list' => [['type' => 'css_rule_sets', 'selector' => 'nav', 'property' => ['background', 'background-color']], 'nav { background-color: red; }', true],
+    'exact value' => [['type' => 'css_rule_sets', 'selector' => 'nav', 'property' => 'display', 'value' => 'flex'], 'nav { display: FLEX; }', true],
+    'wrong value' => [['type' => 'css_rule_sets', 'selector' => 'nav', 'property' => 'display', 'value' => 'flex'], 'nav { display: block; }', false],
+    'selector inside a group' => [['type' => 'css_rule_sets', 'selector' => ['ul'], 'property' => 'display', 'value' => 'flex'], 'nav, ul { display: flex; }', true],
+]);
+
+it('checks a fragment of a page in fragment mode', function () {
+    $build = StageBuild::factory()->make([
+        'tabs' => ['html'],
+        'mode' => StageBuild::MODE_FRAGMENT,
+        'checks' => ['html' => [
+            ['type' => 'element_count', 'selector' => 'body > nav', 'min' => 1, 'max' => 1, 'message_en' => 'Add a nav.', 'message_ar' => 'أضف nav.'],
+            ['type' => 'element_text_not_empty', 'selector' => 'nav .logo', 'message_en' => 'Add a logo.', 'message_ar' => 'أضف شعاراً.'],
+        ]],
+    ]);
+
+    $verifier = app(StageBuildVerifier::class);
+
+    expect($verifier->verify($build, ['html' => '<nav><span class="logo">Lina</span></nav>'])['all_passed'])->toBeTrue()
+        ->and($verifier->verify($build, ['html' => '<!-- <nav><span class="logo">Lina</span></nav> -->'])['all_passed'])->toBeFalse();
+});
+
+// ───────────────────────── Semantic CSS: css_selector_matches ─────────────────────────
+
+/**
+ * A fragment workspace (html + css) with one css_selector_matches check.
+ *
+ * @param  array<string, mixed>  $check
+ */
+function selectorMatches(array $check, string $html, string $css, string $mode = StageBuild::MODE_FRAGMENT): bool
+{
+    $build = StageBuild::factory()->make([
+        'tabs' => ['html', 'css'],
+        'mode' => $mode,
+        'checks' => ['html' => [], 'css' => [['type' => 'css_selector_matches', 'message_en' => 'Fix it.', 'message_ar' => 'أصلحه.'] + $check]],
+    ]);
+
+    return app(StageBuildVerifier::class)->verify($build, ['html' => $html, 'css' => $css])['tabs']['css']['checks'][0]['passed'];
+}
+
+it('passes a css rule whose selector matches the target element in the learner html', function (string $html, string $css, bool $expected) {
+    expect(selectorMatches(['target' => 'nav', 'property' => 'display', 'value' => 'flex'], $html, $css))->toBe($expected);
+})->with([
+    'nav selector' => ['<nav><a href="#about">About</a></nav>', 'nav { display: flex; }', true],
+    'class of the nav (.menu)' => ['<nav class="menu"><a href="#about">About</a></nav>', '.menu { display: flex; }', true],
+    'id of the nav (#main-nav)' => ['<nav id="main-nav"><a href="#about">About</a></nav>', '#main-nav { display: flex; }', true],
+    'tag and class together' => ['<nav class="menu"></nav>', 'nav.menu { display: flex; }', true],
+    'one selector of a group' => ['<nav class="menu"></nav>', 'header, .menu { display: flex; }', true],
+    'class that the nav does not have' => ['<nav class="menu"></nav>', '.links { display: flex; }', false],
+    'id that the nav does not have' => ['<nav id="top"></nav>', '#main-nav { display: flex; }', false],
+    'rule for another element' => ['<nav><ul class="menu"></ul></nav>', '.menu { display: flex; }', false],
+    'right selector, wrong value' => ['<nav class="menu"></nav>', '.menu { display: block; }', false],
+    'selector in a comment' => ['<nav class="menu"></nav>', '/* .menu { display: flex; } */', false],
+    'no nav in the html' => ['<div class="menu"></div>', '.menu { display: flex; }', false],
+    'nav only inside an html comment' => ['<!-- <nav class="menu"></nav> -->', '.menu { display: flex; }', false],
+    'a selector the parser does not know' => ['<nav class="menu"></nav>', '.menu:unknown-thing { display: flex; }', false],
+    'a ::before rule' => ['<nav class="menu"></nav>', '.menu::before { display: flex; }', false],
+    'a :hover rule is not the normal look' => ['<nav class="menu"></nav>', '.menu:hover { display: flex; }', false],
+]);
+
+it('counts state rules only for a check that asks for that state', function (string $css, bool $expected) {
+    $html = '<nav class="menu"><ul><li><a href="#about">About</a></li></ul></nav>';
+
+    expect(selectorMatches(['target' => 'nav a', 'state' => 'hover', 'property' => ['color', 'background', 'background-color']], $html, $css))->toBe($expected);
+})->with([
+    'a:hover' => ['a:hover { color: red; }', true],
+    '.menu a:hover' => ['.menu a:hover { color: red; }', true],
+    'nav li a:hover with background' => ['nav li a:hover { background: red; }', true],
+    'without :hover' => ['.menu a { color: red; }', false],
+    'another state (:focus)' => ['a:focus { color: red; }', false],
+    ':hover on its own' => [':hover { color: red; }', false],
+    'hover on an element that is not a link' => ['.menu:hover { color: red; }', false],
+]);
+
+it('accepts any of several targets, and media rules only with allow_media', function () {
+    $html = '<nav><ul class="links"><li><a href="#about">About</a></li></ul></nav>';
+    $bullets = ['target' => ['nav ul', 'nav li'], 'property' => ['list-style', 'list-style-type'], 'value' => 'none'];
+
+    expect(selectorMatches($bullets, $html, '.links { list-style: none; }'))->toBeTrue()
+        ->and(selectorMatches($bullets, $html, '.links li { list-style-type: none; }'))->toBeTrue()
+        ->and(selectorMatches($bullets, $html, '@media (min-width: 600px) { .links { list-style: none; } }'))->toBeFalse()
+        ->and(selectorMatches($bullets + ['allow_media' => true], $html, '@media (min-width: 600px) { .links { list-style: none; } }'))->toBeTrue();
+});
+
+it('matches the target in a whole page in document mode', function () {
+    $check = ['target' => 'h1', 'property' => 'color'];
+
+    expect(selectorMatches($check, page('<h1 class="title">Hi</h1>'), '.title { color: plum; }', StageBuild::MODE_DOCUMENT))->toBeTrue()
+        ->and(selectorMatches($check, page('<h1 id="big">Hi</h1>'), 'body #big { color: plum; }', StageBuild::MODE_DOCUMENT))->toBeTrue()
+        ->and(selectorMatches($check, page('<h1>Hi</h1><p class="title">x</p>'), '.title { color: plum; }', StageBuild::MODE_DOCUMENT))->toBeFalse();
+});
+
+// ───────────────────────── Semantic JavaScript: js_selector_matches ─────────────────────────
+
+/**
+ * A page workspace (html + js) with one js_selector_matches check for the h1.
+ */
+function jsFindsH1(string $html, string $js): bool
+{
+    $build = StageBuild::factory()->make([
+        'tabs' => ['html', 'js'],
+        'mode' => StageBuild::MODE_DOCUMENT,
+        'checks' => ['html' => [], 'js' => [['type' => 'js_selector_matches', 'target' => 'h1', 'message_en' => 'Find your h1.', 'message_ar' => 'اعثر على h1.']]],
+    ]);
+
+    return app(StageBuildVerifier::class)->verify($build, ['html' => $html, 'js' => $js])['tabs']['js']['checks'][0]['passed'];
+}
+
+it('passes a lookup whose selector matches the target element in the learner html', function (string $body, string $js, bool $expected) {
+    expect(jsFindsH1(page($body), $js))->toBe($expected);
+})->with([
+    'querySelector by tag' => ['<h1>Hi</h1>', "const h = document.querySelector('h1');", true],
+    'querySelector by class (.title)' => ['<h1 class="title">Hi</h1>', "const h = document.querySelector('.title');", true],
+    'querySelector by id, double quotes' => ['<h1 id="main">Hi</h1>', 'const h = document.querySelector("#main");', true],
+    'querySelector with a plain template string' => ['<h1 class="title">Hi</h1>', 'const h = document.querySelector(`.title`);', true],
+    'querySelectorAll' => ['<h1 class="title">Hi</h1>', "const all = document.querySelectorAll('.title');", true],
+    'getElementById' => ['<h1 id="main">Hi</h1>', "const h = document.getElementById('main');", true],
+    'getElementsByTagName' => ['<h1>Hi</h1>', "const h = document.getElementsByTagName('h1')[0];", true],
+    'getElementsByClassName' => ['<h1 class="big title">Hi</h1>', "const h = document.getElementsByClassName('title')[0];", true],
+    'getElementsByClassName with two classes' => ['<h1 class="big title">Hi</h1>', "const h = document.getElementsByClassName('title big')[0];", true],
+    // the wrong element: the selector is real but finds something else
+    'class that is on the paragraph' => ['<h1>Hi</h1><p class="title">Text</p>', "const h = document.querySelector('.title');", false],
+    'id that is on the paragraph' => ['<h1>Hi</h1><p id="main">Text</p>', "const h = document.getElementById('main');", false],
+    'tag of another element' => ['<h1>Hi</h1><p>Text</p>', "const h = document.getElementsByTagName('p')[0];", false],
+    'class the page does not have' => ['<h1 class="title">Hi</h1>', "const h = document.getElementsByClassName('heading')[0];", false],
+    'id the page does not have' => ['<h1 id="main">Hi</h1>', "const h = document.getElementById('top');", false],
+    // fail closed
+    'lookup only in a line comment' => ['<h1>Hi</h1>', "// const h = document.querySelector('h1');", false],
+    'lookup only in a block comment' => ['<h1>Hi</h1>', "/* document.querySelector('h1') */", false],
+    'selector built at run time' => ['<h1 class="title">Hi</h1>', 'const name = "title"; document.querySelector(`.${name}`);', false],
+    'selector in a variable' => ['<h1>Hi</h1>', "const s = 'h1'; document.querySelector(s);", false],
+    'invalid selector' => ['<h1>Hi</h1>', "document.querySelector('h1[');", false],
+    'empty selector' => ['<h1>Hi</h1>', "document.querySelector('');", false],
+    'no lookup at all' => ['<h1>Hi</h1>', "const h = 'h1';", false],
+    'h1 only inside an html comment' => ['<!-- <h1 class="title">Hi</h1> -->', "document.querySelector('.title');", false],
+]);
+
+it('accepts the matching lookup even when another lookup finds something else', function () {
+    expect(jsFindsH1(page('<h1 class="title">Hi</h1><p id="intro">x</p>'), "const p = document.getElementById('intro');\nconst h = document.querySelector('.title');"))->toBeTrue();
+});
+
+it('passes an all_of item only when every part passes, and fails closed when it has no parts', function () {
+    $build = fn (array $parts): StageBuild => StageBuild::factory()->make([
+        'tabs' => ['html', 'css'],
+        'mode' => StageBuild::MODE_FRAGMENT,
+        'checks' => ['html' => [], 'css' => [['type' => 'all_of', 'checks' => $parts, 'message_en' => 'Row.', 'message_ar' => 'صف.']]],
+    ]);
+    $parts = [
+        ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => 'display', 'value' => 'flex'],
+        ['type' => 'css_selector_matches', 'target' => 'nav ul', 'property' => 'display', 'value' => 'flex'],
+    ];
+    $html = '<nav class="menu"><ul></ul></nav>';
+    $passes = fn (array $parts, string $css): bool => app(StageBuildVerifier::class)->verify($build($parts), ['html' => $html, 'css' => $css])['tabs']['css']['checks'][0]['passed'];
+
+    expect($passes($parts, '.menu, .menu ul { display: flex; }'))->toBeTrue()
+        ->and($passes($parts, '.menu { display: flex; }'))->toBeFalse()
+        ->and($passes([], '.menu, .menu ul { display: flex; }'))->toBeFalse();
+});

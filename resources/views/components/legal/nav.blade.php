@@ -4,7 +4,7 @@
     rounded at the bottom, with small curved corners where it meets the hero, so the hero seems to continue into it.
     The active tab is a plum circle (peach icon, white ring) hanging from a notch in the bar's bottom edge onto the
     white page; its icon drops into the circle. Inactive icons are ivory on the purple.
-    - Tabs come from ONE array below (route, lang key, icon). Adding a page = adding one item.
+    - Tabs come from App\Support\LegalPages (also used by the slim sticky bar and the speculation rules).
     - Position = CSS variables: --legal-i (active index, registered with @property so it can animate),
       --legal-count, equal --legal-tab widths, calc(). --legal-dir flips the slide in RTL.
     - Full page loads: a click stores the current index in sessionStorage; the next page starts the bubble there
@@ -14,13 +14,8 @@
 @props(['origin'])
 
 @php
-    $tabs = [
-        ['route' => 'terms', 'label' => 'terms.terms_title', 'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>'],
-        ['route' => 'privacy', 'label' => 'privacy.privacy_title', 'icon' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>'],
-        ['route' => 'contact', 'label' => 'contact.contact_title', 'icon' => '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>'],
-    ];
-
-    $activeIndex = collect($tabs)->search(fn (array $tab) => request()->routeIs($tab['route']));
+    $tabs = \App\Support\LegalPages::tabs($origin);
+    $activeIndex = collect($tabs)->search(fn (array $tab) => $tab['current']);
     $activeIndex = $activeIndex === false ? -1 : $activeIndex;
 @endphp
 
@@ -158,9 +153,9 @@
     @endif
 
     @foreach ($tabs as $index => $tab)
-        <a href="{{ route($tab['route'], $origin->query()) }}" class="legal-nav__tab"
+        <a href="{{ $tab['url'] }}" class="legal-nav__tab"
             data-legal-tab="{{ $index }}"
-            aria-label="{{ __($tab['label']) }}" title="{{ __($tab['label']) }}"
+            aria-label="{{ $tab['label'] }}" title="{{ $tab['label'] }}"
             @if ($index === $activeIndex) aria-current="page" @endif>
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $tab['icon'] !!}</svg>
         </a>
@@ -169,6 +164,10 @@
 <script>
     (() => {
         const nav = document.currentScript.previousElementSibling;
+        // A prerendered page (speculation rules) runs this before the click: wait until it is shown
+        const whenShown = (run) => (document.prerendering ? document.addEventListener('prerenderingchange', run, { once: true }) : run());
+
+        whenShown(() => {
         const key = 'aurie.legalNav.previous';
         const current = Number(nav.dataset.active);
         const count = nav.querySelectorAll('[data-legal-tab]').length;
@@ -208,5 +207,6 @@
             nav.style.setProperty('--legal-i', String(current));
             setTimeout(finish, 380);
         }));
+        });
     })();
 </script>

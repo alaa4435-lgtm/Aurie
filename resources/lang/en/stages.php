@@ -33,7 +33,7 @@ return [
     'how_it_works' => 'How it works',
     'challenge' => 'Challenge',
     'challenge_todo' => 'Not tried yet',
-    'challenge_done' => 'Tried',
+    'challenge_done' => 'Done',
     'try_it_yourself' => 'Try it yourself',
     'run' => 'Run',
     'result_updated' => 'Result updated',
@@ -48,12 +48,16 @@ return [
     'slide_of' => 'Slide :current of :total',
     'lesson_menu' => 'Lessons',
     'lesson_of' => 'Lesson :current of :total',
+    'step_of' => 'Step :current of :total',
     'visited' => 'Visited',
     'lesson_parts' => 'Parts of this lesson',
     'parts' => [
         'learn' => 'Learn',
+        'steps' => 'Step by step',
         'practice' => 'Your turn',
+        'full_code' => 'The full code',
     ],
+    'full_code_lead' => 'All the steps together: the code you just built, and what the browser shows.',
     'untitled_page' => 'Untitled page',
 
     // Focus player: one idea per screen, one big button at the bottom
@@ -67,7 +71,6 @@ return [
         'next_lesson' => 'Next lesson',
         'lessons_done' => ':done of :total lessons done',
         'close_menu' => 'Close the lessons list',
-        'try_hint' => 'Change the code, then press Run to see your change.',
         'try_success' => 'Nice! You changed the page.',
         'need_hint' => 'Need a hint?',
         'more_resources' => 'Want to learn more?',
@@ -85,7 +88,10 @@ return [
         'lesson_count' => '{1} :count lesson|[2,*] :count lessons',
         'build_next' => 'What you will build next',
         'gate_title' => 'Ready to build',
-        'gate_text' => 'Try every challenge in this guide. Then continue to the workspace and build this stage.',
+        'gate_ready' => 'You finished the guide. Now build this step yourself.',
+        'gate_heading' => 'Build the :part',
+        'gate_heading_intro' => 'Build your first page',
+        'gate_result_label' => 'How your result will look',
         'gate_progress' => ':done of :total challenges tried',
         'gate_missing' => 'Try the challenge in lesson :number first.',
         'gate_open' => 'No challenges in this guide. You can go straight to the workspace.',
@@ -140,5 +146,72 @@ return [
 
     'footer' => [
         'title' => 'Footer',
+    ],
+
+    // Ready to build: three short lines per stage, what the learner builds in the workspace
+    'checklist' => [
+        'intro-web-dev' => [
+            'Write a heading and a paragraph in `index.html`',
+            'Give the heading a color in `style.css`',
+            'Change the heading text with `script.js`',
+        ],
+        'navbar' => [
+            'Create a list of links in `index.html`',
+            'Put the logo and links in one row',
+            'Add a background color and a hover color',
+        ],
+        'hero' => [
+            'Add a heading, a sentence and a button in `index.html`',
+            'Center the text and add space around it',
+            'Give the button a hover color',
+        ],
+        'about' => [
+            'Add a heading, a paragraph and your skills in `index.html`',
+            'Put the skills in a row that wraps',
+            'Give each skill a background and round corners',
+        ],
+        'projects' => [
+            'Add three project cards in `index.html`',
+            'Lay the cards out in a grid',
+            'Give the cards a border and a hover color',
+        ],
+        'contact' => [
+            'Add a form with name, email and message in `index.html`',
+            'Give every field a label',
+            'Stack the fields and style them on focus',
+        ],
+        'footer' => [
+            'Add a footer with links in `index.html`',
+            'Add a copyright line with the year',
+            'Write the current year with `script.js`',
+        ],
+        'header' => [
+            'Add the product name and the menu in `index.html`',
+            'Put them in one row',
+            'Make the sign-up button stand out',
+        ],
+        'features' => [
+            'Add three feature cards in `index.html`',
+            'Give the cards a background and round corners',
+            'One column on phones, three on wide screens',
+        ],
+        'cta' => [
+            'Add a heading and an email form in `index.html`',
+            'Give the section a dark background',
+            'Style the button on hover and focus',
+        ],
+    ],
+
+    // Ready to build: the title of the last guide screen, one per part (Stage 0 uses guide_page.gate_heading_intro)
+    'gate_headings' => [
+        'navbar' => 'Build the navigation bar',
+        'hero' => 'Build the hero section',
+        'about' => 'Build the about section',
+        'projects' => 'Build the projects section',
+        'contact' => 'Build the contact section',
+        'footer' => 'Build the footer',
+        'header' => 'Build the header',
+        'features' => 'Build the features section',
+        'cta' => 'Build the call to action section',
     ],
 ];

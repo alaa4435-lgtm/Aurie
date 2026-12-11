@@ -23,13 +23,16 @@ function insertBefore(source, tag, insert, fallback) {
     return index === -1 ? fallback(source, insert) : source.slice(0, index) + insert + source.slice(index);
 }
 
-/** The reporter runs before the learner's script, so errors in that script are caught too. */
+/**
+ * The reporter runs before the learner's script, so errors in that script are caught too.
+ * One line only (no newlines), so the learner's code keeps its line numbers in the page.
+ */
 function reporterScript(nonce) {
     return '<script>(function(){var nonce=' + JSON.stringify(nonce) + ';var errors=[];'
-        + 'function report(message){errors.push(String(message||"Error"));'
+        + 'function report(message,line){errors.push({message:String(message||"Error"),line:line||null});'
         + 'parent.postMessage({nonce:nonce,errors:errors.slice()},"*");}'
-        + 'window.addEventListener("error",function(e){report(e.message);});'
-        + 'window.addEventListener("unhandledrejection",function(e){report(e.reason&&e.reason.message||e.reason);});'
+        + 'window.addEventListener("error",function(e){report(e.message,e.lineno);});'
+        + 'window.addEventListener("unhandledrejection",function(e){report(e.reason&&e.reason.message||e.reason,null);});'
         + '})();<\/script>';
 }
 
@@ -63,24 +66,27 @@ export function buildDocument(html, css, js, nonce) {
 
 /**
  * @param {HTMLIFrameElement} iframe
- * @param {(errors: string[]) => void} onErrors
+ * @param {(errors: {message: string, line: number|null}[], page: string) => void} onErrors
+ *        `page` is the whole preview page, so a line of it can be traced back to the learner's code
  */
 export function createPreview(iframe, onErrors) {
     let nonce = null;
     let timer = null;
+    let page = '';
 
     window.addEventListener('message', (event) => {
         if (event.source !== iframe.contentWindow || !event.data || event.data.nonce !== nonce) {
             return;
         }
 
-        onErrors(Array.isArray(event.data.errors) ? event.data.errors : []);
+        onErrors(Array.isArray(event.data.errors) ? event.data.errors : [], page);
     });
 
     function render(code) {
         nonce = randomNonce();
-        onErrors([]);
-        iframe.srcdoc = buildDocument(code.html, code.css, code.js, nonce);
+        page = buildDocument(code.html, code.css, code.js, nonce);
+        onErrors([], page);
+        iframe.srcdoc = page;
     }
 
     return {

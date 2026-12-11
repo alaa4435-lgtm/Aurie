@@ -2,12 +2,14 @@
 
 use App\Models\Stage;
 use App\Models\StageBuild;
+use App\Models\Template;
 use App\Services\ProjectProgressService;
 use App\Support\GuideText;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
@@ -71,12 +73,14 @@ it('shows the stage completed card on the roadmap once, linking to the next stag
         ->followingRedirects()
         ->post(route('stage-progress.complete', $this->build))
         ->assertSee('data-stage-completed', false)
-        ->assertSee(__('project.stage_done.title', ['number' => 0]))
-        ->assertSee(__('project.stage_done.text', ['name' => 'Alex', 'stage' => __('catalog.stages.intro-web-dev'), 'next' => __('catalog.stages.navbar')]))
+        ->assertSee(__('project.stage_done.title', ['stage' => __('catalog.stages.intro-web-dev')]))
+        ->assertSee(__('project.stage_done.text', ['name' => 'Alex', 'next' => __('catalog.stages.navbar')]))
         ->assertSee(__('project.stage_done.percent', ['percent' => 0]))
         ->assertSee(route('stage-guide.show', [$this->project, $navbarGuide->stage]))
-        ->assertSee(__('project.stage_done.continue'))
-        ->assertSee(__('project.stage_done.dashboard'));
+        ->assertSee(__('project.stage_done.continue', ['next' => __('catalog.stages.navbar')]))
+        ->assertSee(__('project.stage_done.dashboard'))
+        ->assertDontSee('Stage 0')
+        ->assertDontSee('completed!');
 
     // A normal visit has no card
     $this->actingAs($this->learner)->get(route('projects.show', $this->project))
@@ -95,13 +99,14 @@ it('closes the stage completed card without alpine (the learner layout has none)
 
     expect($card)->toContain('data-stage-completed-close')
         ->toContain("event.key === 'Escape'")
+        ->toContain("card.querySelector('[data-stage-completed-primary]')?.focus()")
         ->toContain('overlay.remove()')
         ->and($html)->not->toContain('x-on:click="open = false"')
         ->not->toContain('x-data="{ open: true }"');
 });
 
 it('has the stage completed card keys in both languages', function () {
-    foreach (['title', 'text', 'text_last', 'progress', 'percent', 'continue', 'view_roadmap', 'dashboard', 'close'] as $key) {
+    foreach (['title', 'text', 'title_last', 'text_last', 'progress', 'percent', 'continue', 'view_site', 'view_roadmap', 'dashboard', 'close'] as $key) {
         expect(trans("project.stage_done.{$key}", [], 'en'))->not->toBe("project.stage_done.{$key}")
             ->and(trans("project.stage_done.{$key}", [], 'ar'))->not->toBe("project.stage_done.{$key}");
     }
@@ -136,9 +141,10 @@ it('fails closed for a build step without a workspace', function () {
 it('cannot skip a template stage that has no workspace', function () {
     $this->build->update(stageZeroPassingCode());
     finishStep($this->build->fresh());
-    // Even with the Navbar guide finished, its build step has no stage_builds row yet
+    // Even with the Navbar guide finished, a build step without a stage_builds row cannot be completed
     finishStep(workspaceStep($this->project, 'navbar-guide'));
     $navbarBuild = workspaceStep($this->project, 'navbar-build');
+    StageBuild::where('stage_id', $navbarBuild->stage_id)->delete();
 
     $this->actingAs($this->learner)
         ->post(route('stage-progress.complete', $navbarBuild))
@@ -216,16 +222,20 @@ it('disables the guide button and completes nothing when the stage has no worksp
 
 // ───────────────────────── Seeder ─────────────────────────
 
-it('seeds only the stage 0 workspace and stays idempotent', function () {
+it('seeds the stage 0 and portfolio navbar workspaces and stays idempotent', function () {
     $this->seed(StageBuildSeeder::class);
 
-    $stageZero = Stage::where('slug', 'intro-web-dev-build')->firstOrFail();
+    $stageZero = Stage::where('slug', 'intro-web-dev-build')->firstOrFail()->buildSpec;
+    $navbar = Stage::where('slug', 'navbar-build')
+        ->where('template_id', Template::where('slug', 'portfolio')->value('id'))
+        ->firstOrFail()->buildSpec;
 
-    expect(StageBuild::count())->toBe(1)
-        ->and(StageBuild::first()->stage_id)->toBe($stageZero->id)
-        ->and(StageBuild::first()->tabs)->toBe(['html', 'css', 'js'])
-        ->and(StageBuild::first()->mode)->toBe('document')
-        ->and(StageBuild::first()->include_in_site)->toBeFalse();
+    expect(StageBuild::count())->toBe(2)
+        ->and($stageZero->tabs)->toBe(['html', 'css', 'js'])
+        ->and($stageZero->mode)->toBe('document')
+        ->and($stageZero->include_in_site)->toBeFalse()
+        ->and($navbar->tabs)->toBe(['html', 'css'])
+        ->and($navbar->mode)->toBe('fragment');
 });
 
 it('drops the stage description from the roadmap once the stage is finished', function () {
@@ -240,4 +250,37 @@ it('drops the stage description from the roadmap once the stage is finished', fu
     $this->actingAs($this->learner)->get($roadmap)
         ->assertOk()
         ->assertDontSee($description);
+});
+
+it('keeps the stage completed card to one small column: star, title, one line, progress, one button, a link', function (string $locale) {
+    $this->build->update(stageZeroPassingCode());
+
+    $html = $this->actingAs($this->learner)->withSession(['locale' => $locale])
+        ->followingRedirects()
+        ->post(route('stage-progress.complete', $this->build))
+        ->getContent();
+    $card = Str::between($html, 'data-stage-completed>', '<style>');
+
+    expect($card)->toContain('max-w-[340px]')
+        ->toContain('h-14 w-14')
+        ->toContain('p-[22px]')
+        ->and(substr_count($card, 'data-stage-completed-primary'))->toBe(1)
+        ->and(substr_count($card, 'bg-[#502D55] px-5'))->toBe(1)
+        ->and($card)->not->toContain('grid-cols-2')
+        ->not->toContain('rounded-full bg-[#502D55] px')
+        ->not->toContain('→')
+        ->not->toContain('autofocus');
+})->with(['en', 'ar']);
+
+it('ends the project with "Project complete" and a link to the finished website', function () {
+    $component = file_get_contents(resource_path('views/components/roadmap/stage-completed.blade.php'));
+
+    expect($component)->toContain("__('project.stage_done.title_last')")
+        ->toContain("__('project.stage_done.text_last')")
+        ->toContain("__('project.stage_done.view_site')")
+        ->toContain("route('workspace.show', [\$project, \$completedPart['build']->stage]).'#result'")
+        ->and(file_get_contents(public_path('js/workspace/main.js')))->toContain("window.location.hash === '#result'")
+        ->and(__('project.stage_done.title_last', [], 'en'))->toBe('Project complete')
+        ->and(__('project.stage_done.text_last', [], 'en'))->toBe('Your website is ready.')
+        ->and(__('project.stage_done.view_site', [], 'en'))->toBe('View my website');
 });

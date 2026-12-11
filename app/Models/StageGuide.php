@@ -22,6 +22,70 @@ class StageGuide extends Model
      */
     public const PREVIEW_CODE = '__AURIE_LESSON_CODE__';
 
+    /**
+     * A drawn mouse pointer for lessons with a "pointer" selector (see pointerScript()). It moves from one
+     * matching element to the next and, while it rests on one, applies the page's own :hover rules to it
+     * (copied with [data-pointer-on] in place of :hover). The learner's real mouse stops it; reduced motion
+     * shows it resting on the first element. __SELECTOR__ is replaced with the JSON-encoded selector.
+     */
+    private const POINTER_SCRIPT = <<<'JS'
+<script>
+(function () {
+  var selector = __SELECTOR__;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  Array.prototype.forEach.call(document.styleSheets, function (sheet) {
+    var rules;
+    try { rules = Array.prototype.slice.call(sheet.cssRules); } catch (e) { return; }
+    rules.forEach(function (rule) {
+      if (rule.selectorText && rule.selectorText.indexOf(':hover') !== -1) {
+        try { sheet.insertRule(rule.selectorText.replace(/:hover/g, '[data-pointer-on]') + '{' + rule.style.cssText + '}', sheet.cssRules.length); } catch (e) {}
+      }
+    });
+  });
+  var pointer = document.createElement('div');
+  pointer.setAttribute('aria-hidden', 'true');
+  pointer.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;opacity:0;transition:' + (reduced ? 'none' : 'transform .7s ease-in-out, opacity .3s');
+  pointer.innerHTML = '<svg width="20" height="24" viewBox="0 0 20 24"><path d="M2 2v17l4.5-4.2 3 6.7 3-1.4-3-6.6H16z" fill="#fff" stroke="#2B1730" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  var index = 0, current = null, timer = null, paused = false;
+  function release() { if (current) { current.removeAttribute('data-pointer-on'); current = null; } }
+  function moveTo(x, y) { pointer.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
+  function targets() { return Array.prototype.filter.call(document.querySelectorAll(selector), function (el) { return el.getClientRects().length > 0; }); }
+  function next() {
+    if (paused) { return; }
+    var list = targets();
+    if (list.length === 0) { timer = setTimeout(next, 1000); return; }
+    release();
+    pointer.style.opacity = '1';
+    if (index >= list.length) {
+      index = 0;
+      moveTo(window.innerWidth * 0.5, window.innerHeight * 0.75);
+      timer = setTimeout(next, 1600);
+      return;
+    }
+    var el = list[index++];
+    var box = el.getBoundingClientRect();
+    moveTo(box.left + box.width * 0.55, box.top + box.height * 0.5);
+    timer = setTimeout(function () {
+      current = el;
+      el.setAttribute('data-pointer-on', '');
+      if (!reduced) { timer = setTimeout(next, 1400); }
+    }, reduced ? 0 : 750);
+  }
+  function stop() { paused = true; clearTimeout(timer); release(); pointer.style.opacity = '0'; }
+  function resume() { paused = false; clearTimeout(timer); timer = setTimeout(next, 1200); }
+  function start() {
+    document.body.appendChild(pointer);
+    moveTo(window.innerWidth * 0.5, window.innerHeight * 0.75);
+    timer = setTimeout(next, 400);
+    document.addEventListener('mousemove', function () { if (!paused) { stop(); } });
+    document.documentElement.addEventListener('mouseleave', resume);
+    document.addEventListener('touchstart', function () { stop(); clearTimeout(timer); timer = setTimeout(resume, 4000); }, { passive: true });
+  }
+  if (document.readyState === 'complete') { start(); } else { window.addEventListener('load', start); }
+})();
+</script>
+JS;
+
     protected $fillable = [
         'stage_id',
         'objective_en', 'objective_ar',
@@ -92,6 +156,66 @@ class StageGuide extends Model
     }
 
     /**
+     * The "step by step" screens of a lesson: each step adds some lines of the lesson's own code.
+     * A step shows the code so far (only real lines of the lesson, in their order), which of them are new
+     * (runs of [first line, count] in that snapshot), its note, and the result so far with the part the
+     * new lines made outlined. The outline is added to the result only, never to the code.
+     *
+     * @param  array<string, mixed>  $lesson
+     * @return list<array{code: string, new: list<array{0: int, 1: int}>, new_lines: list<string>, text: string, document: string}>
+     */
+    public function lessonSteps(array $lesson): array
+    {
+        $lines = preg_split('/\R/', (string) ($lesson['code'] ?? ''));
+        $shown = [];
+        $steps = [];
+
+        foreach ($lesson['steps'] ?? [] as $step) {
+            $shown = array_values(array_unique([...$shown, ...$step['lines']]));
+            sort($shown);
+
+            $new = [];
+            foreach ($shown as $position => $lineNumber) {
+                if (! in_array($lineNumber, $step['lines'], true)) {
+                    continue;
+                }
+
+                $last = array_key_last($new);
+
+                if ($last !== null && $new[$last][0] + $new[$last][1] === $position + 1) {
+                    $new[$last][1]++;
+                } else {
+                    $new[] = [$position + 1, 1];
+                }
+            }
+
+            $code = implode("\n", array_map(fn (int $lineNumber): string => $lines[$lineNumber - 1], $shown));
+            $newLines = array_map(fn (int $lineNumber): string => trim($lines[$lineNumber - 1]), $step['lines']);
+            $document = $this->lessonDocument([...$lesson, 'code' => $code]);
+
+            if (filled($step['mark'] ?? null)) {
+                $style = '<style>'.$step['mark'].'{outline:2px dashed #935073!important;outline-offset:3px;box-shadow:0 0 0 3px #F6DBC0;min-height:1.25em}</style>';
+                // Before the page closes; a step of the page skeleton may not have </body> yet
+                $document = match (true) {
+                    str_contains($document, '</body>') => str_replace('</body>', $style."\n</body>", $document),
+                    str_contains($document, '</html>') => str_replace('</html>', $style."\n</html>", $document),
+                    default => $document.$style,
+                };
+            }
+
+            $steps[] = [
+                'code' => $code,
+                'new' => $new,
+                'new_lines' => array_values(array_filter($newLines, fn (string $line): bool => $line !== '')),
+                'text' => (string) self::lessonText($step, 'text'),
+                'document' => $document,
+            ];
+        }
+
+        return $steps;
+    }
+
+    /**
      * For css and javascript lessons: the result document with PREVIEW_CODE where the learner's code goes,
      * so the page can redraw the result from the editor. HTML lessons have no template: the page wraps
      * them itself (the learner may type a whole document).
@@ -119,11 +243,29 @@ class StageGuide extends Model
         $code = (string) ($lesson['code'] ?? '');
         $body = (string) ($lesson['preview_html'] ?? '');
 
-        return match ($lesson['language'] ?? 'html') {
+        $document = match ($lesson['language'] ?? 'html') {
             'css' => self::previewDocument($body, $withStyle ? "<style>\n{$code}\n</style>" : ''),
             'javascript' => self::previewDocument("{$body}\n<script>\n{$code}\n</script>"),
             default => $this->htmlDocument($code),
         };
+
+        if (! $withStyle || blank($lesson['pointer'] ?? null)) {
+            return $document;
+        }
+
+        $script = self::pointerScript((string) $lesson['pointer']);
+
+        return str_contains($document, '</body>')
+            ? substr_replace($document, $script."\n</body>", strrpos($document, '</body>'), strlen('</body>'))
+            : $document.$script;
+    }
+
+    /**
+     * The drawn mouse pointer that shows a lesson's :hover rules on the elements $selector matches.
+     */
+    public static function pointerScript(string $selector): string
+    {
+        return str_replace('__SELECTOR__', json_encode($selector, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_THROW_ON_ERROR), self::POINTER_SCRIPT);
     }
 
     /**

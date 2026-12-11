@@ -145,7 +145,7 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#502D55] px-7 py-3 text-sm font-semibold text-[#F8F4E9] shadow-lg shadow-[#502D55]/10 transition-colors hover:bg-[#3D2143]">
+                <button type="submit" class="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#502D55] px-7 py-3 text-sm font-semibold text-[#F8F4E9] transition-colors hover:bg-[#3D2143]">
                     {{ __('contact.send') }}
                 </button>
             </form>

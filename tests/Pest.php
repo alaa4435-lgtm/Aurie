@@ -79,6 +79,34 @@ function stageZeroPassingCode(): array
 }
 
 /**
+ * A learner's own navbar (their name, their words, their colours) that passes the portfolio Navbar checks.
+ *
+ * @return array{html_code: string, css_code: string, js_code: null}
+ */
+function navbarPassingCode(): array
+{
+    return [
+        'html_code' => <<<'HTML'
+            <nav>
+              <span class="logo">Lina</span>
+              <ul>
+                <li><a href="#about">Me</a></li>
+                <li><a href="#projects">Work</a></li>
+                <li><a href="#contact">Say hi</a></li>
+              </ul>
+            </nav>
+            HTML,
+        'css_code' => <<<'CSS'
+            nav { display: flex; justify-content: space-between; background-color: #1e3a5f; padding-inline: 24px; }
+            nav ul { display: flex; gap: 12px; list-style-type: none; }
+            nav a { color: white; }
+            nav a:hover { color: gold; }
+            CSS,
+        'js_code' => null,
+    ];
+}
+
+/**
  * Give every build step that has no workspace a simple one (one HTML tab, no checks),
  * so it can be completed. Build steps without a workspace can never be completed.
  */
@@ -98,6 +126,10 @@ function finishStep(StageProgress $step): ?StageProgress
 
     if ($step->stage->slug === 'intro-web-dev-build') {
         $step->update(stageZeroPassingCode());
+    }
+
+    if ($step->stage->slug === 'navbar-build') {
+        $step->update(navbarPassingCode());
     }
 
     return app(ProjectProgressService::class)->completeStage($step->fresh());
@@ -137,4 +169,16 @@ function workspaceProjectAtStageZeroBuild(User $user): Project
     finishStep(workspaceStep($project, 'intro-web-dev-guide'));
 
     return $project;
+}
+
+/**
+ * Every seeded guide now has lessons: turn one back into a classic guide (concepts + examples, no lessons)
+ * to test the page for guides without lessons.
+ */
+function makeClassicGuide(Stage $stage): void
+{
+    $stage->guide->update([
+        'lessons' => null,
+        'examples' => [['title_en' => 'An example', 'title_ar' => 'مثال', 'language' => 'html', 'code' => '<p>Hi</p>']],
+    ]);
 }

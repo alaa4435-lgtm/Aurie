@@ -7,6 +7,7 @@ use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
 use App\Services\ProjectProgressService;
+use App\Support\GuideText;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
@@ -84,7 +85,7 @@ it('shows the stage 0 guide to its learner', function () {
         ->assertSee(__('stages.guide_page.before_you_start'))
         ->assertSee('Understand what HTML, CSS and JavaScript do, and build your first web page.')
         ->assertSee(__('stages.guide_page.build_next'))
-        ->assertSee('In the CSS tab, give the h1 a color.')
+        ->assertSee((string) GuideText::format(__('stages.checklist.intro-web-dev')[1]), false)
         ->assertSee('href="https://developer.mozilla.org/en-US/docs/Learn/HTML/Introduction_to_HTML/Getting_started" target="_blank" rel="noopener noreferrer"', false)
         ->assertSee('action="'.route('stage-progress.complete', $progress).'"', false)
         ->assertSee(__('stages.continue_to_workspace'));
@@ -104,7 +105,7 @@ it('numbers template parts on the guide page', function () {
         ->assertSuccessful()
         ->assertSee(__('stages.guide_page.part_of', ['number' => 1, 'total' => 6]))
         ->assertSee(__('catalog.stages.navbar'))
-        ->assertSee('A menu with links');
+        ->assertSee('The menu in HTML');
 });
 
 it('renders the guide in arabic with left-to-right code', function () {

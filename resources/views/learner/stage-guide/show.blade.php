@@ -39,7 +39,8 @@
     .guide-band { background: radial-gradient(120% 140% at 0% 0%, #3D2143 0%, #2A1630 62%); }
     [dir="rtl"] .guide-band { background: radial-gradient(120% 140% at 100% 0%, #3D2143 0%, #2A1630 62%); }
     .guide-band a:focus-visible { outline: 2px solid #F6DBC0; outline-offset: 3px; }
-    html { scroll-padding-top: 5.5rem; }
+    /* The sticky header and the fixed Back/Next bar: when typing scrolls the page, the caret stays clear of both */
+    html { scroll-padding-top: 5.5rem; scroll-padding-bottom: 7rem; }
     html[lang="ar"] .lesson-title { font-weight: 700; letter-spacing: 0; line-height: 1.4; }
     html[lang="ar"] .lesson-lead { line-height: 1.95; }
 @if ($hasLessons)
@@ -50,17 +51,31 @@
     html[data-guide-welcome] [data-guide-player] { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; padding: 0; }
     html[data-guide-welcome] [data-slides] { flex: 1 1 auto; min-height: 0; }
     html[data-guide-welcome] [data-slide-intro] { height: 100%; padding: clamp(12px, 3vh, 28px); }
-    html[data-guide-welcome] [data-slide-intro] > .guide-band { height: 100%; align-content: center; overflow-y: auto; padding-block: clamp(16px, 4vh, 56px); }
+    html[data-guide-welcome] [data-slide-intro] > .guide-band { height: 100%; align-content: center; overflow: hidden; padding-block: clamp(16px, 4vh, 56px); }
     html[data-guide-welcome] [data-guide-player] > [data-player-chrome] { position: static; flex-shrink: 0; }
     .welcome-title { font-size: clamp(32px, 6vh, 52px); }
-    /* The blueprint's blocks have fixed heights: shrink it a little on short screens */
-    @media (max-height: 720px) { html[data-guide-welcome] .welcome-blueprint { zoom: .85; } }
+    /* The blueprint's blocks have fixed heights: slides.js shrinks it (zoom) until the card fits, so the card never scrolls */
     /* Without JavaScript: every screen one under the other, the player-only bits stay hidden */
     [data-guide-player]:not(.is-ready) .guide-slide + .guide-slide,
     [data-guide-player]:not(.is-ready) .lesson-part + .lesson-part { margin-top: 4rem; }
     [data-guide-player]:not(.is-ready) .guide-slide + .guide-slide { padding-top: 4rem; border-top: 1px solid #ECE4DC; }
+    [data-guide-player].is-ready .gate-card-actions { display: none; }
 
     .hint summary::-webkit-details-marker { display: none; }
+    /* x-guide.panels: the guide script sets --panels-max so code, result and the card fit above the bottom bar */
+    @media (min-width: 1024px) { [data-panels] > * { max-height: var(--panels-max, none); } }
+    /* Short laptop screens (e.g. 1366x650): tighter headings and card, so code, result and card fit above the bar */
+    @media (min-width: 1024px) and (max-height: 820px) {
+        div[data-guide-player] { padding-top: .75rem; padding-bottom: 6rem; }
+        .lesson-part .lesson-title { margin-top: .125rem; font-size: 1.5rem; }
+        .lesson-part .lesson-lead { margin-top: .125rem; font-size: 1rem; line-height: 1.6; }
+        .lesson-part h3[data-slide-heading].font-serif { margin-top: .125rem; font-size: 1.5rem; }
+        .lesson-part [data-step-dots] { margin-top: .375rem; }
+        .lesson-part [data-panels-block] { margin-top: .75rem; }
+        .lesson-part [data-below-panels] { margin-top: .75rem; padding: .625rem 1rem; }
+        .lesson-part [data-below-panels] p { margin-top: .375rem; font-size: 15px; line-height: 1.5rem; }
+        .lesson-part [data-example] pre { --code-line: 20px; font-size: 12px; line-height: 20px; }
+    }
 
     @media (prefers-reduced-motion: no-preference) {
         [data-guide-player].is-ready [data-active-screen] { animation: guide-in .28s ease-out; }
@@ -132,7 +147,7 @@
                             <span class="flex-1">{{ $lessonTitles[$index] }}</span>
                             <span class="sr-only" data-visited-label hidden>({{ __('stages.visited') }})</span>
                             @if ($needsTry)
-                                <svg data-rail-tick @class(['h-5 w-5 shrink-0 text-emerald-600', 'hidden' => ! in_array($index, $tried, true)]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="{{ __('stages.challenge_done') }}"><polyline points="20 6 9 17 4 12"/></svg>
+                                <svg data-rail-tick @class(['h-5 w-5 shrink-0 text-[#935073]', 'hidden' => ! in_array($index, $tried, true)]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="{{ __('stages.challenge_done') }}"><polyline points="20 6 9 17 4 12"/></svg>
                             @endif
                         </a>
                     </li>
@@ -151,7 +166,7 @@
         </nav>
     </dialog>
 
-    <div class="mx-auto max-w-6xl px-5 pb-40 pt-10 text-[#2B1730] sm:px-8 sm:pt-14" data-guide-player
+    <div class="mx-auto max-w-6xl px-5 pb-28 pt-6 text-[#2B1730] sm:px-8 sm:pt-8" data-guide-player
         data-storage-key="aurie.guide.{{ $progress->id }}"
         aria-roledescription="carousel" aria-label="{{ __('stages.lessons') }}">
 
@@ -198,11 +213,11 @@
             {{-- Ready to build: the workspace gate, then extra resources for the curious --}}
             <section class="guide-slide" data-slide="{{ count($lessons) }}" data-slide-finish data-title="{{ __('stages.guide_page.gate_title') }}"
                 aria-roledescription="slide" aria-label="{{ __('stages.guide_page.gate_title') }}">
-                <div class="mx-auto max-w-3xl">
-                    @include('learner.stage-guide.partials.gate')
+                <div>
+                    @include('learner.stage-guide.partials.gate', ['gateInPlayer' => true])
 
                     @if ($stage->resources->isNotEmpty())
-                        <details class="hint mx-auto mt-6 max-w-2xl rounded-2xl border border-[#ECE4DC]">
+                        <details class="hint mt-6 rounded-2xl border border-[#ECE4DC]">
                             <summary class="flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 px-6 font-semibold text-[#502D55] transition-colors hover:text-[#935073]">
                                 <h3 id="resources-heading">{{ __('stages.focus.more_resources') }}</h3>
                                 <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
@@ -231,6 +246,10 @@
                     class="next-button inline-flex min-h-[52px] min-w-[9rem] items-center justify-center rounded-lg border-2 px-7 text-base font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] sm:min-w-[12rem]">
                     {{ __('stages.focus.continue') }}
                 </button>
+                {{-- Last screen: the big button gives way to the workspace button (slides.js shows this) --}}
+                <div class="hidden items-center gap-x-6" data-finish-actions>
+                    @include('learner.stage-guide.partials.gate-actions', ['gateInPlayer' => true])
+                </div>
             </nav>
         </div>
         <p class="sr-only" aria-live="polite" aria-atomic="true" data-slide-status></p>

@@ -2,6 +2,7 @@
 
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Support\Str;
 
 /**
  * A rename validation message ("title.required" is one key with a dot, so read it from the array).
@@ -89,6 +90,21 @@ it('shows the name with a pencil and a hidden rename form on the projects page, 
         ->toContain(__('project.rename_save'))
         ->toContain(__('project.rename_cancel'));
 })->with(['projects', 'dashboard', 'roadmap']);
+
+it('hides the status badge and the line under the name while renaming, and keeps Cancel next to Save', function () {
+    $html = $this->actingAs($this->learner)->get(route('projects.index'))->assertOk()->getContent();
+    $card = Str::betweenFirst($html, 'data-project-card>', '<div class="mt-6">');
+    $form = Str::betweenFirst($html, 'data-title-form>', '</form>');
+
+    // the badge and the template line are marked, and the script hides them while the form is open
+    expect(preg_match_all('/ data-hide-while-renaming[\s>]/', $card))->toBe(2)
+        ->and($card)->toContain(__('project.status_in_progress'))
+        ->and($html)->toContain("querySelectorAll('[data-hide-while-renaming]')")
+        // the field shrinks (no minimum width), so Save and Cancel stay on its line
+        ->and($form)->toContain('class="w-0 min-w-0 flex-1 rounded-lg')
+        ->not->toContain('min-w-[12rem]')
+        ->and(strpos($form, 'data-title-save'))->toBeLessThan(strpos($form, 'data-title-cancel'));
+});
 
 it('reopens the editor with the error after a failed rename, only for that project', function () {
     $other = workspaceProject($this->learner, 'landing-page');

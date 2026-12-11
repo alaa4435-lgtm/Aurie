@@ -1,4 +1,8 @@
 <script>
+    window.CODE_CHECK_TEXT = @json(__('code_check'));
+</script>
+<script src="{{ asset('js/code-check.js') }}?v={{ filemtime(public_path('js/code-check.js')) }}"></script>
+<script>
     // Copy buttons on code blocks
     document.querySelectorAll('[data-copy]').forEach((button) => {
         button.addEventListener('click', async () => {
@@ -36,16 +40,182 @@
         text.classList.toggle('italic', ! name);
         text.classList.toggle('text-[#6E5B70]', ! name);
         text.classList.toggle('text-[#2B1730]', Boolean(name));
+
+        // <link rel="icon">: only the sample files have a picture; any other name shows the plain page icon
+        const link = new DOMParser().parseFromString(html, 'text/html').querySelector('link[rel~="icon" i]');
+        const icons = JSON.parse(tab.dataset.icons || '{}');
+        const href = link ? (link.getAttribute('href') || '').trim() : '';
+        const src = Object.hasOwn(icons, href) ? icons[href] : '';
+        const icon = tab.querySelector('[data-browser-tab-icon]');
+
+        if (src) {
+            icon.src = src;
+        }
+
+        icon.classList.toggle('hidden', ! src);
+        tab.querySelector('[data-browser-tab-default-icon]').classList.toggle('hidden', Boolean(src));
     }
 
-    // Swap in a fresh iframe on every run, so the page always reloads (even with the same code)
-    function showDocument(frame, html) {
+    // "Your turn" results fit their box: a one-line script inside the page (no line moves) reports its size,
+    // and the frame is scaled down until the whole page shows, without an inner scrollbar (never below half size).
+    const FIT_REPORTER = '<script>(function(){var t=0;function s(){t=0;var d=document.documentElement,b=document.body;'
+        + 'parent.postMessage({aurieFit:1,w:Math.max(d.scrollWidth,b?b.scrollWidth:0),h:Math.max(d.scrollHeight,b?b.scrollHeight:0)},"*");}'
+        + 'function q(){if(!t){t=requestAnimationFrame(s);}}addEventListener("load",q);addEventListener("resize",q);'
+        + 'new MutationObserver(q).observe(d0(),{subtree:true,childList:true,attributes:true,characterData:true});'
+        + 'function d0(){return document.documentElement;}q();setTimeout(q,400);})();<\/script>';
+    const MIN_SCALE = 0.5;
+
+    function unfit(frame) {
+        frame.dataset.scale = '1';
+        Object.assign(frame.style, { width: '', height: '', transform: '', transformOrigin: '' });
+    }
+
+    // A result in a code + result row (x-guide.panels) asks for the height its page needs at full size;
+    // the row then grows to it, within the room above the bottom bar (--panels-max), so it rarely needs shrinking
+    function growPanel(panel) {
+        const row = panel?.closest('[data-panels]');
+
+        if (! row) {
+            return;
+        }
+
+        const room = parseFloat(row.style.getPropertyValue('--panels-max')) || 512;
+        const frames = [...panel.querySelectorAll('iframe[data-fit]')];
+        const wanted = frames.reduce((sum, item) => sum + (Number(item.dataset.want) || 0) + 42, 0) + 12 * (frames.length - 1);
+        const height = `${Math.min(room, Math.max(160, wanted))}px`;
+
+        if (panel.style.minHeight !== height) {
+            panel.style.minHeight = height;
+        }
+    }
+
+    function fitFrame(frame, width, height) {
+        const box = frame.parentElement;
+        const boxWidth = box.clientWidth;
+        const boxHeight = box.clientHeight;
+        const scale = Number(frame.dataset.scale || 1);
+
+        if (! boxWidth || ! boxHeight) {
+            return;
+        }
+
+        // Once per loaded page: a page as tall as its window (100vh) would otherwise grow with its panel, again and again
+        if (scale === 1 && ! frame.dataset.want && frame.closest('[data-panel-result]')) {
+            frame.dataset.want = String(Math.ceil(height));
+            growPanel(frame.closest('[data-panel-result]'));
+        }
+
+        // Only ever shrink while a page is shown, so a wider page (fewer lines) cannot make it grow again and loop
+        // Before and after share one panel, so each may shrink a little further
+        const least = frame.closest('[data-panel-result]')?.querySelectorAll('[data-browser]').length > 1 ? 0.4 : MIN_SCALE;
+        const next = Math.max(least, Math.min(scale, boxHeight / height, boxWidth / width));
+        // Whether the whole page shows at this size (read by the layout checks)
+        frame.dataset.fits = height * next <= boxHeight + 1 && width * next <= boxWidth + 1 ? '1' : '0';
+
+        if (next >= scale - 0.005) {
+            return;
+        }
+
+        frame.dataset.scale = String(next);
+        Object.assign(frame.style, {
+            width: `${boxWidth / next}px`,
+            height: `${boxHeight / next}px`,
+            transform: `scale(${next})`,
+            transformOrigin: getComputedStyle(box).direction === 'rtl' ? 'top right' : 'top left',
+        });
+    }
+
+    window.addEventListener('message', (event) => {
+        if (! event.data || event.data.aurieFit !== 1) {
+            return;
+        }
+
+        const frame = [...document.querySelectorAll('iframe[data-fit]')].find((item) => item.contentWindow === event.source);
+
+        if (frame) {
+            fitFrame(frame, Number(event.data.w) || 1, Number(event.data.h) || 1);
+        }
+    });
+
+    // The first page of each result reports its size too (the lesson player loads it from data-srcdoc)
+    document.querySelectorAll('iframe[data-fit]').forEach((frame) => {
+        const attribute = frame.hasAttribute('data-srcdoc') ? 'data-srcdoc' : 'srcdoc';
+        frame.setAttribute(attribute, withReporter(frame.getAttribute(attribute) || '', FIT_REPORTER));
+
+        // A new box size (window, editor height): start again from full size, the page reports again.
+        // Run swaps in a fresh iframe, so look it up in the box each time.
+        const box = frame.parentElement;
+        new ResizeObserver(() => {
+            const current = box.querySelector('iframe[data-fit]');
+
+            if (current) {
+                unfit(current);
+            }
+        }).observe(box);
+    });
+
+    // Code + result rows (x-guide.panels): from lg, cap the row so the panels and the card under them fit above the
+    // bottom bar. A long code block then scrolls inside and the result shrinks to fit; never below 10rem.
+    function sizePanels() {
+        const wide = window.matchMedia('(min-width: 1024px)').matches;
+        const bar = [...document.querySelectorAll('[data-player-chrome]:not([hidden])')].find((item) => getComputedStyle(item).position === 'fixed');
+        const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+        // The page ends at the player's bottom padding (room for the bar): stop there too, so the page never scrolls
+        document.querySelectorAll('[data-panels]').forEach((row) => {
+            const player = row.closest('[data-slides]')?.parentElement;
+            const end = Math.min(barTop - 16, window.innerHeight - (player ? parseFloat(getComputedStyle(player).paddingBottom) : 0));
+
+            if (! wide || ! row.offsetParent) {
+                row.style.removeProperty('--panels-max');
+
+                return;
+            }
+
+            const below = row.parentElement.querySelector('[data-below-panels]');
+            const belowHeight = below ? below.getBoundingClientRect().height + parseFloat(getComputedStyle(below).marginTop) : 0;
+            const top = row.getBoundingClientRect().top + window.scrollY;
+            const room = Math.max(160, Math.floor(end - top - belowHeight));
+
+            row.style.setProperty('--panels-max', `${room}px`);
+
+            growPanel(row.querySelector('[data-panel-result]'));
+        });
+    }
+
+    const panelsWatcher = new ResizeObserver(() => requestAnimationFrame(sizePanels));
+    [document.body, ...document.querySelectorAll('[data-panels-block]')].forEach((element) => panelsWatcher.observe(element));
+    window.addEventListener('resize', sizePanels);
+    document.fonts?.ready.then(sizePanels);
+
+    // Swap in a fresh iframe on every run, so the page always reloads (even with the same code).
+    // `reporter` (a one-line script, so no line moves) sends the page's JavaScript errors back to us.
+    function showDocument(frame, html, reporter = '') {
         updateTab(frame, html);
         const fresh = frame.cloneNode(false);
         fresh.removeAttribute('srcdoc');
         fresh.removeAttribute('data-srcdoc'); // loaded now: the lesson player must not overwrite it
-        fresh.srcdoc = html;
+        fresh.removeAttribute('data-want'); // a new page asks for its own height
+        fresh.srcdoc = reporter ? withReporter(html, reporter) : html;
+
+        if (fresh.hasAttribute('data-fit')) {
+            unfit(fresh);
+        }
+
         frame.replaceWith(fresh);
+
+        return fresh;
+    }
+
+    function withReporter(html, reporter) {
+        const head = /<head\b[^>]*>/i.exec(html);
+
+        if (head) {
+            return html.slice(0, head.index + head[0].length) + reporter + html.slice(head.index + head[0].length);
+        }
+
+        const doctype = /^\s*<!DOCTYPE[^>]*>/i.exec(html);
+
+        return doctype ? doctype[0] + reporter + html.slice(doctype[0].length) : reporter + html;
     }
 
     // Update the workspace gate from the server's list of untried lessons
@@ -70,6 +240,10 @@
             bar.parentElement.setAttribute('aria-valuenow', String(done));
         }
 
+        // Every challenge tried: the bar and the count give way to one "ready" line
+        gate.querySelector('[data-gate-pending]')?.classList.toggle('hidden', missing.length === 0);
+        gate.querySelector('[data-gate-ready]')?.classList.toggle('hidden', missing.length > 0);
+
         if (! missing.length) {
             gate.querySelector('[data-gate-message]')?.classList.add('hidden');
         }
@@ -80,8 +254,8 @@
 
         const chip = lesson.querySelector('[data-try-status]');
         if (chip) {
-            chip.className = 'mt-1 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700';
-            chip.querySelector('span[aria-hidden]').className = 'h-1.5 w-1.5 rounded-full bg-emerald-500';
+            chip.className = 'ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#F6DBC0]/60 px-2.5 py-0.5 text-xs font-semibold text-[#502D55]';
+            chip.querySelector('span[aria-hidden]').className = 'h-1.5 w-1.5 rounded-full bg-[#502D55]';
             const text = chip.querySelector('[data-try-status-text]');
             text.textContent = text.dataset.doneLabel;
         }
@@ -112,6 +286,7 @@
             .catch(() => {});
     }
 
+    const ALERT_ICON = '<svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
     const CHECK_ICON = '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
     const INFO_ICON = '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
 
@@ -160,34 +335,114 @@
 
         const textarea = editor.querySelector('textarea');
         const status = editor.querySelector('[data-run-status]');
-        const hint = editor.querySelector('[data-try-hint]');
+        const language = editor.dataset.language === 'javascript' ? 'js' : editor.dataset.language;
+        const texts = window.CODE_CHECK_TEXT || {};
+        let run_ = { nonce: null, document: '', code: '', problem: false };
 
-        // success = a cheerful green message; otherwise a calm plum nudge
-        const say = (success) => {
+        // The editor is as tall as its code: 5 lines at least, at most what fits above the bottom bar
+        // (then, and only then, it scrolls inside). The result next to it stretches to the same height.
+        const footer = editor.querySelector('[data-editor-footer]');
+        const sizeEditor = () => {
+            if (! textarea.offsetParent) {
+                return; // not on screen
+            }
+
+            const style = getComputedStyle(textarea);
+            const line = parseFloat(style.lineHeight) || 24;
+            const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+            const least = Math.round(line * 5 + padding);
+            // The fixed bottom bar (the top bar holds [data-player-chrome] parts too, so pick the fixed one)
+            const bar = [...document.querySelectorAll('[data-player-chrome]:not([hidden])')].find((item) => getComputedStyle(item).position === 'fixed');
+            const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+            // Side by side (900px and wider): stop above the bottom bar. Stacked: the page scrolls, show all the code.
+            const sideBySide = window.matchMedia('(min-width: 900px)').matches;
+            const below = (footer?.getBoundingClientRect().height ?? 0) + 2; // the footer and the panel's border
+            const room = sideBySide ? Math.floor(barTop - (textarea.getBoundingClientRect().top + window.scrollY) - below - 16) : Infinity;
+
+            textarea.style.overflowY = 'hidden';
+            textarea.style.height = `${least}px`;
+            const wanted = Math.max(least, Math.ceil(textarea.scrollHeight));
+            const height = Math.max(least, Math.min(wanted, room));
+            textarea.style.height = `${height}px`;
+            // A scrollbar only when the code really is taller than the box (never one next to the page's own)
+            textarea.style.overflowY = wanted > height ? 'auto' : 'hidden';
+        };
+
+        textarea.addEventListener('input', sizeEditor);
+        window.addEventListener('resize', sizeEditor);
+        // The screen is shown, the page's bars appear, the goal card or hint above grows, or Run's message
+        // changes the footer: measure again (the same size again changes nothing, so this settles at once)
+        const resized = new ResizeObserver(sizeEditor);
+        [footer, editor.closest('[data-part]'), document.body].filter(Boolean).forEach((element) => resized.observe(element));
+        document.fonts?.ready.then(sizeEditor);
+
+        // 'success' = a cheerful green message; 'unchanged' = a calm plum nudge; 'problem' = the line to fix
+        const say = (kind, message = '') => {
             const text = document.createElement('span');
-            text.textContent = success ? status.dataset.message : status.dataset.unchanged;
-            status.innerHTML = success ? CHECK_ICON : INFO_ICON;
+            text.textContent = kind === 'success' ? status.dataset.message : (kind === 'unchanged' ? status.dataset.unchanged : message);
+            status.innerHTML = kind === 'success' ? CHECK_ICON : (kind === 'unchanged' ? INFO_ICON : ALERT_ICON);
             status.append(text);
-            status.className = 'run-status flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold '
-                + (success ? 'bg-emerald-50 text-emerald-800' : 'bg-[#F8F4E9] text-[#502D55]');
-            hint?.classList.add('hidden');
+            status.className = 'run-status flex min-w-0 flex-1 basis-[12rem] items-start gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold leading-5 '
+                + (kind === 'success' ? 'bg-[#F6DBC0]/60 text-[#502D55]'
+                    : (kind === 'unchanged' ? 'bg-[#F8F4E9] text-[#502D55]' : 'bg-white text-[#B91C1C] ring-1 ring-[#B91C1C]/30'));
             status.classList.remove('is-popping');
             void status.offsetWidth; // restart the pop
             status.classList.add('is-popping');
+            sizeEditor();
         };
 
+        // A JavaScript error in this lesson's result (also later, e.g. when its button is clicked)
+        window.addEventListener('message', (event) => {
+            const live = lesson.querySelector('[data-live]');
+
+            if (! event.data || event.data.codeCheck !== run_.nonce || ! live || event.source !== live.contentWindow || ! window.CodeCheck) {
+                return;
+            }
+
+            const line = event.data.line ? CodeCheck.learnerLine(run_.code, run_.document, event.data.line) : null;
+            run_.problem = true;
+            say('problem', CodeCheck.describe(CodeCheck.explainJsError(event.data.message, line, run_.code), texts));
+        });
+
         const run = () => {
-            lesson.querySelectorAll('[data-live], [data-result]').forEach((frame) => showDocument(frame, previewOf(editor, textarea.value)));
+            const code = textarea.value;
+            const page = previewOf(editor, code);
+            const nonce = Math.random().toString(36).slice(2);
+            const live = lesson.querySelector('[data-live]');
+            // Both reporters are one line each, so the learner's line numbers stay the same
+            const reporter = (live?.hasAttribute('data-fit') ? FIT_REPORTER : '') + (window.CodeCheck ? CodeCheck.reporterScript(nonce) : '');
+            run_ = { nonce, document: withReporter(page, reporter), code, problem: false };
+
+            lesson.querySelectorAll('[data-result]').forEach((frame) => showDocument(frame, page, frame.hasAttribute('data-fit') ? FIT_REPORTER : ''));
+            const fresh = live ? showDocument(live, page, reporter) : null;
 
             // A try only counts when the learner changed the code
-            if (textarea.value.trim() === textarea.defaultValue.trim()) {
-                say(false);
+            if (code.trim() === textarea.defaultValue.trim()) {
+                say('unchanged');
 
                 return;
             }
 
-            say(true);
             recordTry(lesson);
+
+            // A mistake on a line comes first: "Nice!" only when the change really works
+            const problems = window.CodeCheck ? CodeCheck.check(language, code) : [];
+
+            if (problems.length) {
+                run_.problem = true;
+                say('problem', CodeCheck.describe(problems[0], texts));
+
+                return;
+            }
+
+            // Wait for the result to load, so a JavaScript error can speak first
+            const done = () => setTimeout(() => {
+                if (! run_.problem && run_.nonce === nonce) {
+                    say('success');
+                }
+            }, 60);
+
+            fresh ? fresh.addEventListener('load', done, { once: true }) : done();
         };
 
         editor.querySelector('[data-run]').addEventListener('click', run);
@@ -208,14 +463,32 @@
         editor.querySelector('[data-reset]').addEventListener('click', () => {
             textarea.value = textarea.defaultValue;
             textarea.dispatchEvent(new Event('input')); // recolour the code + page name
-            lesson.querySelectorAll('[data-live], [data-result]').forEach((frame) => showDocument(frame, previewOf(editor, textarea.defaultValue)));
+            run_ = { nonce: null, document: '', code: '', problem: false };
+            lesson.querySelectorAll('[data-live], [data-result]').forEach((frame) => showDocument(frame, previewOf(editor, textarea.defaultValue), frame.hasAttribute('data-fit') ? FIT_REPORTER : ''));
             status.className = 'hidden';
-            hint?.classList.remove('hidden');
+            sizeEditor();
+        });
+    });
+
+    // "Need a hint?" opens the hint under the goal card (closed until asked; without JavaScript it simply shows)
+    document.querySelectorAll('[data-hint-toggle]').forEach((button) => {
+        const panel = document.getElementById(button.getAttribute('aria-controls'));
+
+        if (! panel) {
+            return;
+        }
+
+        panel.hidden = true;
+        button.addEventListener('click', () => {
+            const open = button.getAttribute('aria-expanded') !== 'true';
+            button.setAttribute('aria-expanded', String(open));
+            panel.hidden = ! open;
+            window.dispatchEvent(new Event('resize')); // the editor below moved: fit it again
         });
     });
 
     // The workspace button explains what is missing instead of being silently disabled
-    document.querySelector('[data-gate-form]')?.addEventListener('submit', (event) => {
+    document.querySelectorAll('[data-gate-form]').forEach((form) => form.addEventListener('submit', (event) => {
         const untried = [...document.querySelectorAll('[data-requires-try]')].find((lesson) => lesson.dataset.tried !== '1');
 
         if (! untried) {
@@ -233,6 +506,6 @@
         document.dispatchEvent(new CustomEvent('guide:show-lesson', { detail: number }));
         untried.querySelector('[data-challenge]')?.scrollIntoView({ block: 'start' });
         untried.querySelector('[data-try-code]')?.focus({ preventScroll: true });
-    });
+    }));
 </script>
 <script type="module" src="{{ asset('js/guide/code-colors.js') }}"></script>
