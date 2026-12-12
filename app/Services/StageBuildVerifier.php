@@ -41,7 +41,7 @@ class StageBuildVerifier
 
     /**
      * @param  array{html?: string|null, css?: string|null, js?: string|null}  $code
-     * @return array{tabs: array<string, array{passed: bool, checks: list<array{passed: bool, message: string, html: string}>}>, all_passed: bool}
+     * @return array{tabs: array<string, array{passed: bool, checks: list<array{passed: bool, message: string, html: string}>, notice: array{message: string, html: string}|null}>, all_passed: bool}
      */
     public function verify(StageBuild $build, array $code): array
     {
@@ -54,6 +54,9 @@ class StageBuildVerifier
 
             $html = (string) ($code['html'] ?? '');
 
+            // Code of another language in this file ("This looks like CSS"): said first, and the file waits
+            $notice = $this->wrongFileNotice($build, $tab, $source);
+
             foreach ($checksByTab[$tab] ?? [] as $check) {
                 $check = (array) $check;
                 $passed = $this->runCheck($build, $tab, $check, $source, $html);
@@ -62,6 +65,11 @@ class StageBuildVerifier
                 // links_to names the links that are still missing
                 if (! $passed && ($check['type'] ?? null) === 'links_to') {
                     $message = $this->withMissingLinks($build, $check, $html, $message);
+                }
+
+                // The right name, written with capital letters (class="LOGO"): say so
+                if (! $passed) {
+                    $message = $this->smallLettersHint($tab, $check, $source) ?? $message;
                 }
 
                 $results[] = [
@@ -73,8 +81,12 @@ class StageBuildVerifier
 
             // A visible tab with no checks is optional: it counts as passed
             $tabs[$tab] = [
-                'passed' => collect($results)->every(fn (array $result): bool => $result['passed']),
+                'passed' => $notice === null && collect($results)->every(fn (array $result): bool => $result['passed']),
                 'checks' => $results,
+                'notice' => $notice === null ? null : [
+                    'message' => $notice,
+                    'html' => (string) GuideText::format($notice),
+                ],
             ];
         }
 
@@ -87,15 +99,16 @@ class StageBuildVerifier
     /**
      * The messages of every failed check, in tab order.
      *
-     * @param  array{tabs: array<string, array{passed: bool, checks: list<array{passed: bool, message: string, html: string}>}>, all_passed: bool}  $result
+     * @param  array{tabs: array<string, array{passed: bool, checks: list<array{passed: bool, message: string, html: string}>, notice?: array{message: string, html: string}|null}>, all_passed: bool}  $result
      * @return list<string>
      */
     public function failingMessages(array $result): array
     {
         return collect($result['tabs'])
-            ->flatMap(fn (array $tab) => $tab['checks'])
-            ->reject(fn (array $check): bool => $check['passed'])
-            ->pluck('message')
+            ->flatMap(fn (array $tab) => collect($tab['checks'])
+                ->reject(fn (array $check): bool => $check['passed'])
+                ->pluck('message')
+                ->when(isset($tab['notice']), fn ($messages) => $messages->prepend($tab['notice']['message'])))
             ->values()
             ->all();
     }
@@ -219,6 +232,133 @@ class StageBuildVerifier
         $key = app()->getLocale() === 'ar' ? 'message_ar' : 'message_en';
 
         return (string) ($check[$key] ?? $check['message_en'] ?? '');
+    }
+
+    // ───────────────────────── Wrong file, capital letters ─────────────────────────
+
+    /**
+     * "This looks like CSS. It goes in style.css." when a file holds only code of another language.
+     * A file that also holds its own language (HTML with a <style> inside) is left alone.
+     */
+    private function wrongFileNotice(StageBuild $build, string $tab, string $source): ?string
+    {
+        $language = $this->looksLike($tab, $source);
+
+        if ($language === null) {
+            return null;
+        }
+
+        return in_array($language, $build->visibleTabs(), true)
+            ? __('workspace.wrong_file.'.$language)
+            : __('workspace.wrong_file.'.$language.'_not_here');
+    }
+
+    /**
+     * The language a file's code looks like, when it is not the file's own: 'html', 'css', 'js' or null.
+     */
+    private function looksLike(string $tab, string $source): ?string
+    {
+        $jsWords = '/\b(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=|\bdocument\s*\.|\bconsole\s*\.|\baddEventListener\s*\(|=>/';
+        $cssRule = '/(?:^|[;}])\s*[@.#:*\[A-Za-z][^{};]*\{\s*[A-Za-z-]+\s*:/';
+
+        if ($tab === 'html') {
+            $text = preg_replace('/<!--.*?(-->|$)/s', '', $source) ?? '';
+
+            // Any tag (<style> and <script> included) means HTML is there
+            if (trim($text) === '' || preg_match('/<\s*\/?[A-Za-z!]/', $text)) {
+                return null;
+            }
+
+            return match (true) {
+                (bool) preg_match($jsWords, $text) => 'js',
+                (bool) preg_match($cssRule, $text) => 'css',
+                default => null,
+            };
+        }
+
+        if ($tab === 'css') {
+            $text = preg_replace('/\/\*.*?(\*\/|$)/s', '', $source) ?? '';
+
+            return match (true) {
+                (bool) preg_match('/<\s*\/?[A-Za-z][\w-]*(\s[^<>]*)?>/', $text) => 'html',
+                (bool) preg_match($jsWords, $text) => 'js',
+                default => null,
+            };
+        }
+
+        if ($tab === 'js') {
+            // Text inside quotes may hold HTML ('<p>Hi</p>'): only the code around it counts
+            $text = preg_replace('/([\'"`])(?:\\.|(?!\1).)*\1/s', '""', $this->stripJsComments($source)) ?? '';
+
+            return match (true) {
+                (bool) preg_match('/<\s*\/?(?:html|head|body|div|p|h[1-6]|section|nav|ul|ol|li|a|span|header|footer|main|article|img|form|input|button|label|title|meta|link|style|script)\b[^<>]*>/i', $text) => 'html',
+                ! str_contains($text, '=') && ! str_contains($text, '(') && (bool) preg_match($cssRule, $text) => 'css',
+                default => null,
+            };
+        }
+
+        return null;
+    }
+
+    /**
+     * "Use small letters: logo" when a failed check names a class or id that the learner wrote
+     * with capital letters (class="LOGO", .FEATURES, getElementById('YEAR')).
+     *
+     * @param  array<string, mixed>  $check
+     */
+    private function smallLettersHint(string $tab, array $check, string $source): ?string
+    {
+        $names = [];
+        array_walk_recursive($check, function (mixed $value) use (&$names): void {
+            if (is_string($value) && preg_match_all('/[.#]([a-z_][a-z0-9_-]*)/', $value, $found)) {
+                array_push($names, ...$found[1]);
+            }
+        });
+
+        if ($names === []) {
+            return null;
+        }
+
+        foreach ($this->namesWritten($tab, $source) as $written) {
+            $lower = strtolower($written);
+
+            if ($written !== $lower && in_array($lower, $names, true)) {
+                return __('workspace.small_letters', ['word' => $lower]);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The class and id names a file uses: class="…" / id="…" in HTML, .name / #name in CSS selectors,
+     * the names inside quotes in JavaScript.
+     *
+     * @return list<string>
+     */
+    private function namesWritten(string $tab, string $source): array
+    {
+        $names = [];
+
+        if ($tab === 'html') {
+            preg_match_all('/\b(?:class|id)\s*=\s*(["\'])(.*?)\1/is', $source, $found);
+            foreach ($found[2] as $value) {
+                array_push($names, ...preg_split('/\s+/', trim($value), -1, PREG_SPLIT_NO_EMPTY));
+            }
+        } elseif ($tab === 'css') {
+            // Selectors only: the { … } blocks hold values like #FFAA00
+            $selectors = preg_replace('/\{[^{}]*\}/', ' ', preg_replace('/\/\*.*?(\*\/|$)/s', '', $source) ?? '') ?? '';
+            preg_match_all('/[.#]([A-Za-z_][\w-]*)/', $selectors, $found);
+            $names = $found[1];
+        } elseif ($tab === 'js') {
+            preg_match_all('/([\'"`])([^\'"`\n]*)\1/', $source, $found);
+            foreach ($found[2] as $value) {
+                preg_match_all('/[A-Za-z_][\w-]*/', $value, $words);
+                array_push($names, ...$words[0]);
+            }
+        }
+
+        return array_values($names);
     }
 
     // ───────────────────────── HTML ─────────────────────────
@@ -415,7 +555,8 @@ class StageBuildVerifier
      *
      * target and property may each be one string or a list. With state (for example "hover"), only
      * rules for that state count (`.menu a:hover`); without it, rules for a state never count.
-     * Rules inside @media count only with allow_media.
+     * Rules inside @media count only with allow_media; with media_only, ONLY rules inside @media count
+     * (for example "three columns on wide screens").
      *
      * @param  array<string, mixed>  $check
      */
@@ -434,7 +575,12 @@ class StageBuildVerifier
         $value = isset($check['value']) ? $this->normalizeValue((string) $check['value']) : null;
         $state = isset($check['state']) ? strtolower(trim((string) $check['state'])) : null;
 
-        foreach ($this->declarationBlocks((new CssParser($css))->parse(), (bool) ($check['allow_media'] ?? false)) as $block) {
+        $stylesheet = (new CssParser($css))->parse();
+        $blocks = ($check['media_only'] ?? false)
+            ? $this->mediaBlocks($stylesheet)
+            : $this->declarationBlocks($stylesheet, (bool) ($check['allow_media'] ?? false));
+
+        foreach ($blocks as $block) {
             if (! $this->blockDeclares($block, $properties, $value)) {
                 continue;
             }
@@ -464,6 +610,24 @@ class StageBuildVerifier
             if ($item instanceof DeclarationBlock) {
                 $blocks[] = $item;
             } elseif ($allowMedia && $item instanceof AtRuleBlockList && strtolower($item->atRuleName()) === 'media') {
+                array_push($blocks, ...$this->declarationBlocks($item, false));
+            }
+        }
+
+        return $blocks;
+    }
+
+    /**
+     * Only the rules inside @media blocks.
+     *
+     * @return list<DeclarationBlock>
+     */
+    private function mediaBlocks(CSSList $list): array
+    {
+        $blocks = [];
+
+        foreach ($list->getContents() as $item) {
+            if ($item instanceof AtRuleBlockList && strtolower($item->atRuleName()) === 'media') {
                 array_push($blocks, ...$this->declarationBlocks($item, false));
             }
         }

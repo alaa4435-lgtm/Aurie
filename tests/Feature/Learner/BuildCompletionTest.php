@@ -222,20 +222,26 @@ it('disables the guide button and completes nothing when the stage has no worksp
 
 // ───────────────────────── Seeder ─────────────────────────
 
-it('seeds the stage 0 and portfolio navbar workspaces and stays idempotent', function () {
+it('seeds a workspace for every build step and stays idempotent', function () {
     $this->seed(StageBuildSeeder::class);
 
     $stageZero = Stage::where('slug', 'intro-web-dev-build')->firstOrFail()->buildSpec;
     $navbar = Stage::where('slug', 'navbar-build')
         ->where('template_id', Template::where('slug', 'portfolio')->value('id'))
         ->firstOrFail()->buildSpec;
+    $hero = Stage::where('slug', 'hero-build')
+        ->where('template_id', Template::where('slug', 'portfolio')->value('id'))
+        ->firstOrFail()->buildSpec;
 
-    expect(StageBuild::count())->toBe(2)
+    expect(StageBuild::count())->toBe(Stage::builds()->count())
+        ->and(StageBuild::count())->toBe(12)
         ->and($stageZero->tabs)->toBe(['html', 'css', 'js'])
         ->and($stageZero->mode)->toBe('document')
         ->and($stageZero->include_in_site)->toBeFalse()
         ->and($navbar->tabs)->toBe(['html', 'css'])
-        ->and($navbar->mode)->toBe('fragment');
+        ->and($navbar->mode)->toBe('fragment')
+        ->and($hero->tabs)->toBe(['html', 'css'])
+        ->and($hero->mode)->toBe('fragment');
 });
 
 it('drops the stage description from the roadmap once the stage is finished', function () {

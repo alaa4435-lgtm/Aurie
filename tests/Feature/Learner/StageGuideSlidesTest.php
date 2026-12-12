@@ -299,7 +299,7 @@ it('loads lesson iframes lazily, sandboxed and never with allow-same-origin', fu
 it('keeps the long layout and the site header for a guide without lessons', function () {
     finishStep(workspaceStep($this->project, 'intro-web-dev-guide'));
     finishStep(workspaceStep($this->project, 'intro-web-dev-build'));
-    // The navbar and hero have lessons and their builds no workspace yet: mark them done by hand to reach the about guide.
+    // Mark the navbar and hero steps done by hand to reach the about guide.
     foreach (['navbar-guide', 'navbar-build', 'hero-guide', 'hero-build'] as $slug) {
         workspaceStep($this->project, $slug)->update(['status' => 'completed', 'completed_at' => now()]);
     }

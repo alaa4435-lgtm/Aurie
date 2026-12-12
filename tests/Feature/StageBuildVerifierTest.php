@@ -123,7 +123,7 @@ it('treats a visible tab without checks as passed and ignores tabs that are not 
     $result = app(StageBuildVerifier::class)->verify($build, ['html' => page('<h1>Hi</h1>'), 'css' => '', 'js' => '']);
 
     expect(array_keys($result['tabs']))->toBe(['html', 'css'])
-        ->and($result['tabs']['css'])->toBe(['passed' => true, 'checks' => []])
+        ->and($result['tabs']['css'])->toBe(['passed' => true, 'checks' => [], 'notice' => null])
         ->and($result['all_passed'])->toBeTrue();
 });
 
@@ -244,6 +244,15 @@ it('accepts any of several targets, and media rules only with allow_media', func
         ->and(selectorMatches($bullets, $html, '.links li { list-style-type: none; }'))->toBeTrue()
         ->and(selectorMatches($bullets, $html, '@media (min-width: 600px) { .links { list-style: none; } }'))->toBeFalse()
         ->and(selectorMatches($bullets + ['allow_media' => true], $html, '@media (min-width: 600px) { .links { list-style: none; } }'))->toBeTrue();
+});
+
+it('counts only rules inside @media with media_only', function () {
+    $html = '<section class="features"><div class="feature">A</div></section>';
+    $wide = ['target' => '.features', 'property' => 'grid-template-columns', 'media_only' => true];
+
+    expect(selectorMatches($wide, $html, '.features { grid-template-columns: repeat(3, 1fr); }'))->toBeFalse()
+        ->and(selectorMatches($wide, $html, '@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }'))->toBeTrue()
+        ->and(selectorMatches($wide, $html, '@media (min-width: 600px) { .feature { grid-template-columns: 1fr; } }'))->toBeFalse();
 });
 
 it('matches the target in a whole page in document mode', function () {

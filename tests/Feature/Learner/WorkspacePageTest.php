@@ -572,7 +572,7 @@ it('shows the next unfinished item in the bar, and the count once the file passe
         ->not->toContain('data-complete-form')
         ->and($config['labels']['todoNext'])->toBe(__('workspace.focus.todo_next', ['item' => '__ITEM__'], $locale))
         ->and($config['labels'])->not->toHaveKeys(['stepDone', 'allDone', 'stageCompleted'])
-        ->and($main)->toContain('const nextCheck = checks.find((check) => !check.passed);')
+        ->and($main)->toContain('const nextCheck = notice ?? checks.find((check) => !check.passed)')
         ->toContain('todoCount.replaceChildren(before, formatted(nextCheck), after);')
         ->toContain('todoCount.textContent = countText;')
         ->not->toContain('todoMessage');
@@ -688,5 +688,5 @@ it('resets a tab to the short starter that comes from the database', function ()
     $config = json_decode(Str::betweenFirst($html, '<script type="application/json" id="workspace-config">', '</script>'), true);
 
     expect($config['starter']['js'])->toBe("// 1. Find your h1\n\n// 2. Change its text")
-        ->and(file_get_contents(public_path('js/workspace/main.js')))->toContain("editor.setValue(state.active, config.starter[state.active] ?? '');");
+        ->and(file_get_contents(public_path('js/workspace/main.js')))->toContain("editor.setValue(tab, config.starter[tab] ?? '');");
 });

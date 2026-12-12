@@ -69,14 +69,8 @@ it('refuses an empty or too long name and keeps the old one', function (string $
 
 // ───────────────────────── The pencil ─────────────────────────
 
-it('shows the name with a pencil and a hidden rename form on the projects page, dashboard and roadmap', function (string $page) {
-    $url = match ($page) {
-        'projects' => route('projects.index'),
-        'dashboard' => $this->learner->dashboardUrl(),
-        'roadmap' => route('projects.show', $this->project),
-    };
-
-    $html = $this->actingAs($this->learner)->get($url)->assertOk()->getContent();
+it('shows the name with a pencil and a hidden rename form on the projects page', function () {
+    $html = $this->actingAs($this->learner)->get(route('projects.index'))->assertOk()->getContent();
 
     expect($html)->toContain('data-title-editor')
         ->toContain('aria-label="'.e(__('project.rename').': '.$this->project->title).'"')
@@ -89,7 +83,16 @@ it('shows the name with a pencil and a hidden rename form on the projects page, 
         ->not->toMatch('/<(?:form|div)[^>]*data-title-(?:form|view)[^>]*\shidden(?:[\s>=])/')
         ->toContain(__('project.rename_save'))
         ->toContain(__('project.rename_cancel'));
-})->with(['projects', 'dashboard', 'roadmap']);
+});
+
+it('shows the project name without a pencil on the dashboard hero and the roadmap top bar', function (string $page) {
+    $url = $page === 'dashboard' ? $this->learner->dashboardUrl() : route('projects.show', $this->project);
+    $html = $this->actingAs($this->learner)->get($url)->assertOk()->getContent();
+
+    expect($html)->toContain('data-project-name>'.e($this->project->title).'</')
+        ->not->toContain('data-title-editor')
+        ->not->toContain('data-title-edit');
+})->with(['dashboard', 'roadmap']);
 
 it('hides the status badge and the line under the name while renaming, and keeps Cancel next to Save', function () {
     $html = $this->actingAs($this->learner)->get(route('projects.index'))->assertOk()->getContent();

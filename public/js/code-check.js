@@ -11,6 +11,15 @@
         'form', 'textarea', 'script', 'style', 'small', 'figure', 'figcaption', 'blockquote', 'table', 'tr', 'td', 'th'];
     const KNOWN_TAGS = CLOSED_TAGS.concat(['img', 'br', 'hr', 'input', 'meta', 'link']);
 
+    /** Every real HTML tag (and the SVG ones a page may hold): a tag outside this list is misspelled. */
+    const HTML_TAGS = KNOWN_TAGS.concat(['a', 'abbr', 'address', 'area', 'aside', 'audio', 'b', 'base', 'bdi', 'bdo', 'canvas',
+        'caption', 'cite', 'code', 'col', 'colgroup', 'data', 'datalist', 'dd', 'del', 'details', 'dfn', 'dialog', 'dl', 'dt',
+        'embed', 'fieldset', 'hgroup', 'i', 'iframe', 'ins', 'kbd', 'legend', 'map', 'mark', 'menu', 'meter', 'noscript',
+        'object', 'optgroup', 'option', 'output', 'param', 'picture', 'pre', 'progress', 'q', 'rp', 'rt', 'ruby', 's', 'samp',
+        'search', 'select', 'slot', 'source', 'sub', 'summary', 'sup', 'tbody', 'template', 'tfoot', 'thead', 'time', 'track',
+        'u', 'var', 'video', 'wbr', 'svg', 'path', 'circle', 'rect', 'g', 'line', 'polyline', 'polygon', 'ellipse', 'defs',
+        'use', 'text', 'symbol', 'title', 'desc', 'lineargradient', 'radialgradient', 'stop', 'clippath', 'mask', 'tspan']);
+
     /** Words a value can be, used to guess what a misspelled value meant (darkblu → darkblue). */
     const VALUE_WORDS = ['black', 'white', 'red', 'green', 'blue', 'yellow', 'orange', 'purple', 'pink', 'brown', 'gray',
         'grey', 'navy', 'gold', 'silver', 'teal', 'olive', 'maroon', 'lime', 'aqua', 'coral', 'crimson', 'darkblue',
@@ -45,6 +54,10 @@
         for (let i = 1; i <= a.length; i++) {
             for (let j = 1; j <= b.length; j++) {
                 rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                // Two letters swapped (sectoin → section) is one mistake, not two
+                if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+                    rows[i][j] = Math.min(rows[i][j], rows[i - 2][j - 2] + 1);
+                }
             }
         }
 
@@ -113,12 +126,38 @@
             }
         }
 
-        // 2. A tag written without its "<": h1>Sami</h1>
+        // 2a. A space after the "<": < section> (the browser shows it as text)
+        const spaced = /<[ \t]+(\/?)([a-zA-Z][a-zA-Z0-9-]*)[^<>\n]*>/g;
+        const spacedAt = new Set();
+        while ((match = spaced.exec(text)) !== null) {
+            spacedAt.add(match.index + match[0].indexOf(match[1] + match[2]));
+            problems.push({ line: lineAt(text, match.index), key: 'html_space_after_lt', params: { tag: match[1] + match[2].toLowerCase() } });
+        }
+
+        // 2b. A tag written without its "<": h1>Sami</h1> (not the ones above: their "<" is there)
         const withoutTags = text.replace(/<\/?[a-zA-Z][^<>]*>/g, blank);
         const bare = new RegExp('(^|[^\\w<\\/-])(\\/?)(' + KNOWN_TAGS.join('|') + ')(\\s[^<>\\n]*)?>', 'gi');
         while ((match = bare.exec(withoutTags)) !== null) {
             const index = match.index + match[1].length;
+            if (spacedAt.has(index)) {
+                continue;
+            }
             problems.push({ line: lineAt(withoutTags, index), key: 'html_missing_lt', params: { tag: match[2] + match[3].toLowerCase() } });
+        }
+
+        // 2c. A misspelled tag name: <sectoin> → "Did you mean <section>?" (once per word)
+        const named = /<\/?([a-zA-Z][a-zA-Z0-9]*)\b[^<>]*>/g;
+        const misspelled = new Set();
+        while ((match = named.exec(text)) !== null) {
+            const word = match[1].toLowerCase();
+            if (HTML_TAGS.includes(word) || misspelled.has(word)) {
+                continue;
+            }
+            const suggestion = closest(word, HTML_TAGS);
+            if (suggestion) {
+                misspelled.add(word);
+                problems.push({ line: lineAt(text, match.index), key: 'html_unknown_tag_suggest', params: { word, suggestion } });
+            }
         }
 
         // 3. Every <tag> needs its </tag>, and every </tag> needs a <tag> before it
@@ -146,8 +185,11 @@
 
         // A missing "<" also makes its </tag> look extra: say only the first, real mistake
         const missing = problems.filter((problem) => problem.key === 'html_missing_lt').map((problem) => problem.line + problem.params.tag);
+        // "< section>" … "</section>": the closing tag is fine once the space is gone
+        const spacedTags = problems.filter((problem) => problem.key === 'html_space_after_lt').map((problem) => problem.params.tag);
 
-        return sortProblems(problems.filter((problem) => problem.key !== 'html_extra_close' || !missing.includes(problem.line + problem.params.tag)));
+        return sortProblems(problems.filter((problem) => problem.key !== 'html_extra_close'
+            || !(missing.includes(problem.line + problem.params.tag) || spacedTags.includes(problem.params.tag))));
     }
 
     // ───────────────────────── CSS ─────────────────────────
@@ -383,6 +425,24 @@
         });
     }
 
+    /**
+     * True when a file holds nothing real: only spaces, or only comments
+     * (HTML comments in HTML; block comments in CSS and JavaScript; line comments in JavaScript).
+     */
+    function isBlank(language, source) {
+        let text = String(source || '');
+        if (language === 'html') {
+            text = text.replace(/<!--[\s\S]*?(-->|$)/g, '');
+        } else {
+            text = text.replace(/\/\*[\s\S]*?(\*\/|$)/g, '');
+            if (language === 'js' || language === 'javascript') {
+                text = text.replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+            }
+        }
+
+        return text.trim() === '';
+    }
+
     /** Checks one file by its language: 'html', 'css' or anything else (no static check). */
     function check(language, source) {
         if (language === 'html') {
@@ -407,5 +467,5 @@
             + '})();<\/script>';
     }
 
-    window.CodeCheck = { check, checkHtml, checkCss, explainJsError, learnerLine, describe, reporterScript };
+    window.CodeCheck = { check, checkHtml, checkCss, isBlank, explainJsError, learnerLine, describe, reporterScript };
 })();

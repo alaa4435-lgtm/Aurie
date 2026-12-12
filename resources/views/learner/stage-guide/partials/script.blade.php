@@ -376,15 +376,17 @@
         [footer, editor.closest('[data-part]'), document.body].filter(Boolean).forEach((element) => resized.observe(element));
         document.fonts?.ready.then(sizeEditor);
 
-        // 'success' = a cheerful green message; 'unchanged' = a calm plum nudge; 'problem' = the line to fix
+        // 'success' = a cheerful green message; 'unchanged' / 'empty' = a calm plum nudge; 'problem' = the line to fix
         const say = (kind, message = '') => {
+            const calm = kind === 'unchanged' || kind === 'empty';
             const text = document.createElement('span');
-            text.textContent = kind === 'success' ? status.dataset.message : (kind === 'unchanged' ? status.dataset.unchanged : message);
-            status.innerHTML = kind === 'success' ? CHECK_ICON : (kind === 'unchanged' ? INFO_ICON : ALERT_ICON);
+            text.textContent = kind === 'success' ? status.dataset.message
+                : (kind === 'unchanged' ? status.dataset.unchanged : (kind === 'empty' ? status.dataset.empty : message));
+            status.innerHTML = kind === 'success' ? CHECK_ICON : (calm ? INFO_ICON : ALERT_ICON);
             status.append(text);
             status.className = 'run-status flex min-w-0 flex-1 basis-[12rem] items-start gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold leading-5 '
                 + (kind === 'success' ? 'bg-[#F6DBC0]/60 text-[#502D55]'
-                    : (kind === 'unchanged' ? 'bg-[#F8F4E9] text-[#502D55]' : 'bg-white text-[#B91C1C] ring-1 ring-[#B91C1C]/30'));
+                    : (calm ? 'bg-[#F8F4E9] text-[#502D55]' : 'bg-white text-[#B91C1C] ring-1 ring-[#B91C1C]/30'));
             status.classList.remove('is-popping');
             void status.offsetWidth; // restart the pop
             status.classList.add('is-popping');
@@ -415,6 +417,14 @@
 
             lesson.querySelectorAll('[data-result]').forEach((frame) => showDocument(frame, page, frame.hasAttribute('data-fit') ? FIT_REPORTER : ''));
             const fresh = live ? showDocument(live, page, reporter) : null;
+
+            // An empty box (only spaces or comments) is never a try: nothing to praise, Done stays off
+            const blank = window.CodeCheck ? CodeCheck.isBlank(language, code) : code.trim() === '';
+            if (blank) {
+                say('empty');
+
+                return;
+            }
 
             // A try only counts when the learner changed the code
             if (code.trim() === textarea.defaultValue.trim()) {

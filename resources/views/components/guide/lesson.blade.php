@@ -153,7 +153,8 @@
                                     </button>
                                     <p class="hidden" role="status" aria-live="polite" dir="auto" data-run-status
                                         data-message="{{ __('stages.focus.try_success') }}"
-                                        data-unchanged="{{ __('stages.change_first') }}"></p>
+                                        data-unchanged="{{ __('stages.change_first') }}"
+                                        data-empty="{{ __('stages.write_first') }}"></p>
                                 </div>
                             </div>
                             {{-- The result: as tall as the editor, its page scaled to fit (no inner scrollbar) --}}

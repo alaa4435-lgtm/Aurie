@@ -8,19 +8,39 @@ use App\Models\Template;
 use Illuminate\Database\Seeder;
 
 /**
- * Workspace data for BUILD steps: Stage 0 and the portfolio Navbar. The other template
- * build steps stay without one, so they cannot be completed yet (fail closed).
+ * Workspace data for every BUILD step: Stage 0 and each part of both templates (see PARTS).
  *
  * Template stages are FRAGMENTS of the learner's own site: the starter is hints only,
  * and the checks accept the learner's own words, colours and ways of writing CSS.
  * CSS checks are semantic (css_selector_matches): a rule counts when its selector matches the
  * target element in the learner's HTML, so `.menu` on <nav class="menu"> counts for the nav.
- *
- * Planned later (not seeded): Hero, About, Projects, Contact and the landing
- * Header, Hero, Features, CTA use tabs ["html","css"]; both Footers use all three.
+ * The checks follow the lessons of the part's guide; both footers also have script.js (the year).
  */
 class StageBuildSeeder extends Seeder
 {
+    /**
+     * The workspace of every template part: template slug => part slug => method.
+     *
+     * @var array<string, array<string, string>>
+     */
+    private const PARTS = [
+        'portfolio' => [
+            'navbar' => 'portfolioNavbar',
+            'hero' => 'portfolioHero',
+            'about' => 'portfolioAbout',
+            'projects' => 'portfolioProjects',
+            'contact' => 'portfolioContact',
+            'footer' => 'portfolioFooter',
+        ],
+        'landing-page' => [
+            'header' => 'landingHeader',
+            'hero' => 'landingHero',
+            'features' => 'landingFeatures',
+            'cta' => 'landingCta',
+            'footer' => 'landingFooter',
+        ],
+    ];
+
     public function run(): void
     {
         $stage = Stage::where('slug', 'intro-web-dev-build')->whereNull('template_id')->first();
@@ -31,11 +51,16 @@ class StageBuildSeeder extends Seeder
 
         StageBuild::updateOrCreate(['stage_id' => $stage->id], $this->stageZero());
 
-        $portfolio = Template::where('slug', 'portfolio')->value('id');
-        $navbar = Stage::where('slug', 'navbar-build')->where('template_id', $portfolio)->first();
+        foreach (self::PARTS as $templateSlug => $parts) {
+            $templateId = Template::where('slug', $templateSlug)->value('id');
 
-        if ($navbar !== null) {
-            StageBuild::updateOrCreate(['stage_id' => $navbar->id], $this->portfolioNavbar());
+            foreach ($parts as $part => $method) {
+                $build = Stage::where('slug', "{$part}-build")->where('template_id', $templateId)->first();
+
+                if ($build !== null) {
+                    StageBuild::updateOrCreate(['stage_id' => $build->id], $this->{$method}());
+                }
+            }
         }
     }
 
@@ -228,5 +253,1079 @@ class StageBuildSeeder extends Seeder
                 ],
             ],
         ];
+    }
+
+    /**
+     * Portfolio Hero: the learner writes their own hero (their name, their sentence, their colours).
+     * The checks follow the four hero lessons: the HTML, centre + size, a background, a button with :hover.
+     *
+     * @return array<string, mixed>
+     */
+    private function portfolioHero(): array
+    {
+        return [
+            'instructions_en' => [
+                'In index.html (the page content), build a <section class="hero"> with your name in an <h1>, one sentence in a <p> and a link with class="btn" to #projects.',
+                'In style.css (the look), center the hero text, add space inside, make your name big, give the hero a background, and turn the link into a button with a hover color.',
+            ],
+            'instructions_ar' => [
+                'في الملف index.html ابنِ <section class="hero"> فيه اسمك داخل <h1>، وجملة واحدة داخل <p>، ورابطاً له class="btn" إلى #projects.',
+                'في الملف style.css اجعل نص قسم hero في الوسط، وأضف مسافة داخلية، وكبّر اسمك، وأعطِ القسم خلفية، وحوّل الرابط إلى زر يتغير لونه عند مرور الفأرة.',
+            ],
+            'starter_html' => <<<'HTML'
+                <!-- Your hero: write it your way -->
+                <!-- 1. A <section class="hero"> that holds everything -->
+                <!-- 2. Your name in an <h1> -->
+                <!-- 3. One sentence about you in a <p> -->
+                <!-- 4. A link with class="btn" to #projects -->
+                HTML,
+            'starter_css' => <<<'CSS'
+                /* 1. The hero text in the middle, with space inside */
+
+                /* 2. Your name bigger than the sentence */
+
+                /* 3. A background color or picture behind the hero */
+
+                /* 4. The link as a button: a background and space inside */
+
+                /* 5. A color for the button when the mouse is on it */
+                CSS,
+            'starter_js' => null,
+            'tabs' => ['html', 'css'],
+            'mode' => StageBuild::MODE_FRAGMENT,
+            'include_in_site' => true,
+            'checks' => [
+                'html' => [
+                    [
+                        'type' => 'element_count', 'selector' => 'section.hero', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Put your whole hero inside one `<section class="hero">`.',
+                        'message_ar' => 'ضع قسم hero كله داخل `<section class="hero">` واحد.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '.hero h1',
+                        'message_en' => 'Inside the hero, write your name in an `<h1>`.',
+                        'message_ar' => 'داخل قسم hero اكتب اسمك في `<h1>`.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '.hero p',
+                        'message_en' => 'Under your name, write one sentence about you in a `<p>`.',
+                        'message_ar' => 'تحت اسمك اكتب جملة واحدة عنك في `<p>`.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_text_not_empty', 'selector' => '.hero a.btn'],
+                            ['type' => 'links_to', 'within' => '.hero', 'hrefs' => ['#projects']],
+                        ],
+                        'message_en' => 'Add a link with words in it that takes visitors to your work: `<a class="btn" href="#projects">See my work</a>`',
+                        'message_ar' => 'أضف رابطاً فيه كلمات ينقل الزائر إلى أعمالك: `<a class="btn" href="#projects">See my work</a>`',
+                    ],
+                ],
+                // At most five to-do items per file: related checks are merged with all_of
+                'css' => [
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'text-align', 'value' => 'center'],
+                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
+                        ],
+                        'message_en' => 'Put the hero text in the middle and add space inside: `.hero { text-align: center; padding: 40px 20px; }`',
+                        'message_ar' => 'ضع نص قسم hero في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 40px 20px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.hero h1', 'property' => 'font-size',
+                        'message_en' => 'Make your name big, for example `.hero h1 { font-size: 48px; }`',
+                        'message_ar' => 'كبّر اسمك، مثلاً `.hero h1 { font-size: 48px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['background', 'background-color', 'background-image'],
+                        'message_en' => 'Give the hero a background color or picture, for example `.hero { background-color: lavender; }`',
+                        'message_ar' => 'أعطِ قسم hero لون خلفية أو صورة، مثلاً `.hero { background-color: lavender; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
+                        ],
+                        'message_en' => 'Make the link look like a button with a background and space inside, for example `.btn { background: purple; color: white; padding: 12px 28px; }`',
+                        'message_ar' => 'اجعل الرابط يبدو مثل زر له خلفية ومسافة داخلية، مثلاً `.btn { background: purple; color: white; padding: 12px 28px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.hero .btn', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'],
+                        'message_en' => 'Change the button when the mouse is on it, for example `.btn:hover { background: indigo; }`',
+                        'message_ar' => 'غيّر الزر عند مرور الفأرة عليه، مثلاً `.btn:hover { background: indigo; }`',
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Portfolio About: the learner writes their own about section (their words, their skills, their colours).
+     * The checks follow the three about lessons: the HTML, a row of skills that wraps, skills as tags.
+     *
+     * @return array<string, mixed>
+     */
+    private function portfolioAbout(): array
+    {
+        $padding = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right'];
+
+        return [
+            'instructions_en' => [
+                'In index.html (the page content), build a <section id="about"> with a title in an <h2>, a short paragraph about you and a <ul class="skills"> with at least three skills.',
+                'In style.css (the look), put the skills in a row that wraps, remove the bullets, and turn each skill into a tag with a background, space inside and round corners.',
+            ],
+            'instructions_ar' => [
+                'في الملف index.html ابنِ <section id="about"> فيه عنوان داخل <h2>، وفقرة قصيرة عنك، وقائمة <ul class="skills"> فيها ثلاث مهارات على الأقل.',
+                'في الملف style.css ضع المهارات في صف يلتف، وأزل النقاط، وحوّل كل مهارة إلى وسم له خلفية ومسافة داخلية وزوايا مدورة.',
+            ],
+            'starter_html' => <<<'HTML'
+                <!-- Your about section: write it your way -->
+                <!-- 1. A <section id="about"> that holds everything -->
+                <!-- 2. A title in an <h2> -->
+                <!-- 3. A short paragraph about you in a <p> -->
+                <!-- 4. A <ul class="skills"> with one <li> for each skill -->
+                HTML,
+            'starter_css' => <<<'CSS'
+                /* 1. The skills in a row that wraps to a new line */
+
+                /* 2. The skills without bullets */
+
+                /* 3. A background color for each skill */
+
+                /* 4. Space inside each skill and round corners */
+                CSS,
+            'starter_js' => null,
+            'tabs' => ['html', 'css'],
+            'mode' => StageBuild::MODE_FRAGMENT,
+            'include_in_site' => true,
+            'checks' => [
+                'html' => [
+                    [
+                        'type' => 'element_count', 'selector' => 'section#about', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Put the whole section inside one `<section id="about">`, so the About link in your navbar jumps here.',
+                        'message_ar' => 'ضع القسم كله داخل `<section id="about">` واحد، حتى ينقلك رابط About في شريط التنقل إلى هنا.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '#about h2',
+                        'message_en' => 'Give the section a title in an `<h2>`, for example `<h2>About me</h2>`.',
+                        'message_ar' => 'أعطِ القسم عنواناً في `<h2>`، مثلاً `<h2>About me</h2>`.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '#about p',
+                        'message_en' => 'Write a short paragraph about you in a `<p>`.',
+                        'message_ar' => 'اكتب فقرة قصيرة عنك في `<p>`.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '#about ul.skills li', 'min' => 3],
+                            ['type' => 'element_text_not_empty', 'selector' => '#about ul.skills li'],
+                        ],
+                        'message_en' => 'List at least three skills: a `<ul class="skills">` with one `<li>` for each skill, and a word in each one.',
+                        'message_ar' => 'اكتب ثلاث مهارات على الأقل: قائمة `<ul class="skills">` فيها `<li>` لكل مهارة، وكلمة داخل كل واحدة.',
+                    ],
+                ],
+                // At most five to-do items per file: related checks are merged with all_of
+                'css' => [
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#about .skills', 'property' => 'display', 'value' => 'flex'],
+                            ['type' => 'css_selector_matches', 'target' => '#about .skills', 'property' => 'flex-wrap', 'value' => 'wrap'],
+                        ],
+                        'message_en' => 'Put the skills in a row that wraps to a new line: `.skills { display: flex; flex-wrap: wrap; }`',
+                        'message_ar' => 'ضع المهارات في صف ينتقل إلى سطر جديد: `.skills { display: flex; flex-wrap: wrap; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => ['#about .skills', '#about .skills li'], 'property' => ['list-style', 'list-style-type'], 'value' => 'none',
+                        'message_en' => 'Remove the bullets: `.skills { list-style: none; }`',
+                        'message_ar' => 'أزل النقاط: `.skills { list-style: none; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '#about .skills li', 'property' => ['background', 'background-color'],
+                        'message_en' => 'Give each skill a background color, for example `.skills li { background: peachpuff; }`',
+                        'message_ar' => 'أعطِ كل مهارة لون خلفية، مثلاً `.skills li { background: peachpuff; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#about .skills li', 'property' => $padding],
+                            ['type' => 'css_selector_matches', 'target' => '#about .skills li', 'property' => ['border-radius', 'border-top-left-radius', 'border-start-start-radius']],
+                        ],
+                        'message_en' => 'Turn each skill into a tag with space inside and round corners, for example `.skills li { padding: 4px 12px; border-radius: 999px; }`',
+                        'message_ar' => 'حوّل كل مهارة إلى وسم له مسافة داخلية وزوايا مدورة، مثلاً `.skills li { padding: 4px 12px; border-radius: 999px; }`',
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Padding written any way: the shorthand, logical or one side.
+     */
+    private const PADDING = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right'];
+
+    /**
+     * The same shape for every template part after Stage 0: a fragment with hints-only starter code.
+     *
+     * @param  array{0: list<string>, 1: list<string>}  $instructions  [en, ar]
+     * @param  array<string, list<array<string, mixed>>>  $checks
+     * @return array<string, mixed>
+     */
+    private function fragment(array $instructions, string $html, string $css, ?string $js, array $checks): array
+    {
+        return [
+            'instructions_en' => $instructions[0],
+            'instructions_ar' => $instructions[1],
+            'starter_html' => $html,
+            'starter_css' => $css,
+            'starter_js' => $js,
+            'tabs' => $js === null ? ['html', 'css'] : ['html', 'css', 'js'],
+            'mode' => StageBuild::MODE_FRAGMENT,
+            'include_in_site' => true,
+            'checks' => $checks,
+        ];
+    }
+
+    /**
+     * script.js of both footers: find #year and write the current year into it.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function yearScriptChecks(): array
+    {
+        return [
+            [
+                'type' => 'js_selector_matches', 'target' => '#year',
+                'message_en' => 'Find the year `<span>` with code: `const year = document.getElementById(\'year\');`',
+                'message_ar' => 'ابحث عن `<span>` السنة بالكود: `const year = document.getElementById(\'year\');`',
+            ],
+            [
+                'type' => 'all_of',
+                'checks' => [
+                    ['type' => 'js_pattern', 'pattern' => 'getFullYear\s*\('],
+                    ['type' => 'js_pattern', 'pattern' => '\.\s*(textContent|innerText|innerHTML)\s*=(?!=)'],
+                ],
+                'message_en' => 'Write the current year into it: `year.textContent = new Date().getFullYear();`',
+                'message_ar' => 'اكتب السنة الحالية داخله: `year.textContent = new Date().getFullYear();`',
+            ],
+        ];
+    }
+
+    /**
+     * Portfolio Projects: three (or more) cards of the learner's own projects in a grid.
+     *
+     * @return array<string, mixed>
+     */
+    private function portfolioProjects(): array
+    {
+        return $this->fragment(
+            [
+                [
+                    'In index.html (the page content), build a <section id="projects"> with an <h2> and a <div class="grid"> that holds at least three <article class="card">, each with an <h3>, a <p> and a link.',
+                    'In style.css (the look), lay the cards out in a grid, give them a border, round corners and space inside, and change the border color when the mouse is on a card.',
+                ],
+                [
+                    'في الملف index.html ابنِ <section id="projects"> فيه <h2> و<div class="grid"> يحمل ثلاث بطاقات <article class="card"> على الأقل، في كل منها <h3> و<p> ورابط.',
+                    'في الملف style.css رتّب البطاقات في شبكة، وأعطها إطاراً وزوايا مدورة ومسافة داخلية، وغيّر لون الإطار عند مرور الفأرة على البطاقة.',
+                ],
+            ],
+            <<<'HTML'
+                <!-- Your projects: write them your way -->
+                <!-- 1. A <section id="projects"> with a title in an <h2> -->
+                <!-- 2. A <div class="grid"> that holds the cards -->
+                <!-- 3. One <article class="card"> per project: an <h3>, a <p> and a link -->
+                HTML,
+            <<<'CSS'
+                /* 1. The cards in a grid that fits any screen */
+
+                /* 2. A border and round corners for each card */
+
+                /* 3. Space inside each card */
+
+                /* 4. A border color when the mouse is on a card */
+                CSS,
+            null,
+            [
+                'html' => [
+                    [
+                        'type' => 'element_count', 'selector' => 'section#projects', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Put the whole section inside one `<section id="projects">`, so the Projects link in your navbar jumps here.',
+                        'message_ar' => 'ضع القسم كله داخل `<section id="projects">` واحد، حتى ينقلك رابط Projects في شريط التنقل إلى هنا.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '#projects h2',
+                        'message_en' => 'Give the section a title in an `<h2>`, for example `<h2>Projects</h2>`.',
+                        'message_ar' => 'أعطِ القسم عنواناً في `<h2>`، مثلاً `<h2>Projects</h2>`.',
+                    ],
+                    [
+                        'type' => 'element_count', 'selector' => '#projects .grid .card', 'min' => 3,
+                        'message_en' => 'Put at least three cards in a `<div class="grid">`: one `<article class="card">` for each project.',
+                        'message_ar' => 'ضع ثلاث بطاقات على الأقل داخل `<div class="grid">`: بطاقة `<article class="card">` لكل مشروع.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '#projects .card h3', 'min' => 3],
+                            ['type' => 'element_text_not_empty', 'selector' => '#projects .card h3'],
+                            ['type' => 'element_count', 'selector' => '#projects .card p', 'min' => 3],
+                            ['type' => 'element_text_not_empty', 'selector' => '#projects .card p'],
+                            ['type' => 'element_count', 'selector' => '#projects .card a[href]', 'min' => 3],
+                            ['type' => 'element_text_not_empty', 'selector' => '#projects .card a'],
+                        ],
+                        'message_en' => 'In every card, write the project name in an `<h3>`, one sentence in a `<p>`, and add a link with words in it: `<a href="https://…">View project</a>`.',
+                        'message_ar' => 'في كل بطاقة اكتب اسم المشروع في `<h3>`، وجملة واحدة في `<p>`، وأضف رابطاً فيه كلمات: `<a href="https://…">View project</a>`.',
+                    ],
+                ],
+                'css' => [
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#projects .grid', 'property' => 'display', 'value' => 'grid'],
+                            ['type' => 'css_selector_matches', 'target' => '#projects .grid', 'property' => 'grid-template-columns'],
+                        ],
+                        'message_en' => 'Lay the cards out in a grid: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }`',
+                        'message_ar' => 'رتّب البطاقات في شبكة: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => ['border', 'border-style']],
+                            ['type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => 'border-radius'],
+                        ],
+                        'message_en' => 'Give each card a border and round corners, for example `.card { border: 1px solid lightgray; border-radius: 12px; }`',
+                        'message_ar' => 'أعطِ كل بطاقة إطاراً وزوايا مدورة، مثلاً `.card { border: 1px solid lightgray; border-radius: 12px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => self::PADDING,
+                        'message_en' => 'Add space inside each card, for example `.card { padding: 16px; }`',
+                        'message_ar' => 'أضف مسافة داخل كل بطاقة، مثلاً `.card { padding: 16px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '#projects .card', 'state' => 'hover', 'property' => ['border', 'border-color', 'background', 'background-color', 'box-shadow'],
+                        'message_en' => 'Change the card when the mouse is on it, for example `.card:hover { border-color: indigo; }`',
+                        'message_ar' => 'غيّر البطاقة عند مرور الفأرة عليها، مثلاً `.card:hover { border-color: indigo; }`',
+                    ],
+                ],
+            ],
+        );
+    }
+
+    /**
+     * Portfolio Contact: a form with name, email and message, each with a label.
+     *
+     * @return array<string, mixed>
+     */
+    private function portfolioContact(): array
+    {
+        $fields = ['#contact input', '#contact textarea'];
+
+        return $this->fragment(
+            [
+                [
+                    'In index.html (the page content), build a <section id="contact"> with an <h2> and a <form>: name, email and message fields, each with a <label>, all required, and a send <button>.',
+                    'In style.css (the look), stack the fields, give them space inside and a border, show where the visitor is typing (:focus), and style the button with a hover color.',
+                ],
+                [
+                    'في الملف index.html ابنِ <section id="contact"> فيه <h2> و<form>: حقول الاسم والبريد والرسالة، لكل منها <label>، وكلها مطلوبة، وزر إرسال <button>.',
+                    'في الملف style.css رتّب الحقول تحت بعضها، وأعطها مسافة داخلية وإطاراً، وأظهر مكان الكتابة (:focus)، ونسّق الزر مع لون عند مرور الفأرة.',
+                ],
+            ],
+            <<<'HTML'
+                <!-- Your contact form: write it your way -->
+                <!-- 1. A <section id="contact"> with a title in an <h2> -->
+                <!-- 2. A <form> with three fields: name, email (type="email") and a <textarea> -->
+                <!-- 3. A <label> for every field, and required on every field -->
+                <!-- 4. A send <button> -->
+                HTML,
+            <<<'CSS'
+                /* 1. The fields stacked, one under the other */
+
+                /* 2. Space inside the fields and a border */
+
+                /* 3. A clear outline on the field you are typing in */
+
+                /* 4. The button: a background color */
+
+                /* 5. A color for the button when the mouse is on it */
+                CSS,
+            null,
+            [
+                'html' => [
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => 'section#contact', 'min' => 1, 'max' => 1],
+                            ['type' => 'element_text_not_empty', 'selector' => '#contact h2'],
+                        ],
+                        'message_en' => 'Put the whole section inside one `<section id="contact">` with a title in an `<h2>`.',
+                        'message_ar' => 'ضع القسم كله داخل `<section id="contact">` واحد، مع عنوان في `<h2>`.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '#contact form', 'min' => 1, 'max' => 1],
+                            ['type' => 'element_count', 'selector' => '#contact form input:not([type="email"]):not([type="submit"]):not([type="button"])', 'min' => 1],
+                            ['type' => 'element_count', 'selector' => '#contact form input[type="email"]', 'min' => 1],
+                            ['type' => 'element_count', 'selector' => '#contact form textarea', 'min' => 1],
+                        ],
+                        'message_en' => 'Inside one `<form>`, add three fields: an `<input>` for the name, an `<input type="email">` and a `<textarea>` for the message.',
+                        'message_ar' => 'داخل `<form>` واحد أضف ثلاثة حقول: `<input>` للاسم، و`<input type="email">`، و`<textarea>` للرسالة.',
+                    ],
+                    [
+                        'type' => 'element_count', 'selector' => '#contact form label', 'min' => 3,
+                        'message_en' => 'Give every field a `<label>`: `<label for="email">Email</label>` above `<input id="email" type="email">`.',
+                        'message_ar' => 'أعطِ كل حقل `<label>`: `<label for="email">Email</label>` فوق `<input id="email" type="email">`.',
+                    ],
+                    [
+                        'type' => 'element_count', 'selector' => '#contact form :is(input, textarea)[required]', 'min' => 3,
+                        'message_en' => 'Make the three fields required: add `required` to each one, like `<input id="name" required>`.',
+                        'message_ar' => 'اجعل الحقول الثلاثة مطلوبة: أضف `required` إلى كل حقل، مثل `<input id="name" required>`.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '#contact form button',
+                        'message_en' => 'Add a send button with a word on it: `<button type="submit">Send</button>`.',
+                        'message_ar' => 'أضف زر إرسال عليه كلمة: `<button type="submit">Send</button>`.',
+                    ],
+                ],
+                'css' => [
+                    [
+                        'type' => 'css_selector_matches', 'target' => '#contact form', 'property' => 'display', 'value' => 'grid',
+                        'message_en' => 'Stack the fields, one under the other: `form { display: grid; gap: 8px; }`',
+                        'message_ar' => 'رتّب الحقول تحت بعضها: `form { display: grid; gap: 8px; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => $fields, 'property' => self::PADDING],
+                            ['type' => 'css_selector_matches', 'target' => $fields, 'property' => ['border', 'border-style', 'border-radius']],
+                        ],
+                        'message_en' => 'Give the fields space inside and a border: `input, textarea { padding: 8px; border: 1px solid lightgray; border-radius: 8px; }`',
+                        'message_ar' => 'أعطِ الحقول مسافة داخلية وإطاراً: `input, textarea { padding: 8px; border: 1px solid lightgray; border-radius: 8px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => $fields, 'state' => 'focus', 'property' => ['outline', 'outline-color', 'border', 'border-color', 'box-shadow', 'background', 'background-color'],
+                        'message_en' => 'Show where the visitor is typing: `input:focus, textarea:focus { outline: 2px solid indigo; }`',
+                        'message_ar' => 'أظهر مكان الكتابة: `input:focus, textarea:focus { outline: 2px solid indigo; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '#contact button', 'property' => ['background', 'background-color'],
+                        'message_en' => 'Give the button a background color, for example `button { background: purple; color: white; }`',
+                        'message_ar' => 'أعطِ الزر لون خلفية، مثلاً `button { background: purple; color: white; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '#contact button', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'],
+                        'message_en' => 'Change the button when the mouse is on it, for example `button:hover { background: indigo; }`',
+                        'message_ar' => 'غيّر الزر عند مرور الفأرة عليه، مثلاً `button:hover { background: indigo; }`',
+                    ],
+                ],
+            ],
+        );
+    }
+
+    /**
+     * Portfolio Footer: profile links, a copyright line and the year written by script.js.
+     *
+     * @return array<string, mixed>
+     */
+    private function portfolioFooter(): array
+    {
+        return $this->fragment(
+            [
+                [
+                    'In index.html (the page content), build a <footer> with links to two of your profiles that open in a new tab, and a copyright line with an empty <span id="year">.',
+                    'In style.css (the look), give the footer a dark background, space inside, centered text and colors that are easy to read.',
+                    'In script.js (what the page does), find #year and write the current year into it.',
+                ],
+                [
+                    'في الملف index.html ابنِ <footer> فيه رابطان إلى حسابين لك يفتحان في تبويب جديد، وسطر حقوق النشر وفيه <span id="year"> فارغ.',
+                    'في الملف style.css أعطِ التذييل خلفية داكنة، ومسافة داخلية، ونصاً في الوسط، وألواناً سهلة القراءة.',
+                    'في الملف script.js ابحث عن #year واكتب السنة الحالية داخله.',
+                ],
+            ],
+            <<<'HTML'
+                <!-- Your footer: write it your way -->
+                <!-- 1. A <footer> that holds everything -->
+                <!-- 2. Links to two of your profiles, with target="_blank" -->
+                <!-- 3. A copyright line with an empty <span id="year"></span> -->
+                HTML,
+            <<<'CSS'
+                /* 1. A dark background and space inside the footer */
+
+                /* 2. The text in the middle */
+
+                /* 3. Text and link colors that are easy to read on the dark background */
+                CSS,
+            <<<'JS'
+                // 1. Find the year span
+
+                // 2. Write the current year into it
+                JS,
+            [
+                'html' => [
+                    [
+                        'type' => 'element_count', 'selector' => 'footer', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Put the whole footer inside one `<footer>`.',
+                        'message_ar' => 'ضع التذييل كله داخل `<footer>` واحد.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => 'footer a[href^="http"]', 'min' => 2],
+                            ['type' => 'element_text_not_empty', 'selector' => 'footer a'],
+                        ],
+                        'message_en' => 'Add links to two of your profiles, with the full address and a word in each: `<a href="https://github.com/">GitHub</a>`.',
+                        'message_ar' => 'أضف رابطين إلى حسابين لك، بالعنوان الكامل وكلمة داخل كل رابط: `<a href="https://github.com/">GitHub</a>`.',
+                    ],
+                    [
+                        'type' => 'element_count', 'selector' => 'footer a[href^="http"][target="_blank"]', 'min' => 2,
+                        'message_en' => 'Open your profile links in a new tab: add `target="_blank"` to each one.',
+                        'message_ar' => 'افتح روابط حساباتك في تبويب جديد: أضف `target="_blank"` إلى كل رابط.',
+                    ],
+                    [
+                        'type' => 'element_count', 'selector' => 'footer #year', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Add a copyright line with an empty `<span id="year">`: `<p>&copy; <span id="year"></span> Your name</p>`.',
+                        'message_ar' => 'أضف سطر حقوق النشر وفيه `<span id="year">` فارغ: `<p>&copy; <span id="year"></span> Your name</p>`.',
+                    ],
+                ],
+                'css' => [
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => 'footer', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => 'footer', 'property' => self::PADDING],
+                        ],
+                        'message_en' => 'Give the footer a dark background and space inside: `footer { background: black; padding: 24px; }`',
+                        'message_ar' => 'أعطِ التذييل خلفية داكنة ومسافة داخلية: `footer { background: black; padding: 24px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => 'footer', 'property' => 'text-align', 'value' => 'center',
+                        'message_en' => 'Put the text in the middle: `footer { text-align: center; }`',
+                        'message_ar' => 'ضع النص في الوسط: `footer { text-align: center; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => 'footer', 'property' => 'color'],
+                            ['type' => 'css_selector_matches', 'target' => 'footer a', 'property' => 'color'],
+                        ],
+                        'message_en' => 'Make the text and the links easy to read on the dark background: `footer { color: white; }` and `footer a { color: peachpuff; }`',
+                        'message_ar' => 'اجعل النص والروابط سهلة القراءة فوق الخلفية الداكنة: `footer { color: white; }` و`footer a { color: peachpuff; }`',
+                    ],
+                ],
+                'js' => $this->yearScriptChecks(),
+            ],
+        );
+    }
+
+    /**
+     * Landing Header: the product name, a menu, a sign-up button, sticky at the top.
+     *
+     * @return array<string, mixed>
+     */
+    private function landingHeader(): array
+    {
+        return $this->fragment(
+            [
+                [
+                    'In index.html (the page content), build a <header class="site-header"> with the product name (class="brand") and a <nav> with a link to #features and a sign-up link with class="button" to #signup.',
+                    'In style.css (the look), put the name and the links in one row, make the button stand out with a hover color, and keep the header at the top while scrolling.',
+                ],
+                [
+                    'في الملف index.html ابنِ <header class="site-header"> فيه اسم المنتج (class="brand") و<nav> فيه رابط إلى #features ورابط تسجيل class="button" إلى #signup.',
+                    'في الملف style.css ضع الاسم والروابط في صف واحد، واجعل الزر بارزاً مع لون عند مرور الفأرة، واجعل رأس الصفحة ثابتاً في الأعلى أثناء التمرير.',
+                ],
+            ],
+            <<<'HTML'
+                <!-- Your header: write it your way -->
+                <!-- 1. A <header class="site-header"> that holds everything -->
+                <!-- 2. The product name, with class="brand" -->
+                <!-- 3. A <nav> with a link to #features -->
+                <!-- 4. A sign-up link with class="button" to #signup -->
+                HTML,
+            <<<'CSS'
+                /* 1. The name and the links in one row */
+
+                /* 2. The sign-up button: a background and space inside */
+
+                /* 3. A color for the button when the mouse is on it */
+
+                /* 4. The header stays at the top while scrolling */
+                CSS,
+            null,
+            [
+                'html' => [
+                    [
+                        'type' => 'element_count', 'selector' => 'header.site-header', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Put the whole header inside one `<header class="site-header">`.',
+                        'message_ar' => 'ضع رأس الصفحة كله داخل `<header class="site-header">` واحد.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '.site-header .brand',
+                        'message_en' => 'Write the product name in an element with `class="brand"`, for example `<a href="#" class="brand">Bloom</a>`.',
+                        'message_ar' => 'اكتب اسم المنتج في عنصر له `class="brand"`، مثلاً `<a href="#" class="brand">Bloom</a>`.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '.site-header nav', 'min' => 1, 'max' => 1],
+                            ['type' => 'links_to', 'within' => '.site-header nav', 'hrefs' => ['#features']],
+                        ],
+                        'message_en' => 'Add a `<nav>` with a link to the features: `<a href="#features">Features</a>`.',
+                        'message_ar' => 'أضف `<nav>` فيه رابط إلى المزايا: `<a href="#features">Features</a>`.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '.site-header nav a.button[href="#signup"]', 'min' => 1],
+                            ['type' => 'element_text_not_empty', 'selector' => '.site-header a.button'],
+                        ],
+                        'message_en' => 'Inside the `<nav>`, add a sign-up link with words in it: `<a href="#signup" class="button">Get started</a>`.',
+                        'message_ar' => 'داخل `<nav>` أضف رابط تسجيل فيه كلمات: `<a href="#signup" class="button">Get started</a>`.',
+                    ],
+                ],
+                'css' => [
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.site-header', 'property' => 'display', 'value' => 'flex'],
+                            ['type' => 'css_selector_matches', 'target' => '.site-header nav', 'property' => 'display', 'value' => 'flex'],
+                        ],
+                        'message_en' => 'Put the name and the links in one row: `.site-header { display: flex; }` and `nav { display: flex; }`',
+                        'message_ar' => 'ضع الاسم والروابط في صف واحد: `.site-header { display: flex; }` و`nav { display: flex; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.site-header .button', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.site-header .button', 'property' => self::PADDING],
+                        ],
+                        'message_en' => 'Make the button stand out with a background and space inside, for example `.button { background: purple; color: white; padding: 10px 20px; }`',
+                        'message_ar' => 'اجعل الزر بارزاً بخلفية ومسافة داخلية، مثلاً `.button { background: purple; color: white; padding: 10px 20px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.site-header .button', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'],
+                        'message_en' => 'Change the button when the mouse is on it, for example `.button:hover { background: indigo; }`',
+                        'message_ar' => 'غيّر الزر عند مرور الفأرة عليه، مثلاً `.button:hover { background: indigo; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.site-header', 'property' => 'position', 'value' => 'sticky'],
+                            ['type' => 'css_selector_matches', 'target' => '.site-header', 'property' => 'top'],
+                            ['type' => 'css_selector_matches', 'target' => '.site-header', 'property' => ['background', 'background-color']],
+                        ],
+                        'message_en' => 'Keep the header at the top while scrolling, with a background so the page does not show through: `.site-header { position: sticky; top: 0; background: white; }`',
+                        'message_ar' => 'اجعل رأس الصفحة ثابتاً في الأعلى أثناء التمرير، مع خلفية حتى لا تظهر الصفحة من خلفه: `.site-header { position: sticky; top: 0; background: white; }`',
+                    ],
+                ],
+            ],
+        );
+    }
+
+    /**
+     * Landing Hero: the main benefit, one sentence and a sign-up button.
+     *
+     * @return array<string, mixed>
+     */
+    private function landingHero(): array
+    {
+        return $this->fragment(
+            [
+                [
+                    'In index.html (the page content), build a <section class="hero"> with the main benefit in an <h1>, one supporting sentence in a <p> and a sign-up link with class="button" to #signup.',
+                    'In style.css (the look), give the hero a background, center the text with space inside, make the title big and keep the sentence narrow.',
+                ],
+                [
+                    'في الملف index.html ابنِ <section class="hero"> فيه الفائدة الرئيسية داخل <h1>، وجملة داعمة واحدة داخل <p>، ورابط تسجيل class="button" إلى #signup.',
+                    'في الملف style.css أعطِ قسم hero خلفية، ووسّط النص مع مسافة داخلية، وكبّر العنوان، واجعل الجملة ضيقة.',
+                ],
+            ],
+            <<<'HTML'
+                <!-- Your hero: write it your way -->
+                <!-- 1. A <section class="hero"> that holds everything -->
+                <!-- 2. The main benefit in an <h1> -->
+                <!-- 3. One supporting sentence in a <p> -->
+                <!-- 4. A sign-up link with class="button" to #signup -->
+                HTML,
+            <<<'CSS'
+                /* 1. A calm background behind the hero */
+
+                /* 2. The text in the middle, with space inside */
+
+                /* 3. A big title */
+
+                /* 4. A narrow sentence, in the middle */
+                CSS,
+            null,
+            [
+                'html' => [
+                    [
+                        'type' => 'element_count', 'selector' => 'section.hero', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Put your whole hero inside one `<section class="hero">`.',
+                        'message_ar' => 'ضع قسم hero كله داخل `<section class="hero">` واحد.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '.hero h1',
+                        'message_en' => 'Write the main benefit of your product in an `<h1>`, for example `<h1>Water your plants on time</h1>`.',
+                        'message_ar' => 'اكتب الفائدة الرئيسية لمنتجك في `<h1>`، مثلاً `<h1>Water your plants on time</h1>`.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '.hero p',
+                        'message_en' => 'Under the title, write one supporting sentence in a `<p>`.',
+                        'message_ar' => 'تحت العنوان اكتب جملة داعمة واحدة في `<p>`.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_text_not_empty', 'selector' => '.hero a.button'],
+                            ['type' => 'links_to', 'within' => '.hero', 'hrefs' => ['#signup']],
+                        ],
+                        'message_en' => 'Add a sign-up link with words in it: `<a href="#signup" class="button">Get started</a>`.',
+                        'message_ar' => 'أضف رابط تسجيل فيه كلمات: `<a href="#signup" class="button">Get started</a>`.',
+                    ],
+                ],
+                'css' => [
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['background', 'background-color', 'background-image'],
+                        'message_en' => 'Give the hero a calm background, for example `.hero { background: ivory; }`',
+                        'message_ar' => 'أعطِ قسم hero خلفية هادئة، مثلاً `.hero { background: ivory; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'text-align', 'value' => 'center'],
+                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => self::PADDING],
+                        ],
+                        'message_en' => 'Put the text in the middle and add space inside: `.hero { text-align: center; padding: 48px 20px; }`',
+                        'message_ar' => 'ضع النص في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 48px 20px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.hero h1', 'property' => 'font-size',
+                        'message_en' => 'Make the title big, for example `.hero h1 { font-size: 36px; }`',
+                        'message_ar' => 'كبّر العنوان، مثلاً `.hero h1 { font-size: 36px; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['max-width', 'width', 'max-inline-size']],
+                            ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['margin', 'margin-inline', 'margin-left', 'margin-right']],
+                        ],
+                        'message_en' => 'Keep the sentence narrow and in the middle: `.hero p { max-width: 280px; margin: 0 auto 24px; }`',
+                        'message_ar' => 'اجعل الجملة ضيقة وفي الوسط: `.hero p { max-width: 280px; margin: 0 auto 24px; }`',
+                    ],
+                ],
+            ],
+        );
+    }
+
+    /**
+     * Landing Features: three cards, one column on phones and three on wide screens.
+     *
+     * @return array<string, mixed>
+     */
+    private function landingFeatures(): array
+    {
+        return $this->fragment(
+            [
+                [
+                    'In index.html (the page content), build a <section id="features" class="features"> with three <div class="feature"> cards, each with an <h3> and a <p>.',
+                    'In style.css (the look), lay the cards out in a grid, give each one a background, space inside and round corners, and show one column on phones and three on wide screens.',
+                ],
+                [
+                    'في الملف index.html ابنِ <section id="features" class="features"> فيه ثلاث بطاقات <div class="feature">، في كل منها <h3> و<p>.',
+                    'في الملف style.css رتّب البطاقات في شبكة، وأعطِ كل بطاقة خلفية ومسافة داخلية وزوايا مدورة، واعرض عموداً واحداً على الهاتف وثلاثة أعمدة على الشاشات العريضة.',
+                ],
+            ],
+            <<<'HTML'
+                <!-- Your features: write them your way -->
+                <!-- 1. A <section id="features" class="features"> that holds everything -->
+                <!-- 2. Three <div class="feature"> cards -->
+                <!-- 3. In every card: a short title in an <h3> and one sentence in a <p> -->
+                HTML,
+            <<<'CSS'
+                /* 1. The cards in a grid */
+
+                /* 2. A background color for each card */
+
+                /* 3. Space inside each card and round corners */
+
+                /* 4. One column on phones, three columns on wide screens (@media) */
+                CSS,
+            null,
+            [
+                'html' => [
+                    [
+                        'type' => 'element_count', 'selector' => 'section#features.features', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Put the whole section inside one `<section id="features" class="features">`, so the Features link in your header jumps here.',
+                        'message_ar' => 'ضع القسم كله داخل `<section id="features" class="features">` واحد، حتى ينقلك رابط Features في رأس الصفحة إلى هنا.',
+                    ],
+                    [
+                        'type' => 'element_count', 'selector' => '#features .feature', 'min' => 3,
+                        'message_en' => 'Add three cards: one `<div class="feature">` for each reason to use your product.',
+                        'message_ar' => 'أضف ثلاث بطاقات: `<div class="feature">` لكل سبب لاستخدام منتجك.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '#features .feature h3', 'min' => 3],
+                            ['type' => 'element_text_not_empty', 'selector' => '#features .feature h3'],
+                            ['type' => 'element_count', 'selector' => '#features .feature p', 'min' => 3],
+                            ['type' => 'element_text_not_empty', 'selector' => '#features .feature p'],
+                        ],
+                        'message_en' => 'In every card, write a short title in an `<h3>` and one sentence in a `<p>`.',
+                        'message_ar' => 'في كل بطاقة اكتب عنواناً قصيراً في `<h3>` وجملة واحدة في `<p>`.',
+                    ],
+                ],
+                'css' => [
+                    [
+                        'type' => 'css_selector_matches', 'target' => '#features', 'property' => 'display', 'value' => 'grid',
+                        'message_en' => 'Lay the cards out in a grid: `.features { display: grid; gap: 16px; }`',
+                        'message_ar' => 'رتّب البطاقات في شبكة: `.features { display: grid; gap: 16px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '#features .feature', 'property' => ['background', 'background-color'],
+                        'message_en' => 'Give each card a background color, for example `.feature { background: ivory; }`',
+                        'message_ar' => 'أعطِ كل بطاقة لون خلفية، مثلاً `.feature { background: ivory; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#features .feature', 'property' => self::PADDING],
+                            ['type' => 'css_selector_matches', 'target' => '#features .feature', 'property' => 'border-radius'],
+                        ],
+                        'message_en' => 'Add space inside each card and round corners: `.feature { padding: 16px; border-radius: 12px; }`',
+                        'message_ar' => 'أضف مسافة داخل كل بطاقة وزوايا مدورة: `.feature { padding: 16px; border-radius: 12px; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns'],
+                            ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns', 'media_only' => true],
+                        ],
+                        'message_en' => 'One column on phones, three on wide screens: `.features { grid-template-columns: 1fr; }` and `@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`',
+                        'message_ar' => 'عمود واحد على الهاتف وثلاثة أعمدة على الشاشات العريضة: `.features { grid-template-columns: 1fr; }` و`@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`',
+                    ],
+                ],
+            ],
+        );
+    }
+
+    /**
+     * Landing Call to Action: one question and an email form in a dark box.
+     *
+     * @return array<string, mixed>
+     */
+    private function landingCta(): array
+    {
+        return $this->fragment(
+            [
+                [
+                    'In index.html (the page content), build a <section id="signup" class="cta"> with an <h2> that asks for the action and a <form> with a <label>, an email <input> and one <button>.',
+                    'In style.css (the look), give the section a dark background with light text, center it with space inside, put the form in one row and style the button for :hover and :focus.',
+                ],
+                [
+                    'في الملف index.html ابنِ <section id="signup" class="cta"> فيه <h2> يطلب الإجراء، و<form> فيه <label> وحقل بريد <input> وزر <button> واحد.',
+                    'في الملف style.css أعطِ القسم خلفية داكنة ونصاً فاتحاً، ووسّطه مع مسافة داخلية، وضع النموذج في صف واحد، ونسّق الزر لحالتي :hover و:focus.',
+                ],
+            ],
+            <<<'HTML'
+                <!-- Your call to action: write it your way -->
+                <!-- 1. A <section id="signup" class="cta"> with a question in an <h2> -->
+                <!-- 2. A <form> with a <label> and an email <input type="email"> -->
+                <!-- 3. One <button> -->
+                HTML,
+            <<<'CSS'
+                /* 1. A dark background and light text */
+
+                /* 2. The text in the middle, with space inside */
+
+                /* 3. The form in one row */
+
+                /* 4. A button that stands out */
+
+                /* 5. A color for the button on hover and on focus */
+                CSS,
+            null,
+            [
+                'html' => [
+                    [
+                        'type' => 'element_count', 'selector' => 'section#signup.cta', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Put the whole section inside one `<section id="signup" class="cta">`, so the sign-up buttons jump here.',
+                        'message_ar' => 'ضع القسم كله داخل `<section id="signup" class="cta">` واحد، حتى تنقلك أزرار التسجيل إلى هنا.',
+                    ],
+                    [
+                        'type' => 'element_text_not_empty', 'selector' => '.cta h2',
+                        'message_en' => 'Ask for the action in an `<h2>`, for example `<h2>Start caring for your plants today</h2>`.',
+                        'message_ar' => 'اطلب الإجراء في `<h2>`، مثلاً `<h2>Start caring for your plants today</h2>`.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '.cta form', 'min' => 1, 'max' => 1],
+                            ['type' => 'element_count', 'selector' => '.cta form input[type="email"]', 'min' => 1],
+                            ['type' => 'element_text_not_empty', 'selector' => '.cta form label'],
+                        ],
+                        'message_en' => 'Add one `<form>` with a `<label>` and an email field: `<label for="email">Email</label> <input id="email" type="email">`.',
+                        'message_ar' => 'أضف `<form>` واحداً فيه `<label>` وحقل بريد: `<label for="email">Email</label> <input id="email" type="email">`.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '.cta form button', 'min' => 1, 'max' => 1],
+                            ['type' => 'element_text_not_empty', 'selector' => '.cta form button'],
+                        ],
+                        'message_en' => 'Add one button with words on it: `<button type="submit">Create my account</button>`.',
+                        'message_ar' => 'أضف زراً واحداً عليه كلمات: `<button type="submit">Create my account</button>`.',
+                    ],
+                ],
+                'css' => [
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.cta', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.cta', 'property' => 'color'],
+                        ],
+                        'message_en' => 'Give the section a dark background and light text: `.cta { background: purple; color: white; }`',
+                        'message_ar' => 'أعطِ القسم خلفية داكنة ونصاً فاتحاً: `.cta { background: purple; color: white; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.cta', 'property' => 'text-align', 'value' => 'center'],
+                            ['type' => 'css_selector_matches', 'target' => '.cta', 'property' => self::PADDING],
+                        ],
+                        'message_en' => 'Put the text in the middle and add space inside: `.cta { text-align: center; padding: 40px 20px; }`',
+                        'message_ar' => 'ضع النص في الوسط وأضف مسافة داخلية: `.cta { text-align: center; padding: 40px 20px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.cta form', 'property' => 'display', 'value' => 'flex',
+                        'message_en' => 'Put the form in one row: `.cta form { display: flex; gap: 8px; }`',
+                        'message_ar' => 'ضع النموذج في صف واحد: `.cta form { display: flex; gap: 8px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.cta button', 'property' => ['background', 'background-color'],
+                        'message_en' => 'Make the button stand out with a background color, for example `.cta button { background: peachpuff; }`',
+                        'message_ar' => 'اجعل الزر بارزاً بلون خلفية، مثلاً `.cta button { background: peachpuff; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.cta button', 'state' => 'hover', 'property' => ['color', 'background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.cta button', 'state' => 'focus', 'property' => ['color', 'background', 'background-color', 'outline', 'outline-color', 'box-shadow']],
+                        ],
+                        'message_en' => 'Change the button on hover and on focus: `.cta button:hover, .cta button:focus { background: white; }`',
+                        'message_ar' => 'غيّر الزر عند مرور الفأرة وعند التركيز: `.cta button:hover, .cta button:focus { background: white; }`',
+                    ],
+                ],
+            ],
+        );
+    }
+
+    /**
+     * Landing Footer: links to the sections, a social link, a copyright line and the year from script.js.
+     *
+     * @return array<string, mixed>
+     */
+    private function landingFooter(): array
+    {
+        return $this->fragment(
+            [
+                [
+                    'In index.html (the page content), build a <footer class="site-footer"> with links to #features and #signup, one social link that opens in a new tab, and a copyright line with an empty <span id="year">.',
+                    'In style.css (the look), put the links in a row that wraps, give the footer a background and space inside, a readable link color, and the copyright line a line of its own.',
+                    'In script.js (what the page does), find #year and write the current year into it.',
+                ],
+                [
+                    'في الملف index.html ابنِ <footer class="site-footer"> فيه روابط إلى #features و#signup، ورابط حساب واحد يفتح في تبويب جديد، وسطر حقوق النشر وفيه <span id="year"> فارغ.',
+                    'في الملف style.css ضع الروابط في صف يلتف، وأعطِ التذييل خلفية ومسافة داخلية، ولوناً للروابط سهل القراءة، واجعل سطر حقوق النشر في سطر وحده.',
+                    'في الملف script.js ابحث عن #year واكتب السنة الحالية داخله.',
+                ],
+            ],
+            <<<'HTML'
+                <!-- Your footer: write it your way -->
+                <!-- 1. A <footer class="site-footer"> that holds everything -->
+                <!-- 2. Links to #features and #signup -->
+                <!-- 3. One social link with target="_blank" -->
+                <!-- 4. A copyright line with an empty <span id="year"></span> -->
+                HTML,
+            <<<'CSS'
+                /* 1. The links in a row that wraps */
+
+                /* 2. A background color and space inside the footer */
+
+                /* 3. A link color that is easy to read on that background */
+
+                /* 4. The copyright line on a line of its own */
+                CSS,
+            <<<'JS'
+                // 1. Find the year span
+
+                // 2. Write the current year into it
+                JS,
+            [
+                'html' => [
+                    [
+                        'type' => 'element_count', 'selector' => 'footer.site-footer', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Put the whole footer inside one `<footer class="site-footer">`.',
+                        'message_ar' => 'ضع التذييل كله داخل `<footer class="site-footer">` واحد.',
+                    ],
+                    [
+                        'type' => 'links_to', 'within' => '.site-footer', 'hrefs' => ['#features', '#signup'],
+                        'message_en' => 'Add links to your sections: `href="#features"` and `href="#signup"`.',
+                        'message_ar' => 'أضف روابط إلى أقسامك: `href="#features"` و`href="#signup"`.',
+                        'missing_en' => 'Still missing: :missing.',
+                        'missing_ar' => 'ما زال ناقصاً: :missing.',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '.site-footer a[href^="http"][target="_blank"]', 'min' => 1],
+                            ['type' => 'element_text_not_empty', 'selector' => '.site-footer a'],
+                        ],
+                        'message_en' => 'Add one social link with a word in it that opens in a new tab: `<a href="https://instagram.com/" target="_blank">Instagram</a>`.',
+                        'message_ar' => 'أضف رابط حساب واحداً فيه كلمة ويفتح في تبويب جديد: `<a href="https://instagram.com/" target="_blank">Instagram</a>`.',
+                    ],
+                    [
+                        'type' => 'element_count', 'selector' => '.site-footer #year', 'min' => 1, 'max' => 1,
+                        'message_en' => 'Add a copyright line with an empty `<span id="year">`: `<p>&copy; <span id="year"></span> Bloom</p>`.',
+                        'message_ar' => 'أضف سطر حقوق النشر وفيه `<span id="year">` فارغ: `<p>&copy; <span id="year"></span> Bloom</p>`.',
+                    ],
+                ],
+                'css' => [
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.site-footer', 'property' => 'display', 'value' => 'flex'],
+                            ['type' => 'css_selector_matches', 'target' => '.site-footer', 'property' => 'flex-wrap', 'value' => 'wrap'],
+                        ],
+                        'message_en' => 'Put the links in a row that wraps: `.site-footer { display: flex; flex-wrap: wrap; }`',
+                        'message_ar' => 'ضع الروابط في صف يلتف: `.site-footer { display: flex; flex-wrap: wrap; }`',
+                    ],
+                    [
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.site-footer', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.site-footer', 'property' => self::PADDING],
+                        ],
+                        'message_en' => 'Give the footer a background color and space inside: `.site-footer { background: black; padding: 24px; }`',
+                        'message_ar' => 'أعطِ التذييل لون خلفية ومسافة داخلية: `.site-footer { background: black; padding: 24px; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.site-footer a', 'property' => 'color',
+                        'message_en' => 'Give the links a color that is easy to read on your background, for example `.site-footer a { color: ivory; }`',
+                        'message_ar' => 'أعطِ الروابط لوناً سهل القراءة فوق الخلفية، مثلاً `.site-footer a { color: ivory; }`',
+                    ],
+                    [
+                        'type' => 'css_selector_matches', 'target' => '.site-footer p', 'property' => ['width', 'flex-basis', 'flex'],
+                        'message_en' => 'Put the copyright line on a line of its own: `.site-footer p { width: 100%; text-align: center; }`',
+                        'message_ar' => 'اجعل سطر حقوق النشر في سطر وحده: `.site-footer p { width: 100%; text-align: center; }`',
+                    ],
+                ],
+                'js' => $this->yearScriptChecks(),
+            ],
+        );
     }
 }

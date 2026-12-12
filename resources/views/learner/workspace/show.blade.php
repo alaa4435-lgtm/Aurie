@@ -35,6 +35,8 @@
             'tabs' => $tabLabels,
             'files' => $fileNames,
             'saving' => __('workspace.saving'),
+            'savingWork' => __('workspace.saving_work'),
+            'complete' => __('workspace.complete'),
             'saved' => __('workspace.saved'),
             'saveFailed' => __('workspace.save_failed'),
             'checking' => __('workspace.checking'),
@@ -357,7 +359,7 @@
                 @csrf
                 <span class="sr-only" data-complete-hint>{{ __('workspace.complete_hint') }}</span>
                 <button type="submit" disabled data-complete class="ws-btn ws-btn-primary inline-flex">
-                    {{ __('workspace.complete') }}
+                    <span data-complete-text>{{ __('workspace.complete') }}</span>
                 </button>
             </form>
         @endif

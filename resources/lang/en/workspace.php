@@ -83,4 +83,15 @@ return [
         'page_title' => 'Page title',
         'untitled' => 'Untitled page',
     ],
+
+    // Usability fixes (2026-12-12): code in the wrong file, capital letters, Complete waiting
+    'wrong_file' => [
+        'html' => 'This looks like HTML. It goes in `index.html`.',
+        'css' => 'This looks like CSS. It goes in `style.css`.',
+        'js' => 'This looks like JavaScript. It goes in `script.js`.',
+        'css_not_here' => 'This looks like CSS. This step has no `style.css` file.',
+        'js_not_here' => 'This looks like JavaScript. This step has no `script.js` file.',
+    ],
+    'small_letters' => 'Use small letters: `:word`',
+    'saving_work' => 'Saving your work…',
 ];

@@ -38,6 +38,7 @@ return [
     'run' => 'Run',
     'result_updated' => 'Result updated',
     'change_first' => 'Change the code first, then press Run.',
+    'write_first' => 'Write something first, then press Run.',
     'reset' => 'Reset',
     'copy' => 'Copy',
     'copied' => 'Copied',

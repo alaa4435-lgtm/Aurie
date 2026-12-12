@@ -16,7 +16,7 @@
     <div class="flex min-w-0 items-center gap-2 text-sm" data-active-project>
         <span class="h-2 w-2 shrink-0 rounded-full bg-[#935073]" title="{{ __('project.active_project') }}" aria-hidden="true" data-active-dot></span>
         <span class="sr-only">{{ __('project.active_project') }}:</span>
-        <x-project.title-editor :project="$project" as="span" text-class="font-semibold text-ink" />
+        <span class="truncate font-semibold text-ink" data-project-name>{{ $project->title }}</span>
     </div>
 @endsection
 

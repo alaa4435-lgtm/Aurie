@@ -32,7 +32,7 @@
 - Every user-facing string exists in **English and Arabic** (`resources/lang/{en,ar}`), including validation and flash messages. Check RTL: logical properties (`ms-/me-/ps-/pe-`, `text-start/end`, `inset-inline-*`), mirrored arrows/slides.
 - English UI text names the code files ("index.html", "this file"), never "tab".
 - Do not rewrite Arabic yourself: list new or changed Arabic strings in `arabic_strings.txt` as "key = text" for the owner to rewrite.
-- Arabic text is simple Modern Standard Arabic that readers in every Arab country understand: no Gulf/local dialect (شنو، عشان، الحين، يخلي، اللي…). Header = "رأس الصفحة", phone = "الهاتف", dark = "داكن".
+- Arabic text is simple Modern Standard Arabic that readers in every Arab country understand: no Gulf/local dialect (شنو، عشان، الحين، يخلي، اللي…). Header = "رأس الصفحة", phone = "الهاتف", dark = "داكن". No «الـ» before a Latin word (not «الـ id»); a code file is «الملف», never «التبويب».
 
 ## How to work
 - For design work use the `ui-ux-pro-max` skill. When a style choice is genuinely open, ask with 2–4 concrete options (with previews); otherwise pick and proceed.

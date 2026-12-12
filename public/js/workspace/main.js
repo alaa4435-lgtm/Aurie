@@ -1,7 +1,8 @@
 // Workspace page wiring: the editor (Monaco, or textareas as a fallback), the file tabs (one step each),
 // the to-do list, the one big button, the Code | Result switch (phones), autosave and verify.
-// The browser never decides whether a step passes: ticks, unlocking and Complete only follow
-// what the server's verify endpoint returns.
+// The browser never makes a step pass: ticks, unlocking and Complete follow what the server's
+// verify endpoint returns. It can only hold a step back: while a mistake line shows (code-check.js),
+// the file is not passed, so the learner never sees an error and "done" at the same time.
 
 import { createPreview } from './preview.js';
 import { CALM_OPTIONS, defineAurieTheme, fontReady } from '../editor/monaco-theme.js';
@@ -47,6 +48,7 @@ const todoDots = $('[data-todo-dots]');
 const todoCount = $('[data-todo-count]');
 const todoTitle = $('#ws-todo-title');
 const codeProblem = $('[data-code-problem]');
+const completeText = $('[data-complete-text]');
 const lockedNote = $('[data-locked-note]');
 
 const ICONS = {
@@ -226,7 +228,12 @@ function renderProblems() {
     codeProblem.textContent = first ? CodeCheck.describe(first, checkTexts) : '';
     show(codeProblem, Boolean(first), 'flex');
 
-    renderChecks(false);
+    // A mistake line holds its file back (and a fixed one lets it go)
+    if (state.result) {
+        renderTabs();
+        renderChecks(false);
+        renderBar();
+    }
 }
 
 /** The preview's JavaScript errors: the first one, traced back to its file and line. */
@@ -257,8 +264,14 @@ function onPreviewErrors(errors, page) {
 
 // ───────────────────────── Steps: one file tab each ─────────────────────────
 
+/** Passed = the server says so AND no mistake line shows for this file. */
 function tabPassed(tab) {
-    return Boolean(state.result?.tabs?.[tab]?.passed);
+    return Boolean(state.result?.tabs?.[tab]?.passed) && problemsOf(tab).length === 0;
+}
+
+/** Every file passed, on the server and without a mistake line. */
+function allTabsPassed() {
+    return state.result?.all_passed === true && tabs.every(tabPassed);
 }
 
 /** The first file is always open; each next file opens when every file before it passed. */
@@ -370,6 +383,18 @@ function renderChecks(animate = true) {
         return;
     }
 
+    // Code of another language in this file comes first ("This looks like CSS. It goes in style.css.")
+    const notice = state.result?.tabs?.[state.active]?.notice;
+    if (notice) {
+        const item = document.createElement('li');
+        item.className = 'flex items-start gap-3 rounded-xl bg-white px-3 py-2 leading-6 text-[#B91C1C] ring-1 ring-[#B91C1C]/30';
+        item.dataset.wrongFile = '';
+        const body = Object.assign(document.createElement('span'), { dir: 'auto' });
+        body.append(formatted(notice));
+        item.append(body);
+        checksList.appendChild(item);
+    }
+
     // Where to look: the first likely mistake of this file, with its line
     const problem = CodeCheck ? problemsOf(state.active)[0] : null;
     if (problem) {
@@ -428,7 +453,7 @@ function renderBar() {
     const index = tabs.indexOf(state.active);
     const last = index === tabs.length - 1;
     const passedHere = tabPassed(state.active);
-    const allPassed = state.result?.all_passed === true;
+    const allPassed = allTabsPassed();
     const done = checks.filter((check) => check.passed).length;
 
     // Dots + "2 of 4 done"
@@ -438,8 +463,12 @@ function renderBar() {
     const countText = labels.todoCount.replace('__DONE__', done).replace('__TOTAL__', checks.length);
     todoToggle.setAttribute('aria-label', `${$('[data-todo-heading]').textContent}: ${countText}`);
 
-    // The next unfinished item of this file, or the count once everything passes
-    const nextCheck = checks.find((check) => !check.passed);
+    // What to do next: code in the wrong file first, then a mistake line once every to-do is ticked,
+    // then the next unfinished item; the count once everything passes
+    const notice = state.result?.tabs?.[state.active]?.notice;
+    const problem = CodeCheck ? problemsOf(state.active)[0] : null;
+    const nextCheck = notice ?? checks.find((check) => !check.passed)
+        ?? (problem ? { message: CodeCheck.describe(problem, checkTexts) } : null);
     if (nextCheck) {
         const [before, after = ''] = labels.todoNext.split('__ITEM__');
         todoCount.replaceChildren(before, formatted(nextCheck), after);
@@ -456,8 +485,14 @@ function renderBar() {
     primaryText.textContent = mode === 'next' ? labels.next.replace('__FILE__', labels.files[tabs[index + 1]]) : labels.checkWork;
     $('[data-primary-icon]').classList.toggle('hidden', mode === 'next');
 
+    // Complete: on as soon as saving and checking are done; while it waits, the button says why
     if (completeButton) {
-        completeButton.disabled = !allPassed;
+        const waiting = allPassed && isWaiting();
+        completeButton.disabled = !allPassed || waiting || saveBroken;
+        completeButton.setAttribute('aria-busy', String(waiting));
+        if (completeText) {
+            completeText.textContent = waiting ? labels.savingWork : labels.complete;
+        }
     }
 }
 
@@ -543,34 +578,54 @@ function send(method, url) {
 
 let saveTimer = null;
 let pendingSave = null;
+let saveBroken = false; // the save failed twice: Complete waits, the red line under the header says why
+const SAVE_RETRY_MS = 2000;
 
-function save() {
+/** True while a save or a check is still on its way (Complete waits for both). */
+function isWaiting() {
+    return saveTimer !== null || pendingSave !== null || verifyTimer !== null || verifying > 0;
+}
+
+/** Sends the code. A failed save tries once more by itself after a moment; a second failure is shown. */
+function save(isRetry = false) {
     clearTimeout(saveTimer);
     saveTimer = null;
     saveStatus.textContent = labels.saving;
 
     pendingSave = send('PUT', config.saveUrl)
         .then(() => {
+            saveBroken = false;
             saveStatus.textContent = labels.saved;
             saveError.classList.add('hidden');
         })
         .catch(() => {
-            // The code stays in the editor; the next change tries again
-            saveStatus.textContent = '';
-            saveError.textContent = labels.saveFailed;
-            saveError.classList.remove('hidden');
+            if (!isRetry) {
+                // One automatic try again; the learner sees "Saving…" meanwhile
+                saveTimer = setTimeout(() => save(true).catch(() => {}), SAVE_RETRY_MS);
+            } else {
+                // The code stays in the editor; the next change or the Save button tries again
+                saveBroken = true;
+                saveStatus.textContent = '';
+                saveError.textContent = labels.saveFailed;
+                saveError.classList.remove('hidden');
+            }
             throw new Error('save failed');
         })
         .finally(() => {
             pendingSave = null;
+            renderBar();
         });
 
     return pendingSave;
 }
 
 let verifyTimer = null;
+let verifying = 0; // checks on their way
 
 function verify() {
+    clearTimeout(verifyTimer);
+    verifyTimer = null;
+    verifying++;
     const sequence = ++state.verifySequence;
     verifyStatus.textContent = labels.checking;
 
@@ -599,6 +654,10 @@ function verify() {
                 // Tabs stay as they were
                 verifyStatus.textContent = labels.verifyFailed;
             }
+        })
+        .finally(() => {
+            verifying--;
+            renderBar();
         });
 }
 
@@ -645,10 +704,8 @@ function onCodeChange(tab, value) {
     clearTimeout(verifyTimer);
     verifyTimer = setTimeout(verify, 800);
 
-    // Until the server answers, Complete waits
-    if (completeButton) {
-        completeButton.disabled = true;
-    }
+    // Until the save and the check answer, Complete waits and says so
+    renderBar();
 }
 
 tabButtons.forEach((button, tab) => button.addEventListener('click', () => selectTab(tab)));
@@ -706,10 +763,24 @@ primary.addEventListener('click', () => {
 });
 
 $('[data-reset-tab]').addEventListener('click', () => {
-    if (window.confirm(labels.resetConfirm)) {
-        editor.setValue(state.active, config.starter[state.active] ?? '');
-        onCodeChange(state.active, config.starter[state.active] ?? '');
+    if (!window.confirm(labels.resetConfirm)) {
+        return;
     }
+
+    const tab = state.active;
+    editor.setValue(tab, config.starter[tab] ?? '');
+    onCodeChange(tab, config.starter[tab] ?? '');
+
+    // The bar matches the fresh file at once: no ticks left over, then a real check right away
+    const old = state.result?.tabs?.[tab];
+    if (old) {
+        state.result.tabs[tab] = { ...old, passed: false, notice: null, checks: old.checks.map((check) => ({ ...check, passed: false })) };
+        state.result.all_passed = false;
+        state.ticked[tab] = state.result.tabs[tab].checks.map(() => false);
+    }
+    clearTimeout(problemTimer);
+    findProblems();
+    verify();
 });
 
 $('[data-todo-scroll]').addEventListener('scroll', updateTodoFade, { passive: true });

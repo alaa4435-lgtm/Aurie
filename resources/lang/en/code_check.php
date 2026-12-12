@@ -12,6 +12,8 @@ return [
     // HTML
     'html_quote' => 'a quote mark (") is missing or does not match in this <:tag> tag. Quotes always come in pairs, like href="#about".',
     'html_missing_lt' => 'the < is missing before :tag>. A tag always starts with <, like <:tag>.',
+    'html_space_after_lt' => 'remove the space after <. Write <:tag> with no space.',
+    'html_unknown_tag_suggest' => '<:word> is not an HTML tag. Did you mean <:suggestion>?',
     'html_not_closed' => '<:tag> is never closed. Add </:tag> where it should end.',
     'html_extra_close' => 'there is a </:tag> here, but no <:tag> before it. Remove it, or add <:tag> where it should start.',
 
