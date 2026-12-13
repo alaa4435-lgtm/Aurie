@@ -4,6 +4,7 @@ use App\Models\Stage;
 use App\Models\StageBuild;
 use App\Models\Template;
 use App\Services\StageBuildVerifier;
+use App\Support\GuideSolutions;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
@@ -78,52 +79,17 @@ it('accepts the learner\'s own code: their words, colours and way of writing css
     expect(verifyPart(partWorkspace($template, $part), partPassingCode($template, $part))['all_passed'])->toBeTrue();
 })->with('template parts');
 
-it('accepts the code written like in the guide lessons', function (string $template, string $part, string $html, string $css, ?string $js = null) {
-    expect(verifyPart(partWorkspace($template, $part), ['html_code' => $html, 'css_code' => $css, 'js_code' => $js])['all_passed'])->toBeTrue();
-})->with([
-    'portfolio projects' => [
-        'portfolio', 'projects',
-        '<section id="projects"><h2>Projects</h2><div class="grid"><article class="card"><h3>Recipe site</h3><p>A page for recipes.</p><a href="https://example.com">View project</a></article><article class="card"><h3>Weather app</h3><p>Today\'s weather.</p><a href="https://example.com">View project</a></article><article class="card"><h3>Photo gallery</h3><p>My best photos.</p><a href="https://example.com">View project</a></article></div></section>',
-        ".grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }\n.card { border: 1px solid lightgray; border-radius: 12px; padding: 16px; }\n.card:hover { border-color: indigo; }",
-    ],
-    'portfolio contact' => [
-        'portfolio', 'contact',
-        '<section id="contact"><h2>Contact</h2><form><label for="name">Name</label><input id="name" type="text" required><label for="email">Email</label><input id="email" type="email" required><label for="message">Message</label><textarea id="message" required></textarea><button type="submit">Send</button></form></section>',
-        "form { display: grid; gap: 8px; max-width: 320px; }\ninput,\ntextarea { padding: 8px; border: 1px solid lightgray; border-radius: 8px; font: inherit; }\ninput:focus,\ntextarea:focus { outline: 2px solid indigo; border-color: indigo; }\nbutton { background: purple; color: white; padding: 10px; border: none; border-radius: 8px; }\nbutton:hover { background: indigo; }",
-    ],
-    'portfolio footer' => [
-        'portfolio', 'footer',
-        '<footer><a href="https://github.com/" target="_blank">GitHub</a><a href="https://linkedin.com/" target="_blank">LinkedIn</a><p>&copy; <span id="year"></span> Sara</p></footer>',
-        "footer { background: black; color: white; text-align: center; padding: 24px; }\nfooter a { color: peachpuff; margin: 0 8px; }",
-        "const year = document.getElementById('year');\nyear.textContent = new Date().getFullYear();",
-    ],
-    'landing header' => [
-        'landing-page', 'header',
-        '<header class="site-header"><a href="#" class="brand">Bloom</a><nav><a href="#features">Features</a><a href="#signup" class="button">Get started</a></nav></header>',
-        ".site-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; }\nnav { display: flex; align-items: center; gap: 16px; }\n.button { background: purple; color: white; padding: 10px 20px; border-radius: 8px; text-decoration: none; }\n.button:hover { background: indigo; }\n.site-header { position: sticky; top: 0; background: white; }",
-    ],
-    'landing hero' => [
-        'landing-page', 'hero',
-        '<section class="hero"><h1>Water your plants on time, every time</h1><p>Bloom reminds you when each plant needs care.</p><a href="#signup" class="button">Get started</a></section>',
-        ".hero { background: ivory; padding: 48px 20px; text-align: center; }\n.hero h1 { font-size: 36px; margin: 0 0 12px; }\n.hero p { max-width: 280px; margin: 0 auto 24px; }",
-    ],
-    'landing features' => [
-        'landing-page', 'features',
-        '<section id="features" class="features"><div class="feature"><h3>Reminders</h3><p>Get a message.</p></div><div class="feature"><h3>Plant library</h3><p>Care tips.</p></div><div class="feature"><h3>Shared homes</h3><p>Split the watering.</p></div></section>',
-        ".features { display: grid; gap: 16px; }\n.feature { background: ivory; padding: 16px; border-radius: 12px; }\n.features { grid-template-columns: 1fr; }\n@media (min-width: 600px) {\n  .features { grid-template-columns: repeat(3, 1fr); }\n}",
-    ],
-    'landing cta' => [
-        'landing-page', 'cta',
-        '<section id="signup" class="cta"><h2>Start caring for your plants today</h2><form><label for="email">Email</label><input id="email" type="email" required><button type="submit">Create my account</button></form></section>',
-        ".cta { background: purple; color: white; text-align: center; padding: 40px 20px; border-radius: 12px; }\n.cta form { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }\n.cta input,\n.cta button { padding: 10px 14px; border: none; border-radius: 8px; }\n.cta button { background: peachpuff; color: black; font-weight: bold; }\n.cta button:hover,\n.cta button:focus { background: white; }",
-    ],
-    'landing footer' => [
-        'landing-page', 'footer',
-        '<footer class="site-footer"><a href="#features">Features</a><a href="#signup">Sign up</a><a href="https://instagram.com/" target="_blank">Instagram</a><p>&copy; <span id="year"></span> Bloom</p></footer>',
-        ".site-footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; background: black; padding: 24px; }\n.site-footer a { color: ivory; }\n.site-footer p { width: 100%; text-align: center; color: peachpuff; }",
-        "const year = document.getElementById('year');\nyear.textContent = new Date().getFullYear();",
-    ],
-]);
+it('accepts the code written like in the guide lessons (GuideSolutions, also saved by demo:learner)', function (string $template, string $part) {
+    expect(verifyPart(partWorkspace($template, $part), GuideSolutions::for($template, $part))['all_passed'])->toBeTrue();
+})->with(fn () => collect(GuideSolutions::parts())
+    ->flatMap(fn (array $parts, string $template) => collect($parts)->mapWithKeys(fn (string $part) => ["{$template} {$part}" => [$template, $part]]))
+    ->all());
+
+it('accepts the Stage 0 guide code', function () {
+    $build = Stage::where('slug', 'intro-web-dev-build')->firstOrFail()->buildSpec;
+
+    expect(verifyPart($build, GuideSolutions::stageZero())['all_passed'])->toBeTrue();
+});
 
 it('points at what is still missing', function (string $template, string $part, string $file, string $search, string $replace, string $failing) {
     $code = partPassingCode($template, $part);

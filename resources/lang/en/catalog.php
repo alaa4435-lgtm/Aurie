@@ -24,7 +24,7 @@ return [
         'footer' => 'Footer',
         'header' => 'Header',
         'features' => 'Features',
-        'cta' => 'Call to Action',
+        'cta' => 'Sign-up Section',
     ],
 
     'steps' => [

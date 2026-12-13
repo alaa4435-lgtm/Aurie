@@ -137,10 +137,10 @@
                     @elseif ($isDone)
                         <div class="mt-4 flex flex-wrap items-center gap-4 text-sm font-medium">
                             @if ($workspaceUrl)
-                                <a href="{{ $workspaceUrl }}" class="text-deep transition-colors hover:text-mauve" data-roadmap-review="workspace">{{ __('workspace.open_workspace') }}</a>
+                                <a href="{{ $workspaceUrl }}" class="inline-flex min-h-[44px] items-center text-deep transition-colors hover:text-mauve focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] lg:min-h-0" data-roadmap-review="workspace">{{ __('workspace.open_workspace') }}</a>
                             @endif
                             @if ($part['guide'])
-                                <a href="{{ route('stage-guide.show', [$project, $part['guide']->stage]) }}" class="text-[#6E5B70] transition-colors hover:text-deep" data-roadmap-review="guide">{{ __('workspace.review_guide') }}</a>
+                                <a href="{{ route('stage-guide.show', [$project, $part['guide']->stage]) }}" class="inline-flex min-h-[44px] items-center text-[#6E5B70] transition-colors hover:text-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] lg:min-h-0" data-roadmap-review="guide">{{ __('workspace.review_guide') }}</a>
                             @endif
                         </div>
                     @endif

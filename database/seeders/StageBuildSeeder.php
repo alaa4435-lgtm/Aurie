@@ -270,7 +270,7 @@ class StageBuildSeeder extends Seeder
             ],
             'instructions_ar' => [
                 'في الملف index.html ابنِ <section class="hero"> فيه اسمك داخل <h1>، وجملة واحدة داخل <p>، ورابطاً له class="btn" إلى #projects.',
-                'في الملف style.css اجعل نص قسم hero في الوسط، وأضف مسافة داخلية، وكبّر اسمك، وأعطِ القسم خلفية، وحوّل الرابط إلى زر يتغير لونه عند مرور الفأرة.',
+                'في الملف style.css اجعل نص القسم الرئيسي (hero) في الوسط، وأضف مسافة داخلية، وكبّر اسمك، وأعطِ القسم خلفية، وحوّل الرابط إلى زر يتغير لونه عند مرور الفأرة.',
             ],
             'starter_html' => <<<'HTML'
                 <!-- Your hero: write it your way -->
@@ -299,12 +299,12 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'element_count', 'selector' => 'section.hero', 'min' => 1, 'max' => 1,
                         'message_en' => 'Put your whole hero inside one `<section class="hero">`.',
-                        'message_ar' => 'ضع قسم hero كله داخل `<section class="hero">` واحد.',
+                        'message_ar' => 'ضع القسم الرئيسي كله داخل `<section class="hero">` واحد.',
                     ],
                     [
                         'type' => 'element_text_not_empty', 'selector' => '.hero h1',
                         'message_en' => 'Inside the hero, write your name in an `<h1>`.',
-                        'message_ar' => 'داخل قسم hero اكتب اسمك في `<h1>`.',
+                        'message_ar' => 'داخل القسم الرئيسي اكتب اسمك في `<h1>`.',
                     ],
                     [
                         'type' => 'element_text_not_empty', 'selector' => '.hero p',
@@ -330,7 +330,7 @@ class StageBuildSeeder extends Seeder
                             ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
                         ],
                         'message_en' => 'Put the hero text in the middle and add space inside: `.hero { text-align: center; padding: 40px 20px; }`',
-                        'message_ar' => 'ضع نص قسم hero في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 40px 20px; }`',
+                        'message_ar' => 'ضع نص القسم الرئيسي في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 40px 20px; }`',
                     ],
                     [
                         'type' => 'css_selector_matches', 'target' => '.hero h1', 'property' => 'font-size',
@@ -340,7 +340,7 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['background', 'background-color', 'background-image'],
                         'message_en' => 'Give the hero a background color or picture, for example `.hero { background-color: lavender; }`',
-                        'message_ar' => 'أعطِ قسم hero لون خلفية أو صورة، مثلاً `.hero { background-color: lavender; }`',
+                        'message_ar' => 'أعطِ القسم الرئيسي لون خلفية أو صورة، مثلاً `.hero { background-color: lavender; }`',
                     ],
                     [
                         'type' => 'all_of',
@@ -586,8 +586,8 @@ class StageBuildSeeder extends Seeder
                             ['type' => 'css_selector_matches', 'target' => '#projects .grid', 'property' => 'display', 'value' => 'grid'],
                             ['type' => 'css_selector_matches', 'target' => '#projects .grid', 'property' => 'grid-template-columns'],
                         ],
-                        'message_en' => 'Lay the cards out in a grid: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }`',
-                        'message_ar' => 'رتّب البطاقات في شبكة: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }`',
+                        'message_en' => 'Put the cards side by side in a grid. Copy this example: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }`',
+                        'message_ar' => 'ضع البطاقات جنباً إلى جنب في شبكة. انسخ هذا المثال: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }`',
                     ],
                     [
                         'type' => 'all_of',
@@ -940,7 +940,7 @@ class StageBuildSeeder extends Seeder
                 ],
                 [
                     'في الملف index.html ابنِ <section class="hero"> فيه الفائدة الرئيسية داخل <h1>، وجملة داعمة واحدة داخل <p>، ورابط تسجيل class="button" إلى #signup.',
-                    'في الملف style.css أعطِ قسم hero خلفية، ووسّط النص مع مسافة داخلية، وكبّر العنوان، واجعل الجملة ضيقة.',
+                    'في الملف style.css أعطِ القسم الرئيسي (hero) خلفية، ووسّط النص مع مسافة داخلية، وكبّر العنوان، واجعل الجملة ضيقة.',
                 ],
             ],
             <<<'HTML'
@@ -965,7 +965,7 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'element_count', 'selector' => 'section.hero', 'min' => 1, 'max' => 1,
                         'message_en' => 'Put your whole hero inside one `<section class="hero">`.',
-                        'message_ar' => 'ضع قسم hero كله داخل `<section class="hero">` واحد.',
+                        'message_ar' => 'ضع القسم الرئيسي كله داخل `<section class="hero">` واحد.',
                     ],
                     [
                         'type' => 'element_text_not_empty', 'selector' => '.hero h1',
@@ -991,7 +991,7 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['background', 'background-color', 'background-image'],
                         'message_en' => 'Give the hero a calm background, for example `.hero { background: ivory; }`',
-                        'message_ar' => 'أعطِ قسم hero خلفية هادئة، مثلاً `.hero { background: ivory; }`',
+                        'message_ar' => 'أعطِ القسم الرئيسي خلفية هادئة، مثلاً `.hero { background: ivory; }`',
                     ],
                     [
                         'type' => 'all_of',
@@ -1123,11 +1123,11 @@ class StageBuildSeeder extends Seeder
         return $this->fragment(
             [
                 [
-                    'In index.html (the page content), build a <section id="signup" class="cta"> with an <h2> that asks for the action and a <form> with a <label>, an email <input> and one <button>.',
+                    'In index.html (the page content), build a <section id="signup" class="cta"> with an <h2> that invites the visitor to sign up and a <form> with a <label>, an email <input> and one <button>.',
                     'In style.css (the look), give the section a dark background with light text, center it with space inside, put the form in one row and style the button for :hover and :focus.',
                 ],
                 [
-                    'في الملف index.html ابنِ <section id="signup" class="cta"> فيه <h2> يطلب الإجراء، و<form> فيه <label> وحقل بريد <input> وزر <button> واحد.',
+                    'في الملف index.html ابنِ <section id="signup" class="cta"> فيه <h2> يدعو الزائر إلى التسجيل، و<form> فيه <label> وحقل بريد <input> وزر <button> واحد.',
                     'في الملف style.css أعطِ القسم خلفية داكنة ونصاً فاتحاً، ووسّطه مع مسافة داخلية، وضع النموذج في صف واحد، ونسّق الزر لحالتي :hover و:focus.',
                 ],
             ],
@@ -1158,8 +1158,8 @@ class StageBuildSeeder extends Seeder
                     ],
                     [
                         'type' => 'element_text_not_empty', 'selector' => '.cta h2',
-                        'message_en' => 'Ask for the action in an `<h2>`, for example `<h2>Start caring for your plants today</h2>`.',
-                        'message_ar' => 'اطلب الإجراء في `<h2>`، مثلاً `<h2>Start caring for your plants today</h2>`.',
+                        'message_en' => 'In an `<h2>`, invite the visitor to sign up, for example `<h2>Start caring for your plants today</h2>`.',
+                        'message_ar' => 'في `<h2>` ادعُ الزائر إلى التسجيل، مثلاً `<h2>Start caring for your plants today</h2>`.',
                     ],
                     [
                         'type' => 'all_of',

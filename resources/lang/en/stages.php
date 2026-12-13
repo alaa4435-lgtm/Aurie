@@ -142,7 +142,7 @@ return [
     ],
 
     'cta' => [
-        'title' => 'Call to Action',
+        'title' => 'Sign-up Section',
     ],
 
     'footer' => [
@@ -213,6 +213,6 @@ return [
         'footer' => 'Build the footer',
         'header' => 'Build the header',
         'features' => 'Build the features section',
-        'cta' => 'Build the call to action section',
+        'cta' => 'Build the sign-up section',
     ],
 ];

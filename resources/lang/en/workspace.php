@@ -94,4 +94,9 @@ return [
     ],
     'small_letters' => 'Use small letters: `:word`',
     'saving_work' => 'Saving your work…',
+    'reset_short' => 'Reset',
+    'hover_preview' => 'Preview hover',
+    'hover_on' => 'On',
+    'hover_off' => 'Off',
+    'leave_editor' => 'To leave the code, press Escape, then Tab.',
 ];

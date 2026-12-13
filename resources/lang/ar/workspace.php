@@ -94,4 +94,9 @@ return [
     ],
     'small_letters' => 'اكتب بحروف صغيرة: `:word`',
     'saving_work' => 'جارٍ حفظ عملك…',
+    'reset_short' => 'ابدأ من جديد',
+    'hover_preview' => 'معاينة تأثير المرور (hover)',
+    'hover_on' => 'يعمل',
+    'hover_off' => 'متوقف',
+    'leave_editor' => 'للخروج من الكود اضغط Escape ثم Tab.',
 ];

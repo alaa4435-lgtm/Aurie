@@ -31,7 +31,7 @@ class StageSeeder extends Seeder
             ['Header', 'header'],
             ['Hero', 'hero'],
             ['Features', 'features'],
-            ['Call to Action', 'cta'],
+            ['Sign-up Section', 'cta'],
             ['Footer', 'footer'],
         ],
     ];

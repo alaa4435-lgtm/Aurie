@@ -59,6 +59,9 @@
             'copied' => __('workspace.focus.copied'),
             'copyFailed' => __('workspace.focus.copy_failed'),
             'jsError' => __('workspace.js_error'),
+            'hoverOn' => __('workspace.hover_on'),
+            'hoverOff' => __('workspace.hover_off'),
+            'leaveEditor' => __('workspace.leave_editor'),
             // Plain-words messages for likely mistakes (public/js/code-check.js)
             'codeCheck' => __('code_check'),
         ],
@@ -145,6 +148,45 @@
     @media (max-height: 760px), (max-width: 1023px) { [data-goal] li:not([data-current]) { display: none; } }
 
 
+    /* Keyboard focus is always visible: every link and button of the page (their own rings win), and the editor */
+    :where(.ws-page) :is(a, button, [role="switch"]):focus-visible { outline: 2px solid #935073; outline-offset: 2px; }
+    [data-preview]:focus, html[data-keyboard] [data-preview-box]:focus-within [data-preview] { outline: 2px solid #935073; outline-offset: -2px; }
+    [data-editor-host]::after { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; border-radius: 0 0 1rem 1rem; box-shadow: inset 0 0 0 2px transparent; }
+    html[data-keyboard] [data-editor-host]:focus-within::after { box-shadow: inset 0 0 0 2px #F6DBC0; }
+
+    /* Hover preview: only on touch screens (no mouse, so :hover never shows by itself) */
+    .ws-hover-row { display: none; }
+    @media (hover: none) { .ws-hover-row { display: flex; } }
+    .ws-switch-track { position: relative; width: 2.25rem; height: 1.25rem; border-radius: 999px; background: #ECE4DC; box-shadow: inset 0 0 0 1px #CDB9C7; transition: background-color .15s; }
+    .ws-switch-thumb { position: absolute; top: .125rem; inset-inline-start: .125rem; width: 1rem; height: 1rem; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(43 23 48 / .25); transition: inset-inline-start .15s; }
+    [data-hover-switch][aria-checked="true"] .ws-switch-track { background: #502D55; box-shadow: none; }
+    [data-hover-switch][aria-checked="true"] .ws-switch-thumb { inset-inline-start: 1.125rem; }
+
+    /* Phones and small tablets: the "Next: …" line may take two lines instead of being cut with "…" */
+    @media (max-width: 1023px) {
+        .ws-next-line { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.125rem; }
+        [data-todo-toggle] .ws-next-line code { white-space: normal; }
+    }
+
+    /* Phone turned sideways: thin header and bar, code and result side by side, the to-do list a drawer over the result */
+    @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+        .ws-page [data-ws-header-row] { height: 2.75rem; }
+        .ws-page [data-ws-header-row] .ws-btn { height: 2.25rem; }
+        .ws-page [data-ws-header-row] .ws-btn-icon { width: 2.25rem; }
+        .ws-page [data-view-switch] { display: none; }
+        .ws-page [data-workspace] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: .5rem; padding: .375rem .5rem; }
+        .ws-page [data-pane] { display: flex !important; }
+        .ws-page .ws-file, .ws-page [data-copy], .ws-page [data-reset-tab] { min-height: 2.5rem; }
+        .ws-page [data-result-head] { height: 2.5rem; }
+        .ws-page [data-fallback] { font-size: 14px; line-height: 22px; padding: .5rem 1rem; }
+        .ws-page [data-ws-bar-row] { height: 3.25rem; }
+        .ws-page [data-todo-toggle] { min-height: 2.75rem; }
+        .ws-page [data-todo-icon] { width: 2rem; height: 2rem; }
+        .ws-page [data-todo-label] { display: none; }
+        .ws-drawer { position: fixed; z-index: 40; top: 3.25rem; bottom: 3.75rem; inset-inline-end: .5rem; width: min(24rem, calc(50vw - .75rem)); margin: 0; box-shadow: 0 12px 32px rgb(43 23 48 / .18); }
+        .ws-drawer [data-todo-scroll] { max-height: none; height: 100%; }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
         .ws-pop { animation: ws-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
         @keyframes ws-pop { from { transform: scale(.4); opacity: .3; } to { transform: none; opacity: 1; } }
@@ -158,7 +200,7 @@
 
 {{-- ───────── Header: back, logo, "Project | Stage", save status, guide, language ───────── --}}
 <header class="z-30 shrink-0 border-b border-[#EBE2EA] bg-[#FCF7F6]">
-    <div class="flex h-16 items-center gap-2 px-2 sm:gap-4 sm:px-5">
+    <div class="flex h-16 items-center gap-2 px-2 sm:gap-4 sm:px-5" data-ws-header-row>
         <a href="{{ $roadmapUrl }}" aria-label="{{ __('workspace.focus.close') }}" title="{{ __('workspace.focus.close') }}"
             class="ws-btn ws-btn-icon inline-flex shrink-0">
             <svg class="h-5 w-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -204,7 +246,7 @@
 @endif
 
 {{-- Phones: one pane at a time --}}
-<div class="bg-[#F6F0F1] pt-2 lg:hidden"><div class="mx-2 flex shrink-0 gap-1 rounded-xl border border-[#EBE2EA] bg-[#EBE2EA]/70 p-1 sm:mx-4 lg:hidden" role="group" aria-label="{{ __('workspace.focus.view') }}">
+<div class="bg-[#F6F0F1] pt-2 lg:hidden" data-view-switch><div class="mx-2 flex shrink-0 gap-1 rounded-xl border border-[#EBE2EA] bg-[#EBE2EA]/70 p-1 sm:mx-4 lg:hidden" role="group" aria-label="{{ __('workspace.focus.view') }}">
     <button type="button" class="ws-view min-h-[44px] flex-1 rounded-md px-3 text-sm font-semibold text-[#6E5B70] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]" aria-pressed="true" data-view="code">{{ __('workspace.focus.view_code') }}</button>
     <button type="button" class="ws-view min-h-[44px] flex-1 rounded-md px-3 text-sm font-semibold text-[#6E5B70] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]" aria-pressed="false" data-view="result">{{ __('workspace.focus.view_result') }}</button>
 </div></div>
@@ -218,7 +260,7 @@
             <div class="flex min-w-0 flex-1" role="tablist" aria-label="{{ __('workspace.focus.steps') }}">
                 @foreach ($tabs as $index => $tab)
                     <button type="button" role="tab" id="ws-tab-{{ $tab }}"
-                        class="ws-file flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-2 px-2 font-mono text-[13px] font-semibold text-[#6E5B70] transition-colors hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] sm:px-4 lg:flex-none lg:justify-start"
+                        class="ws-file flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-2 px-2 font-mono text-[13px] font-semibold text-[#6E5B70] transition-colors hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] max-sm:gap-1.5 max-sm:px-1.5 sm:px-4 lg:flex-none lg:justify-start"
                         dir="ltr" data-tab="{{ $tab }}" aria-controls="ws-panel-{{ $tab }}"
                         tabindex="{{ $index === 0 ? '0' : '-1' }}"
                         aria-selected="{{ $index === 0 ? 'true' : 'false' }}"
@@ -250,8 +292,9 @@
                 <svg class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-collapse-icon><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             </button>
             {{-- Reset acts on the open file, so it sits with the files --}}
-            <button type="button" aria-label="{{ __('workspace.reset_tab') }}" title="{{ __('workspace.reset_tab') }}" class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 px-3 text-sm font-semibold text-[#502D55] transition-colors hover:bg-white hover:text-[#935073] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] sm:px-4" data-reset-tab>
+            <button type="button" aria-label="{{ __('workspace.reset_tab') }}" title="{{ __('workspace.reset_tab') }}" class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 px-3 text-sm font-semibold text-[#502D55] transition-colors hover:bg-white hover:text-[#935073] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] max-sm:max-w-[3.75rem] max-sm:flex-col max-sm:gap-0.5 max-sm:px-2 max-sm:text-center max-sm:text-[11px] max-sm:leading-tight sm:px-4" data-reset-tab>
                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                <span class="xl:hidden" data-reset-word>{{ __('workspace.reset_short') }}</span>
                 <span class="hidden xl:inline">{{ __('workspace.reset_tab') }}</span>
             </button>
         </div>
@@ -280,7 +323,7 @@
 
     {{-- ───────── Result ───────── --}}
     <section class="ws-card hidden min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:col-start-2 lg:row-start-1 lg:flex" aria-label="{{ __('workspace.live_preview') }}" data-pane="result">
-        <div class="flex h-12 shrink-0 items-center gap-2 border-b border-[#EBE2EA] ps-4 pe-2">
+        <div class="flex h-12 shrink-0 items-center gap-2 border-b border-[#EBE2EA] ps-4 pe-2" data-result-head>
             <svg class="h-4 w-4 shrink-0 text-[#502D55]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
             <p class="text-[15px] font-semibold text-[#2B1730]">{{ __('workspace.live_preview') }}</p>
             {{-- The learner's <title>, shown like a browser tab, so a changed title shows at once. A fragment (one part of the site, like a <nav>) has no <title>. --}}
@@ -292,7 +335,18 @@
             </p>
             @endif
         </div>
-        <div class="flex min-h-0 flex-1 flex-col bg-white">
+        @if (in_array('css', $tabs, true))
+            {{-- Touch screens have no mouse: this switch shows the :hover styles in the preview --}}
+            <div class="ws-hover-row shrink-0 items-center justify-between gap-3 border-b border-[#EBE2EA] bg-[#FCF7F6] ps-4 pe-2 text-[13px] font-medium text-[#2B1730]" data-hover-row>
+                <span id="ws-hover-label">{{ __('workspace.hover_preview') }}</span>
+                <button type="button" role="switch" aria-checked="false" aria-labelledby="ws-hover-label" data-hover-switch
+                    class="inline-flex min-h-[44px] items-center gap-2 rounded-md px-2 text-[13px] font-semibold text-[#502D55]">
+                    <span class="ws-switch-track" aria-hidden="true"><span class="ws-switch-thumb"></span></span>
+                    <span data-hover-state>{{ __('workspace.hover_off') }}</span>
+                </button>
+            </div>
+        @endif
+        <div class="flex min-h-0 flex-1 flex-col bg-white" data-preview-box>
             <iframe sandbox="allow-scripts" title="{{ __('workspace.live_preview') }}" class="w-full flex-1 bg-white" data-preview></iframe>
             <p class="hidden border-t border-[#B91C1C]/20 bg-white px-4 py-2 text-sm text-[#B91C1C]" role="alert" data-js-error>{{ __('workspace.js_error') }}</p>
         </div>
@@ -329,19 +383,19 @@
         </div>
     </section>
 
-    <div class="flex h-[4.75rem] items-center gap-2 px-3 sm:gap-4 sm:px-5">
+    <div class="flex h-[4.75rem] items-center gap-2 px-3 sm:gap-4 sm:px-5" data-ws-bar-row>
         {{-- Label, dots and count only: no instruction text in the bar --}}
         <button type="button" aria-expanded="false" aria-controls="ws-todo" data-todo-toggle
             class="me-auto flex min-h-[48px] min-w-0 items-center gap-2.5 rounded-lg px-1 pe-3 text-start transition-colors hover:bg-[#F6F0F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073] sm:gap-3 sm:px-2">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F2E9EE] text-[#502D55]" aria-hidden="true">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F2E9EE] text-[#502D55]" aria-hidden="true" data-todo-icon>
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </span>
             <span class="min-w-0 flex-1">
-                <span class="flex items-center gap-2 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.08em] rtl:tracking-normal rtl:text-[13px] text-[#6E5B70]">
+                <span data-todo-label class="flex items-center gap-2 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.08em] rtl:tracking-normal rtl:text-[13px] text-[#6E5B70]">
                     <span class="truncate" data-todo-heading>{{ __('workspace.focus.todo') }}</span>
                     <span class="flex shrink-0 gap-1" data-todo-dots aria-hidden="true"></span>
                 </span>
-                <span class="block truncate text-sm font-medium leading-5 text-[#2B1730]" data-todo-count>{{ __('workspace.checking') }}</span>
+                <span class="ws-next-line block truncate text-sm font-medium leading-5 text-[#2B1730]" data-todo-count>{{ __('workspace.checking') }}</span>
             </span>
         </button>
 

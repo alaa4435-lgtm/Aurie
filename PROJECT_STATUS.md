@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-11_
+_Last updated: 2026-12-12_
 
 ## Overview
 Bilingual (en/ar) learning platform where learners build web projects (portfolio, landing page) from templates, stage by stage. Laravel 12 / PHP 8.5 (Herd php85), Breeze (Blade + Tailwind), Pest, served by Herd.
@@ -77,7 +77,16 @@ Facts checked for the workspace round (no changes made):
 - Learner CSS: `resources/css/learner.css` → `tailwind.learner.config.js` (scans `resources/views/**/*.blade.php`, `public/js/**/*.js`, `app/**/*.php`; paths are relative to the project root, so build from there). Classes written in other places (seeders, lang, DB content) are NOT scanned: write full class names in views, `public/js` or `app/` only.
 
 ## Last completed task
-Usability fixes batch 1, checker logic (2026-12-12, uncommitted), from the 10-year-old usability test:
+Usability fixes batch 2 + demo learners (2026-12-12, uncommitted):
+- **Phone turned sideways** (`orientation: landscape and max-height: 500px and max-width: 1023px`, CSS in `workspace/show.blade.php`): thin header and bar, code | result side by side, the to-do list a fixed drawer over the result; Monaco 14px/22px lines (`COMPACT` in main.js) → 10 lines at 844×390.
+- **Editor:** Monaco `autoIndent: 'none'`, no format on type/paste, Tab = 2 spaces (models too); the fallback textarea types 2 spaces on Tab. **Escape, then Tab** leaves the editor (`leaveEditor()`); focus ring on the editor (keyboard only: `html[data-keyboard]`), the preview and every link/button.
+- **Hover preview** (touch screens only, `@media (hover: none)`, steps with style.css): a switch above the result; `preview.js showHoverStyles()` turns `:hover` into `:not(.aurie-never)` (same specificity, same lines).
+- **Words:** grid to-do keeps `repeat(auto-fit, minmax())` in the example only; Arabic "القسم الرئيسي (hero)", "قاعدة حجم الشاشة (media query)"; CTA stage = "Sign-up Section" / "قسم التسجيل" (lang + StageSeeder title). Dev DB re-seeded.
+- Bar "Next: …" wraps to 2 lines below 1024px; roadmap Workspace/Guide links 44px below lg; Reset shows "Reset"/"ابدأ من جديد" (under the icon below 640px). Laptop (≥1024, mouse) unchanged.
+- **Demo learners:** `php artisan demo:learner` (local only; idempotent; only demo@aurie.test / demo2@aurie.test are touched; password AurieDemo2026!). Every stage of both templates solved with `App\Support\GuideSolutions` (the guide code; `TemplateWorkspacesTest` checks every one passes). `--stage=portfolio:about` stops before that stage, `--fresh [--template=landing-page]` adds an empty project. demo2 = portfolio done up to Hero. No quiz data exists to fill; the combined site preview is still the TODO in preview.js.
+- Tests: `UsabilityBatchTwoTest`, `DemoLearnerCommandTest`; 4 older WorkspacePageTest lines updated.
+
+Earlier: Usability fixes batch 1, checker logic (2026-12-12, uncommitted), from the 10-year-old usability test:
 - Guide practices: an empty / whitespace / comment-only editor never counts as tried ("Write something first", `CodeCheck.isBlank`).
 - `code-check.js`: `< section>` → "remove the space after <" (`html_space_after_lt`); misspelled tags → "Did you mean <section>?" (`html_unknown_tag_suggest`, full HTML tag list, Damerau distance).
 - `StageBuildVerifier`: per-file `notice` when the code belongs in another file (HTML/CSS/JS sniffing; the file cannot pass while it shows; listed before the to-dos); "Use small letters: logo" when a wanted class/id/selector is there in capitals.

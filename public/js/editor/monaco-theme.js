@@ -79,6 +79,12 @@ export const CALM_OPTIONS = {
     lineHeight: 26,
     padding: { top: 16, bottom: 16 },
     tabSize: 2,
+    insertSpaces: true,
+    detectIndentation: false,
+    // No automatic indenting while typing: each new line starts where the learner puts it (no "staircase")
+    autoIndent: 'none',
+    formatOnType: false,
+    formatOnPaste: false,
     wordWrap: 'on',
     automaticLayout: true,
     scrollBeyondLastLine: false,

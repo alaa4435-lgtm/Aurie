@@ -88,13 +88,61 @@ function show(element, visible, display = 'inline-flex') {
 
 // ───────────────────────── Editor ─────────────────────────
 
+/** Phone turned sideways: smaller lines, so at least 8 lines of code fit next to the result. */
+const COMPACT = window.matchMedia('(orientation: landscape) and (max-height: 500px) and (max-width: 1023px)');
+const editorLabel = (tab) => `${labels.editor[tab]}. ${labels.leaveEditor}`;
+
+/**
+ * Leaving the code with the keyboard: Escape, then Tab (Shift+Tab goes back). Inside the code, Tab types 2 spaces.
+ * Moves focus to the next (or previous) control outside the editor.
+ */
+function leaveEditor(backwards) {
+    const host = $('[data-editor-host]');
+    const controls = [...document.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, iframe, [tabindex]:not([tabindex="-1"])')]
+        .filter((element) => !host.contains(element) && element.getClientRects().length > 0);
+    const after = controls.filter((element) => host.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const target = backwards ? controls.filter((element) => !after.includes(element)).pop() : after[0];
+
+    target?.focus();
+}
+
+// The editor's focus ring shows for keyboard users only
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab') {
+        document.documentElement.setAttribute('data-keyboard', '');
+    }
+}, true);
+document.addEventListener('pointerdown', () => document.documentElement.removeAttribute('data-keyboard'), true);
+
 /** A plain textarea per tab; used until Monaco loads, and for good if it cannot load. */
 function textareaEditor() {
     const areas = new Map(tabs.map((tab) => [tab, $(`[data-fallback="${tab}"]`)]));
     // Coloured like Monaco while it loads, and for good if it cannot load
     const colors = new Map(tabs.map((tab) => [tab, colorTextarea(areas.get(tab), LANGUAGES[tab])]));
 
-    areas.forEach((area, tab) => area.addEventListener('input', () => onCodeChange(tab, area.value)));
+    areas.forEach((area, tab) => {
+        area.addEventListener('input', () => onCodeChange(tab, area.value));
+        area.setAttribute('aria-label', editorLabel(tab));
+
+        // Tab types 2 spaces; after Escape it leaves the code (the browser's own Tab). Enter never indents.
+        let escaped = false;
+        area.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                escaped = true;
+
+                return;
+            }
+            if (['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) {
+                return;
+            }
+            if (event.key === 'Tab' && !escaped && !event.shiftKey) {
+                event.preventDefault();
+                area.setRangeText('  ', area.selectionStart, area.selectionEnd, 'end');
+                area.dispatchEvent(new Event('input'));
+            }
+            escaped = false;
+        });
+    });
 
     return {
         show(tab) {
@@ -125,16 +173,43 @@ function monacoEditor(monaco) {
         ...CALM_OPTIONS,
         model: models.get(state.active),
         automaticLayout: true,
-        ariaLabel: labels.editor[state.active],
+        ariaLabel: editorLabel(state.active),
     });
     monaco.editor.remeasureFonts();
+    models.forEach((model) => model.updateOptions({ tabSize: 2, insertSpaces: true }));
+
+    // Phone turned sideways: smaller lines and padding, so 8+ lines fit
+    const compact = () => editor.updateOptions(COMPACT.matches
+        ? { fontSize: 14, lineHeight: 22, padding: { top: 8, bottom: 8 } }
+        : { fontSize: CALM_OPTIONS.fontSize, lineHeight: CALM_OPTIONS.lineHeight, padding: CALM_OPTIONS.padding });
+    compact();
+    COMPACT.addEventListener('change', compact);
+
+    // Escape, then Tab leaves the code (Monaco keeps Tab for 2 spaces otherwise)
+    let escaped = false;
+    editor.onKeyDown((event) => {
+        if (event.keyCode === monaco.KeyCode.Escape) {
+            escaped = true;
+
+            return;
+        }
+        if ([monaco.KeyCode.Shift, monaco.KeyCode.Ctrl, monaco.KeyCode.Alt, monaco.KeyCode.Meta].includes(event.keyCode)) {
+            return;
+        }
+        if (event.keyCode === monaco.KeyCode.Tab && escaped) {
+            event.preventDefault();
+            event.stopPropagation();
+            leaveEditor(event.shiftKey);
+        }
+        escaped = false;
+    });
 
     models.forEach((model, tab) => model.onDidChangeContent(() => onCodeChange(tab, model.getValue())));
 
     return {
         show(tab) {
             editor.setModel(models.get(tab));
-            editor.updateOptions({ ariaLabel: labels.editor[tab] });
+            editor.updateOptions({ ariaLabel: editorLabel(tab) });
         },
         setValue(tab, value) {
             models.get(tab).setValue(value);
@@ -781,6 +856,15 @@ $('[data-reset-tab]').addEventListener('click', () => {
     clearTimeout(problemTimer);
     findProblems();
     verify();
+});
+
+// Touch screens: show the :hover styles in the preview (there is no mouse to hover with)
+const hoverSwitch = $('[data-hover-switch]');
+hoverSwitch?.addEventListener('click', () => {
+    const on = hoverSwitch.getAttribute('aria-checked') !== 'true';
+    hoverSwitch.setAttribute('aria-checked', String(on));
+    $('[data-hover-state]').textContent = on ? labels.hoverOn : labels.hoverOff;
+    preview.setHover(on);
 });
 
 $('[data-todo-scroll]').addEventListener('scroll', updateTodoFade, { passive: true });

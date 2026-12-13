@@ -341,7 +341,7 @@ it('puts reset with the file tabs, as an icon button with a name', function () {
 
     expect($strip)->toContain('aria-label="'.__('workspace.reset_tab').'" title="'.__('workspace.reset_tab').'" class="inline-flex min-h-[44px] min-w-[44px]')
         ->toContain('<span class="hidden xl:inline">'.__('workspace.reset_tab').'</span>')
-        ->and(substr_count($html, 'data-reset-tab'))->toBe(1);
+        ->and(substr_count($html, ' data-reset-tab>'))->toBe(1);
 });
 
 // ───────────────────────── Audit fixes (2026-12-05) ─────────────────────────
@@ -427,7 +427,8 @@ it('lets keyboards move between the file tabs and names the editor after the fil
         ->toContain('<h2 id="ws-todo-title" tabindex="-1"')
         ->and($main)->toContain("ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last'")
         ->toContain('button.tabIndex = tab === state.active ? 0 : -1;')
-        ->toContain('editor.updateOptions({ ariaLabel: labels.editor[tab] });')
+        ->toContain('editor.updateOptions({ ariaLabel: editorLabel(tab) });')
+        ->toContain('const editorLabel = (tab) => `${labels.editor[tab]}. ${labels.leaveEditor}`;')
         ->toContain("[todoPanel, todoToggle].forEach((element) => element.addEventListener('keydown'");
 });
 
@@ -640,7 +641,7 @@ it('keeps the list the learner opened while they type; an automatic one closes o
         ->toContain("if (!isTodoOpen()) {\n        setTodoOpen(true, true, 'auto');")
         ->toContain("todoToggle.addEventListener('click', () => setTodoOpen(!isTodoOpen(), true));")
         // clicks in the code or the preview never close it
-        ->not->toContain("document.addEventListener('pointerdown'")
+        ->not->toMatch("/addEventListener\\('pointerdown'[^\\n]*setTodoOpen/")
         ->not->toContain("window.addEventListener('blur'")
         ->toContain("if (event.key === 'Escape' && isTodoOpen()) {\n        setTodoOpen(false, true);")
         ->toContain('(open ? todoTitle : todoToggle).focus();');
@@ -677,7 +678,7 @@ it('says why a file is locked when the learner clicks it', function (string $loc
 
 it('says file, not tab, in every english workspace text about the code files', function () {
     // :tab is a placeholder name, not a word the learner reads
-    $texts = collect(Arr::dot(trans('workspace', [], 'en')))->except(['focus.new_tab'])
+    $texts = collect(Arr::dot(trans('workspace', [], 'en')))->except(['focus.new_tab', 'leave_editor']) // leave_editor names the Tab key
         ->map(fn (string $text): string => preg_replace('/:\w+/', '', $text));
 
     expect($texts->filter(fn (string $text): bool => (bool) preg_match('/\btabs?\b/i', $text))->keys()->all())->toBe([]);
