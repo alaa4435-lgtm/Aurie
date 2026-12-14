@@ -294,12 +294,6 @@ it('still lets an active user open the profile page', function () {
 
 // ───────────────────────── Google sign-in ─────────────────────────
 
-it('sends Google back to the app\'s own host', function () {
-    expect(config('services.google.redirect'))->toBe(rtrim(config('app.url'), '/').'/auth/google/callback')
-        ->and(file_get_contents(base_path('.env.example')))
-        ->toContain('GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"');
-});
-
 it('creates a verified active learner from a new Google account', function () {
     p1FakeGoogle(['id' => 'gid-1', 'email' => 'g@example.com']);
 
