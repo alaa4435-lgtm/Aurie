@@ -3,6 +3,8 @@
 .env
 .env.backup
 .env.testing
+*.backup
+/learning-platform
 .not_involve
 .env.production
 .phpactor.json
