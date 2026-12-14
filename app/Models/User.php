@@ -16,6 +16,16 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $hidden = ['password', 'remember_token'];
 
+    /**
+     * The same defaults as the users table, so a new model has them before it is reloaded.
+     *
+     * @var array<string, string>
+     */
+    protected $attributes = [
+        'role' => 'learner',
+        'status' => 'active',
+    ];
+
     protected function casts(): array
     {
         return [

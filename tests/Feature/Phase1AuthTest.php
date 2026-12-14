@@ -277,6 +277,21 @@ it('blocks a suspended user who is already logged in', function () {
     $this->actingAs($user)->get('/dashboard')->assertForbidden();
 });
 
+it('keeps a suspended user out of the profile pages', function () {
+    $user = p1User(['status' => 'suspended']);
+
+    $this->actingAs($user)->get(route('profile.edit'))->assertForbidden();
+    $this->actingAs($user)->patch(route('profile.update'), ['name' => 'New name', 'email' => $user->email])->assertForbidden();
+    $this->actingAs($user)->delete(route('profile.destroy'), ['password' => 'password'])->assertForbidden();
+
+    expect($user->fresh())->not->toBeNull()
+        ->and($user->fresh()->name)->not->toBe('New name');
+});
+
+it('still lets an active user open the profile page', function () {
+    $this->actingAs(p1User())->get(route('profile.edit'))->assertOk();
+});
+
 // ───────────────────────── Google sign-in ─────────────────────────
 
 it('creates a verified active learner from a new Google account', function () {
