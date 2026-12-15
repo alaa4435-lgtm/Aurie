@@ -12,8 +12,10 @@
         Lang::has($headingKey) => __($headingKey),
         default => __('stages.guide_page.gate_heading', ['part' => \Illuminate\Support\Str::lower($partTitle)]),
     };
-    // Three short lines (lang: stages.checklist.<part>); the long build requirements only as a fallback
+    // Three short lines (lang: stages.checklist.<template>-<part>, else <part>); the long build requirements only as a fallback
     $checklistKey = 'stages.checklist.'.($isIntroPart ? 'intro-web-dev' : $part['slug']);
+    $templateChecklistKey = "stages.checklist.{$project->template->slug}-".($part['slug'] ?? '');
+    $checklistKey = ! $isIntroPart && Lang::has($templateChecklistKey) ? $templateChecklistKey : $checklistKey;
     $requirements = Lang::has($checklistKey) ? __($checklistKey) : ($guide?->localized('requirements') ?: []);
     $line = 'mt-2 max-w-[52ch] text-[17px] leading-7 text-[#6E5B70]';
 @endphp

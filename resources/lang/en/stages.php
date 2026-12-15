@@ -66,6 +66,7 @@ return [
         'close' => 'Close the guide',
         'progress' => 'Your progress in this guide',
         'start' => 'Start',
+        'start_building' => 'Start building',
         'continue' => 'Continue',
         'back' => 'Back',
         'skip' => 'Skip for now',
@@ -165,6 +166,12 @@ return [
             'Add a heading, a sentence and a button in `index.html`',
             'Center the text and add space around it',
             'Give the button a hover color',
+        ],
+        // The landing page hero has no hover step of its own (its button comes from the header)
+        'landing-page-hero' => [
+            'Add the main benefit, a sentence and a button in `index.html`',
+            'Give the hero a background and center the text',
+            'Make the title big and keep the sentence narrow',
         ],
         'about' => [
             'Add a heading, a paragraph and your skills in `index.html`',

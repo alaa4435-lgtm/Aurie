@@ -14,6 +14,9 @@ use Illuminate\Database\Seeder;
  */
 class StageGuideSeeder extends Seeder
 {
+    /** Shown in both languages until the owner adds the Arabic (draft in arabic_strings.txt). */
+    private const PRACTICE_FORM = 'This form is for practice. It does not send anything yet.';
+
     private const MDN = 'https://developer.mozilla.org/en-US/docs/';
 
     /** The navbar the CSS lessons of the portfolio navbar guide style in their result. */
@@ -138,6 +141,7 @@ HTML;
 
     private const FEATURES_HTML = <<<'HTML'
 <section id="features" class="features">
+  <h2>Features</h2>
   <div class="feature">
     <h3>Reminders</h3>
     <p>Get a message when a plant is thirsty.</p>
@@ -153,7 +157,7 @@ HTML;
 </section>
 HTML;
 
-    private const FEATURES_GRID_CSS = ".features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n";
+    private const FEATURES_GRID_CSS = ".features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n.features h2 { grid-column:1 / -1; }\n";
 
     private const FEATURES_CARD_CSS = ".feature { background:ivory; padding:16px; border-radius:12px; }\n.feature h3 { margin:0 0 8px; }\n";
 
@@ -624,7 +628,7 @@ nav {
   padding: 16px 32px;
 }
 
-a, .logo {
+nav a, .logo {
   color: white;
   text-decoration: none;
 }
@@ -632,7 +636,7 @@ CODE,
                             explain: [
                                 ['background', 'The color behind the bar.', 'اللون خلف الشريط.'],
                                 ['padding: 16px 32px;', 'Space inside: top and bottom, then the sides.', 'مسافة داخلية: أعلى وأسفل، ثم الجانبان.'],
-                                ['a, .logo', 'The links and your name. The dot means "this class".', 'الروابط واسمك. النقطة تعني "هذا class".'],
+                                ['nav a, .logo', 'The links inside the menu, and your name. The dot means "this class".', 'الروابط داخل القائمة، واسمك. النقطة تعني "هذا class".'],
                                 ['text-decoration: none;', 'Removes the line under links.', 'يزيل الخط تحت الروابط.'],
                             ],
                             logic: [
@@ -646,8 +650,8 @@ CODE,
                             steps: [
                                 [[1, 2, 4], 'nav', 'background: black paints the bar dark.', 'background: black يلوّن الشريط بلون داكن.'],
                                 [[3], 'nav', 'padding: 16px 32px adds space inside the bar: 16px above and below, 32px on the sides.', 'padding: 16px 32px يضيف مسافة داخل الشريط: 16px أعلى وأسفل، و32px على الجانبين.'],
-                                [[5, 6, 7, 9], 'a, .logo', 'a, .logo picks the links and your name (the comma means "and"). color: white makes them easy to read on the dark bar.', 'a, .logo يختار الروابط واسمك (الفاصلة تعني "و"). و color: white يجعلها سهلة القراءة على الشريط الداكن.'],
-                                [[8], 'a', 'text-decoration: none removes the line under the links.', 'text-decoration: none يزيل الخط تحت الروابط.'],
+                                [[5, 6, 7, 9], 'nav a, .logo', 'nav a picks only the links inside the nav, so links in other parts of your page keep their own color. The comma means "and": .logo is your name. color: white makes them easy to read on the dark bar.', 'nav a يختار الروابط داخل nav فقط، فتحتفظ الروابط في باقي الصفحة بلونها. الفاصلة تعني "و": .logo هو اسمك. و color: white يجعلها سهلة القراءة على الشريط الداكن.'],
+                                [[8], 'nav a', 'text-decoration: none removes the line under the links.', 'text-decoration: none يزيل الخط تحت الروابط.'],
                             ],
                             compare: true,
                             previewHtml: "<style>\nnav { display:flex; justify-content:space-between; align-items:center; }\nul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }\n</style>\n".self::NAVBAR_HTML,
@@ -663,12 +667,12 @@ CODE,
                             tags: ['css-hover', 'css-color'],
                             language: 'css',
                             code: <<<'CODE'
-a:hover {
+nav a:hover {
   color: peachpuff;
 }
 CODE,
                             explain: [
-                                ['a:hover', 'A link, while the mouse is on it.', 'الرابط عندما تكون الفأرة فوقه.'],
+                                ['nav a:hover', 'A link in the menu, while the mouse is on it.', 'رابط في القائمة عندما تكون الفأرة فوقه.'],
                                 ['color: peachpuff;', 'Its color during the hover.', 'لونه أثناء hover.'],
                             ],
                             logic: [
@@ -680,10 +684,10 @@ CODE,
                                 'اختر لوناً آخر لحالة hover، مثل gold أو pink.',
                             ],
                             steps: [
-                                [[1, 3], null, 'a:hover picks a link only while the mouse is on it. The rule is still empty, so nothing changes yet.', 'a:hover يختار الرابط فقط عندما تكون الفأرة فوقه. القاعدة ما زالت فارغة، لذلك لا يتغير شيء بعد.'],
+                                [[1, 3], null, 'nav a:hover picks a link in the menu only while the mouse is on it. The rule is still empty, so nothing changes yet.', 'nav a:hover يختار الرابط في القائمة فقط عندما تكون الفأرة فوقه. القاعدة ما زالت فارغة، لذلك لا يتغير شيء بعد.'],
                                 [[2], null, 'color: peachpuff is the link color during the hover. Point at a link in the result (on a phone, tap it) and watch it change.', 'color: peachpuff هو لون الرابط أثناء hover. ضع الفأرة على رابط في النتيجة (أو المسه على الهاتف) وشاهد لونه يتغير.'],
                             ],
-                            previewHtml: "<style>\nnav { display:flex; justify-content:space-between; align-items:center; background:black; padding:16px 32px; }\nul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }\na, .logo { color:white; text-decoration:none; }\n</style>\n".self::NAVBAR_HTML,
+                            previewHtml: "<style>\nnav { display:flex; justify-content:space-between; align-items:center; background:black; padding:16px 32px; }\nul { display:flex; gap:20px; list-style:none; margin:0; padding:0; }\nnav a, .logo { color:white; text-decoration:none; }\n</style>\n".self::NAVBAR_HTML,
                             pointer: 'nav ul a',
                         ),
                     ],
@@ -1213,6 +1217,7 @@ CODE,
                                 ['<label for="name">', 'The name of the field. for matches the id of the input.', 'اسم الحقل، وقيمة for تطابق id الحقل.'],
                                 ['type="email"', 'The browser checks that it looks like an email.', 'يتحقق المتصفح من أنه يشبه بريداً إلكترونياً.'],
                                 ['required', 'The form is not sent while this field is empty.', 'لا يُرسل النموذج ما دام هذا الحقل فارغاً.'],
+                                ['<form>', self::PRACTICE_FORM, self::PRACTICE_FORM],
                                 ['<textarea>', 'A big field for a message of several lines.', 'حقل كبير لرسالة من عدة أسطر.'],
                             ],
                             logic: [
@@ -1673,8 +1678,8 @@ CODE,
                             previewHtml: "<style>\n".self::LANDING_HEADER_CSS.self::LANDING_BUTTON_CSS."</style>\n".self::LANDING_HEADER_HTML."\n".str_repeat("<p>Scroll down inside this result.</p>\n", 12),
                             steps: [
                                 [[1, 5], '.site-header', '.site-header picks the top bar again. Empty for now.', '.site-header يختار الشريط العلوي مرة أخرى. فارغ الآن.'],
-                                [[2], '.site-header', 'position: sticky keeps the bar at the top while the page scrolls. This short page does not scroll, so it looks the same.', 'position: sticky يُبقي الشريط في الأعلى أثناء تمرير الصفحة. هذه الصفحة قصيرة ولا تتحرك، لذلك تبدو كما هي.'],
-                                [[3], '.site-header', 'top: 0 says where it sticks: right at the top edge.', 'top: 0 يحدد مكان ثباته: عند الحافة العليا تماماً.'],
+                                [[2], '.site-header', 'position: sticky lets the bar stay in place while the page scrolls. It still needs to know where to stick, so nothing changes yet.', 'position: sticky يسمح للشريط بالثبات أثناء تمرير الصفحة. ما زال يحتاج إلى معرفة مكان ثباته، لذلك لا يتغير شيء بعد.'],
+                                [[3], '.site-header', 'top: 0 says where it sticks: right at the top edge. Scroll inside the result: the bar stays at the top.', 'top: 0 يحدد مكان ثباته: عند الحافة العليا تماماً. مرّر داخل النتيجة: يبقى الشريط في الأعلى.'],
                                 [[4], '.site-header', 'background: white hides the page that scrolls under it.', 'background: white يُخفي الصفحة التي تمر تحته.'],
                             ],
                         ),
@@ -1819,7 +1824,7 @@ CODE,
                     ],
                     minutes: 15,
                     resources: [
-                        $this->video('Kevin Powell: Lower the opacity of a background image', 'Kevin Powell: تخفيف شفافية صورة الخلفية', 'lRPguPbovro'),
+                        $this->video('Kevin Powell: After a background color, try a soft picture behind the text', 'Kevin Powell: تخفيف شفافية صورة الخلفية', 'lRPguPbovro'),
                         $this->resource('MDN: Headings', 'MDN: العناوين', 'Web/HTML/Element/Heading_Elements'),
                         $this->resource('MDN: max-width', 'MDN: الخاصية max-width', 'Web/CSS/max-width'),
                     ],
@@ -1845,11 +1850,12 @@ CODE,
                                 'Each card gives one reason to use the product.',
                                 'كل بطاقة تعطي سبباً واحداً لاستخدام المنتج.',
                             ],
-                            tags: ['section', 'id', 'h3', 'p', 'class'],
+                            tags: ['section', 'id', 'h2', 'h3', 'p', 'class'],
                             language: 'html',
                             code: self::FEATURES_HTML,
                             explain: [
                                 ['id="features"', 'The header link #features jumps here.', 'رابط #features في رأس الصفحة ينقلك هنا.'],
+                                ['<h2>', 'The title of this section.', 'عنوان هذا القسم.'],
                                 ['<div class="feature">', 'One card. The three cards share the same class.', 'بطاقة واحدة. والبطاقات الثلاث لها class واحد مشترك.'],
                                 ['<h3>', 'The short title of the card.', 'العنوان القصير للبطاقة.'],
                                 ['<p>', 'One sentence about it.', 'جملة واحدة عنها.'],
@@ -1863,11 +1869,12 @@ CODE,
                                 'اكتب ثلاث مميزات لمنتجك.',
                             ],
                             steps: [
-                                [[1, 14], '.features', '<section class="features"> holds the reasons. Empty for now.', '<section class="features"> يحمل الأسباب. فارغ الآن.'],
-                                [[2, 5], '.feature', '<div class="feature"> is one reason.', '<div class="feature"> سبب واحد.'],
-                                [[3], '.feature h3', '<h3> is the name of the reason.', '<h3> اسم السبب.'],
-                                [[4], '.feature p', '<p> says it in one sentence.', '<p> يشرحه في جملة واحدة.'],
-                                [[6, 7, 8, 9, 10, 11, 12, 13], '.feature:nth-child(n+2)', 'Two more reasons, with the same parts.', 'سببان آخران بالأجزاء نفسها.'],
+                                [[1, 15], '.features', '<section class="features"> holds the reasons. Empty for now.', '<section class="features"> يحمل الأسباب. فارغ الآن.'],
+                                [[2], '.features h2', '<h2> is the title of this section.', '<h2> عنوان هذا القسم.'],
+                                [[3, 6], '.feature', '<div class="feature"> is one reason.', '<div class="feature"> سبب واحد.'],
+                                [[4], '.feature h3', '<h3> is the name of the reason.', '<h3> اسم السبب.'],
+                                [[5], '.feature p', '<p> says it in one sentence.', '<p> يشرحه في جملة واحدة.'],
+                                [[7, 8, 9, 10, 11, 12, 13, 14], '.feature:nth-child(n+3)', 'Two more reasons, with the same parts.', 'سببان آخران بالأجزاء نفسها.'],
                             ],
                         ),
 
@@ -1886,11 +1893,17 @@ CODE,
   grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
+
+.features h2 {
+  grid-column: 1 / -1;
+}
 CODE,
                             explain: [
                                 ['display: grid;', 'The children go into a grid.', 'الأبناء يدخلون في شبكة.'],
                                 ['repeat(3, 1fr)', 'Three columns, each one equal part (fr).', 'ثلاثة أعمدة، كل عمود جزء متساوٍ (fr).'],
                                 ['gap: 16px;', 'Space between the cards.', 'مسافة بين البطاقات.'],
+                                // English in both languages until the owner adds the Arabic (arabic_strings.txt)
+                                ['grid-column: 1 / -1;', 'The title takes a whole row, above the cards.', 'The title takes a whole row, above the cards.'],
                             ],
                             logic: [
                                 'Like flex, grid is written on the parent. The cards move by themselves.',
@@ -1906,6 +1919,7 @@ CODE,
                                 [[1, 2, 5], '.features', 'display: grid turns the section into a grid. With no columns yet, the reasons stay one under the other.', 'display: grid يحوّل القسم إلى شبكة. ولأنه لا توجد أعمدة بعد، تبقى الأسباب واحداً تحت الآخر.'],
                                 [[3], '.features', 'repeat(3, 1fr) makes three equal columns, so the reasons sit side by side.', 'repeat(3, 1fr) يصنع ثلاثة أعمدة متساوية، فتصبح الأسباب جنباً إلى جنب.'],
                                 [[4], '.features', 'gap: 16px puts space between them.', 'gap: 16px يضع مسافة بينها.'],
+                                [[6, 7, 8, 9], '.features h2', 'The title is inside the grid too, so it took the place of a card. grid-column: 1 / -1 gives it a whole row: from the first line of the grid to the last.', 'The title is inside the grid too, so it took the place of a card. grid-column: 1 / -1 gives it a whole row: from the first line of the grid to the last.'],
                             ],
                         ),
 
@@ -1988,7 +2002,7 @@ CODE,
                                 'Change 600px to 2000px: no screen here is that wide, so you see one column.',
                                 'غيّر 600px إلى 2000px: لا توجد شاشة هنا بهذا العرض، فسترى عموداً واحداً.',
                             ],
-                            previewHtml: "<style>\n.features { display:grid; gap:16px; }\n".self::FEATURES_CARD_CSS."</style>\n".self::FEATURES_HTML,
+                            previewHtml: "<style>\n.features { display:grid; gap:16px; }\n.features h2 { grid-column:1 / -1; }\n".self::FEATURES_CARD_CSS."</style>\n".self::FEATURES_HTML,
                             steps: [
                                 [[1, 3], '.features', '.features picks the section. Empty for now.', '.features يختار القسم. فارغ الآن.'],
                                 [[2], '.features', 'grid-template-columns: 1fr makes one column: the size for phones.', 'grid-template-columns: 1fr يصنع عموداً واحداً: الحجم المناسب للهاتف.'],
@@ -2034,6 +2048,7 @@ CODE,
                                 ['id="signup"', 'Both "Get started" buttons jump here.', 'زرّا "Get started" ينقلانك إلى هنا.'],
                                 ['<label for="email">', 'The name of the field. for matches the id of the input.', 'اسم الحقل. for يطابق id الحقل.'],
                                 ['type="email" required', 'The browser checks it is an email and not empty.', 'يتحقق المتصفح من أنه بريد إلكتروني وأنه ليس فارغاً.'],
+                                ['<form>', self::PRACTICE_FORM, self::PRACTICE_FORM],
                                 ['<button type="submit">', 'Sends the form. Its text says what happens.', 'يرسل النموذج، ونصه يوضح ما سيحدث.'],
                             ],
                             logic: [
@@ -2150,8 +2165,8 @@ CODE,
                                 'ليس الجميع يستخدمون الفأرة. :focus يُظهر لمستخدمي لوحة المفاتيح مكانهم في الصفحة.',
                             ],
                             try: [
-                                'Pick another hover color for the button, like gold or white.',
-                                'اختر لوناً آخر للزر عند hover، مثل gold أو white.',
+                                'Pick another hover color for the button, like gold or pink.',
+                                'اختر لوناً آخر للزر عند hover، مثل gold أو pink.',
                             ],
                             compare: true,
                             previewHtml: "<style>\n".self::CTA_BOX_CSS."</style>\n".self::CTA_HTML,

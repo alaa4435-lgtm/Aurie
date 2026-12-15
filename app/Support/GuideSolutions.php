@@ -57,7 +57,7 @@ class GuideSolutions
             'portfolio' => [
                 'navbar' => [
                     '<nav><span class="logo">Sara</span><ul><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#contact">Contact</a></li></ul></nav>',
-                    "nav { display: flex; justify-content: space-between; align-items: center; background: #2d2a26; padding: 16px 32px; }\nul { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; }\na { color: white; text-decoration: none; }\na:hover { color: #f6dbc0; }",
+                    "nav { display: flex; justify-content: space-between; align-items: center; background: #2d2a26; padding: 16px 32px; }\nul { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; }\nnav a, .logo { color: white; text-decoration: none; }\nnav a:hover { color: #f6dbc0; }",
                 ],
                 'hero' => [
                     '<section class="hero"><h1>Hi, I am Sara</h1><p>I design simple websites.</p><a class="btn" href="#projects">See my work</a></section>',
@@ -91,8 +91,8 @@ class GuideSolutions
                     ".hero { background: ivory; padding: 48px 20px; text-align: center; }\n.hero h1 { font-size: 36px; margin: 0 0 12px; }\n.hero p { max-width: 280px; margin: 0 auto 24px; }",
                 ],
                 'features' => [
-                    '<section id="features" class="features"><div class="feature"><h3>Reminders</h3><p>Get a message.</p></div><div class="feature"><h3>Plant library</h3><p>Care tips.</p></div><div class="feature"><h3>Shared homes</h3><p>Split the watering.</p></div></section>',
-                    ".features { display: grid; gap: 16px; }\n.feature { background: ivory; padding: 16px; border-radius: 12px; }\n.features { grid-template-columns: 1fr; }\n@media (min-width: 600px) {\n  .features { grid-template-columns: repeat(3, 1fr); }\n}",
+                    '<section id="features" class="features"><h2>Features</h2><div class="feature"><h3>Reminders</h3><p>Get a message.</p></div><div class="feature"><h3>Plant library</h3><p>Care tips.</p></div><div class="feature"><h3>Shared homes</h3><p>Split the watering.</p></div></section>',
+                    ".features { display: grid; gap: 16px; }\n.features h2 { grid-column: 1 / -1; }\n.feature { background: ivory; padding: 16px; border-radius: 12px; }\n.features { grid-template-columns: 1fr; }\n@media (min-width: 600px) {\n  .features { grid-template-columns: repeat(3, 1fr); }\n}",
                 ],
                 'cta' => [
                     '<section id="signup" class="cta"><h2>Start caring for your plants today</h2><form><label for="email">Email</label><input id="email" type="email" required><button type="submit">Create my account</button></form></section>',

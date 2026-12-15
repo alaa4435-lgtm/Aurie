@@ -225,16 +225,13 @@ function start(player) {
         if (!isLast) {
             const label = nextLabel(step);
             nextButton.textContent = label.text;
-            // "Skip for now" is a quiet text link; once the challenge is tried it becomes the primary button again
-            nextButton.classList.toggle('bg-[#502D55]', !label.quiet);
-            nextButton.classList.toggle('border-[#502D55]', !label.quiet);
-            nextButton.classList.toggle('text-white', !label.quiet);
-            nextButton.classList.toggle('hover:bg-[#3D2143]', !label.quiet);
+            // The button is a soft mauve tile with plum text (like "Start building");
+            // "Skip for now" is a quiet text link; once the challenge is tried it becomes the tile again
+            nextButton.classList.toggle('bg-[#935073]/20', !label.quiet);
+            nextButton.classList.toggle('hover:bg-[#935073]/30', !label.quiet);
             nextButton.classList.toggle('min-w-[9rem]', !label.quiet);
             nextButton.classList.toggle('sm:min-w-[12rem]', !label.quiet);
-            nextButton.classList.toggle('border-transparent', label.quiet);
             nextButton.classList.toggle('bg-transparent', label.quiet);
-            nextButton.classList.toggle('text-[#502D55]', label.quiet);
             nextButton.classList.toggle('hover:text-[#935073]', label.quiet);
             nextButton.classList.toggle('is-quiet', label.quiet);
         }

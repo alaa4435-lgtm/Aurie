@@ -296,8 +296,30 @@ it('lays out the last screen like the brief: heading, checklist, a sketch of the
         ->and(substr_count($gate, 'rounded-full border-2 border-[#935073]'))->toBe(count($requirements))
         ->and($html)->toContain('data-finish-actions')
         ->and(substr_count($html, 'data-gate-submit'))->toBe(2)
-        ->and(substr_count($html, e(__('stages.guide_page.back_to_roadmap', [], $locale))))->toBeGreaterThanOrEqual(2);
+        ->and(substr_count($html, e(__('stages.guide_page.back_to_roadmap', [], $locale))))->toBeGreaterThanOrEqual(1);
 })->with(['en', 'ar']);
+
+it('shows a soft mauve "Start building" button in the bottom bar of the last screen', function (string $locale) {
+    $html = $this->actingAs($this->learner)->withSession(['locale' => $locale])->get($this->guideUrl)->assertSuccessful()->getContent();
+    $start = strpos($html, 'data-finish-actions');
+    $bar = substr($html, $start, strpos($html, '</nav>', $start) - $start);
+
+    expect($bar)->toContain(e(__('stages.focus.start_building', [], $locale)))
+        ->toContain('bg-[#935073]/20 text-[#502D55] hover:bg-[#935073]/30')
+        ->not->toContain(e(__('stages.continue_to_workspace', [], $locale)))
+        ->not->toContain(e(__('stages.guide_page.back_to_roadmap', [], $locale)))
+        ->and(gateHtml($html))->toContain(e(__('stages.continue_to_workspace', [], $locale)));
+})->with(['en', 'ar']);
+
+it('gives the big bottom bar button the same soft mauve look', function () {
+    $html = $this->actingAs($this->learner)->get($this->guideUrl)->assertSuccessful()->getContent();
+    $slides = file_get_contents(public_path('js/guide/slides.js'));
+
+    expect($html)->toMatch('/data-next[^>]*class="next-button[^"]*border-transparent bg-\[#935073\]\/20[^"]*text-\[#502D55\][^"]*hover:bg-\[#935073\]\/30/')
+        ->and($slides)->toContain("nextButton.classList.toggle('bg-[#935073]/20', !label.quiet);")
+        ->not->toContain("'bg-[#502D55]'")
+        ->not->toContain("'text-white'");
+});
 
 it('shows three short checklist lines on the last screen, the navbar ones as in the owner mockup', function () {
     foreach (['en', 'ar'] as $locale) {
@@ -328,3 +350,23 @@ it('gives every part its own last-screen title, written like the navbar one', fu
         ->and(__('stages.gate_headings.navbar', [], 'ar'))->toBe('ابنِ شريط التنقل')
         ->and(file_get_contents(resource_path('views/learner/stage-guide/partials/gate.blade.php')))->toContain("'stages.gate_headings.'.\$part['slug']");
 });
+
+it('gives each hero its own checklist: only the portfolio one asks for a hover color', function (string $template, string $key, string $locale) {
+    $project = app(ProjectGeneratorService::class)
+        ->generate($this->learner, Template::where('slug', $template)->firstOrFail(), 'Hero site');
+
+    // Open the hero guide without walking through the earlier stages
+    $step = $project->stageProgress()->whereHas('stage', fn ($query) => $query->where('slug', 'hero-guide'))->firstOrFail();
+    $step->update(['status' => StageProgress::STATUS_IN_PROGRESS]);
+
+    $html = $this->actingAs($this->learner)->withSession(['locale' => $locale])
+        ->get(route('stage-guide.show', [$project, $step->stage]))->assertSuccessful()->getContent();
+    $hoverLine = __('stages.checklist.hero', [], $locale)[2];
+
+    expect(__("stages.checklist.{$key}", [], $locale))->toBeArray()->toHaveCount(3)
+        ->and(gateHtml($html))->toContain(__("stages.checklist.{$key}", [], $locale)[2])
+        ->and(str_contains(gateHtml($html), $hoverLine))->toBe($template === 'portfolio');
+})->with([
+    ['portfolio', 'hero'],
+    ['landing-page', 'landing-page-hero'],
+])->with(['en', 'ar']);

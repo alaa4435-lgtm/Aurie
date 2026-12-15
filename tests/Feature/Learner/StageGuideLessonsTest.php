@@ -746,3 +746,71 @@ it('keeps long code lines inside the code box on phones instead of widening the 
     expect($html)->toContain('class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2" data-panels>')
         ->toContain('<div class="flex min-w-0 flex-col" data-panel-code>');
 });
+
+// ───────────────────────── The guides fit the finished website ─────────────────────────
+
+/** The guide of one part of a template. */
+function partGuide(string $template, string $slug): StageGuide
+{
+    return Stage::where('slug', "{$slug}-guide")
+        ->where('template_id', Template::where('slug', $template)->value('id'))
+        ->firstOrFail()
+        ->guide;
+}
+
+it('colours only the navbar links, so the project links stay visible on the finished portfolio', function () {
+    $lessons = partGuide('portfolio', 'navbar')->lessons;
+
+    expect($lessons[2]['code'])->toContain('nav a, .logo {')
+        ->and($lessons[3]['code'])->toContain('nav a:hover {');
+
+    foreach ($lessons as $lesson) {
+        expect($lesson['code'].($lesson['preview_html'] ?? ''))->not->toMatch('/^a(:hover|,| \{)/m');
+    }
+});
+
+it('tells the learner to scroll only once the landing header can stick', function () {
+    $steps = collect(partGuide('landing-page', 'header')->lessons[3]['steps'])->toJson();
+
+    expect($steps)->not->toContain('does not scroll')
+        ->toContain('Scroll inside the result: the bar stays at the top.');
+});
+
+it('suggests hover colours that differ from the one already in the sign-up button lesson', function () {
+    $lesson = partGuide('landing-page', 'cta')->lessons[2];
+
+    expect($lesson['code'])->toContain('background: white;')
+        ->and($lesson['try_en'])->not->toContain('white')
+        ->and($lesson['try_ar'])->not->toContain('white');
+});
+
+it('says near the form that it is for practice, in the guide and in the workspace starter', function (string $template, string $part) {
+    $note = 'This form is for practice. It does not send anything yet.';
+    $stage = Stage::where('slug', "{$part}-build")
+        ->where('template_id', Template::where('slug', $template)->value('id'))->firstOrFail();
+
+    expect(collect(partGuide($template, $part)->lessons[0]['explain_en'])->firstWhere('code', '<form>')['text'])->toBe($note)
+        ->and($stage->buildSpec->starter_html)->toContain("<!-- {$note} -->");
+})->with([['portfolio', 'contact'], ['landing-page', 'cta']]);
+
+it('gives the landing features a title on a row of its own, optional in the workspace', function () {
+    $lessons = partGuide('landing-page', 'features')->lessons;
+    $build = Stage::where('slug', 'features-build')->firstOrFail()->buildSpec;
+
+    expect($lessons[0]['code'])->toContain('<h2>Features</h2>')
+        ->and($lessons[1]['code'])->toContain(".features h2 {\n  grid-column: 1 / -1;\n}")
+        ->and($lessons[2]['preview_html'])->toContain('.features h2 { grid-column:1 / -1; }')
+        ->and($lessons[3]['preview_html'])->toContain('.features h2 { grid-column:1 / -1; }')
+        ->and($build->starter_html)->toContain('A title in an <h2>')
+        ->and($build->checks['html'])->toHaveCount(3)
+        ->and(json_encode($build->checks))->not->toContain('h2');
+});
+
+it('links the landing hero video to the background color the guide teaches', function () {
+    $video = Stage::where('slug', 'hero-guide')
+        ->where('template_id', Template::where('slug', 'landing-page')->value('id'))->firstOrFail()
+        ->resources->firstWhere('type', 'video');
+
+    expect($video->title_en)->toContain('background color')
+        ->and($video->title_en)->not->toContain('opacity');
+});

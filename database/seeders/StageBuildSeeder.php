@@ -247,8 +247,8 @@ class StageBuildSeeder extends Seeder
                     ],
                     [
                         'type' => 'css_selector_matches', 'target' => 'nav a', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'],
-                        'message_en' => 'Change the links when the mouse is on them, for example `a:hover { color: peachpuff; }`',
-                        'message_ar' => 'غيّر الروابط عند مرور الفأرة عليها، مثلاً `a:hover { color: peachpuff; }`',
+                        'message_en' => 'Change the links when the mouse is on them, for example `nav a:hover { color: peachpuff; }`',
+                        'message_ar' => 'غيّر الروابط عند مرور الفأرة عليها، مثلاً `nav a:hover { color: peachpuff; }`',
                     ],
                 ],
             ],
@@ -639,6 +639,7 @@ class StageBuildSeeder extends Seeder
                 <!-- 2. A <form> with three fields: name, email (type="email") and a <textarea> -->
                 <!-- 3. A <label> for every field, and required on every field -->
                 <!-- 4. A send <button> -->
+                <!-- This form is for practice. It does not send anything yet. -->
                 HTML,
             <<<'CSS'
                 /* 1. The fields stacked, one under the other */
@@ -1042,11 +1043,12 @@ class StageBuildSeeder extends Seeder
             <<<'HTML'
                 <!-- Your features: write them your way -->
                 <!-- 1. A <section id="features" class="features"> that holds everything -->
-                <!-- 2. Three <div class="feature"> cards -->
-                <!-- 3. In every card: a short title in an <h3> and one sentence in a <p> -->
+                <!-- 2. A title in an <h2>, for example Features -->
+                <!-- 3. Three <div class="feature"> cards -->
+                <!-- 4. In every card: a short title in an <h3> and one sentence in a <p> -->
                 HTML,
             <<<'CSS'
-                /* 1. The cards in a grid */
+                /* 1. The cards in a grid, and the title on a row of its own */
 
                 /* 2. A background color for each card */
 
@@ -1136,6 +1138,7 @@ class StageBuildSeeder extends Seeder
                 <!-- 1. A <section id="signup" class="cta"> with a question in an <h2> -->
                 <!-- 2. A <form> with a <label> and an email <input type="email"> -->
                 <!-- 3. One <button> -->
+                <!-- This form is for practice. It does not send anything yet. -->
                 HTML,
             <<<'CSS'
                 /* 1. A dark background and light text */
