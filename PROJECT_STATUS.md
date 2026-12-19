@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-19_
 
 ## Overview
 Bilingual (en/ar) learning platform where learners build web projects (portfolio, landing page) from templates, stage by stage. Laravel 12 / PHP 8.5 (Herd php85), Breeze (Blade + Tailwind), Pest, served by Herd.
@@ -16,7 +16,7 @@ Bilingual (en/ar) learning platform where learners build web projects (portfolio
 - **Blade components** (`resources/views/components`, nested = dot syntax): `auth.*` (input, session-status, terms), `form.*` (label, input, error), `button.*` (primary, secondary, danger), `dropdown` (index) + `dropdown.link`, `nav.*` (link, responsive-link), `layout.*` (header, footer, favicons, back-home, language-switcher, user-menu), `ui.*` (logo, avatar, modal), `home.code-workspace` (welcome mockup), `guide.*`. Class layouts `<x-app-layout>`/`<x-guest-layout>` stay in `app/View/Components`.
 
 ## Current stage
-Phase 5 done: every build step has a workspace, with the finished parts above the current one in the preview. Next: publishing (Phase 7, plan below), then AI buttons (Phase 6).
+Phases 5, 7 (publishing) and 8 (admin area) done. Next: AI buttons (Phase 6), then Phase 9.
 
 ## Completed
 - Phase 1: Auth (email + Google), roles, account suspension, activity log, legal pages (terms/privacy), language switcher.
@@ -35,8 +35,7 @@ Phase 5 done: every build step has a workspace, with the finished parts above th
 - 2026-12-11: **Portfolio About workspace** seeded (`StageBuildSeeder::portfolioAbout()`), same pattern: html (4 items) = one `section#about`, `#about h2`, `#about p`, 3+ non-empty `#about ul.skills li` (all_of). css (4 items) = `.skills` flex + flex-wrap wrap, list-style none (list or li), `.skills li` background, `.skills li` padding + border-radius. Test: `AboutWorkspaceTest.php` (`aboutPassingCode()` in Pest.php; `finishStep` fills it). Dev DB re-seeded.
 - 2026-12-12: **Every build step has a workspace.** `StageBuildSeeder::PARTS` maps template => part => method; new: portfolio Projects, Contact, Footer (html+css+js) and landing Header, Hero, Features, CTA, Footer (html+css+js), all through `fragment()` (hints-only starters). Checks follow each guide's lessons; both footers share `yearScriptChecks()` (#year lookup + `getFullYear` written with textContent). New verifier option `media_only` on `css_selector_matches` (only rules inside @media count), used by Features "three columns on wide screens". Tests: `TemplateWorkspacesTest.php` (datasets per part + walks both templates to the end), `partPassingCode(template, part)` in Pest.php; `finishStep` now fills passing code for every template build step (by template, since `hero-build`/`footer-build` exist in both). Dev DB re-seeded.
 - Workspace checked with Playwright on 2026-12-05 (1440 + 390, en + ar; no JS test runner by decision). The guide focus player was checked with Playwright on 2026-12-03 (1440 + 390, en + ar).
-- Admin dashboard features (currently a placeholder view).
-- **Phase 9 (styles clean-up), what is left:** the Tailwind CDN is gone everywhere (2026-12-05: `layouts/project` was the last one; welcome, auth (`layouts/guest`) and legal already used Vite). Phase 9 now only covers the remaining layouts: welcome and auth pages (still on the Breeze `app.css` config with the forms plugin and Figtree), the admin pages (`admin/dashboard` is bare HTML with no layout or styles), and the dead Breeze layouts (`layouts/app` + `layouts/navigation` + `App\View\Components\AppLayout`, no view uses `<x-app-layout>`).
+- **Phase 9 (styles clean-up), what is left:** the Tailwind CDN is gone everywhere (2026-12-05: `layouts/project` was the last one; welcome, auth (`layouts/guest`) and legal already used Vite). Phase 9 now only covers the remaining layouts: welcome and auth pages (still on the Breeze `app.css` config with the forms plugin and Figtree), and the dead Breeze layouts (`layouts/app` + `layouts/navigation` + `App\View\Components\AppLayout`, no view uses `<x-app-layout>`).
 
 ## Guide "Your turn" layout (2026-12-10, panels 2026-12-11)
 
@@ -83,7 +82,19 @@ Facts checked for the workspace round (no changes made):
 - **`POST` / `DELETE /projects/{project}/publish`** (owner only; POST 10 per minute) from `projects.complete`. The project page has no Publish button: its last step opens `projects.complete`.
 - Not built: changing the address. Tests: `PublishSiteTest`.
 
+## Admin area (Phase 8, 2026-12-19)
+- **Routes:** `/admin/*`, names `admin.*`, inside `auth` + `verified` + `active` + `admin` (routes/web.php). `admin.dashboard` keeps its name (`User::dashboardUrl()`).
+- **Layout:** `layouts/admin` = the learner look (`learner.css`, `x-layout.header` + language switcher + user menu, app footer), a side nav (a scrolling row on phones), flash `status`, plain JS only. The unread-messages badge comes from a view composer (`AppServiceProvider`). Components `x-admin.*`: page-header, stat, bar-chart (HTML bars + sr-only table, no chart library), badge, filter-bar, field, input, select, textarea, confirm. Tables page with `admin.pagination`.
+- **Confirm dialogs:** `x-admin.confirm` = native `<dialog>` with its own form; any button with `data-open-dialog="<id>"` opens it (never `confirm()`).
+- **Controllers (`App\Http\Controllers\Admin`):** `AdminDashboardController` (`AdminStatsService`: learners by status, projects, completed projects, completed stages counted as parts, live deployments; 14-day sign-ups and completed stages), `UserManagementController` (search/role/status filters, show, suspend, reactivate, delete), `ActivityLogController` (user/action/date filters, 25 a page), `ContentManagementController` (guide text + resources of guide stages, en + ar), `Admin\ContactMessageController` (list unread first, show, mark read, delete).
+- **Rules:** `UserPolicy`: an admin never suspends or deletes themselves or another admin. `role`, `status`, `read_at` are not fillable: use `forceFill()`. Guide editing never touches `lessons`/`examples`/`illustrations` (the owner writes them in seeders). Each resource form has its own error bag (`StageResourceRequest::errorBagFor()`). Bad filters redirect to the plain list.
+- **Activity log:** new `ActivityAction` cases StageCompleted (logged in `ProjectProgressService::completeStage`, for the learner), UserSuspended/Reactivated/Deleted, GuideUpdated, ResourceAdded/Updated/Deleted (the row belongs to the admin; description = the target's email or the stage/resource title). `label()` now reads `activity.actions.*` (en + ar).
+- Tests: `tests/Feature/Admin/*` (every route: learner 403, suspended admin 403, guest to login). Dev admin: `admin@aurie.test` (AdminSeeder). Arabic drafts in `arabic_strings.txt`.
+
 ## Last completed task
+Phase 8 admin area (2026-12-19), see the section above. Checked in the browser at 1440 and 390, EN + AR.
+
+Earlier:
 One joined website + finished page (2026-12-15, uncommitted):
 - **`App\Services\SiteAssembler`** is the only joining rule. `site()` = the plain website (for publishing); `previewPage()` = the completed parts before a stage + marks (`LIVE_PART`) for the live code, null for Stage 0. HTML, CSS and JS each in stage order, one `<style>`/`<script>` per part, parts without saved code skipped, every part's tags closed by `Dom\HTMLDocument`.
 - **Preview:** `config.previewPage` → `preview.js buildDocument(..., { site })` only fills the marks. It scrolls to the current part, below a sticky header, and again on resize (the to-do list shrinks the frame) until the learner touches the preview.
