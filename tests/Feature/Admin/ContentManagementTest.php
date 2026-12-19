@@ -44,6 +44,21 @@ it('lists every guide stage by template', function () {
     Stage::guides()->get()->each(fn (Stage $stage) => $response->assertSee(route('admin.content.edit', $stage), false));
 });
 
+it('shows the stage titles in the current language', function () {
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class]);
+    $navbar = Stage::guides()->where('slug', 'navbar-guide')->firstOrFail();
+
+    $this->actingAs($this->admin)->withSession(['locale' => 'ar']);
+    app()->setLocale('ar');
+
+    $this->get(route('admin.content.index'))->assertOk()
+        ->assertSee(__('catalog.stages.navbar'))
+        ->assertDontSee($navbar->title);
+
+    $this->get(route('admin.content.edit', $navbar))->assertOk()
+        ->assertSee('<title>'.__('catalog.stages.navbar').' | ', false);
+});
+
 it('opens the edit page of a guide with its text in both languages', function () {
     $stage = adminGuideStage('Header guide');
     StageGuide::factory()->for($stage)->create(['objective_en' => 'Learn headers', 'objective_ar' => 'تعلّم الرؤوس', 'concepts_en' => ['One', 'Two']]);

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Lang;
 
 class Stage extends Model
 {
@@ -88,6 +89,16 @@ class Stage extends Model
     public function partSlug(): string
     {
         return preg_replace('/-(guide|build)$/', '', $this->slug);
+    }
+
+    /**
+     * The title in the current language (lang: catalog.stages.<part>), else the stored English title.
+     */
+    public function localizedTitle(): string
+    {
+        $key = 'catalog.stages.'.$this->partSlug();
+
+        return Lang::has($key) ? __($key) : $this->title;
     }
 
     public function guide()

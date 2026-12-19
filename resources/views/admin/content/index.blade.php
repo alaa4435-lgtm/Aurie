@@ -19,7 +19,7 @@
                         <li class="relative flex items-center justify-between gap-4 rounded-2xl border border-[#ECE4DC] bg-white px-5 py-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[#935073]/40 hover:shadow-md" data-content-stage="{{ $stage->id }}">
                             <div class="min-w-0">
                                 <a href="{{ route('admin.content.edit', $stage) }}" class="font-semibold text-[#2B1730] transition-colors after:absolute after:inset-0 after:rounded-2xl hover:text-[#935073] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-[#935073]">
-                                    {{ $stage->title }}
+                                    {{ $stage->localizedTitle() }}
                                 </a>
                                 <p class="mt-0.5 text-xs text-[#6E5B70]">
                                     {{ trans_choice('admin.content.resource_count', $stage->resources_count, ['count' => $stage->resources_count]) }}

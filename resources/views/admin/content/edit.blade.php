@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', $stage->title.' | '.__('admin.content.title'))
+@section('title', $stage->localizedTitle().' | '.__('admin.content.title'))
 
 @php
     $guide = $stage->guide;
@@ -11,7 +11,7 @@
 @endphp
 
 @section('content')
-    <x-admin.page-header :title="$stage->title"
+    <x-admin.page-header :title="$stage->localizedTitle()"
                          :subtitle="$stage->template ? __('catalog.templates.'.$stage->template->slug.'.name') : __('admin.content.stage_zero')"
                          :back="route('admin.content.index')" :back-label="__('admin.content.back')" />
 
@@ -90,7 +90,7 @@
                 </form>
 
                 <x-admin.confirm id="delete-resource-{{ $resource->id }}" :action="route('admin.content.resources.destroy', [$stage, $resource])" method="DELETE"
-                                 :title="__('admin.content.delete_resource_title', ['title' => $resource->title_en])" :confirm="__('admin.delete')" danger>
+                                 :title="__('admin.content.delete_resource_title', ['title' => app()->getLocale() === 'ar' ? $resource->title_ar : $resource->title_en])" :confirm="__('admin.delete')" danger>
                     {{ __('admin.content.delete_resource_text') }}
                 </x-admin.confirm>
             @endforeach
