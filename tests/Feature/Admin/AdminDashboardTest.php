@@ -21,6 +21,14 @@ it('shows the overview inside the admin layout', function () {
         ->assertSee('<title>'.__('admin.dashboard.title').' | '.__('admin.title').'</title>', false);
 });
 
+it('hides the chart tables inside a wrapper, so they do not push the page below the footer', function () {
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('<div class="sr-only">', false)
+        ->assertDontSee('<table class="sr-only"', false);
+});
+
 it('counts learners by status and leaves admins out', function () {
     User::factory()->count(3)->create();
     User::factory()->suspended()->create();

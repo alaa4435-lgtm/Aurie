@@ -43,7 +43,9 @@
         </div>
     </div>
 
-    <table class="sr-only">
+    {{-- A table ignores sr-only's 1px size, so the wrapper hides it (else its rows push the page below the footer) --}}
+    <div class="sr-only">
+    <table>
         <caption>{{ $title }}, {{ __('admin.dashboard.charts.period', ['days' => $days]) }}</caption>
         <thead><tr><th scope="col">{{ __('admin.dashboard.charts.day') }}</th><th scope="col">{{ __('admin.dashboard.charts.count') }}</th></tr></thead>
         <tbody>
@@ -52,4 +54,5 @@
             @endforeach
         </tbody>
     </table>
+    </div>
 </figure>
