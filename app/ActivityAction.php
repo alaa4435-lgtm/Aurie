@@ -13,19 +13,31 @@ enum ActivityAction: string
     case ProjectDeleted = 'project_deleted';
     case ProjectPublished = 'project_published';
     case ProjectUnpublished = 'project_unpublished';
+    case StageCompleted = 'stage_completed';
+    case UserSuspended = 'user_suspended';
+    case UserReactivated = 'user_reactivated';
+    case UserDeleted = 'user_deleted';
+    case GuideUpdated = 'guide_updated';
+    case ResourceAdded = 'resource_added';
+    case ResourceUpdated = 'resource_updated';
+    case ResourceDeleted = 'resource_deleted';
 
+    /**
+     * The action's name in the interface language (resources/lang/{en,ar}/activity.php).
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::UserRegistered => 'User Registered',
-            self::UserLogin => 'User Login',
-            self::UserLogout => 'User Logout',
-            self::EmailVerified => 'Email Verified',
-            self::PasswordReset => 'Password Reset',
-            self::ProjectCreated => 'Project Created',
-            self::ProjectDeleted => 'Project Deleted',
-            self::ProjectPublished => 'Project Published',
-            self::ProjectUnpublished => 'Project Unpublished',
-        };
+        return __('activity.actions.'.$this->value);
+    }
+
+    /**
+     * Actions an admin takes from the admin area; the log row belongs to the admin.
+     */
+    public function isAdminAction(): bool
+    {
+        return in_array($this, [
+            self::UserSuspended, self::UserReactivated, self::UserDeleted,
+            self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted,
+        ], true);
     }
 }

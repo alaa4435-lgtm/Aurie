@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\ActivityAction;
 use App\Models\Project;
 use App\Models\StageProgress;
 use Illuminate\Support\Collection;
@@ -11,7 +12,10 @@ use LogicException;
 
 class ProjectProgressService
 {
-    public function __construct(private StageBuildVerifier $verifier) {}
+    public function __construct(
+        private StageBuildVerifier $verifier,
+        private ActivityLogService $activity,
+    ) {}
 
     /**
      * The project's steps in roadmap order (Stage 0 first, then the template steps).
@@ -130,6 +134,8 @@ class ProjectProgressService
             ]);
 
             $project = $progress->project;
+            $this->activity->log(ActivityAction::StageCompleted, $project->user, $project->title.' · '.$progress->stage->title);
+
             $steps = $this->orderedSteps($project);
             $position = $steps->search(fn (StageProgress $step) => $step->is($progress));
             $next = $steps->get($position + 1);
