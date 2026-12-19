@@ -1,0 +1,177 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Project;
+use App\Models\Stage;
+use App\Models\StageBuild;
+use App\Models\StageProgress;
+use Dom\HTMLDocument;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/**
+ * Joins the parts of a project into one page. This is the only joining rule: the finished website and
+ * the workspace preview both use it (the preview gets the same page with marks where the code being
+ * typed goes; public/js/workspace/preview.js only fills them in).
+ *
+ * The HTML, the CSS and the JavaScript of the parts each follow the stage order. Every part keeps its
+ * own <style> and <script>, so a missing } or an error in one part does not stop the next one.
+ *
+ * The result holds learner code: only show it in an iframe with sandbox="allow-scripts"
+ * (never allow-same-origin), or with the header "Content-Security-Policy: sandbox allow-scripts".
+ */
+class SiteAssembler
+{
+    /** Where preview.js puts the code being typed (the current part is always the last one). */
+    public const LIVE_PART = [
+        'html' => '<!--aurie:html-->',
+        'css' => '/*aurie:css*/',
+        'js' => '/*aurie:js*/',
+    ];
+
+    /**
+     * Only for pages shown in an <iframe srcdoc>: there, "#contact" means "#contact of the Aurie page", so a
+     * click would load Aurie inside the frame. This keeps the jump inside the learner's page.
+     */
+    private const FRAME_LINKS = '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(\'a[href^="#"]\');if(a&&!e.defaultPrevented){e.preventDefault();location.hash=a.getAttribute("href");}});</script>';
+
+    private const LINKED_FILES = [
+        '/<link\b[^>]*\bhref\s*=\s*["\']?(?:\.\/)?style\.css["\']?[^>]*>/i',
+        '/<script\b[^>]*\bsrc\s*=\s*["\']?(?:\.\/)?script\.js["\']?[^>]*>\s*<\/script\s*>/i',
+    ];
+
+    public function __construct(private ProjectProgressService $progress) {}
+
+    /**
+     * The whole website: every part with saved code.
+     */
+    public function site(Project $project): string
+    {
+        return $this->join($this->parts($project)->all(), $project->title);
+    }
+
+    /**
+     * The page of the workspace preview: the finished parts before this stage, then the marks for its live code.
+     * Null when the stage is a page of its own (Stage 0).
+     */
+    public function previewPage(Project $project, Stage $stage): ?string
+    {
+        $build = $stage->buildSpec;
+
+        if ($build === null || ! $build->include_in_site || $build->mode !== StageBuild::MODE_FRAGMENT) {
+            return null;
+        }
+
+        $earlier = $this->siteSteps($project)
+            ->takeUntil(fn (StageProgress $step): bool => $step->stage_id === $stage->id)
+            ->filter(fn (StageProgress $step): bool => $step->isCompleted());
+
+        return $this->forFrame($this->join([...$this->savedCode($earlier), self::LIVE_PART], $project->title));
+    }
+
+    /**
+     * The saved code of every part of the website, in stage order. A part without saved code is left out.
+     *
+     * @return Collection<int, array{html: string, css: string, js: string}>
+     */
+    public function parts(Project $project): Collection
+    {
+        return $this->savedCode($this->siteSteps($project));
+    }
+
+    /**
+     * @param  array<int, array{html: string, css: string, js: string}>  $parts
+     */
+    private function join(array $parts, string $title): string
+    {
+        $html = $css = $js = [];
+
+        foreach ($parts as $part) {
+            $html[] = $this->cleanHtml($part['html']);
+
+            if (trim($part['css']) !== '') {
+                $css[] = '<style>'.str_ireplace('</style', '<\/style', $part['css']).'</style>';
+            }
+
+            if (trim($part['js']) !== '') {
+                $js[] = '<script>'.str_ireplace('</script', '<\/script', $part['js']).'</script>';
+            }
+        }
+
+        return implode("\n", [
+            '<!DOCTYPE html>',
+            '<html>',
+            '<head>',
+            '<meta charset="utf-8">',
+            '<meta name="viewport" content="width=device-width, initial-scale=1">',
+            '<title>'.e($title).'</title>',
+            ...$css,
+            '</head>',
+            '<body>',
+            ...array_filter($html, fn (string $part): bool => $part !== ''),
+            ...$js,
+            '</body>',
+            '</html>',
+        ]);
+    }
+
+    private function forFrame(string $page): string
+    {
+        return Str::replaceFirst('<head>', '<head>'.self::FRAME_LINKS, $page);
+    }
+
+    /**
+     * One part's HTML with every tag closed, so an unfinished tag or comment cannot swallow the next part.
+     * The <html>, <head> and <body> tags a learner typed are dropped: the page has its own.
+     */
+    private function cleanHtml(string $html): string
+    {
+        $html = trim((string) preg_replace(self::LINKED_FILES, '', $html));
+
+        if ($html === '' || ! class_exists(HTMLDocument::class)) {
+            return $html;
+        }
+
+        return trim(HTMLDocument::createFromString('<!DOCTYPE html><html><head></head><body>'.$html, LIBXML_NOERROR, 'UTF-8')->body->innerHTML);
+    }
+
+    /**
+     * The saved code of one part ('' where nothing is saved).
+     *
+     * @return array{html: string, css: string, js: string}
+     */
+    public static function codeOf(StageProgress $step): array
+    {
+        return [
+            'html' => (string) $step->html_code,
+            'css' => (string) $step->css_code,
+            'js' => (string) $step->js_code,
+        ];
+    }
+
+    /**
+     * The build steps that are part of the website (not Stage 0), in stage order.
+     *
+     * @return Collection<int, StageProgress>
+     */
+    public function siteSteps(Project $project): Collection
+    {
+        return $this->progress->orderedSteps($project)
+            ->loadMissing('stage.buildSpec')
+            ->filter(fn (StageProgress $step): bool => $step->stage->isBuild() && (bool) $step->stage->buildSpec?->include_in_site)
+            ->values();
+    }
+
+    /**
+     * @param  Collection<int, StageProgress>  $steps
+     * @return Collection<int, array{html: string, css: string, js: string}>
+     */
+    private function savedCode(Collection $steps): Collection
+    {
+        return $steps
+            ->map(self::codeOf(...))
+            ->reject(fn (array $code): bool => trim(implode('', $code)) === '')
+            ->values();
+    }
+}

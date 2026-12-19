@@ -106,7 +106,7 @@ it('closes the stage completed card without alpine (the learner layout has none)
 });
 
 it('has the stage completed card keys in both languages', function () {
-    foreach (['title', 'text', 'title_last', 'text_last', 'progress', 'percent', 'continue', 'view_site', 'view_roadmap', 'dashboard', 'close'] as $key) {
+    foreach (['title', 'text', 'progress', 'percent', 'continue', 'view_roadmap', 'dashboard', 'close'] as $key) {
         expect(trans("project.stage_done.{$key}", [], 'en'))->not->toBe("project.stage_done.{$key}")
             ->and(trans("project.stage_done.{$key}", [], 'ar'))->not->toBe("project.stage_done.{$key}");
     }
@@ -278,15 +278,10 @@ it('keeps the stage completed card to one small column: star, title, one line, p
         ->not->toContain('autofocus');
 })->with(['en', 'ar']);
 
-it('ends the project with "Project complete" and a link to the finished website', function () {
+it('has no card after the last stage: that one opens the finished website page', function () {
     $component = file_get_contents(resource_path('views/components/roadmap/stage-completed.blade.php'));
 
-    expect($component)->toContain("__('project.stage_done.title_last')")
-        ->toContain("__('project.stage_done.text_last')")
-        ->toContain("__('project.stage_done.view_site')")
-        ->toContain("route('workspace.show', [\$project, \$completedPart['build']->stage]).'#result'")
-        ->and(file_get_contents(public_path('js/workspace/main.js')))->toContain("window.location.hash === '#result'")
-        ->and(__('project.stage_done.title_last', [], 'en'))->toBe('Project complete')
-        ->and(__('project.stage_done.text_last', [], 'en'))->toBe('Your website is ready.')
-        ->and(__('project.stage_done.view_site', [], 'en'))->toBe('View my website');
+    expect($component)->toContain('@if ($completedPart && $nextPart)')
+        ->not->toContain('title_last')
+        ->and(__('project.complete.title', [], 'en'))->toBe('Your website is ready');
 });

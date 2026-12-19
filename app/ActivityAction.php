@@ -11,6 +11,8 @@ enum ActivityAction: string
     case PasswordReset = 'password_reset';
     case ProjectCreated = 'project_created';
     case ProjectDeleted = 'project_deleted';
+    case ProjectPublished = 'project_published';
+    case ProjectUnpublished = 'project_unpublished';
 
     public function label(): string
     {
@@ -22,7 +24,8 @@ enum ActivityAction: string
             self::PasswordReset => 'Password Reset',
             self::ProjectCreated => 'Project Created',
             self::ProjectDeleted => 'Project Deleted',
-
+            self::ProjectPublished => 'Project Published',
+            self::ProjectUnpublished => 'Project Unpublished',
         };
     }
 }

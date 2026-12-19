@@ -23,6 +23,7 @@ class StageProgressController extends Controller
      * A guide step with untried challenges is sent back to the first one.
      * A finished guide opens its workspace; a finished build returns to the roadmap,
      * which shows the "Stage N completed" card for it (`stage-completed` flash).
+     * The last build opens "Your website is ready" instead.
      * A build step is checked on its SAVED code only — nothing from this request is used.
      */
     public function complete(StageProgress $stageProgress): RedirectResponse
@@ -38,9 +39,13 @@ class StageProgressController extends Controller
         $workspaceUrl = route('workspace.show', [$stageProgress->project_id, $stage]);
 
         try {
-            $this->progress->completeStage($stageProgress);
+            $next = $this->progress->completeStage($stageProgress);
         } catch (ValidationException $exception) {
             return redirect()->to($workspaceUrl)->withErrors($exception->errors());
+        }
+
+        if ($next === null) {
+            return redirect()->route('projects.complete', $stageProgress->project_id);
         }
 
         return redirect()

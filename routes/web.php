@@ -2,11 +2,15 @@
 
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\Learner\DashboardController;
+use App\Http\Controllers\Learner\ProjectCompleteController;
 use App\Http\Controllers\Learner\ProjectController;
+use App\Http\Controllers\Learner\ProjectSiteController;
+use App\Http\Controllers\Learner\PublishProjectController;
 use App\Http\Controllers\Learner\StageGuideController;
 use App\Http\Controllers\Learner\StageProgressController;
 use App\Http\Controllers\Learner\WorkspaceController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SiteController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,6 +52,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Published websites: learner code, always sent with a sandbox header (SiteController)
+Route::get('/site/{slug}', SiteController::class)->name('site.show');
+
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/contact', 'legal.contact')->name('contact');
@@ -66,6 +73,12 @@ Route::middleware(['auth', 'verified', 'active', 'learner'])->group(function () 
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
     Route::patch('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
     Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+    Route::get('/projects/{project}/complete', ProjectCompleteController::class)->name('projects.complete');
+    Route::get('/projects/{project}/site', ProjectSiteController::class)->name('projects.site');
+    Route::post('/projects/{project}/publish', [PublishProjectController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('projects.publish');
+    Route::delete('/projects/{project}/publish', [PublishProjectController::class, 'destroy'])->name('projects.unpublish');
 
     // Stage steps (Phase 4): guide page; completing a step unlocks the next one
     Route::get('/projects/{project}/stages/{stage}/guide', [StageGuideController::class, 'show'])

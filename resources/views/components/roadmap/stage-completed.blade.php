@@ -2,15 +2,16 @@
     "<Stage> completed" card. The roadmap shows it once, right after a build step is completed
     (StageProgressController::complete flashes `stage-completed` = the build's stage_progress id).
     One small column: the star, the title, one line, the project progress, one button, a link to the dashboard.
-    Last stage: "Project complete" and "View my website" (the finished build's workspace, Result view).
+    The last stage has no card: it opens the "Your website is ready" page (projects.complete).
 --}}
 @props(['project', 'parts', 'completedProgressId'])
 
 @php
     $completedPart = $parts->first(fn (array $part) => $part['build']?->id === (int) $completedProgressId);
+    $nextPart = $parts->first(fn (array $part) => $part['status'] === 'in_progress');
 @endphp
 
-@if ($completedPart)
+@if ($completedPart && $nextPart)
     @php
         $partName = function (array $part): string {
             $key = 'catalog.stages.'.$part['slug'];
@@ -19,9 +20,7 @@
         };
         $counted = $parts->where('is_intro', false);
         $percent = $counted->isEmpty() ? 100 : (int) round($counted->where('status', 'completed')->count() / $counted->count() * 100);
-        $nextPart = $parts->first(fn (array $part) => $part['status'] === 'in_progress');
-        $nextUrl = $nextPart && $nextPart['guide'] ? route('stage-guide.show', [$project, $nextPart['guide']->stage]) : null;
-        $siteUrl = route('workspace.show', [$project, $completedPart['build']->stage]).'#result';
+        $nextUrl = $nextPart['guide'] ? route('stage-guide.show', [$project, $nextPart['guide']->stage]) : null;
         $learnerName = Str::before(trim(auth()->user()->name), ' ');
         $primary = 'flex min-h-[48px] w-full items-center justify-center rounded-lg bg-[#502D55] px-5 text-base font-semibold text-white transition-colors hover:bg-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073]';
     @endphp
@@ -45,14 +44,10 @@
             </div>
 
             <h2 id="stage-completed-title" class="text-balance font-serif text-2xl leading-tight text-[#2B1730]">
-                {{ $nextPart ? __('project.stage_done.title', ['stage' => $partName($completedPart)]) : __('project.stage_done.title_last') }}
+                {{ __('project.stage_done.title', ['stage' => $partName($completedPart)]) }}
             </h2>
             <p id="stage-completed-text" class="text-balance text-[15px] leading-6 text-[#6E5B70]">
-                @if ($nextPart)
-                    {{ __('project.stage_done.text', ['name' => $learnerName, 'next' => $partName($nextPart)]) }}
-                @else
-                    {{ __('project.stage_done.text_last') }}
-                @endif
+                {{ __('project.stage_done.text', ['name' => $learnerName, 'next' => $partName($nextPart)]) }}
             </p>
 
             <div class="flex w-full items-center gap-3">
@@ -62,9 +57,7 @@
                 <p class="shrink-0 text-xs font-semibold text-[#502D55]" data-stage-completed-percent>{{ __('project.stage_done.percent', ['percent' => $percent]) }}</p>
             </div>
 
-            @if (! $nextPart)
-                <a href="{{ $siteUrl }}" data-stage-completed-primary class="{{ $primary }}">{{ __('project.stage_done.view_site') }}</a>
-            @elseif ($nextUrl)
+            @if ($nextUrl)
                 <a href="{{ $nextUrl }}" data-stage-completed-primary data-stage-completed-continue class="{{ $primary }}">
                     {{ __('project.stage_done.continue', ['next' => $partName($nextPart)]) }}
                 </a>

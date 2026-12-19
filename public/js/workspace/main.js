@@ -740,7 +740,7 @@ function verify() {
 // ───────────────────────── Changes ─────────────────────────
 
 const iframe = $('[data-preview]');
-const preview = createPreview(iframe, onPreviewErrors);
+const preview = createPreview(iframe, onPreviewErrors, config.previewPage);
 
 /** The learner's <title>, shown like a browser tab above the preview. DOMParser never runs the page's scripts. */
 function renderPageTitle() {
@@ -785,10 +785,6 @@ function onCodeChange(tab, value) {
 
 tabButtons.forEach((button, tab) => button.addEventListener('click', () => selectTab(tab)));
 document.querySelectorAll('[data-view]').forEach((button) => button.addEventListener('click', () => showView(button.dataset.view)));
-// "View my website" (the project complete card) opens on the result
-if (window.location.hash === '#result') {
-    showView('result');
-}
 
 todoToggle.addEventListener('click', () => setTodoOpen(!isTodoOpen(), true));
 $('[data-todo-close]').addEventListener('click', () => setTodoOpen(false, true));

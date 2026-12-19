@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Learner;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\Stage;
+use App\Services\SiteAssembler;
 use Illuminate\View\View;
 
 class WorkspaceController extends Controller
@@ -13,7 +14,7 @@ class WorkspaceController extends Controller
      * The workspace of a build step. The page is the same for every stage; only the stage_builds data differs.
      * Locked steps and other learners' projects are refused; a completed build opens for review and editing.
      */
-    public function show(Project $project, Stage $stage): View
+    public function show(Project $project, Stage $stage, SiteAssembler $assembler): View
     {
         abort_unless($stage->isBuild(), 404);
 
@@ -39,6 +40,7 @@ class WorkspaceController extends Controller
             'progress' => $progress,
             'tabs' => $build->visibleTabs(),
             'code' => $build->codeFor($progress),
+            'previewPage' => $assembler->previewPage($project, $stage),
         ]);
     }
 }

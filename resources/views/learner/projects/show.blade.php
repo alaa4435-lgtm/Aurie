@@ -8,6 +8,8 @@
     $countedParts = $parts->where('is_intro', false);
     $done = $countedParts->where('status', 'completed')->count();
     $total = $countedParts->count();
+    $isFinished = $project->hasEveryStageCompleted();
+    $badge = 'rounded px-2 py-1 text-[10px] font-bold uppercase tracking-wider rtl:tracking-normal';
     $templateName = __('catalog.templates.' . $project->template->slug . '.name');
 @endphp
 
@@ -45,9 +47,6 @@
     @endif
 
     <div class="relative mt-12">
-        {{-- الخط العمودي --}}
-        <div class="absolute bottom-6 top-6 w-0.5 bg-[#ECE4DC] start-5" aria-hidden="true"></div>
-
         <ol>
 
         @foreach ($parts as $part)
@@ -62,6 +61,11 @@
             @endphp
 
             <li class="relative pb-10 ps-16" data-part="{{ $part['slug'] }}">
+                {{-- The timeline: from this circle down to the next one, so it ends at the last circle --}}
+                @unless ($loop->last && ! $isFinished)
+                    <span class="absolute -bottom-5 start-5 top-10 w-0.5 bg-[#ECE4DC]" aria-hidden="true"></span>
+                @endunless
+
                 {{-- Marker --}}
                 @if ($isDone)
                     <span class="absolute start-0 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-[#502D55] text-white shadow" aria-hidden="true">
@@ -88,7 +92,7 @@
                             {{ $part['number'] }}. {{ $partTitle }}
                         </h2>
                         @if ($isDone)
-                            <span class="rounded bg-[#F6DBC0] px-2 py-1 text-[10px] font-bold uppercase tracking-wider rtl:tracking-normal text-[#502D55]">{{ __('project.stage_completed') }}</span>
+                            <span class="{{ $badge }} bg-[#F6DBC0] text-[#502D55]">{{ __('project.stage_completed') }}</span>
                         @elseif ($isCurrent)
                             <span class="text-[10px] font-bold uppercase tracking-wider text-deep">{{ __('project.stage_current') }}</span>
                         @endif
@@ -147,6 +151,28 @@
                 </div>
             </li>
         @endforeach
+
+        {{-- The last step, only when every stage is completed: a card like a finished stage. Only "View" is a link --}}
+        @if ($isFinished)
+            @php $isLive = $project->deployment?->isPublished() ?? false; @endphp
+            <li class="relative ps-16" data-website-step>
+                <span class="absolute start-0 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-[#502D55] text-white shadow" aria-hidden="true">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15 8.5 22 9.3 17 14 18.2 21 12 17.8 5.8 21 7 14 2 9.3 9 8.5 12 2"/></svg>
+                </span>
+                <div class="rounded-2xl border border-[#ECE4DC] bg-white/60 p-5">
+                    <div class="flex items-start justify-between gap-4">
+                        <h2 class="font-serif text-lg text-[#6E5B70]">{{ __('project.complete.step') }}</h2>
+                        <span class="{{ $badge }} {{ $isLive ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#F6DBC0] text-[#502D55]' }}" data-website-badge>{{ __($isLive ? 'project.complete.done' : 'project.complete.ready') }}</span>
+                    </div>
+                    <div class="mt-3 flex items-center justify-between gap-4">
+                        <p class="text-sm text-[#6E5B70]">{{ trans_choice('project.complete.all_done', $total) }}</p>
+                        <a href="{{ route('projects.complete', $project) }}" class="inline-flex min-h-[44px] shrink-0 items-center rounded-lg bg-[#502D55] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] lg:min-h-[36px]">
+                            {{ __('project.complete.view') }}<span class="sr-only">: {{ __('project.complete.step') }}</span>
+                        </a>
+                    </div>
+                </div>
+            </li>
+        @endif
         </ol>
     </div>
 </div>
