@@ -77,6 +77,7 @@ return [
         'deployed' => 'منشور',
         'project_statuses' => ['in_progress' => 'قيد العمل', 'completed' => 'مكتمل'],
         'recent_activity' => 'آخر النشاط',
+        'by' => 'بواسطة :name',
         'all_activity' => 'عرض كل النشاط',
         'no_activity' => 'لا يوجد نشاط بعد.',
         'protected' => 'لا يمكن إيقاف حسابات المديرين ولا حسابك أنت أو حذفها من هنا.',

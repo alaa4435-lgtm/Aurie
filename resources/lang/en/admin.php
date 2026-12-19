@@ -77,6 +77,7 @@ return [
         'deployed' => 'Deployed',
         'project_statuses' => ['in_progress' => 'In progress', 'completed' => 'Completed'],
         'recent_activity' => 'Recent activity',
+        'by' => 'by :name',
         'all_activity' => 'View all activity',
         'no_activity' => 'No activity yet.',
         'protected' => 'Admin accounts and your own account can’t be suspended or deleted here.',

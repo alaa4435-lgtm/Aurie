@@ -18,8 +18,7 @@ class LogAuthenticationActivity
     {
         $this->activityLog->log(
             ActivityAction::UserRegistered,
-            $event->user,
-            'New user account was registered.'
+            $event->user
         );
     }
 
@@ -27,8 +26,7 @@ class LogAuthenticationActivity
     {
         $this->activityLog->log(
             ActivityAction::UserLogin,
-            $event->user,
-            'User successfully logged in.'
+            $event->user
         );
     }
 
@@ -36,8 +34,7 @@ class LogAuthenticationActivity
     {
         $this->activityLog->log(
             ActivityAction::UserLogout,
-            $event->user,
-            'User logged out.'
+            $event->user
         );
     }
 
@@ -45,8 +42,7 @@ class LogAuthenticationActivity
     {
         $this->activityLog->log(
             ActivityAction::EmailVerified,
-            $event->user,
-            'Email address was verified.'
+            $event->user
         );
     }
 
@@ -54,8 +50,7 @@ class LogAuthenticationActivity
     {
         $this->activityLog->log(
             ActivityAction::PasswordReset,
-            $event->user,
-            'Password was reset.'
+            $event->user
         );
     }
 }

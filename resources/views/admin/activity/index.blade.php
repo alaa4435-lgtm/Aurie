@@ -56,7 +56,8 @@
                         <td class="px-5 py-3">
                             <x-admin.badge :tone="$action?->isAdminAction() ? 'peach' : 'ivory'">{{ $action?->label() ?? $log->action }}</x-admin.badge>
                         </td>
-                        <td class="max-w-xs truncate px-5 py-3 text-[#2B1730]" title="{{ $log->description }}">{{ $log->description ?? '—' }}</td>
+                        @php $details = $log->details(); @endphp
+                        <td class="max-w-xs truncate px-5 py-3 text-[#2B1730]" title="{{ $details }}">{{ $details ?? '—' }}</td>
                         <td class="hidden whitespace-nowrap px-5 py-3 font-mono lg:table-cell text-xs text-[#6E5B70]" dir="ltr">{{ $log->ip_address ?? '—' }}</td>
                     </tr>
                 @empty

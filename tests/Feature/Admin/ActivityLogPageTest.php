@@ -92,3 +92,30 @@ it('logs a completed stage for the learner', function () {
     expect($log->user_id)->toBe($learner->id)
         ->and($log->description)->toStartWith('My Site · ');
 });
+
+it('finds the admin rows about a learner when filtering by that learner', function () {
+    $learner = User::factory()->create(['email' => 'layla@example.com']);
+    $this->actingAs($this->admin)->patch(route('admin.users.suspend', $learner));
+
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['user' => 'layla@example.com']))
+        ->assertSee('data-log-row="user_suspended"', false);
+});
+
+it('shows older english descriptions as data only', function () {
+    $learner = User::factory()->create();
+    logRow($learner, ActivityAction::UserLogin, '2026-12-01 10:00:00', 'User successfully logged in.');
+    logRow($learner, ActivityAction::ProjectPublished, '2026-12-02 10:00:00', 'Published project: Demo Portfolio');
+
+    $this->actingAs($this->admin)->withSession(['locale' => 'ar'])->get(route('admin.activity.index'))
+        ->assertSee('Demo Portfolio')
+        ->assertDontSee('Published project:')
+        ->assertDontSee('User successfully logged in.');
+});
+
+it('writes data-only descriptions for new rows', function () {
+    $user = User::factory()->create(['password' => 'password123']);
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'password123']);
+
+    expect(ActivityLog::query()->where('action', ActivityAction::UserLogin->value)->sole()->description)->toBeNull();
+});

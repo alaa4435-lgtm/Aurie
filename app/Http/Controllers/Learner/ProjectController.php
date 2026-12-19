@@ -128,7 +128,7 @@ class ProjectController extends Controller
         $this->activityLog->log(
             ActivityAction::ProjectDeleted,
             $request->user(),
-            "Deleted project: {$title}"
+            $title
         );
 
         return redirect()

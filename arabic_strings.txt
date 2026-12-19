@@ -7170,3 +7170,4 @@ resources/lang/ar/activity.php (new 'actions' group):
   activity.actions.resource_added = أضاف مصدرًا
   activity.actions.resource_updated = عدّل مصدرًا
   activity.actions.resource_deleted = حذف مصدرًا
+  admin.users.by = بواسطة :name   (added 2026-12-19, "by <admin>" on a learner page)

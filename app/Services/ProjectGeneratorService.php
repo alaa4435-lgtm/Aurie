@@ -33,7 +33,7 @@ class ProjectGeneratorService
             $this->activityLog->log(
                 ActivityAction::ProjectCreated,
                 $user,
-                "Created project: {$project->title}"
+                $project->title
             );
 
             return $project;

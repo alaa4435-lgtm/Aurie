@@ -149,3 +149,13 @@ it('does not suspend an account twice', function () {
 
     $this->actingAs($this->admin)->patch(route('admin.users.suspend', $learner))->assertForbidden();
 });
+
+it('shows on a learner page when an admin suspended them', function () {
+    $learner = User::factory()->create();
+
+    $this->actingAs($this->admin)->patch(route('admin.users.suspend', $learner));
+
+    $this->actingAs($this->admin)->get(route('admin.users.show', $learner))
+        ->assertSee(ActivityAction::UserSuspended->label())
+        ->assertSee(__('admin.users.by', ['name' => $this->admin->name]));
+});

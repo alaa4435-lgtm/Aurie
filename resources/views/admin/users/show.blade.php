@@ -113,8 +113,11 @@
                         <li class="flex flex-wrap items-center justify-between gap-2 py-2.5">
                             <span class="text-[#2B1730]">
                                 {{ \App\ActivityAction::tryFrom($log->action)?->label() ?? $log->action }}
-                                @if ($log->description)
-                                    <span class="text-[#6E5B70]">· {{ $log->description }}</span>
+                                @if ($log->user_id !== $user->id)
+                                    {{-- An admin's action on this account --}}
+                                    <span class="text-[#6E5B70]" data-by-admin>· {{ __('admin.users.by', ['name' => $log->user?->name ?? __('admin.deleted_user')]) }}</span>
+                                @elseif ($log->details())
+                                    <span class="text-[#6E5B70]">· {{ $log->details() }}</span>
                                 @endif
                             </span>
                             <time datetime="{{ $log->created_at->toIso8601String() }}" class="whitespace-nowrap text-xs text-[#6E5B70]">{{ $log->created_at->translatedFormat('j M Y, H:i') }}</time>

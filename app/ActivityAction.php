@@ -31,6 +31,16 @@ enum ActivityAction: string
     }
 
     /**
+     * Admin actions on a learner's account: the row belongs to the admin, its description is the learner's email.
+     *
+     * @return list<self>
+     */
+    public static function accountActions(): array
+    {
+        return [self::UserSuspended, self::UserReactivated, self::UserDeleted];
+    }
+
+    /**
      * Actions an admin takes from the admin area; the log row belongs to the admin.
      */
     public function isAdminAction(): bool

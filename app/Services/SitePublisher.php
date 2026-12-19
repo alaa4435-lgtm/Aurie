@@ -55,7 +55,7 @@ class SitePublisher
             when: fn (Throwable $exception): bool => $exception instanceof UniqueConstraintViolationException,
         );
 
-        $this->activityLog->log(ActivityAction::ProjectPublished, $project->user, "Published project: {$project->title}");
+        $this->activityLog->log(ActivityAction::ProjectPublished, $project->user, $project->title);
 
         return $deployment;
     }
@@ -72,7 +72,7 @@ class SitePublisher
         }
 
         $deployment->update(['published_at' => null]);
-        $this->activityLog->log(ActivityAction::ProjectUnpublished, $project->user, "Stopped sharing project: {$project->title}");
+        $this->activityLog->log(ActivityAction::ProjectUnpublished, $project->user, $project->title);
     }
 
     /**

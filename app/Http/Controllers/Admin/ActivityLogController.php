@@ -17,10 +17,16 @@ class ActivityLogController extends Controller
 
         $logs = ActivityLog::query()
             ->with('user:id,name,email,avatar')
-            ->when($filters['user'] ?? null, fn ($query, string $search) => $query->whereHas(
-                'user',
-                fn ($user) => $user->whereAny(['name', 'email'], 'like', '%'.addcslashes($search, '%_\\').'%'),
-            ))
+            ->when($filters['user'] ?? null, function ($query, string $search) {
+                $like = '%'.addcslashes($search, '%_\\').'%';
+
+                // Rows by a matching user, or admin rows about a matching account (its email is the description)
+                $query->where(fn ($rows) => $rows
+                    ->whereHas('user', fn ($user) => $user->whereAny(['name', 'email'], 'like', $like))
+                    ->orWhere(fn ($about) => $about
+                        ->whereIn('action', array_map(fn (ActivityAction $action) => $action->value, ActivityAction::accountActions()))
+                        ->where('description', 'like', $like)));
+            })
             ->when($filters['action'] ?? null, fn ($query, string $action) => $query->where('action', $action))
             ->when($filters['from'] ?? null, fn ($query, string $from) => $query->where('created_at', '>=', Carbon::parse($from)->startOfDay()))
             ->when($filters['to'] ?? null, fn ($query, string $to) => $query->where('created_at', '<=', Carbon::parse($to)->endOfDay()))

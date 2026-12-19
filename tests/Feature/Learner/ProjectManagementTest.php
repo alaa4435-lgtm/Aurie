@@ -169,7 +169,7 @@ it('creates a project, initializes stages, and logs the activity', function () {
         ->first();
 
     expect($log)->not->toBeNull()
-        ->and($log->description)->toBe("Created project: {$project->title}");
+        ->and($log->description)->toBe($project->title);
 });
 
 it('returns a JSON response when storing a project with JSON request', function () {
@@ -282,7 +282,7 @@ it('allows a learner to delete their own project and logs the activity', functio
         ->first();
 
     expect($log)->not->toBeNull()
-        ->and($log->description)->toBe("Deleted project: {$projectTitle}");
+        ->and($log->description)->toBe($projectTitle);
 });
 
 it('forbids a learner from deleting another learners project', function () {

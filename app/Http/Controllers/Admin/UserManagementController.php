@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FilterUsersRequest;
+use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\ActivityLogService;
 use Illuminate\Http\RedirectResponse;
@@ -38,7 +39,7 @@ class UserManagementController extends Controller
         $user->load(['projects' => fn ($query) => $query->with(['template', 'deployment'])->latest()]);
 
         $lastLogin = $user->activityLogs()->where('action', ActivityAction::UserLogin->value)->latest()->value('created_at');
-        $activity = $user->activityLogs()->latest()->limit(8)->get();
+        $activity = ActivityLog::query()->involving($user)->with('user:id,name')->latest()->latest('id')->limit(8)->get();
 
         return view('admin.users.show', compact('user', 'lastLogin', 'activity'));
     }

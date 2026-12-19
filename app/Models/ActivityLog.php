@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\ActivityAction;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,8 +20,59 @@ class ActivityLog extends Model
         'user_agent',
     ];
 
+    /**
+     * English sentences older rows were written with; the action's own label already says the same.
+     */
+    private const LEGACY_SENTENCES = [
+        'New user account was registered.',
+        'User successfully logged in.',
+        'User logged out.',
+        'Email address was verified.',
+        'Password was reset.',
+    ];
+
+    /**
+     * English prefixes older rows put before the project title.
+     */
+    private const LEGACY_PREFIXES = ['Created project: ', 'Deleted project: ', 'Published project: ', 'Stopped sharing project: '];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Rows by the user, plus the admin rows about their account (suspended, reactivated, deleted).
+     *
+     * @param  Builder<ActivityLog>  $query
+     */
+    public function scopeInvolving(Builder $query, User $user): void
+    {
+        $query->where(fn (Builder $rows) => $rows
+            ->where('user_id', $user->id)
+            ->orWhere(fn (Builder $about) => $about
+                ->whereIn('action', array_map(fn (ActivityAction $action) => $action->value, ActivityAction::accountActions()))
+                ->where('description', $user->email)));
+    }
+
+    /**
+     * The details to show: data only (a title or an email). Older rows' English sentences are left out
+     * and their English prefixes removed, so every row reads right in both languages.
+     */
+    public function details(): ?string
+    {
+        $description = $this->description;
+
+        if ($description === null || in_array($description, self::LEGACY_SENTENCES, true)) {
+            return null;
+        }
+
+        foreach (self::LEGACY_PREFIXES as $prefix) {
+            if (str_starts_with($description, $prefix)) {
+                return substr($description, strlen($prefix));
+            }
+        }
+
+        return $description;
     }
 }
