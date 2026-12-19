@@ -5,6 +5,8 @@ return [
     'back_to_register' => 'Back to registration',
     'last_updated' => 'Last updated',
     'on_this_page' => 'On this page',
+    'contents' => 'Contents',
+    'close_contents' => 'Close contents',
     'breadcrumb' => 'Breadcrumb',
     'legal_nav' => 'Legal pages',
     'agree_terms' => 'I agree to the',

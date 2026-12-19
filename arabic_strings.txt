@@ -7171,3 +7171,9 @@ resources/lang/ar/activity.php (new 'actions' group):
   activity.actions.resource_updated = عدّل مصدرًا
   activity.actions.resource_deleted = حذف مصدرًا
   admin.users.by = بواسطة :name   (added 2026-12-19, "by <admin>" on a learner page)
+
+Legal pages: "Contents" pill and bottom sheet (added 2026-12-20)
+  terms.contents = المحتويات
+  terms.close_contents = إغلاق المحتويات
+  terms.terms_sections.5.heading = 6. النشر التجريبي   (was "6. النشر المحاكى")
+  terms.terms_sections.5.toc = النشر التجريبي   (was "النشر المحاكى")

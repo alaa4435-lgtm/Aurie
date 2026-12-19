@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Str;
 
 test('document pages use the shared site header and footer, not the login layout', function (string $routeName) {
     $this->get(route($routeName))
@@ -60,19 +61,64 @@ test('document pages render in arabic', function () {
         ->assertSee('سياسة الخصوصية');
 });
 
-test('long documents have a collapsible section list on mobile', function () {
+test('long documents open their section list from a floating "Contents" pill on narrow screens', function (string $routeName) {
+    $html = $this->get(route($routeName))->getContent();
+
+    // The pill: a button that controls the sheet, hidden from 900px up, fixed on the start side
+    expect($html)
+        ->toMatch('#<button type="button" data-toc-fab aria-haspopup="dialog" aria-expanded="false" aria-controls="toc-sheet"[^>]*class="fixed [^"]*start-4[^"]*min-\[900px\]:hidden"#')
+        ->toContain(__('terms.contents'))
+        // The sheet: a closed native dialog with a close handle and the same items as links
+        ->toMatch('#<dialog id="toc-sheet" class="legal-sheet" aria-labelledby="toc-sheet-title" data-toc-sheet>#')
+        ->not->toContain('data-toc-sheet open')
+        ->toContain('data-toc-sheet-close aria-label="'.__('terms.close_contents').'"')
+        ->not->toContain('data-toc-mobile');
+
+    $sheet = Str::betweenFirst($html, 'data-toc-sheet>', '</dialog>');
+
+    expect(substr_count($sheet, 'data-toc-link'))->toBe(count(__($routeName.'.'.$routeName.'_sections')))
+        ->and(substr_count($sheet, 'aria-current="location"'))->toBe(1)
+        ->and($sheet)->toMatch('#href="\#section-1"[^>]*aria-current="location"#')
+        ->and(substr_count($html, 'href="#section-1"'))->toBe(2);
+})->with(['terms', 'privacy']);
+
+test('the desktop section list is unchanged and shows from 900px', function () {
     $html = $this->get(route('terms'))->getContent();
 
     expect($html)
-        ->toContain('<details class="legal-toc mb-8 rounded-lg border border-[#ECE4DC] lg:hidden" data-toc-mobile>')
-        ->not->toContain('<details class="legal-toc mb-8 rounded-lg border border-[#ECE4DC] lg:hidden" data-toc-mobile open')
-        ->and(substr_count($html, 'href="#section-1"'))->toBe(2);
+        ->toContain('<aside class="sticky top-[7.5rem] -mx-1 hidden h-[calc(100dvh-9.5rem)] self-start overflow-y-auto p-1 min-[900px]:block" data-toc-aside>')
+        ->toContain('<nav aria-label="'.__('terms.on_this_page').'" class="flex h-full flex-col" data-toc>')
+        ->toContain('min-[900px]:grid min-[900px]:grid-cols-[13rem_minmax(0,1fr)] min-[900px]:gap-14');
+});
+
+test('the side list fills the screen height under the slim bar, its items spread down to the last one', function () {
+    $html = $this->get(route('privacy'))->getContent();
+
+    expect($html)
+        // The sticky column is as tall as the screen below the bar (2rem air), and scrolls on a very short screen
+        ->toContain('<aside class="sticky top-[7.5rem] -mx-1 hidden h-[calc(100dvh-9.5rem)] self-start overflow-y-auto p-1 min-[900px]:block" data-toc-aside>')
+        ->toContain('<nav aria-label="'.__('terms.on_this_page').'" class="flex h-full flex-col" data-toc>')
+        // The list fills it and spreads its rows evenly, the last one at the bottom, never closer than 0.75rem
+        ->toContain("justify-content: space-between;\n            gap: 0.75rem;")
+        ->toContain(".legal-timeline::before {\n            content: \"\";\n            position: absolute;\n            inset-block: 0.59rem;")
+        ->and(Str::betweenFirst($html, '.legal-timeline__link {', '}'))->not->toContain('padding-block');
+});
+
+test('the contact page has no section list and no pill', function () {
+    $this->get(route('contact'))->assertDontSee('data-toc-fab', false)->assertDontSee('<dialog id="toc-sheet"', false);
+});
+
+test('the arabic terms call the deployment section "النشر التجريبي"', function () {
+    $this->withSession(['locale' => 'ar'])->get(route('terms'))
+        ->assertSee('6. النشر التجريبي')
+        ->assertSee('المحتويات')
+        ->assertDontSee('المحاكى');
 });
 
 test('document pages keep anchors and focus clear of the sticky header and the slim bar', function () {
     $this->get(route('privacy'))
         ->assertSee('[&_section]:scroll-mt-[7.75rem]', false)
-        ->assertSee('class="sticky top-[7.5rem]" data-toc', false)
+        ->assertSee('class="sticky top-[7.5rem] -mx-1 hidden h-[calc(100dvh-9.5rem)] self-start overflow-y-auto p-1 min-[900px]:block" data-toc-aside', false)
         ->assertDontSee('scroll-padding-top: 5.5rem;', false)
         ->assertSee('a:focus-visible', false)
         ->assertSee('@media (prefers-reduced-motion: no-preference)', false);

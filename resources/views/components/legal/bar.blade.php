@@ -25,9 +25,8 @@
             position: absolute;
             inset-inline: 0;
             top: 0;
-            height: 2.75rem;        /* 44px */
+            height: 3rem;           /* 48px, one row; no shadow under it */
             background: #2A1630;
-            box-shadow: 0 6px 16px -10px rgba(43, 23, 48, 0.55);
             opacity: 0;
             visibility: hidden;
             transform: translateY(-0.375rem);
@@ -103,7 +102,11 @@
 
         const update = () => {
             ticking = false;
-            const show = window.scrollY > 80;
+            // One bar at a time: show only once the hero and its hanging tab (with the bubble) are fully behind the bar
+            const slot = document.querySelector('[data-legal-nav-slot]');
+            const bubble = slot?.querySelector('[data-legal-bubble]');
+            const hangBottom = Math.max(slot?.getBoundingClientRect().bottom ?? Infinity, bubble?.getBoundingClientRect().bottom ?? -Infinity);
+            const show = hangBottom <= bar.parentElement.getBoundingClientRect().top + bar.offsetHeight;
 
             if (show === shown) {
                 return;
@@ -123,7 +126,9 @@
 
         // A prerendered page has no scroll yet: check again when it is shown
         document.addEventListener('prerenderingchange', update, { once: true });
-        update();
+        // The hero is parsed after this script: check once the page is ready (and on resize, the hero height changes)
+        document.addEventListener('DOMContentLoaded', update, { once: true });
+        window.addEventListener('resize', update, { passive: true });
 
         // Same hand-off as the hero tabs: the next page slides its tab from this one
         bar.querySelectorAll('[data-legal-bar-link]').forEach((link) => link.addEventListener('click', () => {
