@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Deployment;
+use App\Models\Project;
+use App\Models\StageProgress;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+
+/**
+ * The numbers on the admin overview (Phase 8).
+ */
+class AdminStatsService
+{
+    /**
+     * @return array{learners: int, active: int, suspended: int, projects: int, completed_projects: int, stages_completed: int, deployments: int}
+     */
+    public function totals(): array
+    {
+        $learnersByStatus = User::query()
+            ->where('role', 'learner')
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $projectsByStatus = Project::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return [
+            'learners' => (int) $learnersByStatus->sum(),
+            'active' => (int) ($learnersByStatus['active'] ?? 0),
+            'suspended' => (int) ($learnersByStatus['suspended'] ?? 0),
+            'projects' => (int) $projectsByStatus->sum(),
+            'completed_projects' => (int) ($projectsByStatus['completed'] ?? 0),
+            // Counted in parts (guide + build), like the learner's own progress
+            'stages_completed' => StageProgress::query()->countsAsPart()->where('status', StageProgress::STATUS_COMPLETED)->count(),
+            'deployments' => Deployment::query()->whereNotNull('published_at')->count(),
+        ];
+    }
+
+    /**
+     * New learner accounts per day.
+     *
+     * @return list<array{date: Carbon, total: int}>
+     */
+    public function signupsPerDay(int $days): array
+    {
+        return $this->perDay(User::query()->where('role', 'learner'), 'created_at', $days);
+    }
+
+    /**
+     * Completed stages (parts) per day.
+     *
+     * @return list<array{date: Carbon, total: int}>
+     */
+    public function completedStagesPerDay(int $days): array
+    {
+        return $this->perDay(
+            StageProgress::query()->countsAsPart()->where('status', StageProgress::STATUS_COMPLETED),
+            'completed_at',
+            $days,
+        );
+    }
+
+    /**
+     * One entry per day for the last $days days (today included); days without rows count 0.
+     *
+     * @param  Builder<Model>  $query
+     * @return list<array{date: Carbon, total: int}>
+     */
+    private function perDay(Builder $query, string $column, int $days): array
+    {
+        $from = today()->subDays($days - 1);
+
+        $counts = $query
+            ->where($column, '>=', $from)
+            ->selectRaw("DATE({$column}) as day, COUNT(*) as total")
+            ->groupBy('day')
+            ->pluck('total', 'day');
+
+        return collect(range(0, $days - 1))
+            ->map(function (int $offset) use ($from, $counts): array {
+                $date = $from->copy()->addDays($offset);
+
+                return ['date' => $date, 'total' => (int) ($counts[$date->toDateString()] ?? 0)];
+            })
+            ->all();
+    }
+}

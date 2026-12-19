@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\ProjectGeneratorService;
 use App\Services\ProjectProgressService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -397,5 +398,36 @@ function makeClassicGuide(Stage $stage): void
     $stage->guide->update([
         'lessons' => null,
         'examples' => [['title_en' => 'An example', 'title_ar' => 'مثال', 'language' => 'html', 'code' => '<p>Hi</p>']],
+    ]);
+}
+
+/**
+ * Admin tests: a bare Stage 0 guide step (no template), for the content pages.
+ */
+function adminGuideStage(string $title = 'A guide'): Stage
+{
+    return Stage::query()->create([
+        'template_id' => null,
+        'is_global' => true,
+        'title' => $title,
+        'slug' => Str::slug($title).'-'.Str::random(6),
+        'kind' => Stage::KIND_GUIDE,
+        'order' => 1,
+    ]);
+}
+
+/**
+ * Admin tests: a project of $user on the first template (needs TemplateSeeder).
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function adminProject(User $user, array $attributes = []): Project
+{
+    return Project::create([
+        'user_id' => $user->id,
+        'template_id' => Template::query()->valueOrFail('id'),
+        'title' => 'My Site',
+        'status' => 'in_progress',
+        ...$attributes,
     ]);
 }

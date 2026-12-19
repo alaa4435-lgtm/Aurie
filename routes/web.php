@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
+use App\Http\Controllers\Admin\ContentManagementController;
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\Learner\DashboardController;
 use App\Http\Controllers\Learner\ProjectCompleteController;
@@ -40,9 +45,35 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             ->name('learner.dashboard');
     });
 
-    Route::middleware('admin')->prefix('admin')->group(function () {
-        Route::get('/', fn () => view('admin.dashboard'))
-            ->name('admin.dashboard');
+    // Admin area (Phase 8): every route here is admin only
+    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+        Route::controller(UserManagementController::class)->prefix('users')->name('users.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{user}', 'show')->name('show');
+            Route::patch('/{user}/suspend', 'suspend')->name('suspend');
+            Route::patch('/{user}/reactivate', 'reactivate')->name('reactivate');
+            Route::delete('/{user}', 'destroy')->name('destroy');
+        });
+
+        Route::get('/activity', ActivityLogController::class)->name('activity.index');
+
+        Route::controller(ContentManagementController::class)->prefix('content')->name('content.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/stages/{stage}', 'edit')->name('edit');
+            Route::put('/stages/{stage}/guide', 'updateGuide')->name('guide.update');
+            Route::post('/stages/{stage}/resources', 'storeResource')->name('resources.store');
+            Route::put('/stages/{stage}/resources/{resource}', 'updateResource')->scopeBindings()->name('resources.update');
+            Route::delete('/stages/{stage}/resources/{resource}', 'destroyResource')->scopeBindings()->name('resources.destroy');
+        });
+
+        Route::controller(AdminContactMessageController::class)->prefix('messages')->name('messages.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/{message}', 'show')->name('show');
+            Route::patch('/{message}/read', 'markRead')->name('read');
+            Route::delete('/{message}', 'destroy')->name('destroy');
+        });
     });
 });
 

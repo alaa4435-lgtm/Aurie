@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Http\Requests\Admin;
+
+use App\ActivityAction;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+/**
+ * The filters of the admin activity log (query string).
+ */
+class FilterActivityRequest extends FormRequest
+{
+    /**
+     * A bad filter goes back to the plain log (never back to the same bad URL).
+     *
+     * @var string
+     */
+    protected $redirectRoute = 'admin.activity.index';
+
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'user' => ['nullable', 'string', 'max:100'],
+            'action' => ['nullable', Rule::enum(ActivityAction::class)],
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'user' => __('admin.activity.user'),
+            'action' => __('admin.activity.action'),
+            'from' => __('admin.activity.from'),
+            'to' => __('admin.activity.to'),
+        ];
+    }
+}
