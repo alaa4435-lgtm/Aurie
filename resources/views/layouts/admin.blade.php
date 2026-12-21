@@ -34,7 +34,7 @@
 
 <x-layout.header>
     <x-slot:brand>
-        <span class="text-sm font-semibold text-[#502D55]">{{ __('admin.title') }}</span>
+        <span class="inline-flex items-center rounded-[6px] bg-[#4f2d52] px-[9px] py-1 text-[10px] font-semibold uppercase leading-none tracking-[0.14em] text-white rtl:normal-case rtl:tracking-normal" data-area-chip>{{ __('admin.chip') }}</span>
     </x-slot:brand>
 
     <x-slot:end>

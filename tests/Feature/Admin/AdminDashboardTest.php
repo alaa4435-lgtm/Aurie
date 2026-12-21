@@ -145,3 +145,11 @@ it('shows the number of unread messages in the side nav', function () {
         ->get(route('admin.dashboard'))
         ->assertSee(__('admin.nav.unread', ['count' => 2]));
 });
+
+it('shows the admin chip next to the logo in both languages', function (string $locale, string $text) {
+    $this->withoutVite();
+
+    $this->actingAs(User::factory()->admin()->create())->withSession(['locale' => $locale])->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('data-area-chip>'.$text.'</span>', false);
+})->with([['en', 'Admin'], ['ar', 'المشرف']]);

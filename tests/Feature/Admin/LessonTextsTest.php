@@ -6,6 +6,7 @@ use App\Models\GuideTextOverride;
 use App\Models\Project;
 use App\Models\Stage;
 use App\Models\StageGuide;
+use App\Models\StageProgress;
 use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
@@ -15,6 +16,7 @@ use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -249,11 +251,111 @@ it('shows the lessons tab: every lesson, its blocks in order, the code locked an
     expect($positions)->toBe(collect($positions)->sort()->values()->all());
 });
 
+it('marks the lessons with edited texts and, per language, those with an empty text', function () {
+    $stage = navbarGuideStage();
+    [$first, $second, $third] = array_column($stage->guide->lessons, 'key');
+    GuideTextOverride::factory()->for($stage)->create(['lesson_key' => $first, 'field' => 'title', 'text' => 'My own title']);
+    $dot = fn (string $html, string $lesson, string $locale): string => preg_match('/data-lesson-dot="'.$lesson.'-'.$locale.'" data-state="(\w+)"/', $html, $match) ? $match[1] : 'no dot';
+
+    $html = $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertOk()
+        ->assertSeeInOrder(['data-lesson-legend', __('admin.content.lessons.legend.edited'), __('admin.content.lessons.legend.missing')], false)
+        ->getContent();
+    expect($dot($html, $first, 'en'))->toBe('edited')
+        ->and($dot($html, $second, 'en'))->toBe('none')
+        ->and($dot($html, $second, 'ar'))->toBe('none');
+
+    // An empty text is never saved: it shows while the admin fixes the form
+    $html = $this->from(route('admin.content.edit', $stage))->followingRedirects()
+        ->put(route('admin.content.guide.update', $stage), lessonTextsForm($stage, [[$third, 'lesson', 'intro', 'ar', '']]))
+        ->assertOk()->getContent();
+    expect($dot($html, $third, 'ar'))->toBe('missing')
+        ->and($dot($html, $second, 'ar'))->toBe('none');
+});
+
+it('labels the blocks in the order of the learner page and shows each step with its own code', function () {
+    $stage = navbarGuideStage();
+    $lesson = collect($stage->guide->lessons)->first(fn (array $lesson): bool => ($lesson['steps'] ?? []) !== []);
+    $html = $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertOk()->getContent();
+    $panel = Str::before(Str::after($html, 'data-lesson-panel="'.$lesson['key'].'"'), '</section>');
+
+    preg_match_all('/<label for="[^"]*-en"[^>]*data-block-label>(.*?)<\/label>/s', $panel, $labels);
+    $steps = array_map(fn (int $number): string => "Step {$number} · explanation", range(1, count($lesson['steps'])));
+    expect(array_map(fn (string $label): string => trim(strip_tags($label)), $labels[1]))
+        ->toBe(['Title', 'Introduction', ...$steps, 'Your turn', 'Hint'])
+        ->and(substr_count($panel, 'data-block-code'))->toBe(count($lesson['steps']));
+
+    // The step's block: its label, its first line of code, then its text
+    $line = trim(preg_split('/\R/', $lesson['code'])[$lesson['steps'][0]['lines'][0] - 1]);
+    $step = Str::after($panel, 'data-text-block="step"');
+    expect(strpos($step, 'data-block-label'))->toBeLessThan(strpos($step, e($line)))
+        ->and(strpos($step, e($line)))->toBeLessThan(strpos($step, '<textarea'));
+});
+
+it('shows the English text above the Arabic box only', function () {
+    $stage = navbarGuideStage();
+    $lesson = $stage->guide->lessons[0];
+    GuideTextOverride::factory()->for($stage)->create(['lesson_key' => $lesson['key'], 'field' => 'intro', 'text' => 'The edited English intro.']);
+    $html = $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertOk()->getContent();
+
+    // Every reference opens an Arabic block, which the page shows only while Arabic is selected
+    $texts = collect($stage->guide->lessons)->sum(fn (array $lesson): int => count(GuideLessonTexts::blocks($lesson)));
+    expect(preg_match_all('/<div data-locale="ar">\s*<div id="[^"]+-reference" dir="ltr" lang="en"/', $html))->toBe($texts)
+        ->and(preg_match_all('/data-reference>/', $html))->toBe($texts)
+        ->and($html)->toMatch('/data-reference-of="text-'.$lesson['key'].'-lesson-intro-en">The edited English intro\.</')
+        ->and($html)->toContain('[data-lang="en"] [data-locale="ar"]');
+});
+
+it('links each lesson to its place in the preview, in both languages', function () {
+    $stage = navbarGuideStage();
+    $html = $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertOk()->getContent();
+
+    foreach ($stage->guide->lessons as $index => $lesson) {
+        $panel = Str::before(Str::after($html, 'data-lesson-panel="'.$lesson['key'].'"'), '</section>');
+
+        foreach (GuideLessonTexts::LOCALES as $locale) {
+            expect($panel)->toContain('href="'.route('admin.content.preview', ['stage' => $stage, 'lang' => $locale]).'#lesson-'.($index + 1).'" target="_blank"');
+        }
+    }
+});
+
+it('previews the learner page with the saved texts, in the asked language, and stores nothing', function () {
+    $stage = navbarGuideStage();
+    GuideTextOverride::factory()->for($stage)->create(['lesson_key' => $stage->guide->lessons[1]['key'], 'field' => 'title', 'locale' => 'ar', 'text' => 'عنوان للمعاينة']);
+    $counts = fn (): array => [Project::query()->count(), StageProgress::query()->count(), ActivityLog::query()->count()];
+    $before = $counts();
+
+    $this->actingAs($this->admin)->get(route('admin.content.preview', ['stage' => $stage, 'lang' => 'ar']))->assertOk()
+        ->assertSee('<html lang="ar" dir="rtl">', false)
+        ->assertSee('id="lesson-2"', false)
+        ->assertSee('عنوان للمعاينة')
+        ->assertSee(route('admin.content.edit', $stage), false)
+        ->assertDontSee('/stage-progress/', false)
+        ->assertDontSee('data-gate-form>', false);
+    $this->get(route('admin.content.preview', ['stage' => $stage, 'lang' => 'en']))->assertOk()
+        ->assertSee('<html lang="en" dir="ltr">', false)
+        ->assertDontSee('عنوان للمعاينة');
+
+    // The admin's own language did not change
+    $this->get(route('admin.content.edit', $stage))->assertSee('<html lang="en"', false);
+    expect($counts())->toBe($before);
+});
+
+it('previews every guide with lessons, and refuses a stage without them', function () {
+    $this->actingAs($this->admin);
+
+    foreach (Stage::query()->guides()->with('guide')->get() as $stage) {
+        $this->get(route('admin.content.preview', ['stage' => $stage, 'lang' => 'en']))->assertStatus($stage->guide?->hasLessons() ? 200 : 404);
+    }
+
+    $this->get(route('admin.content.preview', Stage::query()->builds()->firstOrFail()))->assertNotFound();
+});
+
 it('does not let a learner see or save lesson texts', function () {
     $stage = navbarGuideStage();
     $learner = User::factory()->create();
 
     $this->actingAs($learner)->get(route('admin.content.edit', $stage))->assertForbidden();
+    $this->actingAs($learner)->get(route('admin.content.preview', $stage))->assertForbidden();
     $this->actingAs($learner)->put(route('admin.content.guide.update', $stage), lessonTextsForm($stage, [[$stage->guide->lessons[0]['key'], 'lesson', 'title', 'en', 'Hacked']]))->assertForbidden();
 
     expect(GuideTextOverride::query()->count())->toBe(0);

@@ -184,9 +184,18 @@ class ProjectProgressService
      */
     public function roadmapParts(Project $project): Collection
     {
+        return $this->groupIntoParts($this->orderedSteps($project));
+    }
+
+    /**
+     * @param  Collection<int, StageProgress>  $steps  in roadmap order, with their stage
+     * @return Collection<int, array{slug: string, number: int, is_intro: bool, status: string, guide: StageProgress|null, build: StageProgress|null}>
+     */
+    public function groupIntoParts(Collection $steps): Collection
+    {
         $number = 0;
 
-        return $this->orderedSteps($project)
+        return $steps
             ->groupBy(fn (StageProgress $step) => $step->stage->isBuild() && $step->stage->pair_id
                 ? $step->stage->pair_id
                 : $step->stage_id)

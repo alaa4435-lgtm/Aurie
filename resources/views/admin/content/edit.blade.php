@@ -101,8 +101,9 @@
                 <div role="radiogroup" aria-label="{{ __('admin.content.language') }}" class="mb-1.5 inline-flex h-[26px] shrink-0 items-stretch rounded-md border border-[#ECE4DC] bg-white p-0.5" data-language-switch>
                     @foreach (['en' => ['EN', 'English'], 'ar' => ['ع', 'العربية']] as $locale => [$short, $language])
                         <button type="button" role="radio" aria-checked="false" data-set-lang="{{ $locale }}" aria-label="{{ $language }}" title="{{ $language }}"
-                                class="relative inline-flex min-w-[2rem] items-center justify-center rounded px-2 text-xs font-semibold leading-none text-[#6E5B70] transition-colors hover:text-[#502D55] aria-checked:bg-[#502D55] aria-checked:text-white {{ $focusRing }}">
-                            <span lang="{{ $locale }}" aria-hidden="true">{{ $short }}</span>
+                                class="relative inline-flex h-full w-8 items-center justify-center rounded text-xs font-semibold leading-none text-[#6E5B70] transition-colors hover:text-[#502D55] aria-checked:bg-[#502D55] aria-checked:text-white {{ $focusRing }}">
+                            {{-- The letter hangs below its line: 3px up puts it level with "EN" --}}
+                            <span lang="{{ $locale }}" @class(["relative -top-[3px] font-['Tajawal']" => $locale === 'ar']) aria-hidden="true">{{ $short }}</span>
                             <span class="absolute -end-1 -top-1 hidden h-2.5 w-2.5 rounded-full border-2 border-white bg-[#935073]" title="{{ __('admin.content.has_empty') }}" data-empty-dot="{{ $locale }}"><span class="sr-only">({{ __('admin.content.has_empty') }})</span></span>
                         </button>
                     @endforeach
@@ -181,5 +182,8 @@
 @endsection
 
 @push('scripts')
+    {{-- The lessons' locked code in the learner's colours --}}
+    <link rel="stylesheet" href="{{ asset('css/code-theme.css') }}?v={{ filemtime(public_path('css/code-theme.css')) }}">
+    <script type="module" src="{{ asset('js/guide/code-colors.js') }}"></script>
     <script src="{{ asset('js/admin/stage-editor.js') }}?v={{ filemtime(public_path('js/admin/stage-editor.js')) }}"></script>
 @endpush

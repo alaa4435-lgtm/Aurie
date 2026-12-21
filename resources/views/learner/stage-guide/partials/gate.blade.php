@@ -50,7 +50,7 @@
                 <p @class([$line, 'hidden' => $doneCount < $requiredCount]) data-gate-ready>{{ __('stages.guide_page.gate_ready') }}</p>
             @endif
 
-            @unless ($workspaceUrl)
+            @unless ($workspaceUrl || $previewBackUrl)
                 <p class="mt-2 text-sm text-[#6E5B70]">{{ __('stages.guide_page.workspace_soon') }}</p>
             @endunless
             <p class="mt-3 hidden max-w-[52ch] text-sm font-medium text-[#B91C1C]" role="alert" data-gate-message></p>

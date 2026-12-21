@@ -19,11 +19,13 @@
     $gatePercent = $requiredCount > 0 ? (int) round($doneCount / $requiredCount * 100) : 100;
     // Fail closed: a build step without a workspace (stage_builds row) shows "coming soon"
     $buildStage = $stage->build;
-    $workspaceUrl = $buildStage?->buildSpec
+    // Set by the admin's preview (ContentManagementController::preview): there is no stored project behind the page then
+    $previewBackUrl ??= null;
+    $workspaceUrl = $buildStage?->buildSpec && ! $previewBackUrl
         ? route('workspace.show', [$project, $buildStage])
         : null;
-    $tryUrl = route('stage-progress.tries', $progress);
-    $roadmapUrl = route('projects.show', $project);
+    $tryUrl = $previewBackUrl ? null : route('stage-progress.tries', $progress);
+    $roadmapUrl = $previewBackUrl ?? route('projects.show', $project);
 @endphp
 
 @section('title', $partTitle)
@@ -120,7 +122,12 @@
             </button>
             </div>
 
-            <x-layout.language-switcher class="shrink-0" />
+            @if ($previewBackUrl)
+                {{-- The preview's language comes from its link, not from the switcher --}}
+                <span class="shrink-0 rounded-md bg-[#EFE7F1] px-2 py-1 text-xs font-semibold text-[#502D55]" data-preview-label>{{ __('admin.content.lessons.preview') }}</span>
+            @else
+                <x-layout.language-switcher class="shrink-0" />
+            @endif
         </div>
     </header>
 
@@ -167,7 +174,7 @@
     </dialog>
 
     <div class="mx-auto max-w-6xl px-5 pb-28 pt-6 text-[#2B1730] sm:px-8 sm:pt-8" data-guide-player
-        data-storage-key="aurie.guide.{{ $progress->id }}"
+        data-storage-key="aurie.guide.{{ $progress->id ?? 'preview-'.$stage->id }}"
         aria-roledescription="carousel" aria-label="{{ __('stages.lessons') }}">
 
         @if (session('guide-error'))

@@ -95,7 +95,7 @@
 
         lessonButtons.forEach((item) => item.setAttribute('aria-current', String(item === button)));
         form.querySelectorAll('[data-lesson-panel]').forEach((panel) => {
-            panel.classList.toggle('hidden', panel.dataset.lessonPanel !== button.dataset.showLesson);
+            showFlex(panel, panel.dataset.lessonPanel === button.dataset.showLesson);
         });
         fitTextareas();
     }
@@ -107,16 +107,45 @@
 
     /* "Edited" and "Reset to default" follow the box: shown while its text is not the seeder's */
     function markEdited(area) {
-        const holder = area.parentElement;
-        const isEdited = clean(area.value) !== clean(area.dataset.default);
+        const block = area.closest('[data-text-block]');
+        const edited = isEdited(area);
 
-        holder.querySelector('[data-edited-badge]').classList.toggle('hidden', !isEdited);
-        holder.querySelector('[data-reset-text]').classList.toggle('hidden', !isEdited);
+        block.querySelector(`[data-edited-badge="${area.id}"]`).classList.toggle('hidden', !edited);
+        block.querySelector(`[data-reset-text="${area.id}"]`).classList.toggle('hidden', !edited);
+
+        /* The English text above the Arabic box is the one in the English box, saved or not */
+        const reference = block.querySelector(`[data-reference-of="${area.id}"]`);
+
+        if (reference) {
+            reference.textContent = area.value;
+        }
 
         if (area.dataset.titleOf) {
-            const title = form.querySelector(`[data-lesson-title="${area.dataset.titleOf}"]`);
-            title.textContent = area.value.trim() || area.dataset.default;
+            form.querySelectorAll(`[data-lesson-title="${area.dataset.titleOf}"]`).forEach((title) => {
+                title.textContent = area.value.trim() || area.dataset.default;
+            });
         }
+
+        markLesson(area.closest('[data-lesson-panel]'));
+    }
+
+    function isEdited(area) {
+        return clean(area.value) !== clean(area.dataset.default);
+    }
+
+    /* The lesson's dot, per language (the same rule as ContentManagementController::lessonStates) */
+    function markLesson(panel) {
+        const areas = [...panel.querySelectorAll('[data-default]')];
+        const hasEdits = areas.some(isEdited);
+
+        ['en', 'ar'].forEach((language) => {
+            const isMissing = areas.some((area) => area.lang === language && area.value.trim() === '');
+            const state = isMissing ? 'missing' : (hasEdits ? 'edited' : 'none');
+            const dot = form.querySelector(`[data-lesson-dot="${panel.dataset.lessonPanel}-${language}"]`);
+
+            dot.dataset.state = state;
+            dot.firstElementChild.textContent = state === 'none' ? '' : form.querySelector(`[data-legend="${state}"]`).textContent;
+        });
     }
 
     form.addEventListener('click', (event) => {
@@ -206,6 +235,8 @@
         if (unsavedLabel.textContent !== text) {
             unsavedLabel.textContent = text;
         }
+
+        form.querySelectorAll('[data-preview-note]').forEach((note) => note.classList.toggle('hidden', unsavedCount === 0));
 
         ['en', 'ar'].forEach((language) => {
             const isEmpty = [...form.querySelectorAll(`textarea[lang="${language}"], [data-title-input="${language}"]`)]

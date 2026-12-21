@@ -7000,6 +7000,7 @@ CHANGED IN THE SEEDERS (Arabic of to-dos and guides):
 === Phase 8: admin area (2026-12-19), new Arabic drafts for the owner to rewrite ===
 resources/lang/ar/admin.php (whole file is new):
   admin.title = الإدارة
+  admin.chip = المشرف   (added 2026-12-21, the chip next to the logo)
   admin.nav.label = أقسام الإدارة
   admin.nav.overview = نظرة عامة
   admin.nav.users = المستخدمون
@@ -7273,3 +7274,16 @@ Admin activity log and users redesign (added 2026-12-21; keep :user, :target, :d
   admin.users.actions_column = الإجراءات
   admin.users.actions = إجراءات :name
   admin.users.view = عرض التفاصيل
+
+
+Lessons tab of the stage editor (added 2026-12-21; types.note and locked replace the older texts above)
+  admin.content.lessons.write_arabic = اكتب النص العربي...
+  admin.content.lessons.explanation = الشرح
+  admin.content.lessons.preview = معاينة
+  admin.content.lessons.new_tab = تُفتح في صفحة جديدة
+  admin.content.lessons.save_first = احفظ أولًا لمعاينة تعديلاتك
+  admin.content.lessons.back_to_editor = العودة إلى المحرّر
+  admin.content.lessons.types.note = ملاحظة :number
+  admin.content.lessons.locked = مقفل
+  admin.content.lessons.legend.edited = معدَّل
+  admin.content.lessons.legend.missing = ناقص

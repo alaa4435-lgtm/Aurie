@@ -24,6 +24,7 @@ function adminRoutes(): array
         'activity' => fn () => ['get', route('admin.activity.index')],
         'content' => fn () => ['get', route('admin.content.index')],
         'edit content' => fn () => ['get', route('admin.content.edit', $stage())],
+        'preview guide' => fn () => ['get', route('admin.content.preview', $stage())],
         'update guide' => fn () => ['put', route('admin.content.guide.update', $stage())],
         'add resource' => fn () => ['post', route('admin.content.resources.store', $stage())],
         'update resource' => function () use ($stage) {

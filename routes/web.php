@@ -62,6 +62,7 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         Route::controller(ContentManagementController::class)->prefix('content')->name('content.')->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('/stages/{stage}', 'edit')->name('edit');
+            Route::get('/stages/{stage}/preview', 'preview')->name('preview');
             Route::put('/stages/{stage}/guide', 'updateGuide')->name('guide.update');
             Route::post('/stages/{stage}/resources', 'storeResource')->name('resources.store');
             Route::put('/stages/{stage}/resources/{resource}', 'updateResource')->scopeBindings()->name('resources.update');

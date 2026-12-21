@@ -5,6 +5,7 @@
  */
 return [
     'title' => 'Admin',
+    'chip' => 'Admin',
 
     'nav' => [
         'label' => 'Admin sections',
@@ -177,13 +178,20 @@ return [
                 'title' => 'Title',
                 'intro' => 'Introduction',
                 'step' => 'Step :number',
-                'note' => 'Line note :number',
+                'note' => 'Note :number',
                 'try' => 'Your turn',
                 'logic' => 'Hint',
             ],
             'full_code' => 'The full code',
             'code_note' => 'Code, checks and solution stay in code.',
-            'locked' => 'Read only',
+            'locked' => 'locked',
+            'write_arabic' => 'Write the Arabic text...',
+            'explanation' => 'explanation',
+            'preview' => 'Preview',
+            'new_tab' => 'opens in a new tab',
+            'save_first' => 'Save first to preview your changes',
+            'back_to_editor' => 'Back to the editor',
+            'legend' => ['edited' => 'edited', 'missing' => 'missing'],
             'edited' => 'Edited',
             'reset' => 'Reset to default',
             'required' => 'This text is required.',
