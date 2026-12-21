@@ -81,6 +81,57 @@
         fitTextareas();
     }
 
+    /* ---------- Lessons tab: one lesson at a time ---------- */
+
+    const LESSON_KEY = 'admin.editor.lesson.' + form.dataset.stageEditor;
+    const lessonButtons = [...form.querySelectorAll('[data-show-lesson]')];
+
+    function showLesson(key) {
+        const button = lessonButtons.find((item) => item.dataset.showLesson === key) ?? lessonButtons[0];
+
+        if (!button) {
+            return;
+        }
+
+        lessonButtons.forEach((item) => item.setAttribute('aria-current', String(item === button)));
+        form.querySelectorAll('[data-lesson-panel]').forEach((panel) => {
+            panel.classList.toggle('hidden', panel.dataset.lessonPanel !== button.dataset.showLesson);
+        });
+        fitTextareas();
+    }
+
+    lessonButtons.forEach((button) => button.addEventListener('click', () => {
+        showLesson(button.dataset.showLesson);
+        remember('sessionStorage', LESSON_KEY, button.dataset.showLesson);
+    }));
+
+    /* "Edited" and "Reset to default" follow the box: shown while its text is not the seeder's */
+    function markEdited(area) {
+        const holder = area.parentElement;
+        const isEdited = clean(area.value) !== clean(area.dataset.default);
+
+        holder.querySelector('[data-edited-badge]').classList.toggle('hidden', !isEdited);
+        holder.querySelector('[data-reset-text]').classList.toggle('hidden', !isEdited);
+
+        if (area.dataset.titleOf) {
+            const title = form.querySelector(`[data-lesson-title="${area.dataset.titleOf}"]`);
+            title.textContent = area.value.trim() || area.dataset.default;
+        }
+    }
+
+    form.addEventListener('click', (event) => {
+        const reset = event.target.closest('[data-reset-text]');
+
+        if (!reset) {
+            return;
+        }
+
+        const area = document.getElementById(reset.dataset.resetText);
+        area.value = area.dataset.default;
+        area.dispatchEvent(new Event('input', { bubbles: true }));
+        area.focus();
+    });
+
     function chooseLanguage(button) {
         showLanguage(button.dataset.setLang);
         remember('localStorage', LANGUAGE_KEY, button.dataset.setLang);
@@ -353,6 +404,10 @@
             labelRow(row);
         }
 
+        if (event.target.matches('[data-default]')) {
+            markEdited(event.target);
+        }
+
         fitTextareas();
         refresh();
     });
@@ -375,6 +430,7 @@
     rows().filter(isDeleted).forEach((row) => markDeleted(row, true));
     showLanguage(recall('localStorage', LANGUAGE_KEY) ?? form.dataset.lang);
     showSection(recall('sessionStorage', SECTION_KEY) ?? 'objective');
+    showLesson(recall('sessionStorage', LESSON_KEY));
     refresh();
 
     /* After a failed save: go to the section and language of the first error */
@@ -382,6 +438,10 @@
 
     if (firstError) {
         showSection(firstError.closest('[data-panel]').dataset.panel);
+
+        if (firstError.closest('[data-lesson-panel]')) {
+            showLesson(firstError.closest('[data-lesson-panel]').dataset.lessonPanel);
+        }
 
         if (firstError.lang) {
             showLanguage(firstError.lang);

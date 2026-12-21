@@ -198,7 +198,10 @@ it('shows one form with the language switch, the section tabs and every field', 
         expect($html)->toContain('data-set-lang="'.$locale.'"');
     }
 
-    foreach (array_keys(__('admin.content.tabs')) as $section) {
+    // A guide without lessons has no Lessons tab (LessonTextsTest covers it)
+    expect($html)->not->toContain('data-set-section="lessons"');
+
+    foreach (array_diff(array_keys(__('admin.content.tabs')), ['lessons']) as $section) {
         expect($html)->toContain('data-set-section="'.$section.'"')->toContain('id="panel-'.$section.'"');
     }
 

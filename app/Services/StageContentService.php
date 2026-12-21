@@ -3,13 +3,16 @@
 namespace App\Services;
 
 use App\ActivityAction;
+use App\Models\GuideTextOverride;
 use App\Models\Stage;
+use App\Models\StageGuide;
 use App\Models\StageResource;
 use App\Models\User;
+use App\Support\GuideLessonTexts;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Saves the whole stage editor (admin content page) at once: the guide's text and its resources.
+ * Saves the whole stage editor (admin content page) at once: the guide's text, its lesson texts and its resources.
  * Only what really changed is written to the activity log.
  */
 class StageContentService
@@ -20,11 +23,19 @@ class StageContentService
      * @param  array<string, mixed>  $guide
      * @param  list<array{id?: int|string|null, title_en: string, title_ar: string, url: string, type: string}>|null  $resources  in their new order; null leaves them as they are
      * @param  list<int>  $deletedIds
+     * @param  array<string, array<string, array<string, array<string, string>>>>|null  $lessonTexts  lesson key => block key => field => locale => text
      */
-    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin): void
+    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null): void
     {
-        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin): void {
-            $this->saveGuide($stage, $guide, $admin);
+        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts): void {
+            $isGuideChanged = $this->saveGuide($stage, $guide);
+            $areTextsChanged = $lessonTexts !== null && $stage->guide()->first() !== null
+                && $this->saveLessonTexts($stage->guide()->first(), $lessonTexts, $admin);
+
+            if ($isGuideChanged || $areTextsChanged) {
+                $this->activity->log(ActivityAction::GuideUpdated, $admin, $stage->title);
+            }
+
             $this->deleteResources($stage, $deletedIds, $admin);
 
             if ($resources !== null) {
@@ -36,16 +47,58 @@ class StageContentService
     /**
      * @param  array<string, mixed>  $attributes
      */
-    private function saveGuide(Stage $stage, array $attributes, User $admin): void
+    private function saveGuide(Stage $stage, array $attributes): bool
     {
         $guide = $stage->guide()->firstOrNew()->fill($attributes);
 
         if (! $guide->isDirty()) {
-            return;
+            return false;
         }
 
-        $guide->save();
-        $this->activity->log(ActivityAction::GuideUpdated, $admin, $stage->title);
+        return $guide->save();
+    }
+
+    /**
+     * Writes only the texts that changed. A text equal to the seeder's own removes its override
+     * ("Reset to default"); keys the guide does not have are ignored.
+     *
+     * @param  array<string, array<string, array<string, array<string, string>>>>  $sent
+     */
+    private function saveLessonTexts(StageGuide $guide, array $sent, User $admin): bool
+    {
+        $defaults = GuideLessonTexts::defaults($guide);
+        $overrides = GuideTextOverride::query()->where('stage_id', $guide->stage_id)->get()
+            ->keyBy(fn (GuideTextOverride $override): string => GuideLessonTexts::id($override->lesson_key, $override->block_key, $override->field, $override->locale));
+        $isChanged = false;
+
+        foreach ($defaults as $id => $default) {
+            [$lessonKey, $block, $field, $locale] = explode('|', $id);
+            $text = $sent[$lessonKey][$block][$field][$locale] ?? null;
+
+            if (! is_string($text)) {
+                continue;
+            }
+
+            $text = GuideLessonTexts::normalize($text);
+            $override = $overrides->get($id);
+
+            if ($text === ($override ? $override->text : $default)) {
+                continue;
+            }
+
+            if ($text === GuideLessonTexts::normalize($default)) {
+                $override?->delete();
+            } else {
+                GuideTextOverride::query()->updateOrCreate(
+                    ['stage_id' => $guide->stage_id, 'lesson_key' => $lessonKey, 'block_key' => $block, 'field' => $field, 'locale' => $locale],
+                    ['text' => $text, 'updated_by' => $admin->id],
+                );
+            }
+
+            $isChanged = true;
+        }
+
+        return $isChanged;
     }
 
     /**

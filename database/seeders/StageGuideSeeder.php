@@ -261,6 +261,7 @@ HTML;
                 'lessons' => [
                     // 1
                     $this->lesson(
+                        key: 'the-skeleton-of-a-web-page',
                         title: ['The skeleton of a web page', 'هيكل صفحة الويب'],
                         intro: [
                             'Every web page starts with the same skeleton. You write it once, then fill it with your content.',
@@ -296,6 +297,7 @@ HTML;
 
                     // 2
                     $this->lesson(
+                        key: 'your-first-heading',
                         title: ['Your first heading', 'أول عنوان لك'],
                         intro: [
                             'A heading is the title of a page or a section. HTML has six sizes, from <h1> (biggest) to <h6> (smallest).',
@@ -326,6 +328,7 @@ HTML;
 
                     // 3
                     $this->lesson(
+                        key: 'paragraphs',
                         title: ['Paragraphs', 'الفقرات'],
                         intro: [
                             'Use <p> for normal text. Each paragraph gets its own <p>.',
@@ -357,6 +360,7 @@ HTML;
 
                     // 4
                     $this->lesson(
+                        key: 'links-and-attributes',
                         title: ['Links and attributes', 'الروابط والسمات'],
                         intro: [
                             'A link takes the visitor to another page. It is the first tag we meet that needs an attribute.',
@@ -386,6 +390,7 @@ HTML;
 
                     // 6
                     $this->lesson(
+                        key: 'your-first-style-with-css',
                         title: ['Your first style with CSS', 'أول تنسيق لك بـ CSS'],
                         intro: [
                             'CSS changes how things look. A CSS rule has three parts: who to style, what to change, and how.',
@@ -419,6 +424,7 @@ HTML;
 
                     // 8
                     $this->lesson(
+                        key: 'making-the-page-react-with-javascript',
                         title: ['Making the page react with JavaScript', 'اجعل الصفحة تتفاعل بـ JavaScript'],
                         intro: [
                             'JavaScript changes the page when something happens, like a click. Here a button changes the heading.',
@@ -457,6 +463,7 @@ HTML;
 
                     // 7: an icon on the tab
                     $this->lesson(
+                        key: 'an-icon-for-your-tab',
                         title: ['An icon for your tab', 'أيقونة لتبويب صفحتك'],
                         intro: [
                             'The small picture next to the page name on the browser tab is called a favicon. One line in <head> adds it.',
@@ -520,6 +527,7 @@ HTML;
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'the-menu-in-html',
                             title: ['The menu in HTML', 'القائمة في HTML'],
                             intro: [
                                 'A <nav> with your name and a list of links.',
@@ -563,6 +571,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'one-row-with-flexbox',
                             title: ['One row with Flexbox', 'صف واحد بـ Flexbox'],
                             intro: [
                                 'display: flex puts the logo and the links side by side.',
@@ -615,6 +624,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'color-and-space',
                             title: ['Color and space', 'اللون والمسافة'],
                             intro: [
                                 'A dark background, space inside, and white links.',
@@ -659,6 +669,7 @@ CODE,
 
                         // 4
                         $this->lesson(
+                            key: 'react-to-the-mouse',
                             title: ['React to the mouse', 'تفاعل مع الفأرة'],
                             intro: [
                                 ':hover changes a link only while the mouse is on it.',
@@ -717,6 +728,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'name-sentence-button',
                             title: ['Name, sentence, button', 'اسم، جملة، زر'],
                             intro: [
                                 'The hero says who you are, what you do, and where to click.',
@@ -755,6 +767,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'center-and-size',
                             title: ['Center and size', 'التوسيط والحجم'],
                             intro: [
                                 'Center the text, add space, and make the title the biggest.',
@@ -807,6 +820,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'a-color-or-a-picture-behind',
                             title: ['A color or a picture behind', 'لون أو صورة في الخلفية'],
                             intro: [
                                 'Give the hero a background: a color, a picture, or both.',
@@ -849,6 +863,7 @@ CODE,
 
                         // 4
                         $this->lesson(
+                            key: 'make-a-button',
                             title: ['Make a button', 'اصنع زراً'],
                             intro: [
                                 'A button is a link with a background, space and round corners.',
@@ -923,6 +938,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'a-few-words-about-you',
                             title: ['A few words about you', 'كلمات قليلة عنك'],
                             intro: [
                                 'A title, one short paragraph, and a list of the things you can do.',
@@ -957,6 +973,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'a-row-of-skills',
                             title: ['A row of skills', 'صف من المهارات'],
                             intro: [
                                 'Flexbox puts the skills side by side, and flex-wrap moves them to a new line when there is no room.',
@@ -1000,6 +1017,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'skills-as-tags',
                             title: ['Skills as tags', 'المهارات كوسوم'],
                             intro: [
                                 'A soft background, some space and very round corners turn each skill into a tag.',
@@ -1062,6 +1080,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'one-card-per-project',
                             title: ['One card per project', 'بطاقة لكل مشروع'],
                             intro: [
                                 'Each project gets a card: its name, one sentence and a link to see it.',
@@ -1098,6 +1117,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'a-grid-that-fits-any-screen',
                             title: ['A grid that fits any screen', 'شبكة تناسب أي شاشة'],
                             intro: [
                                 'One line of grid makes as many columns as fit: three on a laptop, one on a phone.',
@@ -1137,6 +1157,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'cards-you-want-to-click',
                             title: ['Cards you want to click', 'بطاقات تدعوك إلى الضغط'],
                             intro: [
                                 'A thin border, round corners and a hover color make each project look like a card.',
@@ -1205,6 +1226,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'three-fields-and-a-button',
                             title: ['Three fields and a button', 'ثلاثة حقول وزر'],
                             intro: [
                                 'A name, an email and a message: everything you need to reply.',
@@ -1242,6 +1264,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'a-tidy-form',
                             title: ['A tidy form', 'نموذج مرتب'],
                             intro: [
                                 'Grid stacks the fields with the same space between them, and max-width keeps them from getting too wide.',
@@ -1294,6 +1317,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'where-am-i-typing',
                             title: ['Where am I typing?', 'أين أكتب الآن؟'],
                             intro: [
                                 ':focus colors the field you are typing in, and the button gets its brand color.',
@@ -1373,6 +1397,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'your-profiles',
                             title: ['Your profiles', 'حساباتك'],
                             intro: [
                                 'The footer links to your profiles and says the work is yours.',
@@ -1405,6 +1430,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'a-dark-ending',
                             title: ['A dark ending', 'نهاية داكنة'],
                             intro: [
                                 'The same dark color as the navbar closes the page, with the text in the middle.',
@@ -1455,6 +1481,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'this-year-every-year',
                             title: ['This year, every year', 'هذه السنة، كل سنة'],
                             intro: [
                                 'Two lines of JavaScript write the current year, so you never update it by hand.',
@@ -1515,6 +1542,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'name-link-button',
                             title: ['Name, link, button', 'اسم، رابط، زر'],
                             intro: [
                                 'The header shows the product name and the way to sign up.',
@@ -1548,6 +1576,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'one-row',
                             title: ['One row', 'صف واحد'],
                             intro: [
                                 'Flexbox puts the name at one end and the links at the other.',
@@ -1598,6 +1627,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'the-button-that-stands-out',
                             title: ['The button that stands out', 'الزر البارز'],
                             intro: [
                                 'A background, space inside and round corners turn the link into a button.',
@@ -1648,6 +1678,7 @@ CODE,
 
                         // 4
                         $this->lesson(
+                            key: 'stay-on-top',
                             title: ['Stay on top', 'ابقَ في الأعلى'],
                             intro: [
                                 'position: sticky keeps the header at the top while the page scrolls.',
@@ -1708,6 +1739,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'benefit-detail-button',
                             title: ['Benefit, detail, button', 'الفائدة، التفاصيل، الزر'],
                             intro: [
                                 'The hero tells visitors why the product helps them, then where to click.',
@@ -1740,6 +1772,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'a-calm-background',
                             title: ['A calm background', 'خلفية هادئة'],
                             intro: [
                                 'A soft background, space and centered text make the hero feel like one block.',
@@ -1788,6 +1821,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'short-lines',
                             title: ['Short lines', 'أسطر قصيرة'],
                             intro: [
                                 'Long lines are hard to read. max-width stops the paragraph from getting too wide.',
@@ -1845,6 +1879,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'three-reasons',
                             title: ['Three reasons', 'ثلاثة أسباب'],
                             intro: [
                                 'Each card gives one reason to use the product.',
@@ -1880,6 +1915,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'side-by-side',
                             title: ['Side by side', 'بجانب بعضها'],
                             intro: [
                                 'Grid puts the cards in columns of the same width.',
@@ -1925,6 +1961,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'look-like-cards',
                             title: ['Look like cards', 'شكل البطاقة'],
                             intro: [
                                 'A background, space inside and round corners turn each block into a card.',
@@ -1971,6 +2008,7 @@ CODE,
 
                         // 4
                         $this->lesson(
+                            key: 'phones-get-one-column',
                             title: ['Phones get one column', 'عمود واحد للهاتف'],
                             intro: [
                                 'Three columns are too narrow on a phone. A media query adds them only on wide screens.',
@@ -2036,6 +2074,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'ask-for-one-thing',
                             title: ['Ask for one thing', 'اطلب شيئاً واحداً'],
                             intro: [
                                 'A heading that asks, one email field, and one button.',
@@ -2071,6 +2110,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'a-dark-box',
                             title: ['A dark box', 'صندوق داكن'],
                             intro: [
                                 'A dark background makes the sign-up box stand out from the rest of the page.',
@@ -2128,6 +2168,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'ready-to-press',
                             title: ['Ready to press', 'جاهز للضغط'],
                             intro: [
                                 'The button changes color under the mouse and when the keyboard reaches it.',
@@ -2209,6 +2250,7 @@ CODE,
                     lessons: [
                         // 1
                         $this->lesson(
+                            key: 'the-last-links',
                             title: ['The last links', 'آخر الروابط'],
                             intro: [
                                 'The footer repeats the main links, adds a social link and the copyright.',
@@ -2242,6 +2284,7 @@ CODE,
 
                         // 2
                         $this->lesson(
+                            key: 'a-row-that-wraps',
                             title: ['A row that wraps', 'صف يلتف'],
                             intro: [
                                 'The links sit in one row and move to a new line when there is no room.',
@@ -2304,6 +2347,7 @@ CODE,
 
                         // 3
                         $this->lesson(
+                            key: 'this-year-every-year',
                             title: ['This year, every year', 'هذه السنة، كل سنة'],
                             intro: [
                                 'Two lines of JavaScript write the current year, so you never update it by hand.',
@@ -2419,6 +2463,8 @@ CODE,
 
     /**
      * One mini-lesson of a guide. Every [en, ar] pair is the English and Arabic text.
+     * $key names the lesson for the admin's text edits (guide_text_overrides): keep it when the title
+     * changes, or the edits of this lesson are no longer shown. Unique within the guide, no dots.
      *
      * @param  array{0: string, 1: string}  $title
      * @param  array{0: string, 1: string}  $intro
@@ -2430,6 +2476,7 @@ CODE,
      * @return array<string, mixed>
      */
     private function lesson(
+        string $key,
         array $title,
         array $intro,
         array $tags,
@@ -2445,6 +2492,7 @@ CODE,
         ?string $pointer = null,
     ): array {
         $lesson = [
+            'key' => $key,
             'title_en' => $title[0],
             'title_ar' => $title[1],
             'intro_en' => $intro[0],

@@ -6,10 +6,13 @@ use App\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StageResourceRequest;
 use App\Http\Requests\Admin\UpdateStageGuideRequest;
+use App\Models\GuideTextOverride;
 use App\Models\Stage;
+use App\Models\StageGuide;
 use App\Models\StageResource;
 use App\Services\ActivityLogService;
 use App\Services\StageContentService;
+use App\Support\GuideLessonTexts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -41,7 +44,7 @@ class ContentManagementController extends Controller
 
         $stage->load(['template:id,name,slug', 'guide', 'resources' => fn ($query) => $query->orderBy('sort_order')->orderBy('id')]);
 
-        return view('admin.content.edit', ['stage' => $stage, 'resourceRows' => $this->editorRows($stage)]);
+        return view('admin.content.edit', ['stage' => $stage, 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage)]);
     }
 
     /**
@@ -52,7 +55,7 @@ class ContentManagementController extends Controller
     {
         abort_unless($stage->isGuide(), 404);
 
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user());
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts());
 
         return to_route('admin.content.edit', $stage)->with('toast', __('admin.saved'));
     }
@@ -117,5 +120,50 @@ class ContentManagementController extends Controller
         }
 
         return $rows;
+    }
+
+    /**
+     * The guide's lessons for the "Lessons" tab: each block in page order with its code (read only),
+     * the seeder's text and the saved text in both languages.
+     *
+     * @return list<array{key: string, file: string, language: string, code: string, has_steps: bool, titles: array<string, string>, blocks: list<array<string, mixed>>}>
+     */
+    private function lessonRows(Stage $stage): array
+    {
+        $guide = $stage->guide;
+
+        if (! $guide?->hasLessons()) {
+            return [];
+        }
+
+        $overrides = GuideTextOverride::query()->where('stage_id', $stage->id)->get()
+            ->mapWithKeys(fn (GuideTextOverride $override): array => [GuideLessonTexts::id($override->lesson_key, $override->block_key, $override->field, $override->locale) => $override->text]);
+
+        return array_map(function (array $lesson) use ($guide, $overrides): array {
+            $steps = $guide->lessonSteps($lesson);
+            $language = $lesson['language'] ?? 'html';
+            $text = fn (string $block, string $field, string $locale): array => [
+                'default' => $default = GuideLessonTexts::read($lesson, $block, $field, $locale),
+                'saved' => $overrides->get(GuideLessonTexts::id(GuideLessonTexts::key($lesson), $block, $field, $locale), $default),
+            ];
+
+            return [
+                'key' => GuideLessonTexts::key($lesson),
+                'file' => ['css' => 'style.css', 'javascript' => 'script.js'][$language] ?? 'index.html',
+                'language' => $language,
+                'code' => StageGuide::editorCode($lesson),
+                'has_steps' => $steps !== [],
+                'titles' => collect(GuideLessonTexts::LOCALES)->mapWithKeys(fn (string $locale): array => [$locale => $text('lesson', 'title', $locale)['saved']])->all(),
+                'blocks' => array_map(fn (array $block): array => [
+                    ...$block,
+                    'code' => match ($block['type']) {
+                        'step' => $steps[$block['number'] - 1]['new_lines'],
+                        'note' => [$lesson['explain_en'][$block['number'] - 1]['code']],
+                        default => [],
+                    },
+                    'texts' => collect(GuideLessonTexts::LOCALES)->mapWithKeys(fn (string $locale): array => [$locale => $text($block['block'], $block['field'], $locale)])->all(),
+                ], GuideLessonTexts::blocks($lesson)),
+            ];
+        }, $guide->lessons);
     }
 }

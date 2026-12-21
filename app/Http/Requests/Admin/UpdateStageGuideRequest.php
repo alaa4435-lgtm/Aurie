@@ -10,6 +10,8 @@ use Illuminate\Validation\Rule;
 /**
  * The stage editor: the editable text of a stage guide, in English and Arabic, and its resources.
  * Concepts and requirements come in as one item per line and are stored as lists.
+ * Lesson texts come in as lesson_texts[lesson key][block key][field][locale] (App\Support\GuideLessonTexts);
+ * the lessons themselves (code, steps, order) are never part of this form.
  * A resource is deleted only when its id is in "deleted_resources"; without "resources" they all stay as they are.
  * Lessons, examples and illustrations are not part of this form, so they are never changed here.
  */
@@ -68,6 +70,8 @@ class UpdateStageGuideRequest extends FormRequest
             'nullable', 'integer', 'distinct',
             Rule::exists('stage_resources', 'id')->where('stage_id', $this->route('stage')->id),
         ];
+        $rules['lesson_texts'] = ['sometimes', 'array'];
+        $rules['lesson_texts.*.*.*.*'] = ['required', 'string', 'max:2000'];
         $rules['deleted_resources'] = ['sometimes', 'array'];
         $rules['deleted_resources.*'] = ['integer'];
 
@@ -105,15 +109,31 @@ class UpdateStageGuideRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['resources.*.id.exists' => __('admin.content.resource_gone')];
+        return [
+            'resources.*.id.exists' => __('admin.content.resource_gone'),
+            'lesson_texts.*.*.*.*.required' => __('admin.content.lessons.required'),
+            'lesson_texts.*.*.*.*.max' => __('admin.content.lessons.too_long', ['max' => 2000]),
+        ];
     }
 
     /**
+     * The guide row's own fields; nothing else (the lessons JSON above all) can reach it from this form.
+     *
      * @return array<string, mixed>
      */
     public function guideData(): array
     {
-        return Arr::except($this->validated(), ['resources', 'deleted_resources']);
+        return Arr::only($this->validated(), ['objective_en', 'objective_ar', 'estimated_minutes', ...self::LIST_FIELDS]);
+    }
+
+    /**
+     * The lesson texts as sent: lesson key => block key => field => locale => text. Null when the form has none.
+     *
+     * @return array<string, array<string, array<string, array<string, string>>>>|null
+     */
+    public function lessonTexts(): ?array
+    {
+        return $this->has('lesson_texts') ? $this->validated('lesson_texts', []) : null;
     }
 
     /**

@@ -18,6 +18,7 @@
         [data-stage-editor][data-lang="ar"] [data-locale="en"],
         [data-stage-editor][data-section="objective"] [data-panel]:not([data-panel="objective"]),
         [data-stage-editor][data-section="requirements"] [data-panel]:not([data-panel="requirements"]),
+        [data-stage-editor][data-section="lessons"] [data-panel]:not([data-panel="lessons"]),
         [data-stage-editor][data-section="checks"] [data-panel]:not([data-panel="checks"]),
         [data-stage-editor][data-section="resources"] [data-panel]:not([data-panel="resources"]) { display: none; }
         /* A focused field never hides behind the site header and the save bar */
@@ -67,11 +68,14 @@
         <div class="mb-5 mt-4 overflow-x-auto border-b border-[#ECE4DC]">
             <div role="tablist" aria-label="{{ __('admin.content.sections') }}" class="flex gap-6" data-section-tabs>
                 @foreach (__('admin.content.tabs') as $section => $label)
+                    @continue($section === 'lessons' && $lessons === [])
                     <button type="button" role="tab" id="tab-{{ $section }}" aria-controls="panel-{{ $section }}" aria-selected="false" data-set-section="{{ $section }}"
                             class="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent text-sm font-semibold text-[#6E5B70] transition-colors hover:text-[#502D55] focus-visible:-outline-offset-2 aria-selected:border-[#502D55] aria-selected:text-[#502D55] {{ $focusRing }}">
                         {{ $label }}
                         @if ($section === 'resources')
                             <span class="rounded-md bg-[#F6DBC0] px-1.5 py-1 text-[11px] font-bold leading-none text-[#502D55]" data-resource-count>{{ $resourceCount }}</span>
+                        @elseif ($section === 'lessons')
+                            <span class="rounded-md bg-[#ECE4DC] px-1.5 py-1 text-[11px] font-bold leading-none text-[#502D55]">{{ count($lessons) }}</span>
                         @endif
                     </button>
                 @endforeach
@@ -113,7 +117,14 @@
             </div>
         @endforeach
 
-        {{-- Hints and checks: nothing is editable today --}}
+        {{-- Lesson texts (the structure and the code stay in the seeder) --}}
+        @if ($lessons !== [])
+            <div role="tabpanel" id="panel-lessons" aria-labelledby="tab-lessons" data-panel="lessons" class="overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
+                @include('admin.content.partials.lessons')
+            </div>
+        @endif
+
+        {{-- Checks: nothing is editable here --}}
         <div role="tabpanel" id="panel-checks" aria-labelledby="tab-checks" data-panel="checks" class="{{ $panel }}">
             <p class="text-sm text-[#6E5B70]">{{ __('admin.content.checks_note') }}</p>
         </div>

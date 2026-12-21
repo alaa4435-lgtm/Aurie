@@ -7205,3 +7205,22 @@ Admin stage editor redesign (added 2026-12-20)
   admin.content.will_be_deleted = يُحذف عند الحفظ
   admin.content.undo = تراجع
   admin.content.resource_gone = حُذف هذا المصدر في هذه الأثناء. احفظ مرة أخرى لإضافته من جديد، أو احذفه من هنا.
+
+Admin lesson texts (added 2026-12-21)
+  admin.content.tabs.lessons = الدروس
+  admin.content.checks_note = لا يوجد ما يمكن تعديله هنا. الفحوص والكود والحلول مكتوبة في ملفات البذر (seeders). نص التلميحات يُعدَّل في تبويب الدروس.
+  admin.content.lessons.list = دروس هذه المرحلة
+  admin.content.lessons.lesson = الدرس :number
+  admin.content.lessons.types.title = العنوان
+  admin.content.lessons.types.intro = المقدمة
+  admin.content.lessons.types.step = الخطوة :number
+  admin.content.lessons.types.note = شرح السطر :number
+  admin.content.lessons.types.try = دورك
+  admin.content.lessons.types.logic = التلميح
+  admin.content.lessons.full_code = الكود الكامل
+  admin.content.lessons.code_note = الكود والفحوص والحل تبقى في الكود.
+  admin.content.lessons.locked = للقراءة فقط
+  admin.content.lessons.edited = معدَّل
+  admin.content.lessons.reset = إرجاع النص الأصلي
+  admin.content.lessons.required = هذا النص مطلوب.
+  admin.content.lessons.too_long = يجب ألا يزيد هذا النص على :max حرف.

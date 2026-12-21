@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\Stage;
 use App\Services\ProjectProgressService;
+use App\Support\GuideLessonTexts;
 use Illuminate\View\View;
 
 class StageGuideController extends Controller
@@ -36,7 +37,8 @@ class StageGuideController extends Controller
         return view('learner.stage-guide.show', [
             'project' => $project,
             'stage' => $stage,
-            'guide' => $stage->guide,
+            // The admin's text edits replace the seeder's text, in memory only
+            'guide' => $stage->guide ? GuideLessonTexts::applyTo($stage->guide) : null,
             'progress' => $progress,
             'part' => $part,
             'parts' => $parts,
