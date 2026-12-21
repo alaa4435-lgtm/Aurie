@@ -4,7 +4,7 @@
     $lessons: ContentManagementController::lessonRows(). The script (public/js/admin/stage-editor.js) picks the lesson.
 --}}
 @php
-    $ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]';
+    $ring = 'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#502D55]';
     $codeChip = 'max-w-full break-all rounded-md bg-[#2A1630] px-2 py-0.5 text-left font-mono text-[13px] text-[#F6DBC0]';
 @endphp
 
@@ -13,7 +13,7 @@
     <nav aria-label="{{ __('admin.content.lessons.list') }}" class="border-b border-[#ECE4DC] p-3 lg:border-b-0 lg:border-e">
         <ol class="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
             @foreach ($lessons as $index => $lesson)
-                <li class="shrink-0">
+                <li class="relative shrink-0">
                     <button type="button" data-show-lesson="{{ $lesson['key'] }}" aria-current="false" aria-controls="lesson-panel-{{ $lesson['key'] }}"
                             class="flex min-h-[44px] w-full items-start gap-3 rounded-lg px-3 py-2.5 text-start text-sm text-[#6E5B70] transition-colors hover:bg-[#F8F4E9] hover:text-[#502D55] aria-[current=true]:bg-[#F8F4E9] aria-[current=true]:font-semibold aria-[current=true]:text-[#502D55] lg:w-full {{ $ring }}">
                         <span class="mt-px inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-md bg-[#ECE4DC] px-1 text-[11px] font-bold text-[#502D55]" aria-hidden="true">{{ $index + 1 }}</span>

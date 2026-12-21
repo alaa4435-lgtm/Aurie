@@ -4,7 +4,7 @@
  * The admin area (Phase 8): layout, overview, users, activity log, content and contact messages.
  */
 return [
-    'title' => 'Aurie Admin',
+    'title' => 'Admin',
 
     'nav' => [
         'label' => 'Admin sections',
@@ -130,14 +130,15 @@ return [
         'language' => 'Content language',
         'has_empty' => 'has empty fields',
         'sections' => 'Sections',
+        'breadcrumb' => 'Breadcrumb',
+        'every_project' => 'Every project',
+        'stage_number' => 'Stage :number',
         'tabs' => [
             'objective' => 'Objective and concepts',
             'requirements' => 'Requirements',
             'lessons' => 'Lessons',
-            'checks' => 'Hints and checks',
             'resources' => 'Resources',
         ],
-        'checks_note' => 'Nothing to edit here. Checks, code and solutions are written in the seeders. The hint texts are edited under Lessons.',
         'lessons' => [
             'list' => 'Lessons of this stage',
             'lesson' => 'Lesson :number',

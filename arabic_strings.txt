@@ -6999,7 +6999,7 @@ CHANGED IN THE SEEDERS (Arabic of to-dos and guides):
 
 === Phase 8: admin area (2026-12-19), new Arabic drafts for the owner to rewrite ===
 resources/lang/ar/admin.php (whole file is new):
-  admin.title = إدارة Aurie
+  admin.title = الإدارة
   admin.nav.label = أقسام الإدارة
   admin.nav.overview = نظرة عامة
   admin.nav.users = المستخدمون
@@ -7187,9 +7187,7 @@ Admin stage editor redesign (added 2026-12-20)
   admin.content.sections = الأقسام
   admin.content.tabs.objective = الهدف والمفاهيم
   admin.content.tabs.requirements = المتطلّبات
-  admin.content.tabs.checks = التلميحات والفحوص
   admin.content.tabs.resources = المصادر
-  admin.content.checks_note = لا يوجد ما يمكن تعديله هنا. التلميحات والفحوص والدروس وأمثلة الكود مكتوبة في ملفات البذر (seeders).
   admin.content.unsaved.one = تغيير واحد غير محفوظ
   admin.content.unsaved.two = تغييران غير محفوظين
   admin.content.unsaved.few = :count تغييرات غير محفوظة
@@ -7208,7 +7206,6 @@ Admin stage editor redesign (added 2026-12-20)
 
 Admin lesson texts (added 2026-12-21)
   admin.content.tabs.lessons = الدروس
-  admin.content.checks_note = لا يوجد ما يمكن تعديله هنا. الفحوص والكود والحلول مكتوبة في ملفات البذر (seeders). نص التلميحات يُعدَّل في تبويب الدروس.
   admin.content.lessons.list = دروس هذه المرحلة
   admin.content.lessons.lesson = الدرس :number
   admin.content.lessons.types.title = العنوان
@@ -7224,3 +7221,8 @@ Admin lesson texts (added 2026-12-21)
   admin.content.lessons.reset = إرجاع النص الأصلي
   admin.content.lessons.required = هذا النص مطلوب.
   admin.content.lessons.too_long = يجب ألا يزيد هذا النص على :max حرف.
+
+Admin stage editor polish (added 2026-12-21)
+  admin.content.breadcrumb = مسار التنقل
+  admin.content.every_project = كل المشاريع
+  admin.content.stage_number = المرحلة :number

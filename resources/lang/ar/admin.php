@@ -4,7 +4,7 @@
  * The admin area (Phase 8): layout, overview, users, activity log, content and contact messages.
  */
 return [
-    'title' => 'إدارة Aurie',
+    'title' => 'الإدارة',
 
     'nav' => [
         'label' => 'أقسام الإدارة',
@@ -130,14 +130,15 @@ return [
         'language' => 'لغة المحتوى',
         'has_empty' => 'فيها حقول فارغة',
         'sections' => 'الأقسام',
+        'breadcrumb' => 'مسار التنقل',
+        'every_project' => 'كل المشاريع',
+        'stage_number' => 'المرحلة :number',
         'tabs' => [
             'objective' => 'الهدف والمفاهيم',
             'requirements' => 'المتطلّبات',
             'lessons' => 'الدروس',
-            'checks' => 'التلميحات والفحوص',
             'resources' => 'المصادر',
         ],
-        'checks_note' => 'لا يوجد ما يمكن تعديله هنا. الفحوص والكود والحلول مكتوبة في ملفات البذر (seeders). نص التلميحات يُعدَّل في تبويب الدروس.',
         'lessons' => [
             'list' => 'دروس هذه المرحلة',
             'lesson' => 'الدرس :number',

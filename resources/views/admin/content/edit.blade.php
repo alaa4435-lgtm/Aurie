@@ -7,8 +7,14 @@
     $locales = ['en' => __('admin.content.english'), 'ar' => __('admin.content.arabic')];
     $savedLines = fn (string $field): string => implode("\n", $guide?->{$field} ?? []);
     $resourceCount = collect($resourceRows)->where('deleted', false)->count();
-    $focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]';
-    $panel = 'rounded-xl border border-[#ECE4DC] bg-white p-5 sm:p-6';
+    // Keyboard focus only: a 2px plum ring with rounded corners, 2px away from the control
+    $focusRing = 'focus:outline-none focus-visible:rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#502D55]';
+    // The tabs' counts (Lessons, Resources): one look, a little darker on the open tab
+    $countBadge = 'rounded bg-[#EFE7F1] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-[#502D55] transition-colors group-aria-selected:bg-[#DECFE2]';
+    $panel = 'rounded-xl border border-[#ECE4DC] bg-white p-5';
+    $project = $stage->template ? __('catalog.templates.'.$stage->template->slug.'.name') : __('admin.content.every_project');
+    // Guides sit at the odd places of a template's roadmap (1, 3, 5…); Stage 0 is the shared introduction
+    $stageNumber = $stage->template ? intdiv($stage->order + 1, 2) : 0;
 @endphp
 
 @section('content')
@@ -19,16 +25,13 @@
         [data-stage-editor][data-section="objective"] [data-panel]:not([data-panel="objective"]),
         [data-stage-editor][data-section="requirements"] [data-panel]:not([data-panel="requirements"]),
         [data-stage-editor][data-section="lessons"] [data-panel]:not([data-panel="lessons"]),
-        [data-stage-editor][data-section="checks"] [data-panel]:not([data-panel="checks"]),
         [data-stage-editor][data-section="resources"] [data-panel]:not([data-panel="resources"]) { display: none; }
-        /* A focused field never hides behind the site header and the save bar */
-        html { scroll-padding-top: 11rem; }
+        /* A focused field never hides behind the site header and the editor header */
+        html { scroll-padding-top: 13rem; }
+        /* No browser focus box after a click; keyboard focus keeps its ring */
+        [data-stage-editor] :focus:not(:focus-visible) { outline: none; }
+        [data-stage-editor] :is(input, textarea, select):focus-visible { outline: 2px solid #502D55; outline-offset: 2px; box-shadow: none; }
     </style>
-
-    <a href="{{ route('admin.content.index') }}" class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded {{ $focusRing }}">
-        <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-        {{ __('admin.content.back') }}
-    </a>
 
     <form method="POST" action="{{ route('admin.content.guide.update', $stage) }}" autocomplete="off" novalidate
           data-stage-editor="{{ $stage->id }}" data-lang="{{ app()->getLocale() === 'ar' ? 'ar' : 'en' }}" data-section="objective"
@@ -38,53 +41,78 @@
         @csrf
         @method('PUT')
 
-        {{-- Save bar, under the site header --}}
-        <div class="sticky top-16 z-30 -mx-4 flex items-center justify-between gap-4 border-b border-[#ECE4DC] bg-[#FAFAFA] px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0" data-save-bar>
-            <div class="min-w-0">
-                <h1 class="font-serif text-2xl leading-tight text-[#2B1730] sm:text-3xl">{{ $stage->localizedTitle() }}</h1>
-                <p class="mt-0.5 text-sm text-[#6E5B70]">{{ $stage->template ? __('catalog.templates.'.$stage->template->slug.'.name') : __('admin.content.stage_zero') }}</p>
-            </div>
-            <div class="flex shrink-0 flex-col-reverse items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
-                <p class="text-xs font-medium text-[#935073] sm:text-sm" role="status" data-unsaved></p>
-                <button type="submit" class="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#502D55] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F2244] focus-visible:outline-offset-2 {{ $focusRing }}">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                    {{ __('admin.save_all') }}
-                </button>
-            </div>
-        </div>
+        {{-- Editor header, sticky under the site header: where you are, save, sections, language --}}
+        <div class="sticky top-16 z-30 -mx-4 border-b border-transparent bg-[#FAFAFA] px-4 pt-3 transition-[background-color,box-shadow,border-color] duration-200 data-[stuck=true]:border-[#ECE4DC] data-[stuck=true]:bg-white data-[stuck=true]:shadow-[0_8px_16px_-12px_rgba(43,23,48,0.25)] sm:-mx-6 sm:px-6 lg:-mx-4 lg:px-4" data-save-bar data-stuck="false">
+            {{-- Row 1: breadcrumb --}}
+            <nav aria-label="{{ __('admin.content.breadcrumb') }}">
+                <ol class="flex flex-wrap items-center gap-1.5 text-xs text-[#6E5B70]">
+                    <li>
+                        <a href="{{ route('admin.content.index') }}" class="font-semibold text-[#502D55] transition-colors hover:text-[#935073] {{ $focusRing }}">{{ __('admin.content.title') }}</a>
+                    </li>
+                    @foreach ([$project, $stage->localizedTitle()] as $crumb)
+                        <li class="flex items-center gap-1.5">
+                            <svg class="h-3 w-3 shrink-0 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                            @if ($loop->last)
+                                <span class="font-semibold text-[#2B1730]" aria-current="page">{{ $crumb }}</span>
+                            @else
+                                <span>{{ $crumb }}</span>
+                            @endif
+                        </li>
+                    @endforeach
+                </ol>
+            </nav>
 
-        {{-- Language switch --}}
-        <div role="radiogroup" aria-label="{{ __('admin.content.language') }}" class="mt-6 inline-flex rounded-lg border border-[#ECE4DC] bg-white p-1" data-language-switch>
-            @foreach (['en' => 'English', 'ar' => 'العربية'] as $locale => $language)
-                <button type="button" role="radio" aria-checked="false" data-set-lang="{{ $locale }}"
-                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold text-[#6E5B70] transition-colors hover:text-[#502D55] aria-checked:bg-[#502D55] aria-checked:text-white {{ $focusRing }}">
-                    <span lang="{{ $locale }}">{{ $language }}</span>
-                    <span class="hidden h-2.5 w-2.5 rounded-full border border-white bg-[#935073]" title="{{ __('admin.content.has_empty') }}" data-empty-dot="{{ $locale }}"><span class="sr-only">({{ __('admin.content.has_empty') }})</span></span>
-                </button>
-            @endforeach
-        </div>
-
-        {{-- Section tabs --}}
-        <div class="mb-5 mt-4 overflow-x-auto border-b border-[#ECE4DC]">
-            <div role="tablist" aria-label="{{ __('admin.content.sections') }}" class="flex gap-6" data-section-tabs>
-                @foreach (__('admin.content.tabs') as $section => $label)
-                    @continue($section === 'lessons' && $lessons === [])
-                    <button type="button" role="tab" id="tab-{{ $section }}" aria-controls="panel-{{ $section }}" aria-selected="false" data-set-section="{{ $section }}"
-                            class="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent text-sm font-semibold text-[#6E5B70] transition-colors hover:text-[#502D55] focus-visible:-outline-offset-2 aria-selected:border-[#502D55] aria-selected:text-[#502D55] {{ $focusRing }}">
-                        {{ $label }}
-                        @if ($section === 'resources')
-                            <span class="rounded-md bg-[#F6DBC0] px-1.5 py-1 text-[11px] font-bold leading-none text-[#502D55]" data-resource-count>{{ $resourceCount }}</span>
-                        @elseif ($section === 'lessons')
-                            <span class="rounded-md bg-[#ECE4DC] px-1.5 py-1 text-[11px] font-bold leading-none text-[#502D55]">{{ count($lessons) }}</span>
-                        @endif
+            {{-- Row 2: title and save --}}
+            <div class="mt-2 flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <h1 class="font-serif text-[22px] leading-7 text-[#2B1730]">{{ $stage->localizedTitle() }}</h1>
+                    <p class="mt-0.5 text-xs text-[#6E5B70]">{{ $project }} · {{ __('admin.content.stage_number', ['number' => $stageNumber]) }}</p>
+                </div>
+                <div class="flex shrink-0 items-center gap-3">
+                    <span role="status">
+                        <span class="rounded-full bg-[#F6DBC0]/70 px-2.5 py-1 text-xs font-medium text-[#502D55] empty:hidden" data-unsaved></span>
+                    </span>
+                    <button type="submit" data-save-all aria-keyshortcuts="Control+S Meta+S" title="Ctrl+S" class="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#502D55] px-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#3F2244] {{ $focusRing }}">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                        {{ __('admin.save_all') }}
                     </button>
-                @endforeach
+                </div>
+            </div>
+
+            {{-- Row 3: section tabs, language --}}
+            <div class="mt-3 flex items-center justify-between gap-4 border-b border-[#ECE4DC]">
+                <div class="-mb-px -ms-2 min-w-0 overflow-x-auto px-1 pt-1 [scrollbar-width:none] lg:overflow-visible">
+                    <div role="tablist" aria-label="{{ __('admin.content.sections') }}" class="flex gap-[10px]" data-section-tabs>
+                        @foreach (__('admin.content.tabs') as $section => $label)
+                            @continue($section === 'lessons' && $lessons === [])
+                            <button type="button" role="tab" id="tab-{{ $section }}" aria-controls="panel-{{ $section }}" aria-selected="false" data-set-section="{{ $section }}"
+                                    class="group relative inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap px-1 text-sm font-medium text-[#6E5B70] transition-colors hover:text-[#502D55] aria-selected:font-semibold aria-selected:text-[#502D55] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:content-[''] aria-selected:after:bg-[#502D55] {{ $focusRing }}">
+                                {{ $label }}
+                                @if ($section === 'resources')
+                                    <span class="{{ $countBadge }}" data-resource-count>{{ $resourceCount }}</span>
+                                @elseif ($section === 'lessons')
+                                    <span class="{{ $countBadge }}">{{ count($lessons) }}</span>
+                                @endif
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div role="radiogroup" aria-label="{{ __('admin.content.language') }}" class="mb-1.5 inline-flex h-[26px] shrink-0 items-stretch rounded-md border border-[#ECE4DC] bg-white p-0.5" data-language-switch>
+                    @foreach (['en' => ['EN', 'English'], 'ar' => ['ع', 'العربية']] as $locale => [$short, $language])
+                        <button type="button" role="radio" aria-checked="false" data-set-lang="{{ $locale }}" aria-label="{{ $language }}" title="{{ $language }}"
+                                class="relative inline-flex min-w-[2rem] items-center justify-center rounded px-2 text-xs font-semibold leading-none text-[#6E5B70] transition-colors hover:text-[#502D55] aria-checked:bg-[#502D55] aria-checked:text-white {{ $focusRing }}">
+                            <span lang="{{ $locale }}" aria-hidden="true">{{ $short }}</span>
+                            <span class="absolute -end-1 -top-1 hidden h-2.5 w-2.5 rounded-full border-2 border-white bg-[#935073]" title="{{ __('admin.content.has_empty') }}" data-empty-dot="{{ $locale }}"><span class="sr-only">({{ __('admin.content.has_empty') }})</span></span>
+                        </button>
+                    @endforeach
+                </div>
             </div>
         </div>
 
         {{-- Objective and concepts, requirements --}}
         @foreach (['objective' => ['objective', 'concepts'], 'requirements' => ['requirements']] as $section => $fields)
-            <div role="tabpanel" id="panel-{{ $section }}" aria-labelledby="tab-{{ $section }}" data-panel="{{ $section }}" class="{{ $panel }} flex flex-col gap-6">
+            <div role="tabpanel" id="panel-{{ $section }}" aria-labelledby="tab-{{ $section }}" data-panel="{{ $section }}" class="{{ $panel }} mt-4 flex flex-col gap-5">
                 @unless ($guide)
                     <p class="text-sm text-[#6E5B70]">{{ __('admin.content.no_guide') }}</p>
                 @endunless
@@ -119,18 +147,13 @@
 
         {{-- Lesson texts (the structure and the code stay in the seeder) --}}
         @if ($lessons !== [])
-            <div role="tabpanel" id="panel-lessons" aria-labelledby="tab-lessons" data-panel="lessons" class="overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
+            <div role="tabpanel" id="panel-lessons" aria-labelledby="tab-lessons" data-panel="lessons" class="mt-4 overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
                 @include('admin.content.partials.lessons')
             </div>
         @endif
 
-        {{-- Checks: nothing is editable here --}}
-        <div role="tabpanel" id="panel-checks" aria-labelledby="tab-checks" data-panel="checks" class="{{ $panel }}">
-            <p class="text-sm text-[#6E5B70]">{{ __('admin.content.checks_note') }}</p>
-        </div>
-
         {{-- Resources --}}
-        <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" data-panel="resources" class="overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
+        <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" data-panel="resources" class="mt-4 overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
             @error('resources')
                 <p class="px-5 pt-4 text-xs font-medium text-[#B91C1C]" data-row-error>{{ $message }}</p>
             @enderror
@@ -143,7 +166,7 @@
             </ul>
 
             <button type="button" data-add-resource
-                    class="flex min-h-[52px] w-full items-center gap-2 border-t border-[#ECE4DC] px-5 text-start text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] focus-visible:-outline-offset-2 {{ $focusRing }}">
+                    class="flex min-h-[48px] w-full items-center gap-2 border-t border-[#ECE4DC] px-5 text-start text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#502D55]">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 {{ __('admin.content.add_resource') }}
             </button>

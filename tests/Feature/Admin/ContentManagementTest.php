@@ -179,6 +179,19 @@ it('only edits a resource through its own stage', function () {
     $this->assertModelExists($resource);
 });
 
+it('shows where the stage is: breadcrumb, project and stage number', function () {
+    $stage = adminGuideStage();
+
+    $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertOk()
+        ->assertSee('aria-label="'.__('admin.content.breadcrumb').'"', false)
+        ->assertSee('href="'.route('admin.content.index').'"', false)
+        ->assertSee('aria-current="page">'.e($stage->localizedTitle()).'</span>', false)
+        ->assertSee(__('admin.content.stage_number', ['number' => $stage->template ? intdiv($stage->order + 1, 2) : 0]))
+        ->assertSee('title="العربية"', false)
+        ->assertSee('data-save-all aria-keyshortcuts="Control+S Meta+S"', false)
+        ->assertDontSee(__('admin.content.back'));
+});
+
 it('shows one form with the language switch, the section tabs and every field', function () {
     $stage = adminGuideStage();
     StageGuide::factory()->for($stage)->create();
@@ -204,6 +217,10 @@ it('shows one form with the language switch, the section tabs and every field', 
     foreach (array_diff(array_keys(__('admin.content.tabs')), ['lessons']) as $section) {
         expect($html)->toContain('data-set-section="'.$section.'"')->toContain('id="panel-'.$section.'"');
     }
+
+    // Only sections with something to edit have a tab, in this order
+    expect(array_keys(__('admin.content.tabs')))->toBe(['objective', 'requirements', 'lessons', 'resources'])
+        ->and($html)->not->toContain('data-panel="checks"');
 
     foreach (['objective', 'concepts', 'requirements'] as $field) {
         expect($html)->toMatch('/<textarea[^>]*name="'.$field.'_ar"[^>]*dir="rtl"/')

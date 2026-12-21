@@ -10,31 +10,31 @@
     $isOpen = $errors->has("resources.{$key}.*");
     $types = __('admin.content.types');
     $type = array_key_exists($values['type'] ?? '', $types) ? $values['type'] : 'article';
-    $ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]';
-    $iconButton = 'inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors '.$ring;
+    $ring = 'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#502D55]';
+    $iconButton = 'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors '.$ring;
     $quietButton = 'inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#ECE4DC] bg-white px-4 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] '.$ring;
 @endphp
 <li class="bg-white" data-resource-row="{{ $key }}" data-resource-id="{{ $saved?->id }}" @if ($deleted) data-deleted @endif>
     <input type="hidden" name="{{ $name('id') }}" value="{{ $saved?->id }}">
 
-    <div class="flex items-start gap-1 px-2 py-2 sm:px-3" data-row-summary>
-        <button type="button" data-drag-handle class="{{ $iconButton }} cursor-grab touch-none hover:bg-[#F8F4E9] hover:text-[#502D55] active:cursor-grabbing">
-            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
+    <div class="group/row flex min-h-[56px] items-center gap-1.5 px-3 py-1.5 transition-colors hover:bg-[#F8F4E9]/60" data-row-summary>
+        <button type="button" data-drag-handle class="{{ $iconButton }} cursor-grab touch-none text-[#6E5B70]/40 hover:bg-[#F8F4E9] hover:text-[#502D55] focus-visible:text-[#502D55] active:cursor-grabbing group-hover/row:text-[#6E5B70]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>
         </button>
 
         <button type="button" data-toggle-row aria-expanded="{{ $isOpen ? 'true' : 'false' }}" aria-controls="{{ $id }}-fields"
-                class="group flex min-h-[44px] min-w-0 flex-1 items-start justify-between gap-4 rounded-lg px-2 py-2 text-start {{ $ring }}">
+                class="group flex min-w-0 flex-1 items-center justify-between gap-4 rounded-md px-1.5 py-0.5 text-start {{ $ring }}">
             <span class="min-w-0 flex-1">
                 @foreach (['en', 'ar'] as $locale)
-                    <span class="block break-words text-sm font-semibold text-[#2B1730] transition-colors group-hover:text-[#935073]" data-locale="{{ $locale }}"><bdi dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" data-row-title="{{ $locale }}">{{ filled($values['title_'.$locale] ?? null) ? $values['title_'.$locale] : __('admin.content.untitled') }}</bdi></span>
+                    <span class="block break-words text-sm font-medium leading-5 text-[#2B1730] transition-colors group-hover:text-[#935073]" data-locale="{{ $locale }}"><bdi dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" data-row-title="{{ $locale }}">{{ filled($values['title_'.$locale] ?? null) ? $values['title_'.$locale] : __('admin.content.untitled') }}</bdi></span>
                 @endforeach
-                <span class="mt-0.5 block text-xs text-[#6E5B70]"><bdi dir="ltr" class="break-all" data-row-url>{{ $values['url'] ?? '' }}</bdi></span>
+                <span class="block truncate text-xs leading-5 text-[#6E5B70] rtl:text-right" dir="ltr" title="{{ $values['url'] ?? '' }}" data-row-url>{{ $values['url'] ?? '' }}</span>
             </span>
-            <x-admin.badge data-row-type>{{ $types[$type] }}</x-admin.badge>
+            <x-admin.badge class="!py-0.5 !text-[10px]" data-row-type>{{ $types[$type] }}</x-admin.badge>
         </button>
 
-        <button type="button" data-ask-delete class="{{ $iconButton }} hover:bg-[#FEE2E2] hover:text-[#B91C1C]">
-            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        <button type="button" data-ask-delete class="{{ $iconButton }} text-[#6E5B70] hover:bg-[#FEE2E2] hover:text-[#B91C1C]">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         </button>
     </div>
 

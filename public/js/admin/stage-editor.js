@@ -166,6 +166,17 @@
         });
     }
 
+    /* ---------- The header gets a white background and a shadow once the page scrolls under it ---------- */
+
+    const header = form.querySelector('[data-save-bar]');
+
+    function markStuck() {
+        header.dataset.stuck = String(window.scrollY > 0 && header.getBoundingClientRect().top <= parseFloat(getComputedStyle(header).top) + 1);
+    }
+
+    window.addEventListener('scroll', markStuck, { passive: true });
+    markStuck();
+
     /* ---------- Unsaved changes and empty fields ---------- */
 
     const clean = (text) => (text ?? '').replace(/\r\n?/g, '\n');
@@ -218,7 +229,8 @@
         row.querySelectorAll('[data-row-title]').forEach((title) => {
             title.textContent = titleOf(row, title.dataset.rowTitle);
         });
-        row.querySelector('[data-row-url]').textContent = row.querySelector('[data-url-input]').value;
+        const url = row.querySelector('[data-row-url]');
+        url.textContent = url.title = row.querySelector('[data-url-input]').value;
         row.querySelector('[data-row-type]').textContent = row.querySelector('[data-type-input]').selectedOptions[0].textContent;
 
         const title = titleOf(row, form.dataset.lang);
@@ -410,6 +422,23 @@
 
         fitTextareas();
         refresh();
+    });
+
+    /* ---------- Ctrl+S (Cmd+S on a Mac) presses "Save all" ---------- */
+
+    document.addEventListener('keydown', (event) => {
+        /* The key's place, not its letter: the same key types "س" on an Arabic keyboard */
+        const isS = event.code === 'KeyS' || event.key?.toLowerCase() === 's';
+
+        if (!isS || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (!event.repeat && !isSubmitting) {
+            form.requestSubmit(form.querySelector('[data-save-all]'));
+        }
     });
 
     /* ---------- Leaving the page ---------- */
