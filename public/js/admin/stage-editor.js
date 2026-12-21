@@ -1,0 +1,399 @@
+/**
+ * The admin stage editor (views/admin/content/edit): language switch, section tabs, resource list,
+ * unsaved-changes counter. One normal form; nothing is sent before "Save all".
+ */
+(function () {
+    const form = document.querySelector('[data-stage-editor]');
+
+    if (!form) {
+        return;
+    }
+
+    const LANGUAGE_KEY = 'admin.editor.language';
+    const SECTION_KEY = 'admin.editor.section.' + form.dataset.stageEditor;
+    const list = form.querySelector('[data-resource-list]');
+    const unsavedLabel = form.querySelector('[data-unsaved]');
+    const announcer = form.querySelector('[data-announce]');
+    const unsavedForms = JSON.parse(form.dataset.unsavedForms);
+    const pluralRules = new Intl.PluralRules(document.documentElement.lang);
+    const isRtl = document.documentElement.dir === 'rtl';
+    /* From the server: after a failed save the rows stand in the unsaved order */
+    const savedOrder = JSON.parse(form.dataset.savedOrder).map(String);
+
+    const rows = () => [...list.querySelectorAll('[data-resource-row]')];
+    const isDeleted = (row) => row.hasAttribute('data-deleted');
+    const keptRows = () => rows().filter((row) => !isDeleted(row));
+
+    /* Storage may be blocked: the choice is then just not remembered */
+    function remember(storage, key, value) {
+        try { window[storage].setItem(key, value); } catch (error) { /* not remembered */ }
+    }
+
+    function recall(storage, key) {
+        try { return window[storage].getItem(key); } catch (error) { return null; }
+    }
+
+    /* ---------- Text boxes as tall as their text ---------- */
+
+    function fitTextareas() {
+        const scroll = window.scrollY;
+
+        form.querySelectorAll('[data-auto-height]').forEach((area) => {
+            if (area.offsetParent === null) {
+                return;
+            }
+
+            area.style.height = 'auto';
+            area.style.height = area.scrollHeight + area.offsetHeight - area.clientHeight + 'px';
+        });
+
+        if (window.scrollY !== scroll) {
+            window.scrollTo({ top: scroll, behavior: 'instant' });
+        }
+    }
+
+    /* ---------- Language and section ---------- */
+
+    const languageButtons = [...form.querySelectorAll('[data-set-lang]')];
+    const sectionButtons = [...form.querySelectorAll('[data-set-section]')];
+
+    function select(buttons, chosen, attribute) {
+        buttons.forEach((button) => {
+            button.setAttribute(attribute, String(button === chosen));
+            button.tabIndex = button === chosen ? 0 : -1;
+        });
+    }
+
+    function showLanguage(language) {
+        const button = languageButtons.find((item) => item.dataset.setLang === language) ?? languageButtons[0];
+
+        form.dataset.lang = button.dataset.setLang;
+        select(languageButtons, button, 'aria-checked');
+        rows().forEach(labelRow);
+        fitTextareas();
+    }
+
+    function showSection(section) {
+        const button = sectionButtons.find((item) => item.dataset.setSection === section) ?? sectionButtons[0];
+
+        form.dataset.section = button.dataset.setSection;
+        select(sectionButtons, button, 'aria-selected');
+        fitTextareas();
+    }
+
+    function chooseLanguage(button) {
+        showLanguage(button.dataset.setLang);
+        remember('localStorage', LANGUAGE_KEY, button.dataset.setLang);
+    }
+
+    function chooseSection(button) {
+        showSection(button.dataset.setSection);
+        remember('sessionStorage', SECTION_KEY, button.dataset.setSection);
+        button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+
+    /* Click, arrow keys (mirrored in Arabic), Home and End */
+    function wireButtons(buttons, choose) {
+        buttons.forEach((button, index) => {
+            button.addEventListener('click', () => choose(button));
+            button.addEventListener('keydown', (event) => {
+                const target = {
+                    [isRtl ? 'ArrowLeft' : 'ArrowRight']: (index + 1) % buttons.length,
+                    [isRtl ? 'ArrowRight' : 'ArrowLeft']: (index - 1 + buttons.length) % buttons.length,
+                    Home: 0,
+                    End: buttons.length - 1,
+                }[event.key];
+
+                if (target === undefined) {
+                    return;
+                }
+
+                event.preventDefault();
+                choose(buttons[target]);
+                buttons[target].focus();
+            });
+        });
+    }
+
+    /* ---------- Unsaved changes and empty fields ---------- */
+
+    const clean = (text) => (text ?? '').replace(/\r\n?/g, '\n');
+    let isSubmitting = false;
+    let unsavedCount = 0;
+
+    /* Changed fields + added rows + deleted rows + 1 for a new order */
+    function countUnsaved() {
+        const added = keptRows().filter((row) => !row.dataset.resourceId).length;
+        const deleted = rows().filter(isDeleted).length;
+        const changed = [...form.querySelectorAll('[data-saved]')].filter((field) => {
+            const row = field.closest('[data-resource-row]');
+
+            return !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
+        }).length;
+        const order = keptRows().map((row) => row.dataset.resourceId).filter(Boolean);
+        const isMoved = savedOrder.filter((id) => order.includes(id)).join() !== order.join();
+
+        return changed + added + deleted + (isMoved ? 1 : 0);
+    }
+
+    function refresh() {
+        unsavedCount = countUnsaved();
+
+        const text = unsavedCount === 0 ? '' : (unsavedForms[pluralRules.select(unsavedCount)] ?? unsavedForms.other).replace(':count', unsavedCount);
+
+        if (unsavedLabel.textContent !== text) {
+            unsavedLabel.textContent = text;
+        }
+
+        ['en', 'ar'].forEach((language) => {
+            const isEmpty = [...form.querySelectorAll(`textarea[lang="${language}"], [data-title-input="${language}"]`)]
+                .some((field) => !field.disabled && field.value.trim() === '');
+
+            form.querySelector(`[data-empty-dot="${language}"]`).classList.toggle('hidden', !isEmpty);
+        });
+
+        form.querySelector('[data-resource-count]').textContent = keptRows().length;
+        form.querySelector('[data-no-resources]').classList.toggle('hidden', rows().length > 0);
+    }
+
+    /* ---------- Resource rows ---------- */
+
+    function titleOf(row, language) {
+        return row.querySelector(`[data-title-input="${language}"]`).value.trim() || form.dataset.untitled;
+    }
+
+    /* The row's summary and button names follow its fields */
+    function labelRow(row) {
+        row.querySelectorAll('[data-row-title]').forEach((title) => {
+            title.textContent = titleOf(row, title.dataset.rowTitle);
+        });
+        row.querySelector('[data-row-url]').textContent = row.querySelector('[data-url-input]').value;
+        row.querySelector('[data-row-type]').textContent = row.querySelector('[data-type-input]').selectedOptions[0].textContent;
+
+        const title = titleOf(row, form.dataset.lang);
+        row.querySelector('[data-drag-handle]').setAttribute('aria-label', form.dataset.moveLabel.replace(':title', () => title));
+        row.querySelector('[data-ask-delete]').setAttribute('aria-label', form.dataset.deleteLabel.replace(':title', () => title));
+    }
+
+    /* hidden + flex are swapped together, so the two display classes never compete */
+    function showFlex(element, isShown) {
+        element.classList.toggle('hidden', !isShown);
+        element.classList.toggle('flex', isShown);
+    }
+
+    function openRow(row, isOpen) {
+        const fields = row.querySelector('[data-row-fields]');
+
+        fields.classList.toggle('hidden', !isOpen);
+        fields.classList.toggle('grid', isOpen);
+        row.querySelector('[data-toggle-row]').setAttribute('aria-expanded', String(isOpen));
+    }
+
+    function askDelete(row, isAsking) {
+        showFlex(row.querySelector('[data-delete-confirm]'), isAsking);
+    }
+
+    /* A deleted row stays in the list until the save; its fields are not sent, its id is */
+    function markDeleted(row, deleted) {
+        askDelete(row, false);
+        openRow(row, false);
+        row.toggleAttribute('data-deleted', deleted);
+        row.querySelectorAll('[name^="resources["]').forEach((field) => { field.disabled = deleted; });
+        showFlex(row.querySelector('[data-row-summary]'), !deleted);
+        showFlex(row.querySelector('[data-deleted-note]'), deleted);
+        row.querySelector('[name="deleted_resources[]"]')?.remove();
+
+        if (deleted) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'deleted_resources[]';
+            input.value = row.dataset.resourceId;
+            row.append(input);
+        }
+    }
+
+    function confirmDelete(row) {
+        if (row.dataset.resourceId) {
+            markDeleted(row, true);
+            row.querySelector('[data-undo-delete]').focus();
+        } else {
+            row.remove();
+            form.querySelector('[data-add-resource]').focus();
+        }
+
+        refresh();
+    }
+
+    function addRow() {
+        let number = 1;
+
+        while (list.querySelector(`[data-resource-row="new-${number}"]`)) {
+            number++;
+        }
+
+        const template = document.createElement('template');
+        template.innerHTML = document.getElementById('resource-row-template').innerHTML.replaceAll('__KEY__', 'new-' + number).trim();
+
+        const row = template.content.firstElementChild;
+        list.append(row);
+        labelRow(row);
+        openRow(row, true);
+        refresh();
+        row.querySelector(`[data-title-input="${form.dataset.lang}"]`).focus();
+    }
+
+    /* The neighbour moves, not the row itself: the row keeps the focus and the pointer */
+    function swap(row, direction) {
+        const neighbour = direction < 0 ? row.previousElementSibling : row.nextElementSibling;
+
+        if (!neighbour) {
+            return false;
+        }
+
+        if (direction < 0) {
+            row.after(neighbour);
+        } else {
+            row.before(neighbour);
+        }
+
+        return true;
+    }
+
+    function moveRow(row, direction) {
+        if (!swap(row, direction)) {
+            return;
+        }
+
+        refresh();
+        announcer.textContent = form.dataset.movedText
+            .replace(':position', rows().indexOf(row) + 1)
+            .replace(':total', rows().length);
+    }
+
+    function startDrag(event) {
+        const handle = event.target.closest('[data-drag-handle]');
+
+        if (!handle || event.button !== 0) {
+            return;
+        }
+
+        const row = handle.closest('[data-resource-row]');
+        handle.setPointerCapture(event.pointerId);
+        row.classList.replace('bg-white', 'bg-[#F8F4E9]');
+
+        /* Change places once the pointer is far enough into a neighbour that the row lands under it
+           (a tall, open neighbour would otherwise jump back and forth) */
+        const move = (pointer) => {
+            const height = row.getBoundingClientRect().height;
+            const previous = row.previousElementSibling?.getBoundingClientRect();
+            const next = row.nextElementSibling?.getBoundingClientRect();
+
+            if (previous && pointer.clientY < previous.top + Math.min(height, previous.height / 2)) {
+                swap(row, -1);
+            } else if (next && pointer.clientY > next.bottom - Math.min(height, next.height / 2)) {
+                swap(row, 1);
+            }
+        };
+        const stop = () => {
+            handle.removeEventListener('pointermove', move);
+            handle.removeEventListener('lostpointercapture', stop);
+            row.classList.replace('bg-[#F8F4E9]', 'bg-white');
+            refresh();
+        };
+
+        handle.addEventListener('pointermove', move);
+        handle.addEventListener('lostpointercapture', stop);
+    }
+
+    list.addEventListener('pointerdown', startDrag);
+
+    list.addEventListener('keydown', (event) => {
+        const handle = event.target.closest('[data-drag-handle]');
+        const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
+
+        if (handle && direction) {
+            event.preventDefault();
+            moveRow(handle.closest('[data-resource-row]'), direction);
+        }
+    });
+
+    list.addEventListener('click', (event) => {
+        const row = event.target.closest('[data-resource-row]');
+        const button = event.target.closest('button');
+
+        if (!row || !button) {
+            return;
+        }
+
+        if (button.matches('[data-toggle-row]')) {
+            openRow(row, button.getAttribute('aria-expanded') !== 'true');
+        } else if (button.matches('[data-ask-delete]')) {
+            askDelete(row, true);
+            row.querySelector('[data-cancel-delete]').focus();
+        } else if (button.matches('[data-cancel-delete]')) {
+            askDelete(row, false);
+            row.querySelector('[data-ask-delete]').focus();
+        } else if (button.matches('[data-confirm-delete]')) {
+            confirmDelete(row);
+        } else if (button.matches('[data-undo-delete]')) {
+            markDeleted(row, false);
+            refresh();
+            row.querySelector('[data-ask-delete]').focus();
+        } else if (button.matches('[data-move]')) {
+            moveRow(row, Number(button.dataset.move));
+        }
+    });
+
+    form.querySelector('[data-add-resource]').addEventListener('click', addRow);
+
+    form.addEventListener('input', (event) => {
+        const row = event.target.closest('[data-resource-row]');
+
+        if (row) {
+            labelRow(row);
+        }
+
+        fitTextareas();
+        refresh();
+    });
+
+    /* ---------- Leaving the page ---------- */
+
+    form.addEventListener('submit', () => { isSubmitting = true; });
+    window.addEventListener('pageshow', () => { isSubmitting = false; });
+    window.addEventListener('beforeunload', (event) => {
+        if (unsavedCount > 0 && !isSubmitting) {
+            event.preventDefault();
+            event.returnValue = '';
+        }
+    });
+
+    /* ---------- Start ---------- */
+
+    wireButtons(languageButtons, chooseLanguage);
+    wireButtons(sectionButtons, chooseSection);
+    rows().filter(isDeleted).forEach((row) => markDeleted(row, true));
+    showLanguage(recall('localStorage', LANGUAGE_KEY) ?? form.dataset.lang);
+    showSection(recall('sessionStorage', SECTION_KEY) ?? 'objective');
+    refresh();
+
+    /* After a failed save: go to the section and language of the first error */
+    const firstError = form.querySelector('[aria-invalid="true"], [data-row-error]');
+
+    if (firstError) {
+        showSection(firstError.closest('[data-panel]').dataset.panel);
+
+        if (firstError.lang) {
+            showLanguage(firstError.lang);
+        }
+
+        if (firstError.matches('[aria-invalid]')) {
+            firstError.focus();
+        } else {
+            firstError.scrollIntoView({ block: 'center' });
+        }
+    }
+
+    window.addEventListener('resize', fitTextareas);
+    document.fonts?.ready.then(fitTextareas);
+})();

@@ -2,6 +2,7 @@
 
 use App\ActivityAction;
 use App\Http\Requests\Admin\StageResourceRequest;
+use App\Models\ActivityLog;
 use App\Models\Stage;
 use App\Models\StageGuide;
 use App\Models\StageResource;
@@ -70,7 +71,8 @@ it('opens the edit page of a guide with its text in both languages', function ()
         ->assertSee('تعلّم الرؤوس')
         ->assertSee("One\nTwo")
         ->assertSee('MDN header')
-        ->assertSee('<dialog id="delete-resource-', false);
+        ->assertSee('data-ask-delete', false)
+        ->assertDontSee('<dialog', false);
 });
 
 it('has no content page for a build stage', function () {
@@ -87,7 +89,7 @@ it('saves the guide text, one list item per line, and keeps the lessons', functi
     $this->actingAs($this->admin)
         ->put(route('admin.content.guide.update', $stage), guideForm())
         ->assertRedirect(route('admin.content.edit', $stage))
-        ->assertSessionHas('status', __('admin.content.guide_saved'));
+        ->assertSessionHas('toast', __('admin.saved'));
 
     $guide->refresh();
     expect($guide->objective_ar)->toBe('ابنِ رأس الصفحة.')
@@ -97,6 +99,17 @@ it('saves the guide text, one list item per line, and keeps the lessons', functi
         ->and($guide->lessons)->toBe([['title_en' => 'Kept']]);
 
     $this->assertDatabaseHas('activity_logs', ['user_id' => $this->admin->id, 'action' => ActivityAction::GuideUpdated->value]);
+});
+
+it('keeps the arabic letter meem whole when it splits the lines', function () {
+    $stage = adminGuideStage();
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.content.guide.update', $stage), guideForm(['concepts_ar' => "قائمة\r\nعنصر مهم"]))
+        ->assertSessionHasNoErrors()
+        ->assertRedirect();
+
+    expect($stage->guide()->first()->concepts_ar)->toBe(['قائمة', 'عنصر مهم']);
 });
 
 it('creates the guide when the stage has none', function () {
@@ -163,5 +176,159 @@ it('only edits a resource through its own stage', function () {
     $other = adminGuideStage('Second');
 
     $this->actingAs($this->admin)->delete(route('admin.content.resources.destroy', [$other, $resource]))->assertNotFound();
+    $this->assertModelExists($resource);
+});
+
+it('shows one form with the language switch, the section tabs and every field', function () {
+    $stage = adminGuideStage();
+    StageGuide::factory()->for($stage)->create();
+    $resource = StageResource::factory()->for($stage)->create();
+
+    $html = $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertOk()
+        ->assertSee('data-language-switch', false)
+        ->assertSee('data-empty-dot="ar"', false)
+        ->assertSee('data-unsaved', false)
+        ->assertSee(__('admin.save_all'))
+        ->assertSee(__('admin.content.add_resource'))
+        ->assertDontSee(__('admin.save'))
+        ->assertDontSee('sort_order', false)
+        ->getContent();
+
+    foreach (['en', 'ar'] as $locale) {
+        expect($html)->toContain('data-set-lang="'.$locale.'"');
+    }
+
+    foreach (array_keys(__('admin.content.tabs')) as $section) {
+        expect($html)->toContain('data-set-section="'.$section.'"')->toContain('id="panel-'.$section.'"');
+    }
+
+    foreach (['objective', 'concepts', 'requirements'] as $field) {
+        expect($html)->toMatch('/<textarea[^>]*name="'.$field.'_ar"[^>]*dir="rtl"/')
+            ->toMatch('/<textarea[^>]*name="'.$field.'_en"[^>]*dir="ltr"/');
+    }
+
+    expect(substr_count($html, route('admin.content.guide.update', $stage)))->toBe(1)
+        ->and($html)->toContain('name="resources['.$resource->id.'][title_ar]"')
+        ->not->toContain(route('admin.content.resources.update', [$stage, $resource]));
+});
+
+/**
+ * One row of the stage editor's resource list.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function resourceRow(?StageResource $resource = null, array $overrides = []): array
+{
+    return [
+        'id' => $resource?->id,
+        'title_en' => $resource->title_en ?? 'New resource',
+        'title_ar' => $resource->title_ar ?? 'مصدر جديد',
+        'url' => $resource->url ?? 'https://example.com/new',
+        'type' => $resource->type ?? 'video',
+        ...$overrides,
+    ];
+}
+
+it('saves the guide, edits, additions, deletions and the new order together', function () {
+    $stage = adminGuideStage('Header guide');
+    StageGuide::factory()->for($stage)->create();
+    [$first, $second, $third] = array_map(
+        fn (int $place): StageResource => StageResource::factory()->for($stage)->create(['title_en' => "Resource {$place}", 'sort_order' => $place]),
+        [1, 2, 3],
+    );
+
+    $this->actingAs($this->admin)->put(route('admin.content.guide.update', $stage), guideForm([
+        'resources' => [
+            'new-1' => resourceRow(),
+            $third->id => resourceRow($third),
+            $first->id => resourceRow($first, ['title_en' => 'Renamed', 'title_ar' => 'اسم جديد']),
+        ],
+        'deleted_resources' => [$second->id],
+    ]))->assertSessionHasNoErrors()->assertRedirect(route('admin.content.edit', $stage));
+
+    expect($stage->resources()->pluck('title_en')->all())->toBe(['New resource', 'Resource 3', 'Renamed'])
+        ->and($stage->resources()->pluck('sort_order')->all())->toBe([1, 2, 3])
+        ->and($first->fresh()->title_ar)->toBe('اسم جديد')
+        ->and($stage->guide()->first()->objective_en)->toBe('Build the page header.');
+    $this->assertModelMissing($second);
+
+    $logged = ActivityLog::query()->orderBy('id')->get()->map(fn (ActivityLog $log): array => [$log->getRawOriginal('action'), $log->description])->all();
+    expect($logged)->toBe([
+        [ActivityAction::GuideUpdated->value, 'Header guide'],
+        [ActivityAction::ResourceDeleted->value, 'Header guide · Resource 2'],
+        [ActivityAction::ResourceAdded->value, 'Header guide · New resource'],
+        [ActivityAction::ResourceUpdated->value, 'Header guide · Renamed'],
+        [ActivityAction::ResourceUpdated->value, 'Header guide'],
+    ]);
+});
+
+it('logs nothing when nothing changed', function () {
+    $stage = adminGuideStage();
+    $resource = StageResource::factory()->for($stage)->create();
+    $form = guideForm(['resources' => [$resource->id => resourceRow($resource)]]);
+
+    $this->actingAs($this->admin)->put(route('admin.content.guide.update', $stage), $form)->assertSessionHasNoErrors();
+    $count = ActivityLog::query()->count();
+    $this->put(route('admin.content.guide.update', $stage), $form)->assertSessionHas('toast');
+
+    expect($count)->toBe(1)->and(ActivityLog::query()->count())->toBe($count);
+});
+
+it('leaves the resources alone when the form has none, and skips an untouched new row', function () {
+    $stage = adminGuideStage();
+    $resource = StageResource::factory()->for($stage)->create();
+
+    $this->actingAs($this->admin)->put(route('admin.content.guide.update', $stage), guideForm())->assertSessionHasNoErrors();
+    $this->assertModelExists($resource);
+
+    $this->put(route('admin.content.guide.update', $stage), guideForm(['resources' => [
+        'new-1' => ['id' => '', 'title_en' => '', 'title_ar' => '', 'url' => '', 'type' => 'article'],
+    ]]))->assertSessionHasNoErrors();
+    expect($stage->resources()->count())->toBe(1);
+});
+
+it('never touches a resource of another stage', function () {
+    $stage = adminGuideStage('First');
+    $other = StageResource::factory()->for(adminGuideStage('Second'))->create(['title_en' => 'Theirs']);
+
+    $this->actingAs($this->admin)
+        ->put(route('admin.content.guide.update', $stage), guideForm(['resources' => [$other->id => resourceRow($other, ['title_en' => 'Mine'])]]))
+        ->assertSessionHasErrors("resources.{$other->id}.id");
+    $this->put(route('admin.content.guide.update', $stage), guideForm(['deleted_resources' => [$other->id]]))->assertSessionHasNoErrors();
+
+    expect($other->fresh()->title_en)->toBe('Theirs');
+});
+
+it('keeps every unsaved edit after a failed save and shows the error in its row', function () {
+    $stage = adminGuideStage();
+    StageGuide::factory()->for($stage)->create();
+    $kept = StageResource::factory()->for($stage)->create(['title_en' => 'Kept', 'sort_order' => 1]);
+    $deleted = StageResource::factory()->for($stage)->create(['title_en' => 'Gone', 'sort_order' => 2]);
+
+    $html = $this->actingAs($this->admin)
+        ->from(route('admin.content.edit', $stage))
+        ->followingRedirects()
+        ->put(route('admin.content.guide.update', $stage), guideForm([
+            'concepts_en' => "Typed one\nTyped two",
+            'resources' => ['new-1' => resourceRow(null, ['url' => 'javascript:alert(1)']), $kept->id => resourceRow($kept)],
+            'deleted_resources' => [$deleted->id],
+        ]))
+        ->assertOk()
+        ->assertSee("Typed one\nTyped two")
+        ->assertSee('id="resource-new-1-url-error"', false)
+        ->getContent();
+
+    expect(strpos($html, 'data-resource-row="new-1"'))->toBeLessThan(strpos($html, 'data-resource-row="'.$kept->id.'"'))
+        ->and($html)->toMatch('/data-resource-row="'.$deleted->id.'"[^>]*data-deleted/');
+    $this->assertModelExists($deleted);
+});
+
+it('does not let a learner open or save the editor', function () {
+    $stage = adminGuideStage();
+    $resource = StageResource::factory()->for($stage)->create();
+
+    $this->actingAs(User::factory()->create())->get(route('admin.content.edit', $stage))->assertForbidden();
+    $this->put(route('admin.content.guide.update', $stage), guideForm(['deleted_resources' => [$resource->id]]))->assertForbidden();
     $this->assertModelExists($resource);
 });

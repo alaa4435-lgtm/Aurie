@@ -4,112 +4,148 @@
 
 @php
     $guide = $stage->guide;
-    $lines = fn (string $field): string => old($field, implode("\n", $guide?->{$field} ?? []));
-    $newBag = \App\Http\Requests\Admin\StageResourceRequest::errorBagFor(null);
-    $saveButton = 'inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#502D55] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F2244] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073]';
-    $quietButton = 'inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#ECE4DC] bg-white px-4 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]';
+    $locales = ['en' => __('admin.content.english'), 'ar' => __('admin.content.arabic')];
+    $savedLines = fn (string $field): string => implode("\n", $guide?->{$field} ?? []);
+    $resourceCount = collect($resourceRows)->where('deleted', false)->count();
+    $focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]';
+    $panel = 'rounded-xl border border-[#ECE4DC] bg-white p-5 sm:p-6';
 @endphp
 
 @section('content')
-    <x-admin.page-header :title="$stage->localizedTitle()"
-                         :subtitle="$stage->template ? __('catalog.templates.'.$stage->template->slug.'.name') : __('admin.content.stage_zero')"
-                         :back="route('admin.content.index')" :back-label="__('admin.content.back')" />
+    {{-- The language and the section are two data attributes on the form: every field stays in it, only hidden --}}
+    <style>
+        [data-stage-editor][data-lang="en"] [data-locale="ar"],
+        [data-stage-editor][data-lang="ar"] [data-locale="en"],
+        [data-stage-editor][data-section="objective"] [data-panel]:not([data-panel="objective"]),
+        [data-stage-editor][data-section="requirements"] [data-panel]:not([data-panel="requirements"]),
+        [data-stage-editor][data-section="checks"] [data-panel]:not([data-panel="checks"]),
+        [data-stage-editor][data-section="resources"] [data-panel]:not([data-panel="resources"]) { display: none; }
+        /* A focused field never hides behind the site header and the save bar */
+        html { scroll-padding-top: 11rem; }
+    </style>
 
-    {{-- Guide text, English | Arabic --}}
-    <section aria-labelledby="guide-heading" class="rounded-2xl border border-[#ECE4DC] bg-white p-5 shadow-sm sm:p-6">
-        <h2 id="guide-heading" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.content.guide') }}</h2>
-        <p class="mt-1 text-sm text-[#6E5B70]">{{ $guide ? __('admin.content.guide_help') : __('admin.content.no_guide') }}</p>
+    <a href="{{ route('admin.content.index') }}" class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded {{ $focusRing }}">
+        <svg class="h-4 w-4 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        {{ __('admin.content.back') }}
+    </a>
 
-        <form method="POST" action="{{ route('admin.content.guide.update', $stage) }}" class="mt-6" data-guide-form novalidate>
-            @csrf
-            @method('PUT')
+    <form method="POST" action="{{ route('admin.content.guide.update', $stage) }}" autocomplete="off" novalidate
+          data-stage-editor="{{ $stage->id }}" data-lang="{{ app()->getLocale() === 'ar' ? 'ar' : 'en' }}" data-section="objective"
+          data-saved-order="{{ json_encode($stage->resources->modelKeys()) }}" data-unsaved-forms="{{ json_encode(__('admin.content.unsaved')) }}"
+          data-moved-text="{{ __('admin.content.moved') }}" data-move-label="{{ __('admin.content.move') }}"
+          data-delete-label="{{ __('admin.content.delete_resource') }}" data-untitled="{{ __('admin.content.untitled') }}">
+        @csrf
+        @method('PUT')
 
-            <div class="grid gap-6 lg:grid-cols-2">
-                @foreach (['en' => __('admin.content.english'), 'ar' => __('admin.content.arabic')] as $locale => $language)
-                    <fieldset class="space-y-5 rounded-xl bg-[#F8F4E9]/60 p-4 sm:p-5">
-                        <legend class="sr-only">{{ $language }}</legend>
-                        <p class="text-xs font-bold uppercase tracking-wider text-[#935073] rtl:tracking-normal" aria-hidden="true">{{ $language }}</p>
-
-                        <x-admin.field for="objective_{{ $locale }}" :label="__('admin.labels.objective')" :error="$errors->first('objective_'.$locale)">
-                            <x-admin.textarea id="objective_{{ $locale }}" name="objective_{{ $locale }}" lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" rows="3" required :invalid="$errors->has('objective_'.$locale)">{{ old('objective_'.$locale, $guide?->{'objective_'.$locale}) }}</x-admin.textarea>
-                        </x-admin.field>
-
-                        @foreach (['concepts', 'requirements'] as $list)
-                            @php $field = $list.'_'.$locale; @endphp
-                            <x-admin.field :for="$field" :label="__('admin.labels.'.$list)" :help="__('admin.content.one_per_line')"
-                                           :error="$errors->first($field) ?: $errors->first($field.'.*')">
-                                <x-admin.textarea :id="$field" :name="$field" lang="{{ $locale }}" dir="{{ $locale === 'ar' ? 'rtl' : 'ltr' }}" rows="5" required aria-describedby="{{ $field }}-help"
-                                                  :invalid="$errors->has($field) || $errors->has($field.'.*')">{{ $lines($field) }}</x-admin.textarea>
-                            </x-admin.field>
-                        @endforeach
-                    </fieldset>
-                @endforeach
+        {{-- Save bar, under the site header --}}
+        <div class="sticky top-16 z-30 -mx-4 flex items-center justify-between gap-4 border-b border-[#ECE4DC] bg-[#FAFAFA] px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0" data-save-bar>
+            <div class="min-w-0">
+                <h1 class="font-serif text-2xl leading-tight text-[#2B1730] sm:text-3xl">{{ $stage->localizedTitle() }}</h1>
+                <p class="mt-0.5 text-sm text-[#6E5B70]">{{ $stage->template ? __('catalog.templates.'.$stage->template->slug.'.name') : __('admin.content.stage_zero') }}</p>
             </div>
-
-            <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
-                <x-admin.field for="estimated_minutes" :label="__('admin.labels.estimated_minutes')" :error="$errors->first('estimated_minutes')" class="w-48">
-                    <x-admin.input id="estimated_minutes" name="estimated_minutes" type="number" min="1" max="240" required
-                                   :value="old('estimated_minutes', $guide?->estimated_minutes ?? 15)" :invalid="$errors->has('estimated_minutes')" />
-                </x-admin.field>
-
-                <button type="submit" class="{{ $saveButton }}">
+            <div class="flex shrink-0 flex-col-reverse items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
+                <p class="text-xs font-medium text-[#935073] sm:text-sm" role="status" data-unsaved></p>
+                <button type="submit" class="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#502D55] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F2244] focus-visible:outline-offset-2 {{ $focusRing }}">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                    {{ __('admin.save') }}
+                    {{ __('admin.save_all') }}
                 </button>
             </div>
-        </form>
-    </section>
-
-    {{-- Learning resources --}}
-    <section aria-labelledby="resources-heading" class="mt-8 rounded-2xl border border-[#ECE4DC] bg-white p-5 shadow-sm sm:p-6">
-        <h2 id="resources-heading" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.content.resource_list') }}</h2>
-
-        @if ($stage->resources->isEmpty())
-            <p class="mt-2 text-sm text-[#6E5B70]">{{ __('admin.content.no_resources') }}</p>
-        @endif
-
-        <div class="mt-6 space-y-4">
-            @foreach ($stage->resources as $resource)
-                @php
-                    $bag = \App\Http\Requests\Admin\StageResourceRequest::errorBagFor($resource->id);
-                    $failed = $errors->hasBag($bag);
-                    $value = fn (string $field) => $failed ? old($field) : $resource->{$field};
-                @endphp
-                <form method="POST" action="{{ route('admin.content.resources.update', [$stage, $resource]) }}"
-                      class="rounded-xl border border-[#ECE4DC] p-4 sm:p-5" data-resource-form="{{ $resource->id }}" novalidate>
-                    @csrf
-                    @method('PUT')
-                    @include('admin.content.partials.resource-fields', ['prefix' => 'resource-'.$resource->id, 'errorsBag' => $errors->getBag($bag), 'value' => $value])
-
-                    <div class="mt-4 flex flex-wrap justify-end gap-3">
-                        <button type="button" data-open-dialog="delete-resource-{{ $resource->id }}" class="{{ $quietButton }} text-[#B91C1C] hover:bg-[#FEE2E2]">
-                            {{ __('admin.delete') }}
-                        </button>
-                        <button type="submit" class="{{ $quietButton }}">{{ __('admin.save') }}</button>
-                    </div>
-                </form>
-
-                <x-admin.confirm id="delete-resource-{{ $resource->id }}" :action="route('admin.content.resources.destroy', [$stage, $resource])" method="DELETE"
-                                 :title="__('admin.content.delete_resource_title', ['title' => app()->getLocale() === 'ar' ? $resource->title_ar : $resource->title_en])" :confirm="__('admin.delete')" danger>
-                    {{ __('admin.content.delete_resource_text') }}
-                </x-admin.confirm>
-            @endforeach
-
-            {{-- Add a resource --}}
-            @php $failedNew = $errors->hasBag($newBag); @endphp
-            <form method="POST" action="{{ route('admin.content.resources.store', $stage) }}"
-                  class="rounded-xl border border-dashed border-[#935073]/40 bg-[#F8F4E9]/60 p-4 sm:p-5" data-resource-form="new" novalidate>
-                @csrf
-                <h3 class="mb-4 text-sm font-semibold text-[#2B1730]">{{ __('admin.content.add_resource') }}</h3>
-                @include('admin.content.partials.resource-fields', ['prefix' => 'resource-new', 'errorsBag' => $errors->getBag($newBag), 'value' => fn (string $field) => $failedNew ? old($field) : null])
-
-                <div class="mt-4 flex justify-end">
-                    <button type="submit" class="{{ $quietButton }}">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        {{ __('admin.content.add') }}
-                    </button>
-                </div>
-            </form>
         </div>
-    </section>
+
+        {{-- Language switch --}}
+        <div role="radiogroup" aria-label="{{ __('admin.content.language') }}" class="mt-6 inline-flex rounded-lg border border-[#ECE4DC] bg-white p-1" data-language-switch>
+            @foreach (['en' => 'English', 'ar' => 'العربية'] as $locale => $language)
+                <button type="button" role="radio" aria-checked="false" data-set-lang="{{ $locale }}"
+                        class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md px-5 text-sm font-semibold text-[#6E5B70] transition-colors hover:text-[#502D55] aria-checked:bg-[#502D55] aria-checked:text-white {{ $focusRing }}">
+                    <span lang="{{ $locale }}">{{ $language }}</span>
+                    <span class="hidden h-2.5 w-2.5 rounded-full border border-white bg-[#935073]" title="{{ __('admin.content.has_empty') }}" data-empty-dot="{{ $locale }}"><span class="sr-only">({{ __('admin.content.has_empty') }})</span></span>
+                </button>
+            @endforeach
+        </div>
+
+        {{-- Section tabs --}}
+        <div class="mb-5 mt-4 overflow-x-auto border-b border-[#ECE4DC]">
+            <div role="tablist" aria-label="{{ __('admin.content.sections') }}" class="flex gap-6" data-section-tabs>
+                @foreach (__('admin.content.tabs') as $section => $label)
+                    <button type="button" role="tab" id="tab-{{ $section }}" aria-controls="panel-{{ $section }}" aria-selected="false" data-set-section="{{ $section }}"
+                            class="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent text-sm font-semibold text-[#6E5B70] transition-colors hover:text-[#502D55] focus-visible:-outline-offset-2 aria-selected:border-[#502D55] aria-selected:text-[#502D55] {{ $focusRing }}">
+                        {{ $label }}
+                        @if ($section === 'resources')
+                            <span class="rounded-md bg-[#F6DBC0] px-1.5 py-1 text-[11px] font-bold leading-none text-[#502D55]" data-resource-count>{{ $resourceCount }}</span>
+                        @endif
+                    </button>
+                @endforeach
+            </div>
+        </div>
+
+        {{-- Objective and concepts, requirements --}}
+        @foreach (['objective' => ['objective', 'concepts'], 'requirements' => ['requirements']] as $section => $fields)
+            <div role="tabpanel" id="panel-{{ $section }}" aria-labelledby="tab-{{ $section }}" data-panel="{{ $section }}" class="{{ $panel }} flex flex-col gap-6">
+                @unless ($guide)
+                    <p class="text-sm text-[#6E5B70]">{{ __('admin.content.no_guide') }}</p>
+                @endunless
+
+                @foreach ($fields as $name)
+                    @foreach ($locales as $locale => $language)
+                        @php
+                            $field = $name.'_'.$locale;
+                            $isList = $name !== 'objective';
+                            $saved = $isList ? $savedLines($field) : (string) $guide?->{$field};
+                            $error = $errors->first($field) ?: $errors->first($field.'.*');
+                            $describedBy = trim(($isList ? $field.'-help ' : '').($error ? $field.'-error' : ''));
+                        @endphp
+                        <div data-locale="{{ $locale }}">
+                            <x-admin.field :for="$field" :label="__('admin.labels.'.$name)" :help="$isList ? __('admin.content.one_per_line') : null" :error="$error">
+                                <x-admin.textarea :id="$field" :name="$field" :lang="$locale" :dir="$locale === 'ar' ? 'rtl' : 'ltr'" rows="3" required
+                                                  class="resize-none overflow-hidden" data-auto-height :data-saved="$saved"
+                                                  :aria-describedby="$describedBy ?: null" :invalid="(bool) $error">{{ old($field, $saved) }}</x-admin.textarea>
+                            </x-admin.field>
+                        </div>
+                    @endforeach
+                @endforeach
+
+                @if ($section === 'objective')
+                    <x-admin.field for="estimated_minutes" :label="__('admin.labels.estimated_minutes')" :error="$errors->first('estimated_minutes')" class="max-w-[12rem]">
+                        <x-admin.input id="estimated_minutes" name="estimated_minutes" type="number" min="1" max="240" required
+                                       :data-saved="$guide?->estimated_minutes ?? 15" :value="old('estimated_minutes', $guide?->estimated_minutes ?? 15)" :invalid="$errors->has('estimated_minutes')" />
+                    </x-admin.field>
+                @endif
+            </div>
+        @endforeach
+
+        {{-- Hints and checks: nothing is editable today --}}
+        <div role="tabpanel" id="panel-checks" aria-labelledby="tab-checks" data-panel="checks" class="{{ $panel }}">
+            <p class="text-sm text-[#6E5B70]">{{ __('admin.content.checks_note') }}</p>
+        </div>
+
+        {{-- Resources --}}
+        <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" data-panel="resources" class="overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
+            @error('resources')
+                <p class="px-5 pt-4 text-xs font-medium text-[#B91C1C]" data-row-error>{{ $message }}</p>
+            @enderror
+            <p @class(['px-5 py-5 text-sm text-[#6E5B70]', 'hidden' => $resourceRows !== []]) data-no-resources>{{ __('admin.content.no_resources') }}</p>
+
+            <ul class="divide-y divide-[#ECE4DC]" data-resource-list>
+                @foreach ($resourceRows as $row)
+                    @include('admin.content.partials.resource-row', $row)
+                @endforeach
+            </ul>
+
+            <button type="button" data-add-resource
+                    class="flex min-h-[52px] w-full items-center gap-2 border-t border-[#ECE4DC] px-5 text-start text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] focus-visible:-outline-offset-2 {{ $focusRing }}">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                {{ __('admin.content.add_resource') }}
+            </button>
+        </div>
+
+        <p class="sr-only" aria-live="polite" data-announce></p>
+    </form>
+
+    <template id="resource-row-template">
+        @include('admin.content.partials.resource-row', ['key' => '__KEY__', 'saved' => null, 'values' => [], 'deleted' => false])
+    </template>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/admin/stage-editor.js') }}?v={{ filemtime(public_path('js/admin/stage-editor.js')) }}"></script>
+@endpush

@@ -4,10 +4,13 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
+use Illuminate\Validation\Rule;
 
 /**
- * The editable text of a stage guide, in English and Arabic.
+ * The stage editor: the editable text of a stage guide, in English and Arabic, and its resources.
  * Concepts and requirements come in as one item per line and are stored as lists.
+ * A resource is deleted only when its id is in "deleted_resources"; without "resources" they all stay as they are.
  * Lessons, examples and illustrations are not part of this form, so they are never changed here.
  */
 class UpdateStageGuideRequest extends FormRequest
@@ -26,16 +29,21 @@ class UpdateStageGuideRequest extends FormRequest
     {
         $lists = [];
 
+        // Not \R: without UTF-8 mode it also matches the second byte of the Arabic letter م and cuts it in two
         foreach (self::LIST_FIELDS as $field) {
             if (is_string($this->input($field))) {
                 $lists[$field] = array_values(array_filter(
-                    array_map('trim', preg_split('/\R/', $this->input($field))),
+                    array_map('trim', preg_split('/\r\n|\r|\n/', $this->input($field))),
                     fn (string $line): bool => $line !== '',
                 ));
             }
         }
 
         $this->merge($lists);
+
+        if (is_array($this->input('resources'))) {
+            $this->merge(['resources' => array_filter($this->input('resources'), fn (mixed $row): bool => ! $this->isUntouchedNewRow($row))]);
+        }
     }
 
     /**
@@ -52,6 +60,19 @@ class UpdateStageGuideRequest extends FormRequest
         foreach (self::LIST_FIELDS as $field) {
             $rules[$field] = ['required', 'array', 'min:1', 'max:20'];
             $rules[$field.'.*'] = ['string', 'max:500'];
+        }
+
+        $rules['resources'] = ['sometimes', 'array', 'max:100'];
+        $rules['resources.*'] = ['array'];
+        $rules['resources.*.id'] = [
+            'nullable', 'integer', 'distinct',
+            Rule::exists('stage_resources', 'id')->where('stage_id', $this->route('stage')->id),
+        ];
+        $rules['deleted_resources'] = ['sometimes', 'array'];
+        $rules['deleted_resources.*'] = ['integer'];
+
+        foreach (StageResourceRequest::fieldRules() as $field => $fieldRules) {
+            $rules['resources.*.'.$field] = $fieldRules;
         }
 
         return $rules;
@@ -72,6 +93,59 @@ class UpdateStageGuideRequest extends FormRequest
             $names[$field.'.*'] = __('admin.fields.'.$field);
         }
 
+        foreach (array_keys(StageResourceRequest::fieldRules()) as $field) {
+            $names['resources.*.'.$field] = __('admin.fields.'.$field);
+        }
+
         return $names;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['resources.*.id.exists' => __('admin.content.resource_gone')];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function guideData(): array
+    {
+        return Arr::except($this->validated(), ['resources', 'deleted_resources']);
+    }
+
+    /**
+     * The resource rows in the order they were sent (validated() may order them differently).
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    public function resourceRows(): ?array
+    {
+        if (! $this->has('resources')) {
+            return null;
+        }
+
+        $validated = $this->validated('resources', []);
+
+        return array_map(fn (int|string $key): array => $validated[$key], array_keys($this->input('resources')));
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function deletedResourceIds(): array
+    {
+        return array_map('intval', array_values($this->validated('deleted_resources', [])));
+    }
+
+    /**
+     * "Add resource" was pressed but nothing was typed in the new row.
+     */
+    private function isUntouchedNewRow(mixed $row): bool
+    {
+        return is_array($row)
+            && collect(Arr::only($row, ['id', 'title_en', 'title_ar', 'url']))->every(fn (mixed $value): bool => blank($value));
     }
 }

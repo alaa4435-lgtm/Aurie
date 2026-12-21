@@ -7177,3 +7177,31 @@ Legal pages: "Contents" pill and bottom sheet (added 2026-12-20)
   terms.close_contents = إغلاق المحتويات
   terms.terms_sections.5.heading = 6. النشر التجريبي   (was "6. النشر المحاكى")
   terms.terms_sections.5.toc = النشر التجريبي   (was "النشر المحاكى")
+
+Admin stage editor redesign (added 2026-12-20)
+  admin.save_all = حفظ الكل
+  admin.saved = تم الحفظ
+  admin.content.add_resource = إضافة مصدر
+  admin.content.language = لغة المحتوى
+  admin.content.has_empty = فيها حقول فارغة
+  admin.content.sections = الأقسام
+  admin.content.tabs.objective = الهدف والمفاهيم
+  admin.content.tabs.requirements = المتطلّبات
+  admin.content.tabs.checks = التلميحات والفحوص
+  admin.content.tabs.resources = المصادر
+  admin.content.checks_note = لا يوجد ما يمكن تعديله هنا. التلميحات والفحوص والدروس وأمثلة الكود مكتوبة في ملفات البذر (seeders).
+  admin.content.unsaved.one = تغيير واحد غير محفوظ
+  admin.content.unsaved.two = تغييران غير محفوظين
+  admin.content.unsaved.few = :count تغييرات غير محفوظة
+  admin.content.unsaved.many = :count تغييرًا غير محفوظ
+  admin.content.unsaved.other = :count تغيير غير محفوظ
+  admin.content.untitled = بلا عنوان بعد
+  admin.content.move = نقل «:title» (بمفتاحي السهم لأعلى ولأسفل)
+  admin.content.move_up = نقل لأعلى
+  admin.content.move_down = نقل لأسفل
+  admin.content.moved = نُقل إلى الموضع :position من :total
+  admin.content.delete_resource = حذف «:title»
+  admin.content.delete_resource_confirm = هل تريد حذف هذا المصدر؟ لن يراه المتعلّمون بعد الحفظ.
+  admin.content.will_be_deleted = يُحذف عند الحفظ
+  admin.content.undo = تراجع
+  admin.content.resource_gone = حُذف هذا المصدر في هذه الأثناء. احفظ مرة أخرى لإضافته من جديد، أو احذفه من هنا.

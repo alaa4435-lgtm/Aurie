@@ -90,6 +90,27 @@
 
 <x-layout.app-footer from="dashboard" />
 
+{{-- A short message after a save: session('toast'). The script fills it in, so screen readers announce it --}}
+@if (session('toast'))
+    <div role="status" class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4" data-toast="{{ session('toast') }}"></div>
+    <template id="toast-template">
+        <p class="flex items-center gap-2 rounded-lg bg-[#2A1630] px-4 py-3 text-sm font-semibold text-[#F8F4E9] shadow-lg">
+            <svg class="h-4 w-4 shrink-0 text-[#F6DBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span data-toast-text></span>
+        </p>
+    </template>
+    <script>
+        window.addEventListener('load', function () {
+            const toast = document.querySelector('[data-toast]');
+            const message = document.getElementById('toast-template').content.cloneNode(true);
+
+            message.querySelector('[data-toast-text]').textContent = toast.dataset.toast;
+            toast.append(message);
+            setTimeout(() => toast.remove(), 4000);
+        });
+    </script>
+@endif
+
 {{-- Confirm dialogs (x-admin.confirm): a button with data-open-dialog="<id>" opens <dialog id="<id>"> --}}
 <script>
     (function () {
