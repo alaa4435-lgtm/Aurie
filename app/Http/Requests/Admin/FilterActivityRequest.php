@@ -32,8 +32,10 @@ class FilterActivityRequest extends FormRequest
         return [
             'user' => ['nullable', 'string', 'max:100'],
             'action' => ['nullable', Rule::enum(ActivityAction::class)],
+            'group' => ['nullable', Rule::in(array_keys(ActivityAction::groups()))],
+            'range' => ['nullable', Rule::in(['7', '30', 'custom'])],
             'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date', 'after_or_equal:from'],
+            'to' => ['nullable', 'date', Rule::when($this->filled('from'), 'after_or_equal:from')],
         ];
     }
 
@@ -45,6 +47,8 @@ class FilterActivityRequest extends FormRequest
         return [
             'user' => __('admin.activity.user'),
             'action' => __('admin.activity.action'),
+            'group' => __('admin.activity.group'),
+            'range' => __('admin.activity.range'),
             'from' => __('admin.activity.from'),
             'to' => __('admin.activity.to'),
         ];

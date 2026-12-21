@@ -2,72 +2,90 @@
 
 @section('title', __('admin.activity.title'))
 
+@php
+    $isFiltered = array_filter($filters) !== [];
+    // A chip keeps the search and the dates
+    $chipUrl = fn (?string $group): string => route('admin.activity.index', array_filter([
+        ...Arr::only($filters, ['user', 'range', 'from', 'to']),
+        'group' => $group,
+    ]));
+    $dateInput = 'h-9 rounded-lg border border-[#ECE4DC] bg-white py-0 text-sm text-[#2B1730] focus:border-[#935073] focus:outline-none focus:ring-2 focus:ring-[#935073]/30';
+@endphp
+
 @section('content')
-    <x-admin.page-header :title="__('admin.activity.title')" :subtitle="__('admin.activity.subtitle')" />
+    <x-admin.page-header class="!mb-6" :title="__('admin.activity.title')" :subtitle="__('admin.activity.subtitle')" />
 
-    <x-admin.filter-bar :action="route('admin.activity.index')" :active="array_filter($filters) !== []">
-        <x-admin.field for="user" :label="__('admin.activity.user')" class="sm:col-span-2 lg:w-60">
-            <x-admin.input id="user" name="user" type="search" :value="$filters['user'] ?? ''" :placeholder="__('admin.activity.user_placeholder')" autocomplete="off" />
-        </x-admin.field>
+    <x-admin.filter-row :action="route('admin.activity.index')" search="user" :value="$filters['user'] ?? ''" :active="$isFiltered"
+                        :state="Arr::only($filters, ['group', 'action'])" :chips-label="__('admin.activity.group')">
+        <x-slot:chips>
+            <x-admin.chip :href="$chipUrl(null)" :active="! isset($filters['group']) && ! isset($filters['action'])">{{ __('admin.all') }}</x-admin.chip>
+            @foreach (__('admin.activity.groups') as $group => $label)
+                <x-admin.chip :href="$chipUrl($group)" :active="($filters['group'] ?? null) === $group">{{ $label }}</x-admin.chip>
+            @endforeach
+        </x-slot:chips>
 
-        <x-admin.field for="action" :label="__('admin.activity.action')" class="sm:col-span-2 lg:w-56">
-            <x-admin.select id="action" name="action">
-                <option value="">{{ __('admin.all') }}</option>
-                @foreach ($actions as $action)
-                    <option value="{{ $action->value }}" @selected(($filters['action'] ?? '') === $action->value)>{{ $action->label() }}</option>
+        <div class="flex flex-wrap items-center gap-2">
+            <label for="range" class="sr-only">{{ __('admin.activity.range') }}</label>
+            <select id="range" name="range" class="{{ $dateInput }} pe-8 ps-3" data-range>
+                @foreach (__('admin.activity.ranges') as $value => $label)
+                    <option value="{{ $value }}" @selected((string) $range === (string) $value)>{{ $label }}</option>
                 @endforeach
-            </x-admin.select>
-        </x-admin.field>
+            </select>
 
-        <x-admin.field for="from" :label="__('admin.activity.from')" class="lg:w-44">
-            <x-admin.input id="from" name="from" type="date" :value="$filters['from'] ?? ''" />
-        </x-admin.field>
+            <div @class(['flex-wrap items-center gap-2', 'flex' => $range === 'custom', 'hidden' => $range !== 'custom']) data-custom-range>
+                @foreach (['from', 'to'] as $edge)
+                    <label class="flex items-center gap-1.5 text-xs text-[#6E5B70]">
+                        {{ __('admin.activity.'.$edge) }}
+                        <input type="date" name="{{ $edge }}" value="{{ $range === 'custom' ? ($filters[$edge] ?? '') : '' }}" @disabled($range !== 'custom') class="{{ $dateInput }} px-2">
+                    </label>
+                @endforeach
+            </div>
+        </div>
+    </x-admin.filter-row>
 
-        <x-admin.field for="to" :label="__('admin.activity.to')" class="lg:w-44">
-            <x-admin.input id="to" name="to" type="date" :value="$filters['to'] ?? ''" />
-        </x-admin.field>
-    </x-admin.filter-bar>
+    <div data-swap="results">
+        @if ($logs->isEmpty())
+            <div class="rounded-xl border border-[#ECE4DC] bg-white px-5 py-12 text-center text-sm text-[#6E5B70]" data-empty>
+                <p>{{ __('admin.activity.empty') }}</p>
+                @if ($isFiltered)
+                    <a href="{{ route('admin.activity.index') }}" class="mt-2 inline-block font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#502D55]" data-clear-filters>{{ __('admin.clear') }}</a>
+                @endif
+            </div>
+        @else
+            <div class="rounded-xl border border-[#ECE4DC] bg-white pb-2" data-log-days>
+                @foreach ($days as $date => $dayLogs)
+                    @php $day = $dayLogs->first()->created_at; @endphp
+                    <section aria-labelledby="day-{{ $date }}" class="border-[#ECE4DC] [&:not(:first-child)]:mt-2 [&:not(:first-child)]:border-t" data-log-day="{{ $date }}">
+                        <h2 id="day-{{ $date }}" class="px-4 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E5B70] sm:px-5 rtl:text-xs rtl:tracking-normal">
+                            {{ match (true) {
+                                $day->isToday() => __('admin.activity.today'),
+                                $day->isYesterday() => __('admin.activity.yesterday'),
+                                default => $day->translatedFormat('j M Y'),
+                            } }}
+                        </h2>
+                        <ul>
+                            @foreach ($dayLogs as $log)
+                                @include('admin.activity.row')
+                            @endforeach
+                        </ul>
+                    </section>
+                @endforeach
+            </div>
 
-    <div class="overflow-x-auto rounded-2xl border border-[#ECE4DC] bg-white shadow-sm">
-        <table class="w-full min-w-[600px] lg:min-w-0 text-sm" data-activity-table>
-            <thead class="border-b border-[#ECE4DC] bg-[#F8F4E9] text-xs font-semibold text-[#6E5B70]">
-                <tr>
-                    <th scope="col" class="px-5 py-3 text-start">{{ __('admin.activity.when') }}</th>
-                    <th scope="col" class="px-5 py-3 text-start">{{ __('admin.activity.user') }}</th>
-                    <th scope="col" class="px-5 py-3 text-start">{{ __('admin.activity.action') }}</th>
-                    <th scope="col" class="px-5 py-3 text-start">{{ __('admin.activity.details') }}</th>
-                    <th scope="col" class="hidden px-5 py-3 text-start lg:table-cell">{{ __('admin.activity.ip') }}</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-[#ECE4DC]">
-                @forelse ($logs as $log)
-                    @php $action = \App\ActivityAction::tryFrom($log->action); @endphp
-                    <tr data-log-row="{{ $log->action }}">
-                        <td class="whitespace-nowrap px-5 py-3 text-[#6E5B70]">
-                            <time datetime="{{ $log->created_at->toIso8601String() }}">{{ $log->created_at->translatedFormat('j M Y, H:i') }}</time>
-                        </td>
-                        <td class="px-5 py-3">
-                            @if ($log->user)
-                                <a href="{{ route('admin.users.show', $log->user) }}" class="font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">{{ $log->user->name }}</a>
-                            @else
-                                <span class="text-[#6E5B70]">{{ __('admin.deleted_user') }}</span>
-                            @endif
-                        </td>
-                        <td class="px-5 py-3">
-                            <x-admin.badge :tone="$action?->isAdminAction() ? 'peach' : 'ivory'">{{ $action?->label() ?? $log->action }}</x-admin.badge>
-                        </td>
-                        @php $details = $log->details(); @endphp
-                        <td class="max-w-xs truncate px-5 py-3 text-[#2B1730]" title="{{ $details }}">{{ $details ?? '—' }}</td>
-                        <td class="hidden whitespace-nowrap px-5 py-3 font-mono lg:table-cell text-xs text-[#6E5B70]" dir="ltr">{{ $log->ip_address ?? '—' }}</td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="px-5 py-12 text-center text-[#6E5B70]">{{ __('admin.activity.empty') }}</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+            <div class="mt-4 flex justify-center gap-3" data-more>
+                @php $moreButton = 'inline-flex h-10 items-center rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#502D55]'; @endphp
+                {{-- Without JavaScript "Load more" opens the next page, so there is a way back --}}
+                @unless ($logs->onFirstPage())
+                    <a href="{{ $logs->url(1) }}" class="{{ $moreButton }}">{{ __('admin.activity.newest') }}</a>
+                @endunless
+                @if ($logs->hasMorePages())
+                    <a href="{{ $logs->nextPageUrl() }}" class="{{ $moreButton }}" data-load-more>{{ __('admin.activity.load_more') }}</a>
+                @endif
+            </div>
+        @endif
     </div>
-
-    {{ $logs->links('admin.pagination') }}
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/admin/live-list.js') }}?v={{ filemtime(public_path('js/admin/live-list.js')) }}"></script>
+@endpush

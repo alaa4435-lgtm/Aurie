@@ -96,6 +96,19 @@ return [
         'suspended' => 'تم إيقاف حساب :name.',
         'reactivated' => 'تمت إعادة تفعيل حساب :name.',
         'deleted' => 'تم حذف حساب :name.',
+        'show' => 'عرض',
+        'chips' => [
+            'learners' => 'المتعلّمون',
+            'admins' => 'المديرون',
+            'suspended' => 'الموقوفون',
+        ],
+        'progress' => 'التقدّم',
+        'stages' => 'المراحل: :done من :total',
+        'last_active' => 'آخر نشاط',
+        'not_active' => 'لا يوجد',
+        'actions_column' => 'الإجراءات',
+        'actions' => 'إجراءات :name',
+        'view' => 'عرض التفاصيل',
     ],
 
     'activity' => [
@@ -110,6 +123,23 @@ return [
         'details' => 'التفاصيل',
         'ip' => 'عنوان IP',
         'empty' => 'لا يوجد نشاط بهذه الشروط.',
+        'groups' => [
+            'signins' => 'الدخول والخروج',
+            'content' => 'تعديلات المحتوى',
+            'accounts' => 'تغييرات الحسابات',
+        ],
+        'group' => 'نوع النشاط',
+        'range' => 'التواريخ',
+        'ranges' => [
+            '' => 'كل الأوقات',
+            '7' => 'آخر 7 أيام',
+            '30' => 'آخر 30 يومًا',
+            'custom' => 'فترة محددة',
+        ],
+        'today' => 'اليوم',
+        'yesterday' => 'أمس',
+        'load_more' => 'عرض المزيد',
+        'newest' => 'العودة إلى الأحدث',
     ],
 
     'content' => [

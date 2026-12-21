@@ -2,10 +2,22 @@
 
 use App\ActivityAction;
 use App\Models\ActivityLog;
+use App\Models\Project;
+use App\Models\StageProgress;
 use App\Models\User;
+use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+
+/**
+ * Completes the first $count parts of the project (the steps its progress is counted in).
+ */
+function completeParts(Project $project, int $count): void
+{
+    $project->stageProgress()->countsAsPart()->orderBy('id')->limit($count)->get()
+        ->each->update(['status' => StageProgress::STATUS_COMPLETED]);
+}
 
 beforeEach(function () {
     $this->withoutVite();
@@ -158,4 +170,100 @@ it('shows on a learner page when an admin suspended them', function () {
     $this->actingAs($this->admin)->get(route('admin.users.show', $learner))
         ->assertSee(ActivityAction::UserSuspended->label())
         ->assertSee(__('admin.users.by', ['name' => $this->admin->name]));
+});
+
+it('counts the parts of all the learner’s projects as progress', function () {
+    $this->seed(StageSeeder::class);
+    $learner = User::factory()->create();
+    $portfolio = workspaceProject($learner, 'portfolio');
+    $landing = workspaceProject($learner, 'landing-page');
+    completeParts($portfolio, 3);
+    completeParts($landing, 1);
+    // A finished guide or Stage 0 step is not a part
+    $portfolio->stageProgress()->whereHas('stage', fn ($stage) => $stage->guides())->update(['status' => StageProgress::STATUS_COMPLETED]);
+    completeParts(workspaceProject(User::factory()->create()), 2);
+
+    $total = $portfolio->stageProgress()->countsAsPart()->count() + $landing->stageProgress()->countsAsPart()->count();
+    expect($total)->toBe(11);
+
+    $this->actingAs($this->admin)->get(route('admin.users.index', ['q' => $learner->email]))
+        ->assertSeeText('4 of 11 stages')
+        ->assertSee('width: 36.4%', false);
+});
+
+it('shows no progress for admins and learners without projects', function () {
+    User::factory()->create(['email' => 'new@example.com']);
+
+    $this->actingAs($this->admin)->get(route('admin.users.index', ['role' => 'admin']))
+        ->assertSee('—')->assertSee('data-admin-chip', false)->assertDontSeeText('stages');
+    $this->actingAs($this->admin)->get(route('admin.users.index', ['q' => 'new@example.com']))
+        ->assertSeeText(__('admin.users.no_projects'))->assertDontSee('data-admin-chip', false);
+});
+
+it('shows when a user was last active, from their latest log row', function () {
+    $this->travelTo('2026-12-21 12:00:00');
+    $learner = User::factory()->create(['email' => 'layla@example.com']);
+    foreach (['2026-12-01 10:00:00', '2026-12-21 10:00:00'] as $at) {
+        ActivityLog::create(['user_id' => $learner->id, 'action' => 'user_login'])->forceFill(['created_at' => $at])->save();
+    }
+
+    $this->actingAs($this->admin)->get(route('admin.users.index', ['q' => 'layla@']))
+        ->assertSeeText('2h ago')
+        ->assertSeeText('21 Dec 2026, 10:00:00');
+});
+
+it('sorts by name, progress, last active and joined, in both directions', function () {
+    $this->seed(StageSeeder::class);
+    $this->admin->forceFill(['created_at' => '2020-01-01'])->save();
+    $make = function (string $name, string $joined, ?int $parts, ?string $active): void {
+        $user = User::factory()->create(['name' => $name, 'created_at' => $joined]);
+        if ($parts !== null) {
+            completeParts(workspaceProject($user), $parts);
+        }
+        ActivityLog::query()->where('user_id', $user->id)->delete();
+        if ($active) {
+            ActivityLog::create(['user_id' => $user->id, 'action' => 'user_login'])->forceFill(['created_at' => $active])->save();
+        }
+    };
+    $make('Amal', '2026-03-01', 1, '2026-12-01');
+    $make('Badr', '2026-01-01', 4, null);
+    $make('Celine', '2026-02-01', null, '2026-12-05');
+
+    $order = fn (array $query): array => $this->actingAs($this->admin)
+        ->get(route('admin.users.index', ['role' => 'learner', ...$query]))
+        ->assertOk()->viewData('users')->pluck('name')->all();
+
+    expect($order([]))->toBe(['Amal', 'Celine', 'Badr'])
+        ->and($order(['sort' => 'joined', 'dir' => 'asc']))->toBe(['Badr', 'Celine', 'Amal'])
+        ->and($order(['sort' => 'name']))->toBe(['Amal', 'Badr', 'Celine'])
+        ->and($order(['sort' => 'name', 'dir' => 'desc']))->toBe(['Celine', 'Badr', 'Amal'])
+        ->and($order(['sort' => 'progress']))->toBe(['Badr', 'Amal', 'Celine'])
+        ->and($order(['sort' => 'progress', 'dir' => 'asc']))->toBe(['Amal', 'Badr', 'Celine'])
+        ->and($order(['sort' => 'active']))->toBe(['Celine', 'Amal', 'Badr'])
+        ->and($order(['sort' => 'active', 'dir' => 'asc']))->toBe(['Amal', 'Celine', 'Badr']);
+});
+
+it('keeps the filters and the order in the links', function () {
+    $this->actingAs($this->admin)->get(route('admin.users.index', ['role' => 'admin', 'sort' => 'name', 'dir' => 'asc']))
+        ->assertSee('aria-sort="ascending"', false)
+        ->assertSee('role=admin&amp;sort=name&amp;dir=desc', false)
+        ->assertSee('sort=name&amp;dir=asc&amp;role=learner', false);
+
+    $this->actingAs($this->admin)->get(route('admin.users.index', ['sort' => 'password']))
+        ->assertRedirect(route('admin.users.index'))->assertSessionHasErrors('sort');
+});
+
+it('offers in the row menu only what the admin may do', function () {
+    $learner = User::factory()->create();
+    $suspended = User::factory()->suspended()->create();
+
+    $response = $this->actingAs($this->admin)->get(route('admin.users.index'));
+
+    $response->assertSee('action="'.route('admin.users.suspend', $learner).'"', false)
+        ->assertSee('action="'.route('admin.users.destroy', $learner).'"', false)
+        ->assertDontSee('action="'.route('admin.users.reactivate', $learner).'"', false)
+        ->assertSee('action="'.route('admin.users.reactivate', $suspended).'"', false)
+        ->assertDontSee('action="'.route('admin.users.suspend', $suspended).'"', false)
+        ->assertDontSee('action="'.route('admin.users.suspend', $this->admin).'"', false)
+        ->assertDontSee('action="'.route('admin.users.destroy', $this->admin).'"', false);
 });

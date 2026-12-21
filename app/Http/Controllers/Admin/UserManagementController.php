@@ -6,8 +6,10 @@ use App\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FilterUsersRequest;
 use App\Models\ActivityLog;
+use App\Models\StageProgress;
 use App\Models\User;
 use App\Services\ActivityLogService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -21,17 +23,45 @@ class UserManagementController extends Controller
     public function index(FilterUsersRequest $request): View
     {
         $filters = $request->validated();
+        $sort = $filters['sort'] ?? 'joined';
+        $direction = $filters['dir'] ?? ($sort === 'name' ? 'asc' : 'desc');
 
         $users = User::query()
-            ->withCount('projects')
+            ->withCount([
+                // Counted in parts (guide + build), like the learner's own progress
+                'stageProgress as stages_total' => fn ($query) => $query->countsAsPart(),
+                'stageProgress as stages_completed' => fn ($query) => $query->countsAsPart()
+                    ->where('stage_progress.status', StageProgress::STATUS_COMPLETED),
+            ])
+            ->withMax('activityLogs as last_active_at', 'created_at')
+            ->withCasts(['last_active_at' => 'datetime'])
             ->when($filters['q'] ?? null, fn ($query, string $search) => $query->whereAny(['name', 'email'], 'like', '%'.addcslashes($search, '%_\\').'%'))
             ->when($filters['role'] ?? null, fn ($query, string $role) => $query->where('role', $role))
             ->when($filters['status'] ?? null, fn ($query, string $status) => $query->where('status', $status))
-            ->latest()
+            ->tap(fn ($query) => $this->sort($query, $sort, $direction))
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.users.index', compact('users', 'filters'));
+        return view('admin.users.index', compact('users', 'filters', 'sort', 'direction'));
+    }
+
+    /**
+     * Users without a value (no projects, never active) come last in both directions.
+     *
+     * @param  Builder<User>  $query
+     */
+    private function sort(Builder $query, string $sort, string $direction): void
+    {
+        match ($sort) {
+            'name' => $query->orderBy('name', $direction),
+            'progress' => $query
+                ->orderByRaw("CASE WHEN role = 'admin' OR stages_total = 0 THEN 1 ELSE 0 END")
+                ->orderByRaw('stages_completed / NULLIF(stages_total, 0) '.($direction === 'asc' ? 'asc' : 'desc')),
+            'active' => $query->orderByRaw('last_active_at IS NULL')->orderBy('last_active_at', $direction),
+            default => $query->orderBy('created_at', $direction),
+        };
+
+        $query->orderBy('id', $direction);
     }
 
     public function show(User $user): View

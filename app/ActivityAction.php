@@ -31,6 +31,63 @@ enum ActivityAction: string
     }
 
     /**
+     * What happened as a sentence, with :user (who did it) and, on account actions, :target (whose account).
+     */
+    public function sentence(): string
+    {
+        return __('activity.sentences.'.$this->value);
+    }
+
+    /**
+     * The quick filters of the admin activity log. Project and stage events are only under "All".
+     *
+     * @return array<string, list<self>>
+     */
+    public static function groups(): array
+    {
+        return [
+            'signins' => [self::UserLogin, self::UserLogout],
+            'content' => [self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted],
+            'accounts' => [
+                self::UserRegistered, self::EmailVerified, self::PasswordReset,
+                self::UserSuspended, self::UserReactivated, self::UserDeleted,
+            ],
+        ];
+    }
+
+    /**
+     * The icon's colour in the activity log: green for edits, red for suspending and deleting, else plum.
+     */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated => 'green',
+            self::UserSuspended, self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted => 'red',
+            default => 'plum',
+        };
+    }
+
+    /**
+     * The icon's name in x-admin.activity-icon.
+     */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::UserLogin => 'login',
+            self::UserLogout => 'logout',
+            self::UserRegistered, self::UserReactivated => 'user',
+            self::EmailVerified => 'mail',
+            self::PasswordReset => 'key',
+            self::ProjectCreated => 'folder',
+            self::ProjectPublished, self::ProjectUnpublished => 'globe',
+            self::StageCompleted => 'check',
+            self::UserSuspended => 'ban',
+            self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted => 'trash',
+            self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated => 'edit',
+        };
+    }
+
+    /**
      * Admin actions on a learner's account: the row belongs to the admin, its description is the learner's email.
      *
      * @return list<self>

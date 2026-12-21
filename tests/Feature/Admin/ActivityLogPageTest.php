@@ -23,19 +23,17 @@ function logRow(User $user, ActivityAction $action, string $at, ?string $descrip
     return $log;
 }
 
-it('lists activity newest first, with the action in the interface language', function () {
+it('lists activity newest first, as sentences in the interface language', function () {
     $learner = User::factory()->create(['name' => 'Layla Haddad']);
     logRow($learner, ActivityAction::UserLogin, '2026-12-01 10:00:00');
     logRow($learner, ActivityAction::ProjectCreated, '2026-12-02 10:00:00', 'My Portfolio');
 
     $this->actingAs($this->admin)->get(route('admin.activity.index'))
         ->assertOk()
-        ->assertSeeInOrder([ActivityAction::ProjectCreated->label(), ActivityAction::UserLogin->label()])
-        ->assertSee('My Portfolio')
-        ->assertSee('Layla Haddad');
+        ->assertSeeTextInOrder(['Layla Haddad created a project · My Portfolio', 'Layla Haddad logged in']);
 
     $this->actingAs($this->admin)->withSession(['locale' => 'ar'])->get(route('admin.activity.index'))
-        ->assertSee(__('activity.actions.user_login', [], 'ar'));
+        ->assertSeeText(__('activity.sentences.user_login', ['user' => 'Layla Haddad'], 'ar'));
 });
 
 it('filters by user, action and dates', function () {
@@ -118,4 +116,99 @@ it('writes data-only descriptions for new rows', function () {
     $this->post('/login', ['email' => $user->email, 'password' => 'password123']);
 
     expect(ActivityLog::query()->where('action', ActivityAction::UserLogin->value)->sole()->description)->toBeNull();
+});
+
+it('has a sentence for every action in both languages', function (ActivityAction $action) {
+    foreach (['en', 'ar'] as $locale) {
+        $key = 'activity.sentences.'.$action->value;
+
+        expect(Lang::hasForLocale($key, $locale))->toBeTrue()
+            ->and(__($key, [], $locale))->toContain(':user')
+            ->and(str_contains(__($key, [], $locale), ':target'))->toBe(in_array($action, ActivityAction::accountActions(), true));
+    }
+
+    $log = ActivityLog::create(['user_id' => $this->admin->id, 'action' => $action->value, 'description' => 'the-details']);
+
+    $this->actingAs($this->admin)->get(route('admin.activity.index'))
+        ->assertOk()
+        ->assertSee('data-log-id="'.$log->id.'"', false)
+        ->assertSeeText('the-details')
+        ->assertSeeText(__('activity.sentences.'.$action->value, ['user' => $this->admin->name, 'target' => 'the-details']));
+})->with(ActivityAction::cases());
+
+it('shows the raw key of an action it does not know, escaped', function () {
+    ActivityLog::create(['user_id' => $this->admin->id, 'action' => 'mystery_<b>key', 'description' => '<script>x</script>']);
+
+    $this->actingAs($this->admin)->get(route('admin.activity.index'))
+        ->assertOk()
+        ->assertSee('mystery_&lt;b&gt;key', false)
+        ->assertDontSee('<script>x</script>', false);
+});
+
+it('names the account an admin acted on, and falls back to its email once it is deleted', function () {
+    User::factory()->create(['name' => 'Sami Saleh', 'email' => 'sami@example.com']);
+    logRow($this->admin, ActivityAction::UserSuspended, '2026-12-01 10:00:00', 'sami@example.com');
+    logRow($this->admin, ActivityAction::UserDeleted, '2026-12-01 11:00:00', 'gone@example.com');
+
+    $this->actingAs($this->admin)->get(route('admin.activity.index'))
+        ->assertSeeText($this->admin->name.' suspended Sami Saleh')
+        ->assertSeeText($this->admin->name.' deleted the account gone@example.com');
+
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['user' => 'Sami Sal']))
+        ->assertSee('data-log-row="user_suspended"', false)
+        ->assertDontSee('data-log-row="user_deleted"', false);
+});
+
+it('groups the rows by day', function () {
+    $this->travelTo('2026-12-21 09:00:00');
+    logRow($this->admin, ActivityAction::UserLogin, '2026-12-21 00:00:00');
+    logRow($this->admin, ActivityAction::UserLogin, '2026-12-20 23:59:59');
+    logRow($this->admin, ActivityAction::UserLogout, '2026-12-20 08:00:00');
+    logRow($this->admin, ActivityAction::UserLogin, '2026-12-19 08:00:00');
+
+    $response = $this->actingAs($this->admin)->get(route('admin.activity.index'))
+        ->assertSeeTextInOrder(['Today', 'Yesterday', '19 Dec 2026']);
+
+    $days = $response->viewData('days')->map->count()->all();
+    expect($days)->toBe(['2026-12-21' => 1, '2026-12-20' => 2, '2026-12-19' => 1]);
+});
+
+it('filters by the quick chips', function (string $group, array $shown) {
+    $all = [ActivityAction::UserLogin, ActivityAction::GuideUpdated, ActivityAction::UserSuspended, ActivityAction::ProjectCreated];
+    foreach ($all as $action) {
+        logRow($this->admin, $action, '2026-12-01 10:00:00', 'x');
+    }
+
+    $rows = $this->actingAs($this->admin)->get(route('admin.activity.index', ['group' => $group]))->assertOk()->viewData('logs');
+
+    expect($rows->pluck('action')->all())->toBe($shown);
+})->with([
+    'sign-ins' => ['signins', ['user_login']],
+    'content edits' => ['content', ['guide_updated']],
+    'account changes' => ['accounts', ['user_suspended']],
+]);
+
+it('filters by a date range that counts today', function () {
+    $this->travelTo('2026-12-21 09:00:00');
+    logRow($this->admin, ActivityAction::UserLogin, '2026-12-15 00:00:00', 'day-7');
+    logRow($this->admin, ActivityAction::UserLogin, '2026-12-14 23:59:59', 'day-8');
+    logRow($this->admin, ActivityAction::UserLogin, '2026-11-20 10:00:00', 'day-32');
+
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['range' => '7']))
+        ->assertSee('day-7')->assertDontSee('day-8')->assertDontSee('day-32');
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['range' => '30']))
+        ->assertSee('day-8')->assertDontSee('day-32');
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['range' => 'custom', 'from' => '', 'to' => '2026-12-01']))
+        ->assertOk()->assertSee('day-32')->assertDontSee('day-8');
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['range' => 'forever']))
+        ->assertRedirect(route('admin.activity.index'))->assertSessionHasErrors('range');
+});
+
+it('offers to clear the filters only when one is active', function () {
+    logRow($this->admin, ActivityAction::UserLogin, '2026-12-01 10:00:00');
+
+    $this->actingAs($this->admin)->get(route('admin.activity.index'))->assertDontSee('data-clear-filters', false);
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['group' => 'signins']))->assertSee('data-clear-filters', false);
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['user' => 'nobody']))
+        ->assertSee(__('admin.activity.empty'))->assertSee('data-empty', false);
 });

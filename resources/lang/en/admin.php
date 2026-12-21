@@ -96,6 +96,19 @@ return [
         'suspended' => ':name has been suspended.',
         'reactivated' => ':name has been reactivated.',
         'deleted' => ':name has been deleted.',
+        'show' => 'Show',
+        'chips' => [
+            'learners' => 'Learners',
+            'admins' => 'Admins',
+            'suspended' => 'Suspended',
+        ],
+        'progress' => 'Progress',
+        'stages' => ':done of :total stages',
+        'last_active' => 'Last active',
+        'not_active' => 'Never',
+        'actions_column' => 'Actions',
+        'actions' => 'Actions for :name',
+        'view' => 'View details',
     ],
 
     'activity' => [
@@ -110,6 +123,23 @@ return [
         'details' => 'Details',
         'ip' => 'IP address',
         'empty' => 'No activity matches these filters.',
+        'groups' => [
+            'signins' => 'Sign-ins',
+            'content' => 'Content edits',
+            'accounts' => 'Account changes',
+        ],
+        'group' => 'Type of activity',
+        'range' => 'Dates',
+        'ranges' => [
+            '' => 'Any time',
+            '7' => 'Last 7 days',
+            '30' => 'Last 30 days',
+            'custom' => 'Custom',
+        ],
+        'today' => 'Today',
+        'yesterday' => 'Yesterday',
+        'load_more' => 'Load more',
+        'newest' => 'Back to the newest',
     ],
 
     'content' => [

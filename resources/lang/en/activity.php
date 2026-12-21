@@ -23,6 +23,28 @@ return [
         'resource_updated' => 'Edited a resource',
         'resource_deleted' => 'Deleted a resource',
     ],
+
+    // App\ActivityAction::sentence(): :user did it, :target is the account it was done to
+    'sentences' => [
+        'user_registered' => ':user signed up',
+        'user_login' => ':user logged in',
+        'user_logout' => ':user logged out',
+        'email_verified' => ':user verified their email',
+        'password_reset' => ':user reset their password',
+        'project_created' => ':user created a project',
+        'project_deleted' => ':user deleted a project',
+        'project_published' => ':user deployed a website',
+        'project_unpublished' => ':user stopped sharing a website',
+        'stage_completed' => ':user completed a stage',
+        'user_suspended' => ':user suspended :target',
+        'user_reactivated' => ':user reactivated :target',
+        'user_deleted' => ':user deleted the account :target',
+        'guide_updated' => ':user edited guide text',
+        'resource_added' => ':user added a resource',
+        'resource_updated' => ':user saved resources',
+        'resource_deleted' => ':user deleted a resource',
+    ],
+
     'portfolio' => [
         'name' => 'Portfolio Website',
         'description' => 'Build your personal website to showcase your skills and projects.',

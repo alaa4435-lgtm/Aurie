@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-20_
+_Last updated: 2026-12-21_
 
 ## Overview
 Bilingual (en/ar) learning platform where learners build web projects (portfolio, landing page) from templates, stage by stage. Laravel 12 / PHP 8.5 (Herd php85), Breeze (Blade + Tailwind), Pest, served by Herd.
@@ -86,6 +86,7 @@ Facts checked for the workspace round (no changes made):
 - **Routes:** `/admin/*`, names `admin.*`, inside `auth` + `verified` + `active` + `admin` (routes/web.php). `admin.dashboard` keeps its name (`User::dashboardUrl()`).
 - **Layout:** `layouts/admin` = the learner look (`learner.css`, `x-layout.header` + language switcher + user menu, app footer), a side nav (a scrolling row on phones), flash `status`, plain JS only. The unread-messages badge comes from a view composer (`AppServiceProvider`). Components `x-admin.*`: page-header, stat, area-chart (inline SVG, curve from `App\Support\SmoothLine`, tooltip and arrow keys in `public/js/admin/area-chart.js`, sr-only summary + table, no chart library), badge, filter-bar, field, input, select, textarea, confirm. Tables page with `admin.pagination`.
 - **Overview (2026-12-21):** one `<dl data-stats>` of 4 compact cards (each with a detail line) and two area charts side by side from xl; time is mirrored in Arabic. Both footers print "Aurie" directly, not `config('app.name')` (`.env` says Laravel).
+- **Activity log + Users (2026-12-21):** both use `x-admin.filter-row` + `x-admin.chip` (replaced `filter-bar`) and `public/js/admin/live-list.js` (filters on change: fetches the page and swaps the `[data-swap]` parts; "Load more"; row details). Without JS they are normal GET pages. Log: rows grouped by day in the app timezone (UTC), sentences in `activity.sentences.*` (`:user`, `:target`), chips = `ActivityAction::groups()`, unknown keys show raw; the language of a guide edit is not logged. Users: progress = `countsAsPart` parts done / total over all projects, last active = newest log row (no `last_login_at` column), sorting `sort`/`dir`, "⋯" menu with the confirm inside it (`row-menu.js`); the details page keeps its `<dialog>`s.
 - **Confirm dialogs:** `x-admin.confirm` = native `<dialog>` with its own form; any button with `data-open-dialog="<id>"` opens it (never `confirm()`).
 - **Controllers (`App\Http\Controllers\Admin`):** `AdminDashboardController` (`AdminStatsService`: learners by status, projects, completed projects, completed stages counted as parts, live deployments; 14-day sign-ups and completed stages), `UserManagementController` (search/role/status filters, show, suspend, reactivate, delete), `ActivityLogController` (user/action/date filters, 25 a page), `ContentManagementController` (guide text + resources of guide stages, en + ar), `Admin\ContactMessageController` (list unread first, show, mark read, delete).
 - **Rules:** `UserPolicy`: an admin never suspends or deletes themselves or another admin. `role`, `status`, `read_at` are not fillable: use `forceFill()`. Guide editing never touches `lessons`/`examples`/`illustrations` (the owner writes them in seeders). Bad filters redirect to the plain list.

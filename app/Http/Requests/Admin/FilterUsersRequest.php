@@ -32,6 +32,8 @@ class FilterUsersRequest extends FormRequest
             'q' => ['nullable', 'string', 'max:100'],
             'role' => ['nullable', Rule::in(['learner', 'admin'])],
             'status' => ['nullable', Rule::in(['active', 'suspended'])],
+            'sort' => ['nullable', Rule::in(['name', 'progress', 'active', 'joined'])],
+            'dir' => ['nullable', Rule::in(['asc', 'desc'])],
         ];
     }
 }
