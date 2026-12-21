@@ -7019,15 +7019,6 @@ resources/lang/ar/admin.php (whole file is new):
   admin.pages = الصفحات
   admin.dashboard.title = نظرة عامة
   admin.dashboard.subtitle = كيف يستخدم المتعلّمون Aurie.
-  admin.dashboard.learners = المتعلّمون
-  admin.dashboard.learning = التعلّم
-  admin.dashboard.stats.learners = كل المتعلّمين
-  admin.dashboard.stats.active = نشطون
-  admin.dashboard.stats.suspended = موقوفون
-  admin.dashboard.stats.projects = المشاريع
-  admin.dashboard.stats.completed_projects = مشاريع مكتملة
-  admin.dashboard.stats.stages_completed = مراحل مكتملة
-  admin.dashboard.stats.deployments = مواقع منشورة
   admin.dashboard.charts.signups = الحسابات الجديدة
   admin.dashboard.charts.stages = المراحل المكتملة
   admin.dashboard.charts.period = آخر :days يومًا
@@ -7226,3 +7217,16 @@ Admin stage editor polish (added 2026-12-21)
   admin.content.breadcrumb = مسار التنقل
   admin.content.every_project = كل المشاريع
   admin.content.stage_number = المرحلة :number
+
+Admin overview redesign (added 2026-12-21)
+  admin.dashboard.stats.learners = المتعلّمون
+  admin.dashboard.stats.learners_detail = النشطون: :active · الموقوفون: :suspended
+  admin.dashboard.stats.projects = المشاريع
+  admin.dashboard.stats.projects_detail = المكتملة: :count
+  admin.dashboard.stats.stages_completed = المراحل المكتملة
+  admin.dashboard.stats.stages_detail = :count في آخر :days يومًا
+  admin.dashboard.stats.deployments = المواقع المنشورة
+  admin.dashboard.stats.deployments_detail = من أصل المشاريع المكتملة: :count
+  admin.dashboard.charts.summary = :title، آخر :days يومًا: المجموع :count. أعلى يوم هو :date، والعدد فيه :max.
+  admin.dashboard.charts.summary_empty = :title، آخر :days يومًا: لا يوجد.
+  Footer line on every page (the name is fixed, the text is footer.rights) = © 2026 Aurie. جميع الحقوق محفوظة.

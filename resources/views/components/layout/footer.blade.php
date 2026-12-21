@@ -47,7 +47,7 @@
 
         {{-- Bottom bar --}}
         <div class="mt-12 border-t border-white/10 pt-6 text-xs">
-            &copy; {{ date('Y') }} {{ config('app.name', 'Aurie') }}. {{ __('footer.rights') }}
+            &copy; {{ date('Y') }} Aurie. {{ __('footer.rights') }}
         </div>
 
     </div>

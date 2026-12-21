@@ -31,6 +31,17 @@ it('shows the slim footer on the dashboard, projects, roadmap and profile pages'
         ->assertSee(__('footer.rights'));
 })->with(['dashboard', 'projects', 'new project', 'roadmap', 'profile']);
 
+it('names Aurie in the copyright line of both footers', function (string $locale, string $rights) {
+    $line = '&copy; '.now()->year.' Aurie. '.$rights;
+
+    $this->withSession(['locale' => $locale])->get('/')->assertOk()->assertSee($line, false);
+    $this->actingAs($this->learner)->withSession(['locale' => $locale])->get(route('projects.index'))
+        ->assertOk()->assertSee($line, false)->assertDontSee('Laravel.');
+})->with([
+    'English' => ['en', 'All rights reserved.'],
+    'Arabic' => ['ar', 'جميع الحقوق محفوظة.'],
+]);
+
 it('leaves the footer off the full-screen guide and workspace', function () {
     $guide = workspaceStep($this->project, 'intro-web-dev-guide');
     $build = workspaceStep($this->project, 'intro-web-dev-build');

@@ -15,7 +15,7 @@
         <div class="flex items-center gap-3">
             <x-ui.logo class="text-lg text-[#F8F4E9]" />
             <span class="h-4 w-px bg-[#F6DBC0]/25" aria-hidden="true"></span>
-            <p>&copy; {{ now()->year }} {{ config('app.name', 'Aurie') }}. {{ __('footer.rights') }}</p>
+            <p>&copy; {{ now()->year }} Aurie. {{ __('footer.rights') }}</p>
         </div>
 
         <nav aria-label="{{ __('auth.legal_links') }}" class="flex flex-wrap items-center justify-center gap-x-6">

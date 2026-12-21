@@ -2,8 +2,13 @@
 
 use App\Models\ContactMessage;
 use App\Models\Deployment;
+use App\Models\Project;
+use App\Models\Stage;
+use App\Models\StageProgress;
+use App\Models\Template;
 use App\Models\User;
 use App\Services\AdminStatsService;
+use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
 
 beforeEach(fn () => $this->withoutVite());
@@ -27,6 +32,65 @@ it('hides the chart tables inside a wrapper, so they do not push the page below 
         ->assertOk()
         ->assertSee('<div class="sr-only">', false)
         ->assertDontSee('<table class="sr-only"', false);
+});
+
+it('shows four cards with the right numbers', function () {
+    $this->seed([TemplateSeeder::class, StageSeeder::class]);
+    User::factory()->count(3)->create();
+    User::factory()->suspended()->create();
+    $admin = User::factory()->admin()->create();
+    $learner = User::query()->where('role', 'learner')->first();
+    $stages = Stage::query()->builds()->where('is_global', false)->take(2)->get();
+
+    foreach (['completed', 'in_progress'] as $index => $status) {
+        $project = Project::query()->forceCreate([
+            'user_id' => $learner->id,
+            'template_id' => Template::query()->value('id'),
+            'title' => 'Site '.$index,
+            'status' => $status,
+        ]);
+        // One part finished today, one long before the chart's 14 days
+        StageProgress::query()->forceCreate([
+            'project_id' => $project->id,
+            'stage_id' => $stages[$index]->id,
+            'status' => StageProgress::STATUS_COMPLETED,
+            'completed_at' => $index === 0 ? now() : now()->subDays(40),
+        ]);
+    }
+
+    $html = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()->getContent();
+    preg_match_all('/data-stat>\s*<dt[^>]*>(.*?)<\/dt>\s*<dd[^>]*>(.*?)<\/dd>\s*<dd[^>]*>(.*?)<\/dd>/s', $html, $cards, PREG_SET_ORDER);
+
+    expect(array_map(fn (array $card): array => array_slice($card, 1), $cards))->toBe([
+        ['Learners', '4', '3 active · 1 suspended'],
+        ['Projects', '2', '1 completed'],
+        ['Stages completed', '2', '1 in the last 14 days'],
+        ['Websites deployed', '0', 'of 1 completed project'],
+    ]);
+});
+
+it('draws 14 days in each chart, with a summary and a hidden table', function () {
+    User::factory()->count(2)->create(['created_at' => now()]);
+
+    $html = $this->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.dashboard'))->assertOk()->getContent();
+    $charts = array_slice(explode('<figure', $html), 1);
+
+    expect($charts)->toHaveCount(2);
+
+    foreach ($charts as $chart) {
+        expect(substr_count($chart, ' data-day '))->toBe(14)
+            ->and(substr_count($chart, '<tr><td>'))->toBe(14)
+            ->and(substr_count($chart, 'data-grid-line'))->toBe(3)
+            ->and(substr_count($chart, ' C'))->toBeGreaterThanOrEqual(26);
+    }
+
+    expect($charts[0])->toContain('Sign-ups, last 14 days: 2 in total. The busiest day is '.today()->translatedFormat('j F').', with 2.')
+        ->and($charts[1])->toContain('Completed stages, last 14 days: none.');
+});
+
+it('keeps learners out of the overview', function () {
+    $this->actingAs(User::factory()->create())->get(route('admin.dashboard'))->assertForbidden();
 });
 
 it('counts learners by status and leaves admins out', function () {
