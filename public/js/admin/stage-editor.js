@@ -110,8 +110,9 @@
         const block = area.closest('[data-text-block]');
         const edited = isEdited(area);
 
-        block.querySelector(`[data-edited-badge="${area.id}"]`).classList.toggle('hidden', !edited);
-        block.querySelector(`[data-reset-text="${area.id}"]`).classList.toggle('hidden', !edited);
+        /* A step the admin added has neither: there is no default to go back to */
+        block.querySelector(`[data-edited-badge="${area.id}"]`)?.classList.toggle('hidden', !edited);
+        block.querySelector(`[data-reset-text="${area.id}"]`)?.classList.toggle('hidden', !edited);
 
         /* The English text above the Arabic box is the one in the English box, saved or not */
         const reference = block.querySelector(`[data-reference-of="${area.id}"]`);
@@ -135,8 +136,11 @@
 
     /* The lesson's dot, per language (the same rule as ContentManagementController::lessonStates) */
     function markLesson(panel) {
-        const areas = [...panel.querySelectorAll('[data-default]')];
-        const hasEdits = areas.some(isEdited);
+        const areas = [...panel.querySelectorAll('[data-default]')].filter((area) => !area.disabled);
+        const steps = panel.querySelector('[data-steps-input]');
+        const code = panel.querySelector('[data-code-input]');
+        const hasEdits = areas.some(isEdited) || (steps !== null && ![steps.dataset.original, 'original'].includes(steps.value))
+            || (code !== null && !code.disabled && code.value !== '');
 
         ['en', 'ar'].forEach((language) => {
             const isMissing = areas.some((area) => area.lang === language && area.value.trim() === '');
@@ -219,7 +223,7 @@
         const changed = [...form.querySelectorAll('[data-saved]')].filter((field) => {
             const row = field.closest('[data-resource-row]');
 
-            return !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
+            return !field.disabled && !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
         }).length;
         const order = keptRows().map((row) => row.dataset.resourceId).filter(Boolean);
         const isMoved = savedOrder.filter((id) => order.includes(id)).join() !== order.join();
@@ -239,7 +243,7 @@
         form.querySelectorAll('[data-preview-note]').forEach((note) => note.classList.toggle('hidden', unsavedCount === 0));
 
         ['en', 'ar'].forEach((language) => {
-            const isEmpty = [...form.querySelectorAll(`textarea[lang="${language}"], [data-title-input="${language}"]`)]
+            const isEmpty = [...form.querySelectorAll(`textarea[lang="${language}"], [data-title-input="${language}"], [data-note-title="${language}"]`)]
                 .some((field) => !field.disabled && field.value.trim() === '');
 
             form.querySelector(`[data-empty-dot="${language}"]`).classList.toggle('hidden', !isEmpty);
@@ -449,6 +453,11 @@
 
         if (event.target.matches('[data-default]')) {
             markEdited(event.target);
+        }
+
+        /* A lesson's code or steps changed (lesson-steps.js) */
+        if (event.target.matches('[data-steps-input], [data-code-input]')) {
+            markLesson(event.target.closest('[data-lesson-panel]'));
         }
 
         fitTextareas();

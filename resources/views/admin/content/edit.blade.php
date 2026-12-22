@@ -31,13 +31,15 @@
         /* No browser focus box after a click; keyboard focus keeps its ring */
         [data-stage-editor] :focus:not(:focus-visible) { outline: none; }
         [data-stage-editor] :is(input, textarea, select):focus-visible { outline: 2px solid #502D55; outline-offset: 2px; box-shadow: none; }
+        [data-stage-editor] [data-step-code]:focus-visible { outline: 2px solid #F6DBC0; outline-offset: -2px; }
     </style>
 
     <form method="POST" action="{{ route('admin.content.guide.update', $stage) }}" autocomplete="off" novalidate
           data-stage-editor="{{ $stage->id }}" data-lang="{{ app()->getLocale() === 'ar' ? 'ar' : 'en' }}" data-section="objective"
           data-saved-order="{{ json_encode($stage->resources->modelKeys()) }}" data-unsaved-forms="{{ json_encode(__('admin.content.unsaved')) }}"
           data-moved-text="{{ __('admin.content.moved') }}" data-move-label="{{ __('admin.content.move') }}"
-          data-delete-label="{{ __('admin.content.delete_resource') }}" data-untitled="{{ __('admin.content.untitled') }}">
+          data-delete-label="{{ __('admin.content.delete_resource') }}" data-untitled="{{ __('admin.content.untitled') }}"
+          data-step-label="{{ __('admin.content.lessons.types.step') }}" data-place-start="{{ __('admin.content.lessons.place_start') }}" data-place-after="{{ __('admin.content.lessons.place_after') }}" data-note-label="{{ __('admin.content.lessons.note_label') }}" data-full-code-updated="{{ __('admin.content.lessons.full_code_updated') }}">
         @csrf
         @method('PUT')
 
@@ -146,7 +148,7 @@
             </div>
         @endforeach
 
-        {{-- Lesson texts (the structure and the code stay in the seeder) --}}
+        {{-- Lessons: their texts, and the code and steps the admin gave them (the originals stay in the seeder) --}}
         @if ($lessons !== [])
             <div role="tabpanel" id="panel-lessons" aria-labelledby="tab-lessons" data-panel="lessons" class="mt-4 overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
                 @include('admin.content.partials.lessons')
@@ -176,6 +178,19 @@
         <p class="sr-only" aria-live="polite" data-announce></p>
     </form>
 
+    @if ($lessons !== [])
+        @php($emptyTexts = array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, ['default' => '', 'saved' => '', 'value' => '', 'is_edited' => false]))
+        @foreach (['step' => false, 'note' => true] as $kind => $isNoteTemplate)
+            <template id="lesson-{{ $kind }}-template">
+                @include('admin.content.partials.lesson-block', [
+                    'lesson' => ['key' => '__LESSON__', 'file' => '', 'language' => ''],
+                    'block' => ['block' => '__KEY__', 'field' => 'text', 'type' => 'step', 'number' => 0, 'code' => '',
+                        'is_note' => $isNoteTemplate, 'texts' => $emptyTexts, 'titles' => $isNoteTemplate ? $emptyTexts : []],
+                ])
+            </template>
+        @endforeach
+    @endif
+
     <template id="resource-row-template">
         @include('admin.content.partials.resource-row', ['key' => '__KEY__', 'saved' => null, 'values' => [], 'deleted' => false])
     </template>
@@ -186,4 +201,5 @@
     <link rel="stylesheet" href="{{ asset('css/code-theme.css') }}?v={{ filemtime(public_path('css/code-theme.css')) }}">
     <script type="module" src="{{ asset('js/guide/code-colors.js') }}"></script>
     <script src="{{ asset('js/admin/stage-editor.js') }}?v={{ filemtime(public_path('js/admin/stage-editor.js')) }}"></script>
+    <script type="module" src="{{ asset('js/admin/lesson-steps.js') }}?v={{ filemtime(public_path('js/admin/lesson-steps.js')) }}"></script>
 @endpush

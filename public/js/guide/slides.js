@@ -114,7 +114,8 @@ function start(player) {
 
             if (lessonMatch[2]) {
                 const partIndex = Number(lessonMatch[2]) - 1;
-                const index = steps.findIndex((step) => step.lesson === lesson && step.partIndex === partIndex);
+                // The lesson may have fewer screens now (the admin removed one): its nearest screen before that place
+                const index = steps.findLastIndex((step) => step.lesson === lesson && step.partIndex <= partIndex);
 
                 return index >= 0 ? index : firstStepOfLesson(lesson);
             }
@@ -383,7 +384,8 @@ function start(player) {
 
     // After "Try the challenge in lesson N first", #lesson-N opens that lesson's challenge
     const fromHash = indexFromHash(location.hash, { toChallenge: Boolean(document.querySelector('[data-guide-error]')) });
-    const initial = fromHash ?? (saved.step !== null && saved.step < total ? saved.step : 0);
+    // A saved place past the end (the guide has fewer screens now) opens its last screen
+    const initial = fromHash ?? (saved.step !== null && saved.step >= 0 ? Math.min(saved.step, total - 1) : 0);
 
     player.classList.add('is-ready');
     document.querySelectorAll('[data-player-chrome]').forEach((element) => { element.hidden = false; });

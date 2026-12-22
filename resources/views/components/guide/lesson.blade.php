@@ -2,7 +2,8 @@
     One guide lesson, as screens for the focus player (public/js/guide/slides.js shows one at a time).
     Lessons with steps (most of them): build first, then see it whole.
       step       one screen per step: the new line(s), what they do, and the result so far with the part they
-                 made outlined. Step 1 opens with the lesson title and its one sentence.
+                 made outlined. Step 1 opens with the lesson title and its one sentence. A note the admin added
+                 is a screen of its own among them: its title and text in the beige card the steps use.
       full code  every step together: the whole code with what the browser shows (lesson-learn.blade.php)
       practice   your turn: the challenge, its editor + live result; "How it works" is a hint you open
     Lessons without steps open with "learn" (title, sentence, code, result, a note per line), then practice.
@@ -13,13 +14,15 @@
 
 @php
     $text = fn (string $field) => \App\Models\StageGuide::lessonText($lesson, $field);
+    // The full code the admin wrote by hand, if any: "The full code" and "Your turn" use it, the step screens do not
+    $full = filled($lesson['manual_code'] ?? null) ? [...$lesson, 'code' => $lesson['manual_code']] : $lesson;
     $id = 'lesson-'.$number;
     $title = $text('title');
     $hasPreview = (bool) ($lesson['preview'] ?? true);
     $isCompare = $hasPreview && (bool) ($lesson['compare'] ?? false);
-    $document = $guide->lessonDocument($lesson);
+    $document = $guide->lessonDocument($full);
     // The editor holds only the lesson's own code; the result adds the preview lines when it is drawn
-    $editorCode = \App\Models\StageGuide::editorCode($lesson);
+    $editorCode = \App\Models\StageGuide::editorCode($full);
     $language = $lesson['language'] ?? 'html';
     $steps = $guide->lessonSteps($lesson);
     $explain = $steps === [] ? ($text('explain') ?? []) : [];
@@ -62,6 +65,13 @@
             </div>
             <p class="sr-only">{{ $stepOf }}</p>
 
+            @if ($step['note'])
+                {{-- A note: no code, only its title and text in the steps' beige card --}}
+                <div class="mt-5 rounded-2xl bg-[#F8F4E9] p-4 sm:p-5" data-note-screen>
+                    <h4 class="font-serif text-xl leading-snug text-[#2B1730]">{{ $step['title'] }}</h4>
+                    <p class="mt-2 text-[17px] leading-7 text-[#2B1730]">{{ \App\Support\GuideText::format($step['text']) }}</p>
+                </div>
+            @else
             {{-- Code and result side by side, what the new line(s) do in a card under both (x-guide.panels) --}}
             <x-guide.panels data-step>
                 <x-slot:code>
@@ -80,12 +90,13 @@
                 </div>
                 <p class="mt-3 text-[17px] leading-7 text-[#2B1730]">{{ \App\Support\GuideText::format($step['text']) }}</p>
             </x-guide.panels>
+            @endif
         </div>
     @endforeach
 
     {{-- With steps: the full code comes after them, so the learner sees the whole thing they just built --}}
     @if ($steps !== [])
-        @include('components.guide.lesson-learn', ['afterSteps' => true])
+        @include('components.guide.lesson-learn', ['afterSteps' => true, 'lesson' => $full])
     @endif
 
     {{-- 3. Your turn: a compact goal card, then the editor (with its toolbar) and the result side by side, all on one screen --}}
@@ -125,7 +136,7 @@
                         <div id="{{ $id }}-editor" class="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 min-[900px]:grid-cols-2 min-[900px]:grid-rows-[auto_auto_auto] min-[900px]:gap-y-0" data-editor
                             data-language="{{ $language }}"
                             data-preview-base="{{ '<meta charset="utf-8">'.\App\Models\StageGuide::PREVIEW_BASE_STYLE }}"
-                            @if ($template = $guide->previewTemplate($lesson)) data-preview-template="{{ $template }}" data-preview-code="{{ \App\Models\StageGuide::PREVIEW_CODE }}" @endif>
+                            @if ($template = $guide->previewTemplate($full)) data-preview-template="{{ $template }}" data-preview-code="{{ \App\Models\StageGuide::PREVIEW_CODE }}" @endif>
                             <div class="grid min-w-0 grid-rows-[auto_auto_auto] overflow-hidden rounded-xl border border-[#ECE4DC] bg-white min-[900px]:row-span-3 min-[900px]:grid-rows-subgrid" data-editor-panel>
                                 {{-- Header: the file name only, on the editor's own dark colour (like a code block's header) --}}
                                 <div class="flex h-10 min-w-0 items-center gap-2 border-b border-white/10 bg-[#2A1630] px-4" data-editor-toolbar>

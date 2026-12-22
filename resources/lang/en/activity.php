@@ -22,6 +22,7 @@ return [
         'resource_added' => 'Added a resource',
         'resource_updated' => 'Edited a resource',
         'resource_deleted' => 'Deleted a resource',
+        'settings_updated' => 'Changed the settings',
     ],
 
     // App\ActivityAction::sentence(): :user did it, :target is the account it was done to
@@ -43,6 +44,7 @@ return [
         'resource_added' => ':user added a resource',
         'resource_updated' => ':user saved resources',
         'resource_deleted' => ':user deleted a resource',
+        'settings_updated' => ':user changed the settings',
     ],
 
     'portfolio' => [

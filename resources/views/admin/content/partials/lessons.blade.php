@@ -1,6 +1,7 @@
 {{--
     The "Lessons" tab of the stage editor: the lesson list on the side, the chosen lesson's blocks in page order.
-    Only the texts can change (lesson_texts[lesson][block][field][locale]); code is shown read only.
+    Texts are sent as lesson_texts[lesson][block][field][locale], a lesson's code and steps as one JSON field,
+    lesson_steps[lesson] (public/js/admin/lesson-steps.js). The full code is read only: it follows the steps.
     $lessons: ContentManagementController::lessonRows(). The script (public/js/admin/stage-editor.js) picks the lesson
     and keeps the dots, the "Edited" chips and the English reference in step with the boxes.
 --}}
@@ -8,8 +9,7 @@
     $ring = 'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#502D55]';
     $dot = 'h-2 w-2 shrink-0 rounded-full';
     $blockLabel = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[#502D55] rtl:text-[13px] rtl:tracking-normal';
-    // On the English page the left-to-right mark keeps the dots at the end of the words inside the right-to-left box
-    $writeArabic = __('admin.content.lessons.write_arabic').(app()->getLocale() === 'ar' ? '' : "\u{200E}");
+    $quietButton = 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#ECE4DC] bg-white px-3 text-[13px] font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] '.$ring;
 @endphp
 
 <div class="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -32,13 +32,15 @@
                                 <span class="{{ $dot }} data-[state=none]:hidden data-[state=edited]:bg-[#166534] data-[state=missing]:bg-[#935073]" data-lesson-dot="{{ $lesson['key'] }}-{{ $locale }}" data-state="{{ $state }}"><span class="sr-only">{{ $state === 'none' ? '' : __('admin.content.lessons.legend.'.$state) }}</span></span>
                             </span>
                         @endforeach
+                        {{-- The full code is written by hand (Unlocked): a mauve ring, in both languages --}}
+                        <span @class(['mt-1.5 h-2 w-2 shrink-0 rounded-full border-2 border-[#935073]', 'hidden' => ! ($lesson['is_manual'] ?? false)]) title="{{ __('admin.content.lessons.legend.manual') }}" data-manual-dot="{{ $lesson['key'] }}"><span class="sr-only">{{ __('admin.content.lessons.legend.manual') }}</span></span>
                     </button>
                 </li>
             @endforeach
         </ol>
 
-        <p class="mt-3 flex items-center gap-4 px-3 text-xs text-[#6E5B70]" data-lesson-legend>
-            @foreach (['edited' => 'bg-[#166534]', 'missing' => 'bg-[#935073]'] as $state => $colour)
+        <p class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 px-3 text-xs text-[#6E5B70]" data-lesson-legend>
+            @foreach (['edited' => 'bg-[#166534]', 'missing' => 'bg-[#935073]', 'manual' => 'border-2 border-[#935073]'] as $state => $colour)
                 <span class="inline-flex items-center gap-1.5"><span class="{{ $dot }} {{ $colour }}" aria-hidden="true"></span><span data-legend="{{ $state }}">{{ __('admin.content.lessons.legend.'.$state) }}</span></span>
             @endforeach
         </p>
@@ -51,8 +53,7 @@
                      aria-label="{{ __('admin.content.lessons.lesson', ['number' => $index + 1]) }}">
                 @php
                     // The full code sits where the guide shows it: after the steps, or before the line notes
-                    $codeAfter = $lesson['has_steps'] ? 'step' : 'intro';
-                    $lastOfType = collect($lesson['blocks'])->where('type', $codeAfter)->keys()->last() ?? 1;
+                    $lastOfType = collect($lesson['blocks'])->where('type', 'intro')->keys()->last() ?? 1;
                 @endphp
 
                 {{-- Lesson header: its name, and the learner's page in a new tab --}}
@@ -77,58 +78,62 @@
                 </header>
 
                 @foreach ($lesson['blocks'] as $blockIndex => $block)
-                    @php
-                        $label = __('admin.content.lessons.types.'.$block['type'], ['number' => $block['number']]);
-                        $name = "lesson_texts[{$lesson['key']}][{$block['block']}][{$block['field']}]";
-                        $id = "text-{$lesson['key']}-{$block['block']}-{$block['field']}";
-                    @endphp
-                    <div data-text-block="{{ $block['type'] }}">
-                        {{-- What the text is; on the end side: back to the default, and the "Edited" chip --}}
-                        @foreach ($block['texts'] as $locale => $text)
-                            <div class="mb-2 flex min-h-[22px] flex-wrap items-center gap-x-3 gap-y-1" data-locale="{{ $locale }}">
-                                <label for="{{ $id }}-{{ $locale }}" class="{{ $blockLabel }}" data-block-label>{{ $label }}@if ($block['type'] === 'step')<span class="font-normal normal-case tracking-normal text-[#6E5B70]"> · {{ __('admin.content.lessons.explanation') }}</span>@endif</label>
-                                <span class="ms-auto flex items-center gap-3">
-                                    <button type="button" data-reset-text="{{ $id }}-{{ $locale }}" @class(['text-xs font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded', $ring, 'hidden' => ! $text['is_edited']])>
-                                        {{ __('admin.content.lessons.reset') }}
-                                    </button>
-                                    <x-admin.badge tone="peach" :class="$text['is_edited'] ? '' : 'hidden'" data-edited-badge="{{ $id }}-{{ $locale }}">{{ __('admin.content.lessons.edited') }}</x-admin.badge>
-                                </span>
+                    @if ($lesson['steps'] && $block['type'] === 'step')
+                        {{-- All steps at once: the script moves, adds and deletes them inside this list --}}
+                        @continue($block['number'] !== 1)
+                        @php($stepsError = $errors->first('lesson_steps.'.$lesson['key']))
+                        <div data-lesson-steps="{{ $lesson['key'] }}" data-language="{{ $lesson['language'] }}" data-file="{{ $lesson['file'] }}" data-state="{{ $lesson['steps']['shown'] }}">
+                            <input type="hidden" name="lesson_steps[{{ $lesson['key'] }}]" value="{{ $lesson['steps']['value'] }}" data-steps-input data-saved="{{ $lesson['steps']['saved'] }}" data-original="{{ $lesson['steps']['original'] }}">
+                            @if ($stepsError)
+                                <p class="mb-4 text-xs font-medium text-[#B91C1C]" data-row-error>{{ $stepsError }}</p>
+                            @endif
+
+                            <div class="hidden items-center justify-between gap-3 rounded-lg border border-dashed border-[#B9A5BA] px-4 py-3 text-sm text-[#6E5B70]" data-restore-note>
+                                <p>{{ __('admin.content.lessons.restore_note') }}</p>
+                                <button type="button" data-undo-restore class="{{ $quietButton }}">{{ __('admin.content.undo') }}</button>
                             </div>
-                        @endforeach
 
-                        {{-- What the text explains: the lines this step adds, or the line of this note --}}
-                        @if ($block['code'] !== '')
-                            <x-admin.locked-code class="mb-2" :file="$lesson['file']" :language="$lesson['language']" :code="$block['code']" data-block-code="" />
-                        @endif
-
-                        @foreach ($block['texts'] as $locale => $text)
-                            @php
-                                $field = "{$id}-{$locale}";
-                                $error = $errors->first("lesson_texts.{$lesson['key']}.{$block['block']}.{$block['field']}.{$locale}") ?: null;
-                                $isArabic = $locale === 'ar';
-                                $describedBy = trim(($isArabic ? $id.'-reference ' : '').($error ? $field.'-error' : ''));
-                            @endphp
-                            <div data-locale="{{ $locale }}">
-                                @if ($isArabic)
-                                    <div id="{{ $id }}-reference" dir="ltr" lang="en" class="mb-2 flex items-start gap-2.5 rounded-lg border border-dashed border-[#B9A5BA] px-3 py-2 text-left text-sm leading-6 text-[#6E5B70]" data-reference>
-                                        <span class="mt-1 shrink-0 rounded bg-[#EFE7F1] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#502D55]">EN</span>
-                                        <p class="min-w-0 whitespace-pre-line break-words" data-reference-of="{{ $id }}-en">{{ $block['texts']['en']['value'] }}</p>
+                            <div data-steps-body>
+                                <div class="flex flex-col gap-7" data-step-list>
+                                    @foreach (array_filter($lesson['blocks'], fn (array $item): bool => $item['type'] === 'step') as $step)
+                                        @include('admin.content.partials.lesson-block', ['block' => $step])
+                                    @endforeach
+                                </div>
+                                <div class="mt-4 flex flex-wrap items-center gap-2">
+                                    {{-- One "Add" button: a step with code or a note (a menu: Enter opens it, the arrows move, Escape closes) --}}
+                                    @php($menuItem = 'flex min-h-[40px] w-full items-center gap-2.5 rounded-md px-3 text-start text-sm font-medium text-[#2B1730] transition-colors hover:bg-[#F8F4E9] hover:text-[#502D55] focus:bg-[#F8F4E9] focus:text-[#502D55] focus:outline-none')
+                                    <div class="relative" data-add-menu>
+                                        <button type="button" id="add-{{ $lesson['key'] }}" data-add-toggle aria-haspopup="menu" aria-expanded="false" aria-controls="add-menu-{{ $lesson['key'] }}"
+                                                class="{{ $quietButton }} disabled:pointer-events-none disabled:opacity-40">
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                            {{ __('admin.content.lessons.add') }}
+                                        </button>
+                                        <div id="add-menu-{{ $lesson['key'] }}" role="menu" aria-labelledby="add-{{ $lesson['key'] }}"
+                                             class="absolute start-0 top-full z-20 mt-1 hidden w-52 rounded-lg border border-[#ECE4DC] bg-white p-1 shadow-[0_8px_24px_rgba(43,23,48,0.12)]" data-add-list>
+                                            <button type="button" role="menuitem" tabindex="-1" data-add-step class="{{ $menuItem }}">
+                                                <svg class="h-4 w-4 shrink-0 text-[#935073]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                                {{ __('admin.content.lessons.add_step') }}
+                                            </button>
+                                            <button type="button" role="menuitem" tabindex="-1" data-add-note class="{{ $menuItem }}">
+                                                <svg class="h-4 w-4 shrink-0 text-[#935073]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                                                {{ __('admin.content.lessons.add_note') }}
+                                            </button>
+                                        </div>
                                     </div>
-                                @endif
-                                <x-admin.textarea :id="$field" :name="$name.'['.$locale.']'" :lang="$locale" :dir="$isArabic ? 'rtl' : 'ltr'" rows="2" required maxlength="2000"
-                                                  :placeholder="$isArabic ? $writeArabic : null"
-                                                  :class="'block resize-none overflow-hidden'.($isArabic ? ' placeholder:!text-[#6E5B70] placeholder-shown:border-[#935073]' : '')" data-auto-height :data-saved="$text['saved']" :data-default="$text['default']"
-                                                  :data-title-of="$block['type'] === 'title' ? $lesson['key'].'-'.$locale : null"
-                                                  :aria-describedby="$describedBy ?: null" :invalid="(bool) $error">{{ $text['value'] }}</x-admin.textarea>
-                                @if ($error)
-                                    <p id="{{ $field }}-error" class="mt-1.5 text-xs font-medium text-[#B91C1C]">{{ $error }}</p>
-                                @endif
+                                    @if ($lesson['steps']['is_saved'])
+                                        <button type="button" data-restore-steps class="ms-auto text-xs font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded {{ $ring }}">{{ __('admin.content.lessons.restore_steps') }}</button>
+                                    @endif
+                                </div>
                             </div>
-                        @endforeach
-                    </div>
+                        </div>
+                    @else
+                        @include('admin.content.partials.lesson-block')
+                    @endif
 
-                    {{-- The lesson's code, locked --}}
-                    @if ($blockIndex === $lastOfType)
+                    {{-- The lesson's code, locked: it follows the steps --}}
+                    @if ($lesson['has_steps'] && $block['type'] === 'step')
+                        @include('admin.content.partials.full-code')
+                    @elseif (! $lesson['has_steps'] && $blockIndex === $lastOfType)
                         <div>
                             <p class="mb-2 {{ $blockLabel }}">{{ __('admin.content.lessons.full_code') }}</p>
                             <x-admin.locked-code :file="$lesson['file']" :language="$lesson['language']" :code="$lesson['code']" data-locked-code="" />

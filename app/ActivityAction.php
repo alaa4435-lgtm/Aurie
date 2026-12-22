@@ -21,6 +21,7 @@ enum ActivityAction: string
     case ResourceAdded = 'resource_added';
     case ResourceUpdated = 'resource_updated';
     case ResourceDeleted = 'resource_deleted';
+    case SettingsUpdated = 'settings_updated';
 
     /**
      * The action's name in the interface language (resources/lang/{en,ar}/activity.php).
@@ -47,7 +48,7 @@ enum ActivityAction: string
     {
         return [
             'signins' => [self::UserLogin, self::UserLogout],
-            'content' => [self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted],
+            'content' => [self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted, self::SettingsUpdated],
             'accounts' => [
                 self::UserRegistered, self::EmailVerified, self::PasswordReset,
                 self::UserSuspended, self::UserReactivated, self::UserDeleted,
@@ -84,6 +85,7 @@ enum ActivityAction: string
             self::UserSuspended => 'ban',
             self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted => 'trash',
             self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated => 'edit',
+            self::SettingsUpdated => 'settings',
         };
     }
 
@@ -105,6 +107,7 @@ enum ActivityAction: string
         return in_array($this, [
             self::UserSuspended, self::UserReactivated, self::UserDeleted,
             self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted,
+            self::SettingsUpdated,
         ], true);
     }
 }

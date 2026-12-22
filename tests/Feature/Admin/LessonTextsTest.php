@@ -284,11 +284,11 @@ it('labels the blocks in the order of the learner page and shows each step with 
         ->toBe(['Title', 'Introduction', ...$steps, 'Your turn', 'Hint'])
         ->and(substr_count($panel, 'data-block-code'))->toBe(count($lesson['steps']));
 
-    // The step's block: its label, its first line of code, then its text
+    // The step's block: its label, its first line of code, then its text (the code box is a textarea too)
     $line = trim(preg_split('/\R/', $lesson['code'])[$lesson['steps'][0]['lines'][0] - 1]);
     $step = Str::after($panel, 'data-text-block="step"');
     expect(strpos($step, 'data-block-label'))->toBeLessThan(strpos($step, e($line)))
-        ->and(strpos($step, e($line)))->toBeLessThan(strpos($step, '<textarea'));
+        ->and(strpos($step, e($line)))->toBeLessThan(strpos($step, 'name="lesson_texts'));
 });
 
 it('shows the English text above the Arabic box only', function () {
@@ -298,6 +298,7 @@ it('shows the English text above the Arabic box only', function () {
     $html = $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertOk()->getContent();
 
     // Every reference opens an Arabic block, which the page shows only while Arabic is selected
+    $html = Str::before($html, '<template id="lesson-step-template">');
     $texts = collect($stage->guide->lessons)->sum(fn (array $lesson): int => count(GuideLessonTexts::blocks($lesson)));
     expect(preg_match_all('/<div data-locale="ar">\s*<div id="[^"]+-reference" dir="ltr" lang="en"/', $html))->toBe($texts)
         ->and(preg_match_all('/data-reference>/', $html))->toBe($texts)

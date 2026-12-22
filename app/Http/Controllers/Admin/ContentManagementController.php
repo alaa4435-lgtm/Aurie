@@ -6,16 +6,17 @@ use App\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StageResourceRequest;
 use App\Http\Requests\Admin\UpdateStageGuideRequest;
+use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
 use App\Models\Project;
 use App\Models\Stage;
-use App\Models\StageGuide;
 use App\Models\StageProgress;
 use App\Models\StageResource;
 use App\Models\Template;
 use App\Services\ActivityLogService;
 use App\Services\ProjectProgressService;
 use App\Services\StageContentService;
+use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -97,7 +98,7 @@ class ContentManagementController extends Controller
     {
         abort_unless($stage->isGuide(), 404);
 
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts());
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes());
 
         return to_route('admin.content.edit', $stage)->with('toast', __('admin.saved'));
     }
@@ -165,10 +166,10 @@ class ContentManagementController extends Controller
     }
 
     /**
-     * The guide's lessons for the "Lessons" tab: each block in page order with its code (read only),
+     * The guide's lessons for the "Lessons" tab: their steps and code, and each block in page order with its code,
      * the seeder's text, the saved text and the box's text (unsaved after a failed save) in both languages.
      *
-     * @return list<array{key: string, file: string, language: string, code: string, has_steps: bool, titles: array<string, string>, states: array<string, string>, blocks: list<array<string, mixed>>}>
+     * @return list<array{key: string, file: string, language: string, code: string, has_steps: bool, titles: array<string, string>, states: array<string, string>, steps: array<string, mixed>|null, blocks: list<array<string, mixed>>}>
      */
     private function lessonRows(Stage $stage): array
     {
@@ -181,7 +182,11 @@ class ContentManagementController extends Controller
         $overrides = GuideTextOverride::query()->where('stage_id', $stage->id)->get()
             ->mapWithKeys(fn (GuideTextOverride $override): array => [GuideLessonTexts::id($override->lesson_key, $override->block_key, $override->field, $override->locale) => $override->text]);
 
-        return array_map(function (array $lesson) use ($overrides): array {
+        $structures = GuideLessonStructure::query()->where('stage_id', $stage->id)->get()->keyBy('lesson_key');
+
+        return array_map(function (array $lesson) use ($overrides, $structures): array {
+            $steps = ($lesson['steps'] ?? []) !== [] ? $this->stepsState($lesson, $structures->get(GuideLessonTexts::key($lesson))) : null;
+            $lesson = $steps['lesson'] ?? $lesson;
             $language = $lesson['language'] ?? 'html';
             $text = function (string $block, string $field, string $locale) use ($lesson, $overrides): array {
                 $key = GuideLessonTexts::key($lesson);
@@ -196,56 +201,93 @@ class ContentManagementController extends Controller
                     'is_edited' => GuideLessonTexts::normalize($value) !== GuideLessonTexts::normalize($default),
                 ];
             };
+            $savedKeys = $steps['saved_keys'] ?? [];
             $blocks = array_map(fn (array $block): array => [
                 ...$block,
+                'is_note' => $block['type'] === 'step' && GuideLessonSteps::isNote($block['block']),
+                'is_new' => $block['type'] === 'step' && GuideLessonSteps::isAdded($block['block']) && ! in_array($block['block'], $savedKeys, true),
                 'code' => match ($block['type']) {
                     'step' => $this->stepCode($lesson, $block['number'] - 1),
                     'note' => $lesson['explain_en'][$block['number'] - 1]['code'],
                     default => '',
                 },
                 'texts' => collect(GuideLessonTexts::LOCALES)->mapWithKeys(fn (string $locale): array => [$locale => $text($block['block'], $block['field'], $locale)])->all(),
+                'titles' => GuideLessonSteps::isNote($block['block'])
+                    ? collect(GuideLessonTexts::LOCALES)->mapWithKeys(fn (string $locale): array => [$locale => $text($block['block'], 'title', $locale)])->all()
+                    : [],
             ], GuideLessonTexts::blocks($lesson));
 
             return [
                 'key' => GuideLessonTexts::key($lesson),
                 'file' => ['css' => 'style.css', 'javascript' => 'script.js'][$language] ?? 'index.html',
                 'language' => $language,
-                'code' => StageGuide::editorCode($lesson),
-                'has_steps' => ($lesson['steps'] ?? []) !== [],
+                // The full code as the learner's "The full code" screen shows it (lesson-steps.js rebuilds it the same way)
+                'code' => (string) ($lesson['code'] ?? ''),
+                'has_steps' => $steps !== null,
+                'steps' => $steps,
                 'titles' => collect(GuideLessonTexts::LOCALES)->mapWithKeys(fn (string $locale): array => [$locale => $text('lesson', 'title', $locale)['saved']])->all(),
-                'states' => $this->lessonStates($blocks),
+                'states' => $this->lessonStates($blocks, ($steps['is_edited'] ?? false) || ($steps['manual'] ?? '') !== ''),
+                'is_manual' => ($steps['manual'] ?? '') !== '',
                 'blocks' => $blocks,
             ];
         }, $guide->lessons);
     }
 
     /**
-     * The lines a step adds, without empty lines and without the indentation they all share.
+     * The steps the editor opens with: the unsaved ones after a failed save, else the saved ones, else the seeder's.
+     *
+     * @param  array<string, mixed>  $lesson  as the seeder wrote it
+     * @return array{lesson: array<string, mixed>, value: string, shown: string, saved: string, original: string, is_saved: bool, is_edited: bool, saved_keys: list<string>, manual: string, manual_saved: string}
+     */
+    private function stepsState(array $lesson, ?GuideLessonStructure $saved): array
+    {
+        $original = GuideLessonSteps::structure($lesson);
+        $savedStructure = $saved?->structure() ?? $original;
+        $old = old('lesson_steps.'.GuideLessonTexts::key($lesson));
+        $unsaved = is_string($old) ? GuideLessonSteps::decode($old, $lesson, $savedStructure['steps']) : null;
+        $shown = $unsaved ?? $savedStructure;
+        $isRestoring = $old === GuideLessonSteps::ORIGINAL;
+        $oldCode = old('lesson_code.'.GuideLessonTexts::key($lesson));
+        $manual = $isRestoring ? '' : (string) (is_string($oldCode) || session()->hasOldInput('lesson_code') ? $oldCode : $saved?->manual_code);
+
+        return [
+            'lesson' => $shown === $original ? $lesson : GuideLessonSteps::build($lesson, $shown, $saved?->details() ?? []),
+            'value' => $isRestoring ? GuideLessonSteps::ORIGINAL : GuideLessonSteps::encode($shown),
+            'shown' => GuideLessonSteps::encode($shown),
+            'saved' => GuideLessonSteps::encode($savedStructure),
+            'original' => GuideLessonSteps::encode($original),
+            'is_saved' => $saved !== null,
+            'saved_keys' => $savedStructure['steps'],
+            'is_edited' => ! $isRestoring && $shown !== $original,
+            'manual' => $manual,
+            'manual_saved' => (string) $saved?->manual_code,
+        ];
+    }
+
+    /**
+     * The lines a step adds, as they stand in the lesson's code.
      *
      * @param  array<string, mixed>  $lesson
      */
     private function stepCode(array $lesson, int $step): string
     {
         $code = preg_split('/\R/', (string) $lesson['code']);
-        $lines = collect($lesson['steps'][$step]['lines'])
-            ->map(fn (int $number): string => rtrim($code[$number - 1]))
-            ->filter(fn (string $line): bool => $line !== '');
-        $indent = $lines->min(fn (string $line): int => strspn($line, " \t")) ?? 0;
 
-        return $lines->map(fn (string $line): string => substr($line, $indent))->implode("\n");
+        return implode("\n", array_map(fn (int $number): string => $code[$number - 1], $lesson['steps'][$step]['lines']));
     }
 
     /**
      * The dot of a lesson per language: "missing" when a text of that language is empty,
-     * else "edited" when the lesson has an edited text in either language, else "none".
+     * else "edited" when the lesson has an edited text in either language or edited steps, else "none".
      *
      * @param  list<array<string, mixed>>  $blocks
      * @return array<string, string>
      */
-    private function lessonStates(array $blocks): array
+    private function lessonStates(array $blocks, bool $areStepsEdited): array
     {
-        $texts = collect($blocks)->pluck('texts');
-        $isEdited = $texts->flatten(1)->contains('is_edited', true);
+        // A note's title counts like a text: an empty one is missing too
+        $texts = collect($blocks)->flatMap(fn (array $block): array => [$block['texts'], ...($block['titles'] !== [] ? [$block['titles']] : [])]);
+        $isEdited = $areStepsEdited || $texts->flatten(1)->contains('is_edited', true);
 
         return collect(GuideLessonTexts::LOCALES)->mapWithKeys(fn (string $locale): array => [$locale => match (true) {
             $texts->pluck($locale)->contains(fn (array $text): bool => trim($text['value']) === '') => 'missing',

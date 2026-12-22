@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\ContactMessage;
+use App\Services\Ai\AiProvider;
+use App\Services\Ai\GeminiProvider;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -13,7 +15,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // The AI mentor's model (config ai.provider); only Gemini for now
+        $this->app->bind(AiProvider::class, GeminiProvider::class);
     }
 
     /**

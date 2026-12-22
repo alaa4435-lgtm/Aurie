@@ -28,6 +28,7 @@ return [
             'toc' => 'Sharing',
             'paragraphs' => [
                 'AI provider: when you use the AI assistant, the relevant code, stage context, and your request are sent to our third-party AI provider (for example, Anthropic Claude or Google Gemini) to generate a response. Their handling of that data is governed by their own policies, and we send only what is needed for the request.',
+                'AI mentor: code you send to the AI mentor in the workspace is processed by an external provider, Google (Gemini).',
                 'Email provider: we use an email service to send account-related messages such as verification and password reset emails.',
                 'Hosting and infrastructure providers: we use hosting providers that store and process data on our behalf.',
                 'Public deployments: if you deploy a project, the combined code on that deployed page is publicly visible to anyone with the link.',

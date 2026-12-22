@@ -7,6 +7,7 @@
 import { createPreview } from './preview.js';
 import { CALM_OPTIONS, defineAurieTheme, fontReady } from '../editor/monaco-theme.js';
 import { colorTextarea } from '../editor/colored-textarea.js';
+import { createMentor } from './mentor.js';
 
 const config = JSON.parse(document.getElementById('workspace-config').textContent);
 const labels = config.labels;
@@ -27,6 +28,7 @@ const state = {
     todoOpenedBy: null, // 'learner' (stays open until they close it) or 'auto' (closes on the first keystroke)
 };
 const CodeCheck = window.CodeCheck;
+let mentor = null; // the AI mentor of the bottom bar (mentor.js)
 const checkTexts = labels.codeCheck ?? {};
 
 const $ = (selector) => document.querySelector(selector);
@@ -123,6 +125,7 @@ function textareaEditor() {
     areas.forEach((area, tab) => {
         area.addEventListener('input', () => onCodeChange(tab, area.value));
         area.setAttribute('aria-label', editorLabel(tab));
+        ['select', 'keyup', 'mouseup'].forEach((type) => area.addEventListener(type, () => mentor?.selectionChanged()));
 
         // Tab types 2 spaces; after Escape it leaves the code (the browser's own Tab). Enter never indents.
         let escaped = false;
@@ -154,6 +157,17 @@ function textareaEditor() {
         },
         mark() {
             // A plain textarea cannot underline a line: the message under the code says which line
+        },
+        selection() {
+            const area = areas.get(state.active);
+
+            return area.value.slice(area.selectionStart, area.selectionEnd);
+        },
+        focus() {
+            areas.get(state.active).focus();
+        },
+        highlight() {
+            // The browser keeps a textarea's selection lit by itself
         },
     };
 }
@@ -205,6 +219,8 @@ function monacoEditor(monaco) {
     });
 
     models.forEach((model, tab) => model.onDidChangeContent(() => onCodeChange(tab, model.getValue())));
+    editor.onDidChangeCursorSelection(() => mentor?.selectionChanged());
+    const lit = editor.createDecorationsCollection();
 
     return {
         show(tab) {
@@ -227,6 +243,19 @@ function monacoEditor(monaco) {
                     startColumn: model.getLineFirstNonWhitespaceColumn(problem.line) || 1,
                     endColumn: model.getLineMaxColumn(problem.line),
                 })));
+        },
+        selection() {
+            const selection = editor.getSelection();
+
+            return selection ? editor.getModel().getValueInRange(selection) : '';
+        },
+        focus() {
+            editor.focus();
+        },
+        /** Keeps the explained code lit while its answer is open. */
+        highlight(on) {
+            const selection = editor.getSelection();
+            lit.set(on && selection && !selection.isEmpty() ? [{ range: selection, options: { className: 'ws-ai-selection' } }] : []);
         },
     };
 }
@@ -578,6 +607,9 @@ function renderBar() {
  * `by` says who opened it: the learner's own list stays open while they type, an automatic one closes.
  */
 function setTodoOpen(open, moveFocus = false, by = 'learner') {
+    if (open) {
+        mentor?.closeCard(false); // one panel above the bar at a time
+    }
     state.todoOpenedBy = open ? by : null;
     todoPanel.classList.toggle('hidden', !open);
     updateTodoFade();
@@ -826,12 +858,40 @@ primary.addEventListener('click', () => {
         return;
     }
 
-    clearTimeout(verifyTimer);
-    if (!isTodoOpen()) {
-        setTodoOpen(true, true, 'auto'); // shows the result of the check; typing puts it away
-    }
-    verify();
+    checkWork();
 });
+
+/**
+ * Check my work: the server's rule-based check decides, as always. When the open file fails and the AI mentor
+ * can answer, it says in words what is missing (a card); otherwise the to-do list shows the rule-based result.
+ */
+function checkWork() {
+    clearTimeout(verifyTimer);
+
+    if (!mentor?.canCheck()) {
+        if (!isTodoOpen()) {
+            setTodoOpen(true, true, 'auto'); // shows the result of the check; typing puts it away
+        }
+        verify();
+
+        return;
+    }
+
+    primary.disabled = true;
+    verify().then(() => {
+        if (tabPassed(state.active)) {
+            primary.disabled = false;
+            setTodoOpen(true, true, 'auto');
+
+            return;
+        }
+        mentor.check(primary).then((shown) => {
+            if (!shown) {
+                setTodoOpen(true, true, 'auto');
+            }
+        });
+    });
+}
 
 $('[data-reset-tab]').addEventListener('click', () => {
     if (!window.confirm(labels.resetConfirm)) {
@@ -916,6 +976,19 @@ completeForm?.addEventListener('submit', (event) => {
 });
 
 // ───────────────────────── Start ─────────────────────────
+
+mentor = createMentor({
+    config: config.mentor,
+    csrfToken,
+    payload,
+    activeTab: () => state.active,
+    selection: () => editor.selection?.() ?? '',
+    focusEditor: () => editor.focus?.(),
+    highlight: (on) => editor.highlight?.(on),
+    closeTodo: () => setTodoOpen(false),
+    busy: (on) => { primary.disabled = on; },
+    recheck: () => checkWork(),
+});
 
 preview.render(state.code);
 renderPageTitle();

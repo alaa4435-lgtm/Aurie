@@ -22,6 +22,7 @@ return [
         'resource_added' => 'أضاف مصدرًا',
         'resource_updated' => 'عدّل مصدرًا',
         'resource_deleted' => 'حذف مصدرًا',
+        'settings_updated' => 'غيّر الإعدادات',
     ],
 
     // App\ActivityAction::sentence(): :user did it, :target is the account it was done to
@@ -43,6 +44,7 @@ return [
         'resource_added' => ':user أضاف مصدرًا',
         'resource_updated' => ':user حفظ المصادر',
         'resource_deleted' => ':user حذف مصدرًا',
+        'settings_updated' => ':user غيّر الإعدادات',
     ],
 
     'portfolio' => [

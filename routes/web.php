@@ -4,8 +4,10 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Admin\ContentManagementController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\Learner\AiMentorController;
 use App\Http\Controllers\Learner\DashboardController;
 use App\Http\Controllers\Learner\ProjectCompleteController;
 use App\Http\Controllers\Learner\ProjectController;
@@ -58,6 +60,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         });
 
         Route::get('/activity', ActivityLogController::class)->name('activity.index');
+
+        Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
         Route::controller(ContentManagementController::class)->prefix('content')->name('content.')->group(function () {
             Route::get('/', 'index')->name('index');
@@ -130,4 +135,11 @@ Route::middleware(['auth', 'verified', 'active', 'learner'])->group(function () 
     Route::post('/stage-progress/{stageProgress}/verify', [StageProgressController::class, 'verify'])
         ->middleware('throttle:120,1')
         ->name('stage-progress.verify');
+
+    // AI mentor (Phase 6): the server asks the model; limits are counted in AiAssistantService
+    Route::controller(AiMentorController::class)->prefix('/stage-progress/{stageProgress}/ai')->name('ai.')->group(function () {
+        Route::post('/explain', 'explain')->name('explain');
+        Route::post('/hint', 'hint')->name('hint');
+        Route::post('/check', 'check')->name('check');
+    });
 });

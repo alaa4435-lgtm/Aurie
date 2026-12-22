@@ -7287,3 +7287,94 @@ Lessons tab of the stage editor (added 2026-12-21; types.note and locked replace
   admin.content.lessons.locked = مقفل
   admin.content.lessons.legend.edited = معدَّل
   admin.content.lessons.legend.missing = ناقص
+
+Steps of a lesson in the stage editor (added 2026-12-21; code_note replaces the older text above)
+  admin.content.lessons.code_note = يتبع الخطوات أعلاه. تبقى الفحوص والحل في ملفات المشروع.
+  admin.content.lessons.write_english = اكتب النص الإنجليزي...
+  admin.content.lessons.add_step = إضافة خطوة
+  admin.content.lessons.delete_step = حذف الخطوة
+  admin.content.lessons.step_deleted = تُحذف هذه الخطوة وكودها عند الحفظ.
+  admin.content.lessons.step_code = كود هذه الخطوة
+  admin.content.lessons.place = المكان في الكود
+  admin.content.lessons.place_start = في البداية
+  admin.content.lessons.place_after = بعد :code
+  admin.content.lessons.restore_steps = استعادة الخطوات الأصلية
+  admin.content.lessons.restore_note = تعود الخطوات والكود الأصليان عند الحفظ، وتُحذف الخطوات المضافة.
+  admin.content.lessons.step_code_required = اكتب كود هذه الخطوة.
+  admin.content.lessons.steps_broken = تعذّر حفظ خطوات هذا الدرس. الحد الأقصى :steps خطوة و:lines سطر من الكود و:length حرف في السطر.
+
+Notes and the Add menu in the Lessons tab (added 2026-12-22; "added" was removed)
+  admin.content.lessons.add = إضافة
+  admin.content.lessons.add_note = ملاحظة
+  admin.content.lessons.note_label = ملاحظة
+  admin.content.lessons.note_title = العنوان
+  admin.content.lessons.note_text = النص
+  admin.content.lessons.write_title_english = اكتب العنوان الإنجليزي...
+  admin.content.lessons.write_title_arabic = اكتب العنوان العربي...
+  admin.content.lessons.note_deleted = تُحذف هذه الملاحظة عند الحفظ.
+  admin.content.lessons.new = جديد
+  admin.content.lessons.title_too_long = اكتب :max حرفًا على الأكثر في العنوان.
+  admin.content.lessons.add_step = خطوة مع كود  (changed)
+  admin.content.lessons.restore_note = تعود الخطوات والكود الأصليان عند الحفظ، وتُحذف الخطوات والملاحظات المضافة.  (changed)
+  admin.content.lessons.delete_note = حذف الملاحظة
+
+The full code: Locked or Unlocked (added 2026-12-22)
+  admin.content.lessons.mode_locked = مقفل
+  admin.content.lessons.mode_unlocked = غير مقفل
+  admin.content.lessons.chip_auto = تلقائي
+  admin.content.lessons.chip_manual = يدوي
+  admin.content.lessons.manual_warning = كود يدوي. لم تعد الخطوات الجديدة أو المعدّلة تحدّثه.
+  admin.content.lessons.resync = إعادة البناء من الخطوات
+  admin.content.lessons.replace_confirm = سيحلّ هذا محلّ الكود اليدوي.
+  admin.content.lessons.replace = استبدال
+  admin.content.lessons.full_code_updated = تم تحديث الكود الكامل.
+  admin.content.lessons.legend.manual = كود يدوي
+
+AI mentor in the workspace (added 2026-12-22, drafts)
+  ai.label = مرشد Aurie الذكي
+  ai.ready = جاهز لمساعدتك في قسم :stage.
+  ai.thinking = جارٍ التفكير...
+  ai.explain = اشرح
+  ai.hint = تلميح
+  ai.explain_tooltip = حدّد جزءًا من الكود في المحرر، ثم اضغط «اشرح»
+  ai.left_today = متبقٍ اليوم: :count
+  ai.hint_status = التلميح :level من 3
+  ai.missing_status = عناصر ناقصة: :count
+  ai.explained_status = أسطر مشروحة: :count
+  ai.error = المساعد غير متاح الآن. لم يُحتسب هذا من طلباتك.
+  ai.try_again = حاول مرة أخرى
+  ai.off = المساعد متوقف
+  ai.limited = استخدمت طلبات اليوم كلها. تعود عند منتصف الليل.
+  ai.throttled = انتظر بضع ثوانٍ قبل السؤال التالي.
+  ai.done = أنجزت كل ما في هذه المرحلة. اضغط «إكمال» عندما تكون جاهزًا.
+  ai.all_hints = حصلت على التلميحات الثلاثة لهذه المرحلة.
+  ai.passed = اكتمل هذا الملف.
+  ai.last_answer = آخر إجابة
+  ai.close = إغلاق
+  ai.explain_title = ماذا يفعل هذا الكود
+  ai.explain_another = اشرح جزءًا آخر
+  ai.hint_title = تلميح
+  ai.level = :level من 3
+  ai.another_hint = تلميح آخر
+  ai.earlier_hints = التلميحات السابقة
+  ai.check_title = تحقق من عملي
+  ai.not_complete = لم يكتمل بعد
+  ai.still_missing = ما زال ناقصًا
+  ai.last_title = آخر إجابة
+  ai.selection_required = حدّد جزءًا من الكود في المحرر أولًا.
+  ai.selection_too_long = حدّد جزءًا أقصر (:max حرف على الأكثر).
+  admin.nav.settings = الإعدادات
+  admin.settings.title = الإعدادات
+  admin.settings.subtitle = مفاتيح الموقع. يُسجَّل كل تغيير في سجل النشاط.
+  admin.settings.ai_heading = المرشد الذكي
+  admin.settings.ai_intro = يطلب منه المتعلمون شرح الكود أو تلميحًا أو معرفة ما ينقص بعد «تحقق من عملي». النموذج: :model.
+  admin.settings.no_key = لم يُضبط مفتاح الواجهة البرمجية (AI_API_KEY في ملف .env)، لذلك لا يستطيع المساعد الإجابة بعد.
+  admin.settings.enabled = تفعيل المساعد الذكي
+  admin.settings.enabled_help = عند إيقافه تتوقف أزرار المساعد في مساحة العمل ولا يُرسل شيء إلى Gemini. يبقى «تحقق من عملي» يعمل.
+  admin.settings.daily_limit = الحد اليومي لكل متعلم
+  admin.settings.daily_limit_help = عدد الطلبات المُجابة لكل متعلم في اليوم (من 1 إلى 1000). اتركه فارغًا لإلغاء الحد.
+  admin.settings.save = حفظ الإعدادات
+  admin.settings.saved = حُفظت الإعدادات.
+  activity.actions.settings_updated = غيّر الإعدادات
+  activity.sentences.settings_updated = :user غيّر الإعدادات
+  privacy.privacy_sections.3 (new line) = المرشد الذكي: الكود الذي ترسله إلى المرشد الذكي في مساحة العمل يعالجه مزود خارجي هو Google (Gemini).

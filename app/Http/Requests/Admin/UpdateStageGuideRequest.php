@@ -2,18 +2,24 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\GuideLessonStructure;
+use App\Support\GuideLessonSteps;
+use App\Support\GuideLessonTexts;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * The stage editor: the editable text of a stage guide, in English and Arabic, and its resources.
  * Concepts and requirements come in as one item per line and are stored as lists.
  * Lesson texts come in as lesson_texts[lesson key][block key][field][locale] (App\Support\GuideLessonTexts);
- * the lessons themselves (code, steps, order) are never part of this form.
+ * the code and steps of a lesson as lesson_steps[lesson key] = JSON (App\Support\GuideLessonSteps), or "original";
+ * its full code written by hand as lesson_code[lesson key] (empty = built from the steps).
+ * Both are kept beside the guide: the lessons in the guide's own row are never changed here.
  * A resource is deleted only when its id is in "deleted_resources"; without "resources" they all stay as they are.
- * Lessons, examples and illustrations are not part of this form, so they are never changed here.
+ * Examples and illustrations are not part of this form.
  */
 class UpdateStageGuideRequest extends FormRequest
 {
@@ -21,6 +27,16 @@ class UpdateStageGuideRequest extends FormRequest
      * The fields typed as one item per line.
      */
     private const LIST_FIELDS = ['concepts_en', 'concepts_ar', 'requirements_en', 'requirements_ar'];
+
+    /**
+     * @var array<string, array{steps: list<string>, lines: list<array{0: string, 1: string}>}|null>
+     */
+    private array $lessonSteps = [];
+
+    /**
+     * @var array<string, string|null>
+     */
+    private array $lessonCodes = [];
 
     public function authorize(): bool
     {
@@ -72,6 +88,10 @@ class UpdateStageGuideRequest extends FormRequest
         ];
         $rules['lesson_texts'] = ['sometimes', 'array'];
         $rules['lesson_texts.*.*.*.*'] = ['required', 'string', 'max:2000'];
+        $rules['lesson_steps'] = ['sometimes', 'array'];
+        $rules['lesson_steps.*'] = ['string'];
+        $rules['lesson_code'] = ['sometimes', 'array'];
+        $rules['lesson_code.*'] = ['nullable', 'string', 'max:'.GuideLessonSteps::MAX_MANUAL_CODE_LENGTH];
         $rules['deleted_resources'] = ['sometimes', 'array'];
         $rules['deleted_resources.*'] = ['integer'];
 
@@ -80,6 +100,74 @@ class UpdateStageGuideRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    /**
+     * Reads the steps of every sent lesson: each step needs code, an added step its text and an added note its title
+     * and text, in both languages.
+     *
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $stage = $this->route('stage');
+            $sent = array_filter((array) $this->input('lesson_steps', []), is_string(...));
+            $saved = $sent === [] ? collect() : GuideLessonStructure::query()->where('stage_id', $stage->id)->get()->keyBy('lesson_key');
+
+            $codes = (array) $this->input('lesson_code', []);
+
+            foreach ($stage->guide?->lessons ?? [] as $lesson) {
+                $key = GuideLessonTexts::key($lesson);
+
+                if (($lesson['steps'] ?? []) !== [] && array_key_exists($key, $codes) && (is_string($codes[$key]) || $codes[$key] === null)) {
+                    $this->lessonCodes[$key] = GuideLessonSteps::manualCode($codes[$key]);
+                }
+
+                if (! isset($sent[$key])) {
+                    continue;
+                }
+
+                if ($sent[$key] === GuideLessonSteps::ORIGINAL) {
+                    $this->lessonSteps[$key] = null;
+
+                    continue;
+                }
+
+                $structure = GuideLessonSteps::decode($sent[$key], $lesson, $saved->get($key)?->structure()['steps'] ?? []);
+
+                if ($structure === null) {
+                    $validator->errors()->add("lesson_steps.{$key}", __('admin.content.lessons.steps_broken', ['steps' => GuideLessonSteps::MAX_STEPS, 'lines' => GuideLessonSteps::MAX_LINES, 'length' => GuideLessonSteps::MAX_LINE_LENGTH]));
+
+                    continue;
+                }
+
+                foreach (GuideLessonSteps::stepsWithoutCode($structure) as $step) {
+                    $validator->errors()->add("lesson_steps.{$key}.{$step}", __('admin.content.lessons.step_code_required'));
+                }
+
+                foreach (array_filter($structure['steps'], GuideLessonSteps::isAdded(...)) as $step) {
+                    foreach (GuideLessonSteps::isNote($step) ? ['title', 'text'] : ['text'] as $name) {
+                        foreach (GuideLessonTexts::LOCALES as $locale) {
+                            $field = "lesson_texts.{$key}.{$step}.{$name}.{$locale}";
+                            $value = $this->input($field);
+
+                            if ($validator->errors()->has($field)) {
+                                continue;
+                            }
+
+                            if (blank($value)) {
+                                $validator->errors()->add($field, __('admin.content.lessons.required'));
+                            } elseif ($name === 'title' && mb_strlen((string) $value) > GuideLessonSteps::MAX_TITLE_LENGTH) {
+                                $validator->errors()->add($field, __('admin.content.lessons.title_too_long', ['max' => GuideLessonSteps::MAX_TITLE_LENGTH]));
+                            }
+                        }
+                    }
+                }
+
+                $this->lessonSteps[$key] = $structure;
+            }
+        }];
     }
 
     /**
@@ -134,6 +222,26 @@ class UpdateStageGuideRequest extends FormRequest
     public function lessonTexts(): ?array
     {
         return $this->has('lesson_texts') ? $this->validated('lesson_texts', []) : null;
+    }
+
+    /**
+     * The structure of every lesson that was sent; null = back to the seeder's own steps.
+     *
+     * @return array<string, array{steps: list<string>, lines: list<array{0: string, 1: string}>}|null>
+     */
+    public function lessonSteps(): array
+    {
+        return $this->lessonSteps;
+    }
+
+    /**
+     * The full code written by hand of every sent lesson; null = built from the steps.
+     *
+     * @return array<string, string|null>
+     */
+    public function lessonCodes(): array
+    {
+        return $this->lessonCodes;
     }
 
     /**

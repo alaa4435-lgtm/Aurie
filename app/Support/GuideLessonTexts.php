@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
 use App\Models\StageGuide;
 use Illuminate\Support\Collection;
@@ -12,11 +13,12 @@ use Illuminate\Support\Str;
  *
  * The seeder owns the lessons: their order, code, steps and default text. A text is found by
  *   lesson key  the lesson's "key" (StageGuideSeeder::lesson(), e.g. "your-first-heading")
- *   block key   "lesson" (its own fields), "step-N" or "note-N" (N counts from 1, in the seeder's order)
- *   field       title, intro, try, logic for "lesson"; text for a step or a note
+ *   block key   "lesson" (its own fields), "step-N" or "note-N" (N counts from 1, in the seeder's order),
+ *               "added-..." for a step the admin added, "added-note-..." for a note (App\Support\GuideLessonSteps)
+ *   field       title, intro, try, logic for "lesson"; text for a step or a note; title and text for an added note
  *   locale      en or ar
  * Only text a learner sees is listed: the notes ("explain") are shown only by lessons without steps.
- * Code, preview HTML, checks and solutions are never part of it.
+ * Code and the order of the steps are in guide_lesson_structures; preview HTML, checks and solutions stay in code.
  */
 final class GuideLessonTexts
 {
@@ -46,8 +48,8 @@ final class GuideLessonTexts
         $rows = $steps !== [] ? $steps : ($lesson['explain_en'] ?? []);
         $prefix = $steps !== [] ? 'step' : 'note';
 
-        foreach (array_keys($rows) as $index) {
-            $blocks[] = ['block' => $prefix.'-'.($index + 1), 'field' => 'text', 'type' => $prefix, 'number' => $index + 1];
+        foreach (array_values($rows) as $index => $row) {
+            $blocks[] = ['block' => $steps !== [] ? GuideLessonSteps::key($row, $index) : $prefix.'-'.($index + 1), 'field' => 'text', 'type' => $prefix, 'number' => $index + 1];
         }
 
         foreach (self::LESSON_FIELDS_AFTER as $field) {
@@ -68,9 +70,8 @@ final class GuideLessonTexts
     {
         $value = match (true) {
             $block === 'lesson' => $lesson[$field.'_'.$locale] ?? null,
-            str_starts_with($block, 'step-') => $lesson['steps'][self::index($block)]['text_'.$locale] ?? null,
             str_starts_with($block, 'note-') => $lesson['explain_'.$locale][self::index($block)]['text'] ?? null,
-            default => null,
+            default => $lesson['steps'][self::stepIndex($lesson, $block)][$field.'_'.$locale] ?? null,
         };
 
         return is_string($value) ? $value : '';
@@ -90,10 +91,10 @@ final class GuideLessonTexts
 
         if ($block === 'lesson') {
             $lesson[$field.'_'.$locale] = $text;
-        } elseif (str_starts_with($block, 'step-')) {
-            $lesson['steps'][self::index($block)]['text_'.$locale] = $text;
-        } else {
+        } elseif (str_starts_with($block, 'note-')) {
             $lesson['explain_'.$locale][self::index($block)]['text'] = $text;
+        } else {
+            $lesson['steps'][self::stepIndex($lesson, $block)][$field.'_'.$locale] = $text;
         }
 
         return $lesson;
@@ -122,7 +123,7 @@ final class GuideLessonTexts
     }
 
     /**
-     * Shows the stage's overrides on its guide, in memory only: the guide row itself is never changed.
+     * Shows the admin's steps, code and texts on the guide, in memory only: the guide row itself is never changed.
      */
     public static function applyTo(StageGuide $guide): StageGuide
     {
@@ -130,10 +131,11 @@ final class GuideLessonTexts
             return $guide;
         }
 
+        $structures = GuideLessonStructure::query()->where('stage_id', $guide->stage_id)->get();
         $overrides = GuideTextOverride::query()->where('stage_id', $guide->stage_id)->get();
 
-        if ($overrides->isNotEmpty()) {
-            $guide->lessons = self::apply($guide->lessons, $overrides);
+        if ($structures->isNotEmpty() || $overrides->isNotEmpty()) {
+            $guide->lessons = self::apply(GuideLessonSteps::apply($guide->lessons, $structures), $overrides);
             $guide->syncOriginalAttribute('lessons');
         }
 
@@ -191,11 +193,25 @@ final class GuideLessonTexts
     {
         return match (true) {
             $block === 'lesson' => in_array($field, [...self::LESSON_FIELDS_BEFORE, ...self::LESSON_FIELDS_AFTER], true) && array_key_exists($field.'_'.$locale, $lesson),
-            $field !== 'text' => false,
-            str_starts_with($block, 'step-') => isset($lesson['steps'][self::index($block)]),
-            str_starts_with($block, 'note-') => ($lesson['steps'] ?? []) === [] && isset($lesson['explain_'.$locale][self::index($block)]),
-            default => false,
+            str_starts_with($block, 'note-') => $field === 'text' && ($lesson['steps'] ?? []) === [] && isset($lesson['explain_'.$locale][self::index($block)]),
+            default => in_array($field, GuideLessonSteps::isNote($block) ? ['title', 'text'] : ['text'], true) && self::stepIndex($lesson, $block) !== null,
         };
+    }
+
+    /**
+     * Where the step with this key is now; the admin may have moved or deleted it.
+     *
+     * @param  array<string, mixed>  $lesson
+     */
+    private static function stepIndex(array $lesson, string $block): ?int
+    {
+        foreach (array_values($lesson['steps'] ?? []) as $index => $step) {
+            if (GuideLessonSteps::key($step, $index) === $block) {
+                return $index;
+            }
+        }
+
+        return null;
     }
 
     private static function index(string $block): int

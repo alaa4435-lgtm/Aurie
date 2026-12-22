@@ -69,6 +69,46 @@
         ],
         // The to-do drawer opens by itself the first time each file of THIS stage is opened (localStorage)
         'todoSeenKey' => 'aurie-todo-seen-' . $progress->id,
+        // The AI mentor (mentor.js): the server asks the model; the key is never here
+        'mentor' => [
+            ...$mentor,
+            'urls' => [
+                'explain' => route('ai.explain', $progress),
+                'hint' => route('ai.hint', $progress),
+                'check' => route('ai.check', $progress),
+            ],
+            'maxSelection' => (int) config('ai.max_selection_characters'),
+            'labels' => [
+                'ready' => __('ai.ready', ['stage' => $partTitle]),
+                'thinking' => __('ai.thinking'),
+                'explainTooltip' => __('ai.explain_tooltip'),
+                'explain' => __('ai.explain'),
+                'leftToday' => __('ai.left_today', ['count' => '__COUNT__']),
+                'hintStatus' => __('ai.hint_status', ['level' => '__LEVEL__']),
+                'missingOne' => trans_choice('ai.missing_status', 1),
+                'missingMany' => trans_choice('ai.missing_status', 2, ['count' => '__COUNT__']),
+                'explainedOne' => trans_choice('ai.explained_status', 1),
+                'explainedMany' => trans_choice('ai.explained_status', 2, ['count' => '__COUNT__']),
+                'error' => __('ai.error'),
+                'off' => __('ai.off'),
+                'limited' => __('ai.limited'),
+                'throttled' => __('ai.throttled'),
+                'done' => __('ai.done'),
+                'allHints' => __('ai.all_hints'),
+                'passed' => __('ai.passed'),
+                'explainTitle' => __('ai.explain_title'),
+                'explainAnother' => __('ai.explain_another'),
+                'hintTitle' => __('ai.hint_title'),
+                'level' => __('ai.level', ['level' => '__LEVEL__']),
+                'anotherHint' => __('ai.another_hint'),
+                'earlierHints' => __('ai.earlier_hints'),
+                'checkTitle' => __('ai.check_title'),
+                'notComplete' => __('ai.not_complete'),
+                'stillMissing' => __('ai.still_missing'),
+                'lastTitle' => __('ai.last_title'),
+                'selectionTooLong' => __('ai.selection_too_long', ['max' => config('ai.max_selection_characters')]),
+            ],
+        ],
     ];
 @endphp
 
@@ -181,7 +221,8 @@
         .ws-page .ws-file, .ws-page [data-copy], .ws-page [data-reset-tab] { min-height: 2.5rem; }
         .ws-page [data-result-head] { height: 2.5rem; }
         .ws-page [data-fallback] { font-size: 14px; line-height: 22px; padding: .5rem 1rem; }
-        .ws-page [data-ws-bar-row] { height: 3.25rem; }
+        .ws-page [data-ws-bar-row] { height: 3.25rem; min-height: 0; flex-wrap: nowrap; padding-block: 0; }
+        .ws-page [data-mentor] { display: none; }
         .ws-page [data-todo-toggle] { min-height: 2.75rem; }
         .ws-page [data-todo-icon] { width: 2rem; height: 2rem; }
         .ws-page [data-todo-label] { display: none; }
@@ -189,7 +230,29 @@
         .ws-drawer [data-todo-scroll] { max-height: none; height: 100%; }
     }
 
+    /* ───── AI mentor (bottom bar + answer card) ───── */
+    .ws-btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+    .ws-btn[aria-disabled="true"]:hover { background: #fff; border-color: #E3D6DE; }
+    .ws-btn:disabled { cursor: progress; }
+    .ws-btn:not(.ws-btn-primary):disabled { opacity: .6; }
+    .ws-spin { width: 1rem; height: 1rem; border-radius: 999px; border: 2px solid currentColor; border-inline-end-color: transparent; animation: ws-spin .7s linear infinite; }
+    @keyframes ws-spin { to { transform: rotate(360deg); } }
+    .ws-ai-card { position: absolute; z-index: 45; bottom: calc(100% + .5rem); inset-inline-end: 1rem; width: min(28rem, calc(100vw - 2rem)); max-height: min(62vh, 34rem); display: flex; flex-direction: column; background: #fff; border: 1px solid #EBE2EA; border-radius: 1rem; box-shadow: 0 16px 40px rgb(43 23 48 / .18), 0 2px 6px rgb(43 23 48 / .06); }
+    .ws-ai-card.hidden { display: none; }
+    .ws-ai-answer p + p { margin-top: .5rem; }
+    .ws-ai-card summary { list-style: none; cursor: pointer; }
+    .ws-ai-card summary::-webkit-details-marker { display: none; }
+    .ws-ai-code { background: #2A1630; color: #F3ECE4; border-radius: .5rem; padding: .625rem .875rem; font-size: 13px; line-height: 1.6; overflow-x: auto; white-space: pre; text-align: left; }
+    .ws-ai-selection { background: rgb(246 219 192 / .28); }
+    /* The status line may take two lines (an error must be read whole); never more */
+    .ws-mentor-status { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.125rem; }
+    @media (max-width: 639px) {
+        .ws-ai-btn { flex-direction: column; gap: .125rem; height: 2.75rem; padding: 0 .5rem; font-size: 11px; min-width: 2.75rem; }
+        .ws-ai-card { inset-inline: 0; bottom: 100%; width: auto; max-height: 68vh; border-radius: 1rem 1rem 0 0; border-bottom: 0; box-shadow: 0 -12px 32px rgb(43 23 48 / .18); }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
+        .ws-ai-card:not(.hidden) { animation: ws-drawer-in .15s ease-out; }
         .ws-pop { animation: ws-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
         @keyframes ws-pop { from { transform: scale(.4); opacity: .3; } to { transform: none; opacity: 1; } }
         [data-todo-panel]:not(.hidden) { animation: ws-drawer-in .15s ease-out; }
@@ -385,10 +448,25 @@
         </div>
     </section>
 
-    <div class="flex h-[4.75rem] items-center gap-2 px-3 sm:gap-4 sm:px-5" data-ws-bar-row>
+    {{-- ───────── AI mentor answer: a card just above the bar (phones: a bottom sheet); never moves the code ───────── --}}
+    <section id="ws-ai-card" class="ws-ai-card hidden" role="region" aria-labelledby="ws-ai-title" tabindex="-1" data-ai-card>
+        <div class="flex items-start justify-between gap-3 px-4 pt-3 sm:px-5">
+            <div class="flex min-w-0 flex-wrap items-center gap-2 pt-1.5">
+                <h2 id="ws-ai-title" class="text-[15px] font-semibold text-[#2B1730]" data-ai-title></h2>
+                <span class="hidden rounded-md bg-[#F6DBC0] px-2 py-0.5 text-xs font-semibold text-[#502D55]" data-ai-chip></span>
+            </div>
+            <button type="button" aria-label="{{ __('ai.close') }}" title="{{ __('ai.close') }}" data-ai-close
+                class="-me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:bg-[#F6F0F1] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="ws-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-1 text-[15px] leading-6 text-[#2B1730] sm:px-5" data-ai-body></div>
+    </section>
+
+    <div class="flex min-h-[4.75rem] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 sm:flex-nowrap sm:gap-4 sm:px-5 sm:py-0" data-ws-bar-row>
         {{-- Label, dots and count only: no instruction text in the bar --}}
         <button type="button" aria-expanded="false" aria-controls="ws-todo" data-todo-toggle
-            class="me-auto flex min-h-[48px] min-w-0 items-center gap-2.5 rounded-lg px-1 pe-3 text-start transition-colors hover:bg-[#F6F0F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073] sm:gap-3 sm:px-2">
+            class="flex min-h-[48px] min-w-0 flex-1 items-center sm:max-w-[17rem] lg:max-w-[20rem] gap-2.5 rounded-lg px-1 pe-3 text-start transition-colors hover:bg-[#F6F0F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073] sm:gap-3 sm:px-2">
             <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F2E9EE] text-[#502D55]" aria-hidden="true" data-todo-icon>
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </span>
@@ -401,7 +479,39 @@
             </span>
         </button>
 
+        {{-- AI mentor: robot, label, one status line (polite), requests left; phones: its own row on top --}}
+        <div class="order-first flex w-full min-w-0 items-center gap-2.5 sm:order-none sm:w-auto sm:flex-1 sm:border-s sm:border-[#EBE2EA] sm:ps-4" data-mentor>
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#502D55] text-white sm:h-9 sm:w-9 sm:rounded-lg" aria-hidden="true">
+                <svg class="h-3.5 w-3.5 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/><path d="M2 13v3M22 13v3"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+                <p class="hidden text-[10px] font-semibold uppercase leading-4 tracking-[0.12em] text-[#935073] sm:block rtl:text-xs rtl:normal-case rtl:tracking-normal">{{ __('ai.label') }}</p>
+                <p class="flex min-w-0 items-center gap-1.5 text-[13px] leading-5 text-[#2B1730]">
+                    <svg class="hidden h-4 w-4 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-mentor-alert><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span class="ws-mentor-status min-w-0" role="status" aria-live="polite" data-mentor-status>{{ __('ai.ready', ['stage' => $partTitle]) }}</span>
+                    <button type="button" class="hidden shrink-0 rounded font-semibold text-[#502D55] transition-colors hover:text-[#935073] disabled:cursor-not-allowed disabled:opacity-50" data-mentor-retry>{{ __('ai.try_again') }}</button>
+                    <button type="button" class="hidden shrink-0 rounded font-semibold text-[#502D55] transition-colors hover:text-[#935073]" aria-controls="ws-ai-card" data-mentor-last>{{ __('ai.last_answer') }}</button>
+                </p>
+            </div>
+            <span class="hidden shrink-0 whitespace-nowrap rounded-md bg-[#EFE7F1] px-2 py-1 text-xs font-semibold text-[#502D55]" data-mentor-left></span>
+            {{-- The answer itself, read out politely (the card can be hidden, this line is always there) --}}
+            <span class="sr-only" aria-live="polite" data-mentor-announce></span>
+        </div>
+
+        <button type="button" data-ai="explain" aria-disabled="true" title="{{ __('ai.explain_tooltip') }}" aria-describedby="ws-ai-explain-tip" aria-controls="ws-ai-card" class="ws-btn ws-ai-btn inline-flex shrink-0">
+            <span class="hidden ws-spin" aria-hidden="true" data-ai-spinner></span>
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-ai-icon><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>{{ __('ai.explain') }}</span>
+        </button>
+        <span id="ws-ai-explain-tip" class="sr-only" data-ai-explain-tip>{{ __('ai.explain_tooltip') }}</span>
+        <button type="button" data-ai="hint" aria-controls="ws-ai-card" class="ws-btn ws-ai-btn inline-flex shrink-0">
+            <span class="hidden ws-spin" aria-hidden="true" data-ai-spinner></span>
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-ai-icon><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            <span>{{ __('ai.hint') }}</span>
+        </button>
+
         <button type="button" data-primary data-mode="check" class="ws-btn ws-btn-primary inline-flex shrink-0">
+            <span class="hidden ws-spin" aria-hidden="true" data-ai-spinner></span>
             <span class="hidden sm:contents"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-primary-icon><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
             <span data-primary-text>{{ __('workspace.check_my_work') }}</span>
         </button>
@@ -427,6 +537,10 @@
 <script type="application/json" id="workspace-config">@json($config)</script>
 <script src="{{ asset('js/code-check.js') }}?v={{ filemtime(public_path('js/code-check.js')) }}"></script>
 {{-- The files main.js imports get a version too, so a learner never runs an old copy after an update --}}
-<script type="importmap">@json(['imports' => collect(['js/workspace/preview.js', 'js/editor/monaco-theme.js'])->mapWithKeys(fn ($file) => [asset($file) => asset($file).'?v='.filemtime(public_path($file))])])</script>
+@php
+    $importMap = ['imports' => collect(['js/workspace/preview.js', 'js/workspace/mentor.js', 'js/editor/monaco-theme.js', 'js/editor/highlight.js', 'js/editor/colored-textarea.js'])
+        ->mapWithKeys(fn ($file) => [asset($file) => asset($file).'?v='.filemtime(public_path($file))])->all()];
+@endphp
+<script type="importmap">@json($importMap)</script>
 <script type="module" src="{{ asset('js/workspace/main.js') }}?v={{ filemtime(public_path('js/workspace/main.js')) }}"></script>
 @endsection

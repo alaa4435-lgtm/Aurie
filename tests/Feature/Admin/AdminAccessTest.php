@@ -22,6 +22,8 @@ function adminRoutes(): array
         'reactivate' => fn () => ['patch', route('admin.users.reactivate', User::factory()->suspended()->create())],
         'delete user' => fn () => ['delete', route('admin.users.destroy', User::factory()->create())],
         'activity' => fn () => ['get', route('admin.activity.index')],
+        'settings' => fn () => ['get', route('admin.settings.edit')],
+        'update settings' => fn () => ['put', route('admin.settings.update')],
         'content' => fn () => ['get', route('admin.content.index')],
         'edit content' => fn () => ['get', route('admin.content.edit', $stage())],
         'preview guide' => fn () => ['get', route('admin.content.preview', $stage())],

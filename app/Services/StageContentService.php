@@ -3,16 +3,18 @@
 namespace App\Services;
 
 use App\ActivityAction;
+use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
 use App\Models\Stage;
 use App\Models\StageGuide;
 use App\Models\StageResource;
 use App\Models\User;
+use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Saves the whole stage editor (admin content page) at once: the guide's text, its lesson texts and its resources.
+ * Saves the whole stage editor (admin content page) at once: the guide's text, its lessons' steps and texts, and its resources.
  * Only what really changed is written to the activity log.
  */
 class StageContentService
@@ -24,15 +26,18 @@ class StageContentService
      * @param  list<array{id?: int|string|null, title_en: string, title_ar: string, url: string, type: string}>|null  $resources  in their new order; null leaves them as they are
      * @param  list<int>  $deletedIds
      * @param  array<string, array<string, array<string, array<string, string>>>>|null  $lessonTexts  lesson key => block key => field => locale => text
+     * @param  array<string, array{steps: list<string>, lines: list<array{0: string, 1: string}>}|null>  $lessonSteps  lesson key => its structure, or null for the seeder's own
+     * @param  array<string, string|null>  $lessonCodes  lesson key => its full code written by hand, or null to build it from the steps
      */
-    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null): void
+    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = []): void
     {
-        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts): void {
+        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes): void {
             $isGuideChanged = $this->saveGuide($stage, $guide);
-            $areTextsChanged = $lessonTexts !== null && $stage->guide()->first() !== null
-                && $this->saveLessonTexts($stage->guide()->first(), $lessonTexts, $admin);
+            $savedGuide = $stage->guide()->firstOrFail();
+            $areStepsChanged = $this->saveLessonSteps($savedGuide, $lessonSteps, $lessonCodes, $lessonTexts ?? [], $admin);
+            $areTextsChanged = $lessonTexts !== null && $this->saveLessonTexts($savedGuide, $lessonTexts, $admin);
 
-            if ($isGuideChanged || $areTextsChanged) {
+            if ($isGuideChanged || $areStepsChanged || $areTextsChanged) {
                 $this->activity->log(ActivityAction::GuideUpdated, $admin, $stage->title);
             }
 
@@ -56,6 +61,72 @@ class StageContentService
         }
 
         return $guide->save();
+    }
+
+    /**
+     * Writes only the lessons whose code, steps or full code changed. Steps equal to the seeder's without a full code
+     * written by hand remove the row, and so does "Restore original steps" (null);
+     * the texts of added steps are kept with the steps, those of the seeder's steps stay text overrides.
+     *
+     * @param  array<string, array{steps: list<string>, lines: list<array{0: string, 1: string}>}|null>  $sent
+     * @param  array<string, string|null>  $codes
+     * @param  array<string, array<string, array<string, array<string, string>>>>  $texts
+     */
+    private function saveLessonSteps(StageGuide $guide, array $sent, array $codes, array $texts, User $admin): bool
+    {
+        $rows = GuideLessonStructure::query()->where('stage_id', $guide->stage_id)->get()->keyBy('lesson_key');
+        $isChanged = false;
+
+        foreach ($guide->lessons ?? [] as $lesson) {
+            $lessonKey = GuideLessonTexts::key($lesson);
+            $row = $rows->get($lessonKey);
+
+            $isSent = array_key_exists($lessonKey, $sent);
+
+            if ((! $isSent && ! array_key_exists($lessonKey, $codes)) || ($lesson['steps'] ?? []) === []) {
+                continue;
+            }
+
+            $structure = $isSent ? $sent[$lessonKey] : ($row?->structure() ?? GuideLessonSteps::structure($lesson));
+            $manualCode = array_key_exists($lessonKey, $codes) ? $codes[$lessonKey] : $row?->manual_code;
+
+            if ($structure === null || ($structure === GuideLessonSteps::structure($lesson) && $manualCode === null)) {
+                $isChanged = $row?->delete() || $isChanged;
+
+                continue;
+            }
+
+            $original = GuideLessonSteps::byKey($lesson);
+            $steps = array_map(function (string $key) use ($original, $row, $structure, $texts, $lesson, $lessonKey): array {
+                $known = $original[$key] ?? $row?->details()[$key] ?? [];
+                $text = fn (string $locale): string => GuideLessonSteps::isAdded($key)
+                    ? GuideLessonTexts::normalize($texts[$lessonKey][$key]['text'][$locale] ?? $known['text_'.$locale] ?? '')
+                    : $known['text_'.$locale] ?? '';
+
+                $step = [
+                    'key' => $key,
+                    'text_en' => $text('en'),
+                    'text_ar' => $text('ar'),
+                    'mark' => GuideLessonSteps::isAdded($key) ? GuideLessonSteps::markFor($key, $structure, $lesson['language'] ?? 'html') : $known['mark'] ?? null,
+                ];
+                $title = fn (string $locale): string => GuideLessonTexts::normalize($texts[$lessonKey][$key]['title'][$locale] ?? $known['title_'.$locale] ?? '');
+
+                return GuideLessonSteps::isNote($key) ? [...$step, 'title_en' => $title('en'), 'title_ar' => $title('ar')] : $step;
+            }, $structure['steps']);
+            $new = (new GuideLessonStructure)->fill(['lines' => $structure['lines'], 'steps' => $steps]);
+
+            if ($row && $row->structure() === $new->structure() && $row->addedTexts() === $new->addedTexts() && $row->manual_code === $manualCode) {
+                continue;
+            }
+
+            GuideLessonStructure::query()->updateOrCreate(
+                ['stage_id' => $guide->stage_id, 'lesson_key' => $lessonKey],
+                ['lines' => $structure['lines'], 'steps' => $steps, 'manual_code' => $manualCode, 'updated_by' => $admin->id],
+            );
+            $isChanged = true;
+        }
+
+        return $isChanged;
     }
 
     /**

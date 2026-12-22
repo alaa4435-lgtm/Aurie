@@ -160,9 +160,10 @@ JS;
      * A step shows the code so far (only real lines of the lesson, in their order), which of them are new
      * (runs of [first line, count] in that snapshot), its note, and the result so far with the part the
      * new lines made outlined. The outline is added to the result only, never to the code.
+     * A note the admin added ("note": true) is a screen of its own: a title and a text, no new lines.
      *
      * @param  array<string, mixed>  $lesson
-     * @return list<array{code: string, new: list<array{0: int, 1: int}>, new_lines: list<string>, text: string, document: string}>
+     * @return list<array{code: string, new: list<array{0: int, 1: int}>, new_lines: list<string>, text: string, document: string, note: bool, title: string}>
      */
     public function lessonSteps(array $lesson): array
     {
@@ -203,12 +204,15 @@ JS;
                 };
             }
 
+            $isNote = ($step['type'] ?? null) === 'note';
             $steps[] = [
                 'code' => $code,
                 'new' => $new,
                 'new_lines' => array_values(array_filter($newLines, fn (string $line): bool => $line !== '')),
                 'text' => (string) self::lessonText($step, 'text'),
-                'document' => $document,
+                'document' => $isNote ? '' : $document,
+                'note' => $isNote,
+                'title' => $isNote ? (string) self::lessonText($step, 'title') : '',
             ];
         }
 

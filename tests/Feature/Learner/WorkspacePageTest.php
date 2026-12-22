@@ -638,7 +638,7 @@ it('keeps the list the learner opened while they type; an automatic one closes o
     expect($main)->toContain("if (isTodoOpen() && state.todoOpenedBy === 'auto') {\n        setTodoOpen(false);\n    }")
         ->toContain('state.todoOpenedBy = open ? by : null;')
         // the check button opens it automatically (only when it is closed), the to-do button by the learner
-        ->toContain("if (!isTodoOpen()) {\n        setTodoOpen(true, true, 'auto');")
+        ->toMatch("/if \\(!isTodoOpen\\(\\)\\) \\{\\s+setTodoOpen\\(true, true, 'auto'\\);/")
         ->toContain("todoToggle.addEventListener('click', () => setTodoOpen(!isTodoOpen(), true));")
         // clicks in the code or the preview never close it
         ->not->toMatch("/addEventListener\\('pointerdown'[^\\n]*setTodoOpen/")
