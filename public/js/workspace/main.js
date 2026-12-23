@@ -57,7 +57,7 @@ const todoPanel = $('[data-todo-panel]');
 const todoToggle = $('[data-todo-toggle]');
 const todoRing = $('[data-todo-ring]');
 const todoFraction = $('[data-todo-fraction]');
-const RING_LENGTH = 56.55; // 2πr, r = 9 (the ring in the to-do chip)
+const RING_LENGTH = 65.97; // 2πr, r = 9 (the ring in the to-do chip)
 const todoCount = $('[data-todo-count]');
 const todoTitle = $('#ws-todo-title');
 const codeProblem = $('[data-code-problem]');
@@ -70,6 +70,7 @@ const ICONS = {
     open: (tab) => `<span class="h-2.5 w-2.5 rounded-full" style="background: var(--code-dot-${tab})"></span>`,
     passed: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
     todo: '<span class="h-3.5 w-3.5 rounded-full border-2 border-[#935073]/60"></span>',
+    stepDone: '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
 };
 
 /** Plays a small pop on an element (the CSS keeps it still with reduced motion). */
@@ -524,14 +525,18 @@ function renderChecks(animate = true) {
         checksList.appendChild(item);
     }
 
+    // A stepper: done, then the first unfinished item (bold), then the rest
+    const current = checks.findIndex((check) => !check.passed);
     checks.forEach((check, index) => {
+        const step = check.passed ? 'done' : (index === current ? 'current' : 'later');
         const item = document.createElement('li');
-        item.className = 'ws-check flex items-start gap-3 rounded-xl px-3 py-2 leading-6 ' + (check.passed ? 'bg-[#F6DBC0]/60' : 'bg-[#F6F0F1]') + ' text-[#2B1730]';
+        item.className = 'ws-check ws-step flex items-start gap-3 py-1.5 leading-6 ' + (step === 'current' ? 'font-semibold text-[#2B1730]' : 'text-[#6E5B70]');
+        item.dataset.step = step;
 
         const icon = document.createElement('span');
         icon.setAttribute('aria-hidden', 'true');
-        icon.className = 'mt-1 flex h-4 w-4 shrink-0 items-center justify-center text-[#502D55]';
-        icon.innerHTML = check.passed ? ICONS.passed : ICONS.todo;
+        icon.className = 'ws-step-dot';
+        icon.innerHTML = check.passed ? ICONS.stepDone : '';
 
         const status = document.createElement('span');
         status.className = 'sr-only';
@@ -581,7 +586,8 @@ function renderBar() {
     const nextCheck = chip.next;
     if (nextCheck) {
         const [before, after = ''] = labels.todoNext.split('__ITEM__');
-        todoCount.replaceChildren(before, formatted(nextCheck), after);
+        const lead = Object.assign(document.createElement('span'), { className: 'text-[#6E5B70]', textContent: before });
+        todoCount.replaceChildren(lead, formatted(nextCheck), after);
         todoToggle.setAttribute('aria-label', `${labels.todoTitle}: ${countText}. ${before}${nextCheck.message}${after}`);
     } else if (chip.allDone) {
         todoCount.textContent = labels.allDone;

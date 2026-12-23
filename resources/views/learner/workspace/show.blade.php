@@ -148,6 +148,9 @@
     .ws-save[data-save-state="saved"] [data-saved-icon] { display: block; }
     .ws-save[data-save-state="saved"] { color: #6E5B70; }
     .ws-save[data-save-state="saving"] { cursor: progress; }
+    /* Changes not stored yet: the plum button */
+    .ws-save[data-save-state="unsaved"], .ws-save[data-save-state="saving"] { background: #502D55; border-color: #502D55; color: #fff; }
+    .ws-save[data-save-state="unsaved"]:hover { background: #45264A; border-color: #45264A; }
     .ws-btn-primary { background: #502D55; border-color: #502D55; color: #fff; box-shadow: 0 1px 0 rgb(43 23 48 / .2); padding: 0 1rem; }
     .ws-btn-primary:hover { background: #45264A; border-color: #45264A; }
     .ws-btn-primary:active { background: #3A1F40; border-color: #3A1F40; }
@@ -176,6 +179,14 @@
     [data-todo-toggle][aria-expanded="true"] { border-color: #CDB9C7; }
     [data-todo-toggle][aria-expanded="true"] [data-todo-chevron] { transform: rotate(180deg); }
     [data-todo-ring] { transition: stroke-dashoffset .3s ease-out; }
+    /* To-do list as a stepper: done = plum disc with a tick, current = bold with a soft ring, later = grey circle;
+       a thin line joins the circles */
+    .ws-step { position: relative; }
+    .ws-step:not(:last-child)::before { content: ''; position: absolute; inset-inline-start: calc(.6875rem - 1px); top: 1.875rem; bottom: -.125rem; width: 2px; border-radius: 1px; background: #ECE4DC; }
+    .ws-step-dot { width: 1.375rem; height: 1.375rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: .125rem; }
+    .ws-step[data-step="done"] .ws-step-dot { background: #502D55; color: #fff; }
+    .ws-step[data-step="current"] .ws-step-dot { border: 2px solid #2B1730; background: #fff; box-shadow: 0 0 0 4px #EFE3EC; }
+    .ws-step[data-step="later"] .ws-step-dot { border: 2px solid #A99BAB; background: #fff; }
     /* A toast is showing (an error after Check my work, say): the popover opens above it, never on top of it */
     .ws-toast:not(.hidden) ~ .ws-drawer { bottom: calc(100% + 3.75rem); }
     /* Small phones: the chip keeps the ring and done/total; the next task is in its name and in the popover */
@@ -208,7 +219,8 @@
     [data-todo-toggle] code { display: inline; white-space: nowrap; }
 
     /* The goal line of the open file stands out; the other files' lines stay quiet */
-    [data-goal-file][data-current] { background: rgb(246 219 192 / .55); color: #2B1730; font-weight: 500; }
+    /* The open file's goal line: the same soft lilac and plum as the to-do stepper (no peach) */
+    [data-goal-file][data-current] { background: #F6F0F1; border-inline-start: 2px solid #502D55; border-start-start-radius: 0; border-end-start-radius: 0; color: #2B1730; font-weight: 500; }
     /* Short screens (1366×650 laptops, phones): only the open file's goal line, so the checks stay in sight */
     @media (max-height: 760px), (max-width: 1023px) { [data-goal] li:not([data-current]) { display: none; } }
 
@@ -300,7 +312,7 @@
         <x-ui.logo :href="auth()->user()->dashboardUrl()" class="hidden shrink-0 !text-[26px] text-[#502D55] sm:inline-flex" />
         <span class="hidden h-7 w-px bg-[#EBE2EA] sm:block" aria-hidden="true"></span>
         {{-- One line in the house format "Project | Stage" (phones: the stage; the project stays for screen readers) --}}
-        <h1 class="min-w-0 truncate text-xs text-[#2B1730] sm:text-[13px]" data-workspace-title><span class="sr-only sm:not-sr-only"><span class="font-medium text-[#6E5B70]">{{ $projectLabel }}</span> | </span><span class="font-semibold">{{ $partTitle }}</span></h1>
+        <h1 class="min-w-0 truncate font-serif text-sm text-[#2B1730] sm:text-[17px]" data-workspace-title><span class="sr-only sm:not-sr-only"><span class="font-medium text-[#6E5B70]">{{ $projectLabel }}</span> | </span><span class="font-semibold">{{ $partTitle }}</span></h1>
 
         <div class="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
             {{-- One button for saving: "Save" while there are changes, "Saving..." on the way, "Saved" once stored.
@@ -467,7 +479,7 @@
         <div class="ws-scroll overflow-y-auto rounded-2xl px-4 pb-3 pt-1 sm:px-5 sm:pb-4" data-todo-scroll>
             {{-- Step label + the checks: the checks are the one place that says what to do --}}
             <div class="flex items-center justify-between gap-3">
-                <h2 id="ws-todo-title" tabindex="-1" class="min-w-0 text-[13px] font-semibold text-[#935073] focus:outline-none rtl:text-sm" data-step-label>{{ __('workspace.focus.step_of', ['current' => 1, 'total' => count($tabs)]) }} · <span dir="ltr">{{ $fileNames[$tabs[0]] }}</span></h2>
+                <h2 id="ws-todo-title" tabindex="-1" class="min-w-0 text-xs font-medium uppercase tracking-[0.08em] rtl:tracking-normal text-[#6E5B70] focus:outline-none rtl:text-[13px]" data-step-label>{{ __('workspace.focus.step_of', ['current' => 1, 'total' => count($tabs)]) }} · <span dir="ltr">{{ $fileNames[$tabs[0]] }}</span></h2>
                 <button type="button" aria-label="{{ __('workspace.focus.todo_hide') }}" title="{{ __('workspace.focus.todo_hide') }}" data-todo-close
                     class="-me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:bg-[#F6F0F1] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -485,7 +497,7 @@
                 </div>
             @endif
             <p class="text-xs text-[#6E5B70] empty:hidden" aria-live="polite" data-verify-status>{{ __('workspace.checking') }}</p>
-            <ul class="space-y-2 text-[15px]" data-checks></ul>
+            <ul class="ws-steps mt-2 text-[15px]" data-checks></ul>
             <div class="pointer-events-none sticky bottom-0 -mx-4 -mt-8 h-8 bg-gradient-to-t from-white sm:-mx-5" aria-hidden="true" data-todo-fade></div>
         </div>
     </section>
@@ -516,11 +528,14 @@
         {{-- To-do chip: ring, done/total, the next task on one line; opens the to-do popover above it --}}
         <button type="button" aria-expanded="false" aria-controls="ws-todo" data-todo-toggle
             class="ws-chip flex min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-lg border border-[#ECE4DC] bg-white ps-2 pe-1.5 text-start transition-colors sm:max-w-[22rem] lg:max-w-[28rem]">
-            <svg class="h-6 w-6 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-todo-ring-svg>
-                <circle cx="12" cy="12" r="9" fill="none" stroke="#ECE4DC" stroke-width="3"/>
-                <circle cx="12" cy="12" r="9" fill="none" stroke="#502D55" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="56.55" data-todo-ring />
-            </svg>
-            <span class="shrink-0 text-[13px] font-semibold tabular-nums text-[#502D55]" dir="ltr" data-todo-fraction>0/0</span>
+            {{-- Ring with done/total inside it --}}
+            <span class="relative flex h-8 w-8 shrink-0 items-center justify-center">
+                <svg class="absolute inset-0 h-8 w-8 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-todo-ring-svg>
+                    <circle cx="12" cy="12" r="10.5" fill="none" stroke="#ECE4DC" stroke-width="1.5"/>
+                    <circle cx="12" cy="12" r="10.5" fill="none" stroke="#502D55" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="65.97" stroke-dashoffset="65.97" data-todo-ring />
+                </svg>
+                <span class="relative text-[10px] font-semibold tabular-nums text-[#2B1730]" dir="ltr" data-todo-fraction>0/0</span>
+            </span>
             <span class="ws-next-line min-w-0 flex-1 truncate text-[13px] text-[#2B1730] sm:text-sm" data-todo-count>{{ __('workspace.checking') }}</span>
             <svg class="h-4 w-4 shrink-0 text-[#6E5B70] transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-todo-chevron><polyline points="18 15 12 9 6 15"/></svg>
         </button>

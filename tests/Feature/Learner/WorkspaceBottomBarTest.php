@@ -253,3 +253,31 @@ it('opens the popover above a visible toast and keeps the chip small on small ph
         ->and($small)->toContain('.ws-chip { flex: 0 0 auto; }')
         ->toContain('.ws-chip .ws-next-line, .ws-chip [data-todo-chevron] { display: none; }');
 });
+
+it('shows the to-do list as a stepper: done, the current item in bold, then the rest, joined by a line', function () {
+    $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+    $main = str_replace("\r\n", "\n", file_get_contents(public_path('js/workspace/main.js')));
+
+    expect($html)->toContain('<ul class="ws-steps mt-2 text-[15px]" data-checks></ul>')
+        ->toContain('.ws-step[data-step="done"] .ws-step-dot { background: #502D55; color: #fff; }')
+        ->toContain('.ws-step[data-step="current"] .ws-step-dot { border: 2px solid #2B1730;')
+        ->toContain('.ws-step:not(:last-child)::before')
+        ->toContain('text-xs font-medium uppercase tracking-[0.08em] rtl:tracking-normal text-[#6E5B70]')
+        // done/total sits inside the ring
+        ->toContain('<span class="relative text-[10px] font-semibold tabular-nums text-[#2B1730]" dir="ltr" data-todo-fraction>0/0</span>')
+        ->and($main)->toContain("const step = check.passed ? 'done' : (index === current ? 'current' : 'later');")
+        ->toContain('const RING_LENGTH = 65.97;');
+});
+
+it('makes the save button plum while changes are not saved', function () {
+    $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+
+    expect($html)->toContain('.ws-save[data-save-state="unsaved"], .ws-save[data-save-state="saving"] { background: #502D55; border-color: #502D55; color: #fff; }');
+});
+
+it('marks the open file goal line in the lilac and plum of the to-do list, not peach', function () {
+    $html = $this->actingAs($this->learner)->get($this->url)->getContent();
+
+    expect($html)->toContain('[data-goal-file][data-current] { background: #F6F0F1; border-inline-start: 2px solid #502D55;')
+        ->not->toContain('[data-goal-file][data-current] { background: rgb(246 219 192');
+});

@@ -599,7 +599,7 @@ it('shows the next unfinished item in the bar, and "All done" once the file pass
         ->and($config['labels'])->not->toHaveKeys(['stepDone', 'stageCompleted'])
         ->and($config['labels']['allDone'])->toBe(__('workspace.focus.all_done', [], $locale))
         ->and(file_get_contents(public_path('js/workspace/todo-chip.js')))->toContain('const next = notice ?? checks.find((check) => !check.passed) ?? problem ?? null;')
-        ->and($main)->toContain('todoCount.replaceChildren(before, formatted(nextCheck), after);')
+        ->and($main)->toContain('todoCount.replaceChildren(lead, formatted(nextCheck), after);')
         ->toContain('todoCount.textContent = labels.allDone;')
         ->not->toContain('todoMessage');
 })->with(['en', 'ar']);
@@ -721,5 +721,5 @@ it('shows the website icon in the preview tab, and a slightly bigger logo over a
 
     expect($html)->toContain('<img src="'.asset('favicon.svg').'" alt="" class="h-3.5 w-3.5 shrink-0 rounded-sm" data-page-title-icon>')
         ->toContain('hidden shrink-0 !text-[26px] text-[#502D55] sm:inline-flex"')
-        ->toContain('<h1 class="min-w-0 truncate text-xs text-[#2B1730] sm:text-[13px]" data-workspace-title>');
+        ->toContain('<h1 class="min-w-0 truncate font-serif text-sm text-[#2B1730] sm:text-[17px]" data-workspace-title>');
 });
