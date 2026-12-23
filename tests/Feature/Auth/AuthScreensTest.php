@@ -86,9 +86,10 @@ it('gives every password field a show / hide button', function () {
     $html = $this->get(route('register'))->getContent();
 
     expect(substr_count($html, 'data-password-toggle'))->toBe(2)
-        ->and($html)->toContain("x-bind:type=\"shown ? 'text' : 'password'\"")
+        ->and($html)->toContain('data-hide-label="'.e(__('auth.hide_password')).'"')
         ->toContain(__('auth.show_password'))
-        ->toContain('[x-cloak] { display: none !important; }');
+        ->toContain('<script src="'.asset('js/site-ui.js').'" defer></script>')
+        ->not->toContain('x-data')->not->toContain('x-bind');
 });
 
 it('tells the learner the password rule before they submit', function () {

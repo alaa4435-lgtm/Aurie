@@ -117,7 +117,9 @@ test('the welcome page and dashboard share the same header bar', function () {
 
     $this->get(route('welcome'))
         ->assertSee($headerBar, false)
-        ->assertSee('x-data="{ open: false }" x-on:keydown.escape.window="open = false">', false);
+        ->assertSee('aria-controls="mobile-menu"', false)
+        ->assertSee('data-menu-toggle', false)
+        ->assertDontSee('x-data', false);
 
     $this->actingAs(welcomeLearner())
         ->get(route('learner.dashboard'))

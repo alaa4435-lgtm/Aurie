@@ -7560,3 +7560,6 @@ emails.reset.ignore = إذا لم تطلب ذلك، يمكنك تجاهل هذه
 
 # Mail failure (added 2026-12-23, draft)
 messages.mail_failed = تعذّر إرسال البريد الإلكتروني الآن. حاول مرة أخرى بعد بضع دقائق.
+
+# Phase 9: skip link (first Tab stop on every page)
+messages.skip_to_content = انتقل إلى المحتوى الرئيسي

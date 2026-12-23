@@ -8,6 +8,7 @@
     <x-layout.favicons />
     {{-- Ctrl+S / ⌘S presses the page's save button, on every page --}}
     <script src="{{ asset('js/save-shortcut.js') }}" defer></script>
+    <script src="{{ asset('js/auto-dismiss.js') }}" defer></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,15 +23,16 @@
         html[lang="ar"] .font-serif { font-family: 'Tajawal', system-ui, sans-serif; }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#FAFAFA] font-sans text-slate-600 antialiased">
+<body class="min-h-screen flex flex-col bg-[#FAFAFA] font-sans text-[#6E5B70] antialiased">
+<x-layout.skip-link />
 
 {{-- Focus pages (the stage guide player) draw their own slim top bar instead --}}
 @unless (View::hasSection('focus'))
 <x-layout.header>
     <x-slot:start>
         @hasSection('back')
-            <a href="@yield('back')" aria-label="{{ __('project.back') }}" class="text-slate-400 hover:text-deep">
-                <svg class="h-5 w-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <a href="@yield('back')" aria-label="{{ __('project.back') }}" class="text-[#6E5B70] transition-colors hover:text-[#502D55]">
+                <svg class="h-5 w-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
                 </svg>
             </a>
@@ -53,7 +55,7 @@
 </x-layout.header>
 @endunless
 
-<main class="flex-1">
+<main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
     @yield('content')
 </main>
 

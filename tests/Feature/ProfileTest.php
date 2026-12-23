@@ -171,5 +171,7 @@ test('profile updated message auto-dismisses after 3 seconds', function () {
         ->assertOk()
         ->assertSee(__('profile.flash.profile-updated'))
         ->assertSee('data-auto-dismiss="3000"', false)
-        ->assertSee('setTimeout(() => show = false, 3000)', false);
+        ->assertSee('<script src="'.asset('js/auto-dismiss.js').'" defer></script>', false);
+
+    expect(file_get_contents(public_path('js/auto-dismiss.js')))->toContain('[data-auto-dismiss]')->toContain("classList.add('hidden')");
 });

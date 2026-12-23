@@ -109,7 +109,7 @@ it('links to the profile from the learner menu, and to Edit profile only from th
     $sara = profileLearner();
 
     $menu = Str::betweenFirst($this->actingAs($sara)->get(route('profile.edit'))->assertOk()->getContent(), '<details', '</details>');
-    expect($menu)->toContain('href="'.$sara->profileUrl().'" class="block rounded-xl px-3 py-2 hover:bg-slate-50" data-menu-profile>'.__('nav.profile').'</a>')
+    expect($menu)->toContain('href="'.$sara->profileUrl().'" class="block rounded-xl px-3 py-2 hover:bg-[#F8F4E9]" data-menu-profile>'.__('nav.profile').'</a>')
         ->not->toContain(__('nav.edit_profile'))
         ->not->toContain('href="'.route('profile.edit').'"');
 

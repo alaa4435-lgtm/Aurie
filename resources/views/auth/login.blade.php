@@ -32,7 +32,7 @@
             {{-- Right under "Forgot your password?" (same block, so no form gap between them) --}}
             <label for="remember" class="flex min-h-[36px] w-fit cursor-pointer items-center gap-3 text-[15px] text-[#2B1730]" data-remember>
                 <input id="remember" type="checkbox" name="remember" value="1" @checked(old('remember'))
-                    class="h-[18px] w-[18px] rounded border-[#9C8A9E] text-[#502D55] focus:ring-2 focus:ring-[#935073] focus:ring-offset-1">
+                    class="h-[18px] w-[18px] rounded border-[#9C8A9E] text-[#502D55] accent-[#502D55] focus:ring-2 focus:ring-[#935073] focus:ring-offset-1">
                 {{ __('auth.remember_me') }}
             </label>
         </div>

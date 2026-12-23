@@ -22,6 +22,7 @@
     </style>
 </head>
 <body class="flex min-h-screen flex-col bg-[#FAFAFA] font-sans text-[#6E5B70] antialiased">
+    <x-layout.skip-link />
 
 @php
     // [route name, pattern for the active state, label, icon path(s)]
@@ -79,7 +80,7 @@
         </nav>
     </aside>
 
-    <main class="min-w-0 flex-1">
+    <main id="main-content" tabindex="-1" class="min-w-0 flex-1 focus:outline-none">
         @if (session('status'))
             <div role="status" class="mb-6 flex items-center gap-3 rounded-xl border border-[#ECE4DC] bg-[#F8F4E9] px-4 py-3 text-sm font-medium text-[#2B1730]" data-flash>
                 <svg class="h-5 w-5 shrink-0 text-[#166534]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>

@@ -10,7 +10,7 @@
 
 @props(['start' => null, 'brand' => null, 'end' => null, 'after' => null])
 
-<header {{ $attributes->merge(['class' => 'sticky top-0 z-50 border-b border-slate-100 bg-white/90 backdrop-blur']) }}>
+<header {{ $attributes->merge(['class' => 'sticky top-0 z-50 border-b border-[#ECE4DC] bg-white/90 backdrop-blur']) }}>
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-6 lg:px-10">
         <div class="flex items-center gap-4">
             {{ $start }}
@@ -18,7 +18,7 @@
 
             @if ($brand?->isNotEmpty())
                 <div class="hidden min-w-0 items-center gap-4 md:flex">
-                    <span class="h-6 w-px bg-slate-200" aria-hidden="true"></span>
+                    <span class="h-6 w-px bg-[#ECE4DC]" aria-hidden="true"></span>
                     {{ $brand }}
                 </div>
             @endif

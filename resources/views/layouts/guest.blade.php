@@ -2,7 +2,8 @@
 {{--
     Auth screens (login, register, forgot / reset / confirm password, verify email).
     Desktop: dark brand panel | form. Below lg: a short brand band on top, then the form.
-    Styles come from the Vite build only (no Tailwind CDN); brand palette only, no Tailwind grays.
+    Styles come from the Vite build (resources/css/learner.css, like every other page); no Alpine: the password
+    buttons use public/js/site-ui.js. Brand palette only, no Tailwind grays.
 --}}
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 
@@ -19,7 +20,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite('resources/css/learner.css')
+    <script src="{{ asset('js/site-ui.js') }}" defer></script>
 
     <style>
         :root {
@@ -30,8 +32,6 @@
             --darkBg: #2A1630;
             --cardBg: #3D2143;
         }
-
-        [x-cloak] { display: none !important; }
 
         body { font-family: 'Inter', 'Segoe UI', sans-serif; color: #2B1730; }
         .font-serif { font-family: 'Newsreader', Georgia, serif; }
@@ -61,6 +61,7 @@
 </head>
 
 <body class="bg-white antialiased">
+    <x-layout.skip-link />
     <div class="grid min-h-screen lg:grid-cols-2">
         {{-- Brand panel (desktop) --}}
         <div class="panel-dark hidden flex-col overflow-hidden px-12 py-7 lg:sticky lg:top-0 lg:flex lg:h-screen lg:self-start">
@@ -92,7 +93,7 @@
                 <x-layout.language-switcher />
             </div>
 
-            <main class="flex flex-1 justify-center px-6 py-10 sm:px-12 lg:items-center lg:px-20 lg:py-12">
+            <main id="main-content" tabindex="-1" class="flex flex-1 justify-center focus:outline-none px-6 py-10 sm:px-12 lg:items-center lg:px-20 lg:py-12">
                 <div class="w-full max-w-sm">
                     {{ $slot }}
                 </div>

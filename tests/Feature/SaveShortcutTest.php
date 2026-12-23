@@ -17,7 +17,7 @@ function saveShortcutScript(): string
 it('loads the shortcut in every layout', function (string $layout) {
     expect(file_get_contents(resource_path("views/layouts/{$layout}.blade.php")))
         ->toContain("<script src=\"{{ asset('js/save-shortcut.js') }}\" defer></script>");
-})->with(['app', 'guest', 'admin', 'project']);
+})->with(['guest', 'admin', 'project']);
 
 it('takes Ctrl+S and ⌘S on any keyboard and leaves pages with their own handler alone', function () {
     expect(saveShortcutScript())

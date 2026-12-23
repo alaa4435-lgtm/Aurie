@@ -28,5 +28,6 @@ return [
     'are_you_sure' => 'Are you sure?',
     'platform_description' => 'Build your skills step by step with practical lessons, hands-on coding, and guidance whenever you need it.',
     // A mail-server failure (forgot password, verification email)
+    'skip_to_content' => 'Skip to main content',
     'mail_failed' => 'We could not send the email right now. Try again in a few minutes.',
 ];

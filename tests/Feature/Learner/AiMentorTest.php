@@ -4,6 +4,9 @@ use App\ActivityAction;
 use App\Models\ActivityLog;
 use App\Models\AiMessage;
 use App\Models\User;
+use App\Services\Ai\AiProvider;
+use App\Services\Ai\FakeAiProvider;
+use App\Services\Ai\GeminiProvider;
 use App\Services\AiAssistantService;
 use App\Services\StageBuildVerifier;
 use App\Support\AiSettings;
@@ -11,6 +14,7 @@ use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
@@ -309,6 +313,42 @@ it('does not count a timeout or a provider error', function () {
     expect(AiMessage::query()->where('status', 'error')->count())->toBe(5)
         ->and(AiMessage::query()->where('status', 'ok')->count())->toBe(0)
         ->and(app(AiAssistantService::class)->state($this->learner, $this->step)['level'])->toBe(0);
+});
+
+it('answers calmly when the provider times out, refuses the key (403) or fails (500), and uses no request', function (Closure $failure) {
+    AiSettings::update(true, 5);
+    Http::fake(['generativelanguage.googleapis.com/*' => $failure]);
+
+    askMentor('hint')->assertStatus(503)->assertJson(['status' => 'error', 'remaining' => 5, 'retry_after' => 3]);
+    $this->travel(4)->seconds();
+    askMentor('explain', ['tab' => 'html', 'selection' => '<h1>Hi</h1>'])->assertStatus(503)->assertJson(['status' => 'error', 'remaining' => 5]);
+
+    expect(app(AiAssistantService::class)->remaining($this->learner))->toBe(5)
+        ->and(AiMessage::query()->where('status', 'ok')->count())->toBe(0);
+})->with([
+    'timeout' => fn () => fn () => throw new ConnectionException('cURL error 28: Operation timed out after 15001 milliseconds'),
+    '403' => fn () => fn () => Http::response(['error' => ['code' => 403, 'message' => 'Permission denied', 'status' => 'PERMISSION_DENIED']], 403),
+    '500' => fn () => fn () => Http::response(['error' => ['message' => 'Internal error']], 500),
+]);
+
+it('gives the page a calm error text and a Try again button for a failed answer', function () {
+    $this->actingAs($this->learner)->get(route('workspace.show', [$this->project, $this->step->stage]))
+        ->assertOk()
+        ->assertSee(json_encode(__('ai.error')), false)
+        ->assertSee('data-mentor-retry>'.e(__('ai.try_again')).'</button>', false);
+
+    expect(__('ai.error'))->not->toContain('!')->not->toContain('successfully');
+});
+
+it('answers from the fake mentor with AI_FAKE, sending nothing to the provider', function () {
+    config(['ai.fake' => true, 'ai.fake_delay_ms' => 0]);
+
+    expect(app(AiProvider::class))->toBeInstanceOf(FakeAiProvider::class);
+    askMentor('hint')->assertOk()->assertJson(['status' => 'ok'])->assertSee('fake AI mentor');
+
+    Http::assertNothingSent();
+    config(['ai.fake' => false]);
+    expect(app(AiProvider::class))->toBeInstanceOf(GeminiProvider::class);
 });
 
 it('sends nothing when the assistant is turned off or has no key', function () {

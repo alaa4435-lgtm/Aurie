@@ -31,7 +31,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite('resources/css/learner.css')
+    <script src="{{ asset('js/site-ui.js') }}" defer></script>
 
     <style>
         /* ── Aurie "Violet Dusk" palette ── */
@@ -71,10 +72,6 @@
 
         [dir="rtl"] body {
             font-family: 'Tajawal', 'Inter', 'Segoe UI', sans-serif;
-        }
-
-        [x-cloak] {
-            display: none !important;
         }
 
         .btn-primary {
@@ -332,9 +329,10 @@
 </head>
 
 <body class="bg-white antialiased">
+    <x-layout.skip-link />
 
     {{-- ══════════════ NAVBAR ══════════════ --}}
-    <x-layout.header x-data="{ open: false }" x-on:keydown.escape.window="open = false">
+    <x-layout.header>
         <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
             @foreach ($navLinks as $href => $label)
                 <a href="{{ $href }}" class="hover:text-brand transition">{{ $label }}</a>
@@ -360,18 +358,20 @@
             {{-- Mobile menu toggle --}}
             <button
                 type="button"
-                x-on:click="open = ! open"
-                x-bind:aria-expanded="open.toString()"
+                aria-expanded="false"
                 aria-controls="mobile-menu"
+                data-menu-toggle
+                data-open-label="{{ __('welcome.nav.open_menu') }}"
+                data-close-label="{{ __('welcome.nav.close_menu') }}"
                 class="md:hidden inline-flex items-center justify-center rounded-lg p-2 text-brand hover-ivory transition"
             >
-                <span class="sr-only" x-text="open ? @js(__('welcome.nav.close_menu')) : @js(__('welcome.nav.open_menu'))">
+                <span class="sr-only" data-menu-label>
                     {{ __('welcome.nav.open_menu') }}
                 </span>
-                <svg x-show="! open" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <svg data-menu-icon="open" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
                 </svg>
-                <svg x-show="open" x-cloak class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <svg data-menu-icon="close" class="hidden h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                     <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
                 </svg>
             </button>
@@ -381,15 +381,11 @@
         <x-slot:after>
             <div
                 id="mobile-menu"
-                x-show="open"
-                x-cloak
-                x-transition.opacity
-                x-on:click.outside="open = false"
-                class="md:hidden border-t border-line bg-white px-6 pb-6 pt-4"
+                class="hidden md:hidden border-t border-line bg-white px-6 pb-6 pt-4"
             >
                 <nav class="flex flex-col gap-1 text-sm font-medium text-ink">
                     @foreach ($navLinks as $href => $label)
-                        <a href="{{ $href }}" x-on:click="open = false" class="rounded-lg px-3 py-2.5 hover-ivory hover:text-brand transition">
+                        <a href="{{ $href }}" class="rounded-lg px-3 py-2.5 hover-ivory hover:text-brand transition">
                             {{ $label }}
                         </a>
                     @endforeach
@@ -410,6 +406,8 @@
             </div>
         </x-slot:after>
     </x-layout.header>
+
+    <main id="main-content" tabindex="-1" class="focus:outline-none">
 
     {{-- ══════════════ HERO ══════════════ --}}
     <section class="bg-brand-ivory relative overflow-hidden">
@@ -680,6 +678,8 @@
     </script>
 
     {{-- ══════════════ FOOTER ══════════════ --}}
+    </main>
+
     <x-layout.footer />
 
 </body>

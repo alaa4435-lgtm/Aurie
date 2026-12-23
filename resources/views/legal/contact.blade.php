@@ -30,7 +30,7 @@
         'privacy' => route('privacy'),
     ];
 
-    $fieldClass = 'mt-2 block w-full rounded-lg border-[#ECE4DC] bg-white px-4 py-3 text-[15px] text-[#2B1730] shadow-none placeholder:text-[#6E5B70]/70 focus:border-[#935073] focus:ring-2 focus:ring-[#935073]/20';
+    $fieldClass = 'mt-2 block w-full rounded-lg border border-[#9C8A9E] bg-white px-4 py-3 text-[15px] text-[#2B1730] shadow-none outline-none transition-colors placeholder:text-[#6E5B70] hover:border-[#7A6A7D] focus:border-[#935073] focus:ring-2 focus:ring-[#935073]/20';
 @endphp
 
 @section('body')

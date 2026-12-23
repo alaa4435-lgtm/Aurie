@@ -17,13 +17,23 @@ class Setting extends Model
 
     protected $fillable = ['key', 'value'];
 
+    /**
+     * Read once per request: the workspace asks for the same setting several times.
+     */
     public static function valueOf(string $key): ?string
     {
-        return static::query()->find($key)?->value;
+        $read = app(self::class.'.read');
+
+        if (! $read->offsetExists($key)) {
+            $read[$key] = static::query()->find($key)?->value;
+        }
+
+        return $read[$key];
     }
 
     public static function put(string $key, ?string $value): void
     {
         static::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+        app(self::class.'.read')[$key] = $value;
     }
 }

@@ -77,11 +77,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
      */
     public function profileIsVisibleTo(?User $viewer): bool
     {
+        // A suspended account is hidden from everyone, its owner included
+        if ($this->isSuspended()) {
+            return false;
+        }
+
         if ($viewer?->is($this)) {
             return true;
         }
 
-        return $this->isLearner() && ! $this->isSuspended() && $this->profile_public;
+        return $this->isLearner() && $this->profile_public;
     }
 
     public function isAdmin(): bool

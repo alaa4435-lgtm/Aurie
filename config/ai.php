@@ -20,6 +20,12 @@ return [
 
     'enabled' => (bool) env('AI_ENABLED', true),
 
+    // AI_FAKE=true: a fixed answer after fake_delay_ms (App\Services\Ai\FakeAiProvider), no request to the
+    // provider. For speed benchmarks and load tests only; keep it false otherwise.
+    'fake' => (bool) env('AI_FAKE', false),
+
+    'fake_delay_ms' => (int) (env('AI_FAKE_DELAY_MS') ?: 300),
+
     // One request per learner every this many seconds
     'throttle_seconds' => 3,
 

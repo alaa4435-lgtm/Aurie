@@ -553,7 +553,7 @@
                 </div>
             </div>
             <img class="ws-pic-zoom hidden" alt="" data-pictures-zoom>
-            <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp" data-pictures-input>
+            <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp" aria-label="{{ __('pictures.upload') }}" data-pictures-input>
         </div>
         <p class="ws-pic-toast hidden" role="status" data-pictures-toast></p>
         <span class="sr-only" aria-live="polite" data-pictures-live></span>

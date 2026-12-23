@@ -35,7 +35,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @endif
 
-    @vite(['resources/css/app.css'])
+    @vite('resources/css/learner.css')
 
     {{-- Prerender the other two legal pages (same origin query, same language) when their links are hovered or focused --}}
     <script type="speculationrules">
@@ -225,6 +225,7 @@
 </head>
 
 <body class="min-h-screen flex flex-col bg-white text-[#2B1730] antialiased">
+    <x-layout.skip-link />
 
     {{-- Solid header here: the dark hero scrolling under a see-through header left a blurred shape behind it --}}
     <x-layout.header class="!bg-white !backdrop-blur-none">
@@ -241,7 +242,7 @@
         </x-slot:end>
     </x-layout.header>
 
-    <main class="flex-1">
+    <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
 
         {{-- Past ~80px of scroll the hero "collapses" into this slim sticky bar (takes no room, nothing jumps) --}}
         <x-legal.bar :origin="$origin" :title="$pageTitle" />

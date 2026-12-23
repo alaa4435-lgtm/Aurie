@@ -27,10 +27,10 @@
         </div>
 
         @if ($projects->isEmpty())
-            <div class="mt-12 rounded-3xl border border-dashed border-slate-200 bg-white px-8 py-16 text-center">
+            <div class="mt-12 rounded-3xl border border-dashed border-[#ECE4DC] bg-white px-8 py-16 text-center">
                 <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-peach text-mauve">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <line x1="12" y1="5" x2="12" y2="19" />
                         <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
@@ -63,7 +63,7 @@
                                 <span
                                     class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl {{ $isLanding ? 'bg-peach text-mauve' : 'bg-deep/10 text-deep' }}">
                                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <polyline points="16 18 22 12 16 6" />
                                         <polyline points="8 6 2 12 8 18" />
                                     </svg>

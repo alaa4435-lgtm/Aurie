@@ -23,11 +23,7 @@
     <p class="mt-3 text-[15px] text-[#6E5B70]">{{ __('profile.settings_subtitle') }}</p>
 
     @if (session('status') && Lang::has('profile.flash.' . session('status')))
-        <div x-data="{ show: true }"
-             x-init="setTimeout(() => show = false, 3000)"
-             x-show="show"
-             x-transition.opacity.duration.500ms
-             data-auto-dismiss="3000"
+        <div role="status" data-auto-dismiss="3000"
              class="mt-6 rounded-xl border border-[#ECE4DC] bg-[#F8F4E9] px-4 py-3 text-sm text-[#502D55]">
             {{ __('profile.flash.' . session('status')) }}
         </div>
@@ -70,7 +66,7 @@
                             <img src="{{ $user->cover_url }}" alt="" class="h-full w-full object-cover">
                         @endif
                     </div>
-                    <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" data-picture-input>
+                    <input id="cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" tabindex="-1" aria-label="{{ __('profile.cover_label') }}" data-picture-input>
 
                     <div class="absolute end-3 top-3">
                         @if ($user->cover)
@@ -100,7 +96,7 @@
                     <x-ui.avatar :user="$user" size="h-20 w-20" text="text-2xl" id="avatar-preview" class="ring-4 ring-white" data-picture-preview
                                  data-fallback-class="inline-flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#502D55] font-semibold text-white text-2xl ring-4 ring-white"
                                  :data-fallback-html="$user->initials" />
-                    <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="sr-only" tabindex="-1" data-picture-input>
+                    <input id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/gif,image/webp" class="sr-only" tabindex="-1" aria-label="{{ __('profile.avatar_label') }}" data-picture-input>
                     @php $badge = 'absolute -bottom-1 -end-1 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#502D55] text-white ring-2 ring-white transition-colors hover:bg-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#502D55]'; @endphp
                     @if ($user->avatar)
                         <input type="hidden" name="remove_avatar" value="0" data-picture-remove-field>

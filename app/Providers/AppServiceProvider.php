@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Mail\AccountEmail;
 use App\Models\ContactMessage;
+use App\Models\Setting;
 use App\Services\Ai\AiProvider;
+use App\Services\Ai\FakeAiProvider;
 use App\Services\Ai\GeminiProvider;
 use App\Support\MailFailure;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -20,11 +22,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // The AI mentor's model (config ai.provider); only Gemini for now
-        $this->app->bind(AiProvider::class, GeminiProvider::class);
+        // The AI mentor's model (config ai.provider); only Gemini for now.
+        // AI_FAKE=true swaps in a fixed answer (benchmarks, load tests): no request leaves the server.
+        $this->app->bind(AiProvider::class, fn () => config('ai.fake') ? new FakeAiProvider : $this->app->make(GeminiProvider::class));
 
         // Mail failures are remembered per request (see MailFailure::hasFailed)
         $this->app->scoped(MailFailure::class);
+
+        // Settings already read in this request (App\Models\Setting::valueOf)
+        $this->app->scoped(Setting::class.'.read', fn () => new \ArrayObject);
     }
 
     /**

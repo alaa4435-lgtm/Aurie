@@ -14,7 +14,7 @@ export default {
 
     theme: {
         extend: {
-            colors: { deep: '#502D55', mauve: '#935073', peach: '#F6DBC0', ink: '#0F172A' },
+            colors: { deep: '#502D55', mauve: '#935073', peach: '#F6DBC0', ink: '#2B1730' },
             fontFamily: {
                 serif: ['Newsreader', 'Georgia', 'serif'],
                 sans: ['Inter', 'system-ui', 'sans-serif'],
