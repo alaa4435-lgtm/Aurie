@@ -8,6 +8,8 @@
 @php
     $input = 'w-full rounded-xl border border-[#ECE4DC] bg-white px-4 py-2.5 text-sm text-ink focus:border-deep focus:outline-none focus:ring-2 focus:ring-deep/20';
     $label = 'mb-1.5 block text-sm font-medium text-ink';
+    // Latin-only fields (username, email, password): typed left to right, but in Arabic the text sits at the right like the other fields
+    $latin = $input.' rtl:text-end';
     $card = 'rounded-3xl border border-[#ECE4DC] bg-white p-8 shadow-sm';
     $primary = 'rounded-xl bg-deep px-6 py-2.5 text-sm font-semibold text-white hover:bg-deep/90';
     $mustVerify = $user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail();
@@ -145,7 +147,7 @@
                 <input id="username" name="username" type="text" dir="ltr"
                        value="{{ old('username', $user->username) }}"
                        required minlength="3" maxlength="30" pattern="[a-z0-9_]{3,30}" autocomplete="off" spellcheck="false"
-                       placeholder="{{ __('profile.username_hint') }}" title="{{ __('profile.username_hint') }}" class="{{ $input }} placeholder:text-[#6E5B70]">
+                       placeholder="{{ __('profile.username_hint') }}" title="{{ __('profile.username_hint') }}" class="{{ $latin }} placeholder:text-[#6E5B70]">
                 @error('username')
                     <p class="mt-1 text-xs text-[#B91C1C]">{{ $message }}</p>
                 @enderror
@@ -154,7 +156,7 @@
             {{-- Bio --}}
             <div>
                 <label for="bio" class="{{ $label }}">{{ __('profile.bio_label') }}</label>
-                <textarea id="bio" name="bio" dir="auto" rows="2" maxlength="160" placeholder="{{ __('profile.bio_hint') }}" class="{{ $input }} resize-none placeholder:text-[#6E5B70]">{{ old('bio', $user->bio) }}</textarea>
+                <textarea id="bio" name="bio" rows="2" maxlength="160" placeholder="{{ __('profile.bio_hint') }}" class="{{ $input }} block resize-none [unicode-bidi:plaintext] placeholder:text-[#6E5B70]">{{ old('bio', $user->bio) }}</textarea>
                 @error('bio')
                     <p class="mt-1 text-xs text-[#B91C1C]">{{ $message }}</p>
                 @enderror
@@ -163,9 +165,9 @@
             {{-- Email --}}
             <div>
                 <label for="email" class="{{ $label }}">{{ __('profile.email_label') }}</label>
-                <input id="email" name="email" type="email"
+                <input id="email" name="email" type="email" dir="ltr"
                        value="{{ old('email', $user->email) }}"
-                       required autocomplete="username" class="{{ $input }}">
+                       required autocomplete="username" class="{{ $latin }}">
 
                 @error('email')
                     <p class="mt-1 text-xs text-[#B91C1C]">{{ $message }}</p>
@@ -204,7 +206,7 @@
                     {{ __('profile.current_password') }}
                 </label>
                 <input id="update_password_current_password" name="current_password"
-                       type="password" autocomplete="current-password" class="{{ $input }}">
+                       type="password" dir="ltr" autocomplete="current-password" class="{{ $latin }}">
 
                 @if ($errors->updatePassword->has('current_password'))
                     <p class="mt-1 text-xs text-[#B91C1C]">
@@ -218,7 +220,7 @@
                     {{ __('profile.new_password') }}
                 </label>
                 <input id="update_password_password" name="password"
-                       type="password" autocomplete="new-password" class="{{ $input }}">
+                       type="password" dir="ltr" autocomplete="new-password" class="{{ $latin }}">
 
                 @if ($errors->updatePassword->has('password'))
                     <p class="mt-1 text-xs text-[#B91C1C]">
@@ -232,7 +234,7 @@
                     {{ __('profile.confirm_password') }}
                 </label>
                 <input id="update_password_password_confirmation" name="password_confirmation"
-                       type="password" autocomplete="new-password" class="{{ $input }}">
+                       type="password" dir="ltr" autocomplete="new-password" class="{{ $latin }}">
 
                 @if ($errors->updatePassword->has('password_confirmation'))
                     <p class="mt-1 text-xs text-[#B91C1C]">
@@ -281,8 +283,8 @@
             <label for="delete_password" class="{{ $label }}">
                 {{ __('profile.current_password') }}
             </label>
-            <input id="delete_password" name="password" type="password"
-                   autocomplete="current-password" class="{{ $input }}">
+            <input id="delete_password" name="password" type="password" dir="ltr"
+                   autocomplete="current-password" class="{{ $latin }}">
 
             @if ($errors->userDeletion->has('password'))
                 <p class="mt-1 text-xs text-[#B91C1C]">

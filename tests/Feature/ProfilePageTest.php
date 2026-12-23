@@ -467,3 +467,16 @@ it('shows the bio and username hints as placeholders, with no line under either 
         ->assertSee('placeholder="'.__('profile.username_hint').'"', false)
         ->assertDontSee('id="username-hint"', false);
 });
+
+it('types Latin fields left to right but keeps their text at the start edge in Arabic', function () {
+    $sara = profileLearner();
+    $html = $this->actingAs($sara)->get(route('profile.edit'))->assertOk()->getContent();
+
+    foreach (['username', 'email', 'update_password_current_password', 'update_password_password', 'update_password_password_confirmation', 'delete_password'] as $id) {
+        expect($html)->toMatch('/<input id="'.$id.'"[^>]*dir="ltr"[^>]*class="[^"]*rtl:text-end/');
+    }
+
+    // The Bio box is a block, so the gap after it matches the other fields; each line keeps its own direction
+    expect($html)->toMatch('/<textarea id="bio" name="bio" rows="2"[^>]*class="[^"]* block resize-none \[unicode-bidi:plaintext\]/')
+        ->and($html)->not->toMatch('/<input id="name"[^>]*dir="ltr"/');
+});
