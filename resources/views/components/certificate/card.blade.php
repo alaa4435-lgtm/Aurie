@@ -16,12 +16,15 @@
         'px-5 pb-3 pt-5' => ! $isPrint,
         'px-10 pb-6 pt-12 sm:px-16' => $isPrint,
     ])>
-        {{-- The Aurie word stays Latin (Newsreader italic) in both languages --}}
+        {{-- The Aurie logo, the same Pacifico word as the site header (x-ui.logo), Latin in both languages --}}
+        @once
+            <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+        @endonce
         <p dir="ltr" @class([
-            'italic leading-none text-[#502D55]',
-            'text-[22px]' => ! $isPrint,
-            'text-[40px]' => $isPrint,
-        ]) style="font-family: 'Newsreader', Georgia, serif;" aria-hidden="true">Aurie</p>
+            'leading-tight text-[#502D55]',
+            'text-[24px]' => ! $isPrint,
+            'text-[44px]' => $isPrint,
+        ]) style="font-family: 'Pacifico', cursive;" aria-hidden="true" data-certificate-logo>Aurie</p>
 
         <p @class([
             'font-semibold uppercase tracking-[0.18em] text-[#6E5B70] rtl:tracking-normal',

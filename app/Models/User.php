@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Username;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,7 +15,7 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'avatar'];
+    protected $fillable = ['name', 'username', 'email', 'password', 'avatar', 'bio'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -23,7 +24,40 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'profile_public' => 'boolean',
         ];
+    }
+
+    /**
+     * Every account gets a profile username when it is created (registration, Google, seeders, factories).
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            if (blank($user->username)) {
+                $user->username = Username::generate($user->name, $user->email);
+            }
+        });
+    }
+
+    /**
+     * The profile page: /u/{username}.
+     */
+    public function profileUrl(): string
+    {
+        return route('profile.show', $this->username);
+    }
+
+    /**
+     * A learner's profile is seen by its owner always, by others only while public and the account is active.
+     */
+    public function profileIsVisibleTo(?User $viewer): bool
+    {
+        if ($viewer?->is($this)) {
+            return true;
+        }
+
+        return $this->isLearner() && ! $this->isSuspended() && $this->profile_public;
     }
 
     public function isAdmin(): bool
@@ -87,6 +121,13 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return Attribute::get(
             fn () => $this->avatar ? asset('storage/'.$this->avatar) : null
+        );
+    }
+
+    protected function coverUrl(): Attribute
+    {
+        return Attribute::get(
+            fn () => $this->cover ? asset('storage/'.$this->cover) : null
         );
     }
 

@@ -22,6 +22,6 @@ class ProjectSiteController extends Controller
             return redirect()->route('projects.show', $project);
         }
 
-        return response($assembler->site($project), 200, SiteController::HEADERS);
+        return response($assembler->withLogoFont($assembler->site($project)), 200, SiteController::HEADERS);
     }
 }

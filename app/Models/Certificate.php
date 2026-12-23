@@ -16,12 +16,17 @@ class Certificate extends Model
     /** @use HasFactory<CertificateFactory> */
     use HasFactory;
 
-    protected $fillable = ['user_id', 'stage_id', 'project_id', 'code', 'issued_at'];
+    /** How many certificates a learner can pin on their profile. */
+    public const MAX_PINNED = 4;
+
+    protected $fillable = ['user_id', 'stage_id', 'project_id', 'code', 'issued_at', 'pinned', 'pinned_at'];
 
     protected function casts(): array
     {
         return [
             'issued_at' => 'datetime',
+            'pinned' => 'boolean',
+            'pinned_at' => 'datetime',
         ];
     }
 

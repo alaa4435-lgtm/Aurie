@@ -203,6 +203,8 @@ it('opens the certificate page for its owner, in english and arabic', function (
         ->assertSee('Alex Smith')
         ->assertSee(__('catalog.stages.intro-web-dev', [], $locale))
         ->assertSee($certificate->code)
+        ->assertSee("style=\"font-family: 'Pacifico', cursive;\" aria-hidden=\"true\" data-certificate-logo>Aurie</p>", false)
+        ->assertSee('family=Pacifico', false)
         ->assertSee('window.print()', false)
         ->assertSee('size: A4 landscape', false)
         ->assertSee('print-color-adjust: exact', false)

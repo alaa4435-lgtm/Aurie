@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\User;
+use App\Support\Username;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -16,11 +17,29 @@ class ProfileUpdateRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
+    /**
+     * The username is kept lowercase and without spaces around it: "Sara_H " is saved as "sara_h".
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('username'))) {
+            $this->merge(['username' => mb_strtolower(trim($this->input('username')))]);
+        }
+
+        if (is_string($this->input('bio'))) {
+            $this->merge(['bio' => trim($this->input('bio'))]);
+        }
+    }
+
     public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['sometimes', 'required', 'string', 'regex:'.Username::PATTERN, Rule::unique(User::class)->ignore($this->user()->id)],
+            'bio' => ['nullable', 'string', 'max:160'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+            // The profile cover (shown at the top of /u/{username})
+            'cover' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'email' => [
                 'required',
                 'string',
@@ -35,6 +54,14 @@ class ProfileUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'username.required' => __('profile.errors.username_required'),
+            'username.regex' => __('profile.errors.username_format'),
+            'username.unique' => __('profile.errors.username_taken'),
+            'bio.max' => __('profile.errors.bio_max'),
+            'cover.uploaded' => __('profile.page.errors.cover_max'),
+            'cover.image' => __('profile.page.errors.cover_type'),
+            'cover.mimes' => __('profile.page.errors.cover_type'),
+            'cover.max' => __('profile.page.errors.cover_max'),
             'avatar.image' => __('profile.errors.image'),
             'avatar.mimes' => __('profile.errors.mimes'),
             'avatar.max' => __('profile.errors.max'),

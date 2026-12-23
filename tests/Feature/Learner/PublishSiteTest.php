@@ -52,7 +52,7 @@ it('publishes a finished website at a public address', function (string $templat
 
     // Nobody is logged in
     auth()->logout();
-    $this->get('/site/lina-site')->assertOk()->assertContent($deployment->html);
+    $this->get('/site/lina-site')->assertOk()->assertContent(app(SiteAssembler::class)->withLogoFont($deployment->html));
 })->with(['portfolio', 'landing-page']);
 
 it('always sends the published website with the sandbox and noindex headers', function (bool $loggedIn) {

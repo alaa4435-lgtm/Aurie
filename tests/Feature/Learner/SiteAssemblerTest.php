@@ -258,7 +258,7 @@ it('opens the real website full screen for its owner only, in a sandbox', functi
     $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
 
     $this->actingAs($this->learner)->get($url)->assertOk()
-        ->assertContent($this->assembler->site($project))
+        ->assertContent($this->assembler->withLogoFont($this->assembler->site($project)))
         ->assertHeader('Content-Security-Policy', 'sandbox allow-scripts')
         ->assertHeader('X-Robots-Tag', 'noindex');
 

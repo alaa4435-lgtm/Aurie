@@ -26,6 +26,7 @@ return [
         'picture_settings_updated' => 'غيّر إعدادات الصور',
         'picture_added' => 'أضاف صورة',
         'picture_deleted' => 'حذف صورة',
+        'profile_updated' => 'حدّث الملف الشخصي',
     ],
 
     // App\ActivityAction::sentence(): :user did it, :target is the account it was done to
@@ -51,6 +52,7 @@ return [
         'picture_settings_updated' => ':user غيّر إعدادات الصور',
         'picture_added' => ':user أضاف صورة إلى حساب متعلم',
         'picture_deleted' => ':user حذف صورة من حساب متعلم',
+        'profile_updated' => ':user حدّث ملفه الشخصي',
     ],
 
     'portfolio' => [

@@ -25,6 +25,7 @@ enum ActivityAction: string
     case PictureSettingsUpdated = 'picture_settings_updated';
     case PictureAdded = 'picture_added';
     case PictureDeleted = 'picture_deleted';
+    case ProfileUpdated = 'profile_updated';
 
     /**
      * The action's name in the interface language (resources/lang/{en,ar}/activity.php).
@@ -53,7 +54,7 @@ enum ActivityAction: string
             'signins' => [self::UserLogin, self::UserLogout],
             'content' => [self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted, self::SettingsUpdated, self::PictureSettingsUpdated, self::PictureAdded, self::PictureDeleted],
             'accounts' => [
-                self::UserRegistered, self::EmailVerified, self::PasswordReset,
+                self::UserRegistered, self::EmailVerified, self::PasswordReset, self::ProfileUpdated,
                 self::UserSuspended, self::UserReactivated, self::UserDeleted,
             ],
         ];
@@ -79,7 +80,7 @@ enum ActivityAction: string
         return match ($this) {
             self::UserLogin => 'login',
             self::UserLogout => 'logout',
-            self::UserRegistered, self::UserReactivated => 'user',
+            self::UserRegistered, self::UserReactivated, self::ProfileUpdated => 'user',
             self::EmailVerified => 'mail',
             self::PasswordReset => 'key',
             self::ProjectCreated => 'folder',

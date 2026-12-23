@@ -26,6 +26,7 @@ return [
         'picture_settings_updated' => 'Changed the picture settings',
         'picture_added' => 'Added a picture',
         'picture_deleted' => 'Deleted a picture',
+        'profile_updated' => 'Updated the profile',
     ],
 
     // App\ActivityAction::sentence(): :user did it, :target is the account it was done to
@@ -51,6 +52,7 @@ return [
         'picture_settings_updated' => ':user changed the picture settings',
         'picture_added' => ':user added a picture to a learner account',
         'picture_deleted' => ':user deleted a picture from a learner account',
+        'profile_updated' => ':user updated their profile',
     ],
 
     'portfolio' => [

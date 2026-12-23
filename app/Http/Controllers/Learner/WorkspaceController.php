@@ -9,6 +9,7 @@ use App\Services\AiAssistantService;
 use App\Services\PictureService;
 use App\Services\SiteAssembler;
 use App\Support\PictureSettings;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class WorkspaceController extends Controller
@@ -48,7 +49,8 @@ class WorkspaceController extends Controller
             'mentor' => $assistant->state(request()->user(), $progress),
             // "My pictures": the learner's own pictures, the starter pictures and the limits
             'pictures' => [
-                'enabled' => PictureSettings::enabled(),
+                // Off for the Navbar, Header and Footer: those parts take no pictures
+                'enabled' => PictureSettings::enabled() && ! in_array(Str::beforeLast($stage->slug, '-build'), SiteAssembler::PARTS_WITHOUT_PICTURES, true),
                 'own' => $pictures->picturesOf(request()->user())->map->toPanel()->values()->all(),
                 'starters' => $pictures->starters(),
                 'maxMb' => PictureSettings::maxMb(),

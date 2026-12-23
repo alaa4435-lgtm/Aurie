@@ -53,6 +53,29 @@ class SiteAssembler
     }
 
     /**
+     * Parts that never take pictures: no picture button, panel or drop in their workspace.
+     */
+    public const PARTS_WITHOUT_PICTURES = ['navbar', 'header', 'footer'];
+
+    /**
+     * The deployed website only (never the workspace preview): the learner's .logo is always written in the
+     * Aurie logo font (Pacifico), added at the end of <head> so it wins over the learner's own CSS.
+     */
+    public function withLogoFont(string $page): string
+    {
+        if (str_contains($page, 'data-aurie-logo-font')) {
+            return $page;
+        }
+
+        $font = '<link rel="preconnect" href="https://fonts.googleapis.com">'
+            .'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+            .'<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">'
+            ."<style data-aurie-logo-font>.logo { font-family: 'Pacifico', cursive !important; }</style>";
+
+        return str_contains($page, '</head>') ? Str::replaceFirst('</head>', $font.'</head>', $page) : $font.$page;
+    }
+
+    /**
      * Bare picture names (url("sunset.jpg"), src="sunset.jpg") become the addresses of the project owner's
      * pictures or of the starter pictures. Other names stay as they are.
      */

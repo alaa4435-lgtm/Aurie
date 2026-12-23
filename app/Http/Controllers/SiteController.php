@@ -30,6 +30,6 @@ class SiteController extends Controller
         abort_if($deployment->project->user->isSuspended(), 404);
 
         // Pictures resolve when the page is sent: one added after publishing shows, a deleted one stops showing
-        return response($assembler->withPictures($deployment->html, $deployment->project), 200, self::HEADERS);
+        return response($assembler->withLogoFont($assembler->withPictures($deployment->html, $deployment->project)), 200, self::HEADERS);
     }
 }

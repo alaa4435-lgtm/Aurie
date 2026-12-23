@@ -20,7 +20,12 @@
             @if ($user->isLearner())
                 <a href="{{ route('projects.index') }}" class="block rounded-xl px-3 py-2 hover:bg-slate-50">{{ __('nav.projects') }}</a>
             @endif
-            <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-2 hover:bg-slate-50">{{ __('nav.profile') }}</a>
+            {{-- Learners open Edit profile from their profile page; admins have no profile page --}}
+            @if ($user->isLearner())
+                <a href="{{ $user->profileUrl() }}" class="block rounded-xl px-3 py-2 hover:bg-slate-50" data-menu-profile>{{ __('nav.profile') }}</a>
+            @else
+                <a href="{{ route('profile.edit') }}" class="block rounded-xl px-3 py-2 hover:bg-slate-50">{{ __('nav.edit_profile') }}</a>
+            @endif
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button class="w-full rounded-xl px-3 py-2 text-start text-red-600 hover:bg-red-50">{{ __('nav.logout') }}</button>

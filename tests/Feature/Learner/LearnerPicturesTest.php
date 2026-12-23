@@ -292,3 +292,51 @@ it('has every picture text in english and arabic, with no please, successfully o
     expect(__('privacy.privacy_sections'))->toBeArray()
         ->and(json_encode(trans('privacy', [], 'en')))->toContain('pictures you upload are stored on our server');
 });
+
+/**
+ * Opens a workspace of a template part, every step before it finished.
+ *
+ * @return array{0: string, 1: array<string, mixed>} the page and its config
+ */
+function picturesWorkspaceOf(User $learner, string $template, string $part): array
+{
+    $parts = ['portfolio' => ['navbar', 'hero', 'about', 'projects', 'contact', 'footer'], 'landing-page' => ['header', 'hero', 'features', 'cta', 'footer']][$template];
+    $project = workspaceProject($learner, $template);
+    $slugs = ['intro-web-dev-guide', 'intro-web-dev-build'];
+    foreach ($parts as $each) {
+        if ($each === $part) {
+            $slugs[] = "{$each}-guide";
+            break;
+        }
+        array_push($slugs, "{$each}-guide", "{$each}-build");
+    }
+    foreach ($slugs as $slug) {
+        finishStep(workspaceStep($project, $slug));
+    }
+    $html = test()->actingAs($learner)->get(route('workspace.show', [$project, workspaceStep($project, "{$part}-build")->stage]))->assertOk()->getContent();
+
+    return [$html, json_decode(Str::betweenFirst($html, '<script type="application/json" id="workspace-config">', '</script>'), true)];
+}
+
+it('has no picture button, panel or drop in the navbar, header and footer workspaces', function (string $template, string $part) {
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class, StageBuildSeeder::class]);
+    $this->withoutVite();
+
+    [$html, $config] = picturesWorkspaceOf(workspaceLearner(), $template, $part);
+
+    expect($config['pictures']['enabled'])->toBeFalse()
+        ->and($html)->not->toContain('data-pictures-toggle')
+        ->not->toContain('id="ws-pictures"')
+        ->not->toContain('data-pictures-drop');
+})->with([['portfolio', 'navbar'], ['portfolio', 'footer'], ['landing-page', 'header'], ['landing-page', 'footer']]);
+
+it('keeps the picture button in the other section workspaces', function (string $template, string $part) {
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class, StageBuildSeeder::class]);
+    $this->withoutVite();
+
+    [$html, $config] = picturesWorkspaceOf(workspaceLearner(), $template, $part);
+
+    expect($config['pictures']['enabled'])->toBeTrue()
+        ->and($html)->toContain('data-pictures-toggle')
+        ->toContain('data-pictures-drop');
+})->with([['portfolio', 'hero'], ['landing-page', 'features']]);

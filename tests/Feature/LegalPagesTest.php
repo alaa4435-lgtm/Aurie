@@ -50,7 +50,7 @@ test('guests get a log in link and signed-in users get their menu', function () 
 
     $this->actingAs($user)
         ->get(route('terms'))
-        ->assertSee('href="'.route('profile.edit').'"', false);
+        ->assertSee('href="'.$user->profileUrl().'"', false);
 });
 
 test('document pages render in arabic', function () {

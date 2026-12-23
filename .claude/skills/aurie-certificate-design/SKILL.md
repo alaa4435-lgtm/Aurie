@@ -11,7 +11,7 @@ The certificate is given once per learner per stage, when the learner completes 
 - Violet Dusk palette only, no Tailwind gray/slate: card white on an ivory `#F8F4E9` background; one accent colour, plum `#502D55`; text ink `#2B1730`, secondary/muted `#6E5B70`; dividers line `#ECE4DC`.
 - Double border: outer 1.5px plum `#502D55`, inner 0.5px plum `#502D55`, 5px gap, small radius (10px outer, 6px inner).
 - Centred layout, top to bottom:
-  1. Aurie logo in serif italic (`font-serif italic`, Newsreader), plum `#502D55`, about 22px (larger on the print page).
+  1. Aurie logo exactly like the site logo (`x-ui.logo`): Pacifico, plum `#502D55`, about 24px (44px on the print page).
   2. Small caps label, letter-spaced, sans (Inter): "CERTIFICATE OF COMPLETION" (muted `#6E5B70`).
   3. "This certifies that" (muted `#6E5B70`).
   4. Learner name in serif (`font-serif`, Newsreader; Tajawal in Arabic through `html[lang="ar"] .font-serif`), about 24px, ink `#2B1730`.

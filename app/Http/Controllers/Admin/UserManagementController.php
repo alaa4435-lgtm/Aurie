@@ -107,9 +107,7 @@ class UserManagementController extends Controller
     {
         Gate::authorize('delete', $user);
 
-        if ($user->avatar) {
-            Storage::disk('public')->delete($user->avatar);
-        }
+        Storage::disk('public')->delete(array_filter([$user->avatar, $user->cover]));
 
         // Logged first, while the account still exists; deleting it then clears subject_user_id (nullOnDelete)
         // and the email in the description keeps the row readable

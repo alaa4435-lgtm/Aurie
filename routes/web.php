@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\UserPictureController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\Learner\AiMentorController;
 use App\Http\Controllers\Learner\CertificateController;
+use App\Http\Controllers\Learner\CertificatePinController;
 use App\Http\Controllers\Learner\DashboardController;
 use App\Http\Controllers\Learner\PictureController;
 use App\Http\Controllers\Learner\ProjectCompleteController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Learner\StageProgressController;
 use App\Http\Controllers\Learner\WorkspaceController;
 use App\Http\Controllers\PictureFileController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfilePageController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Support\Facades\Route;
@@ -94,7 +96,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::patch('/profile/visibility', [ProfilePageController::class, 'updateVisibility'])->name('profile.visibility');
 });
+
+// Learner profiles: public, or only for their owner while private (ProfilePageController)
+Route::get('/u/{username}', [ProfilePageController::class, 'show'])->where('username', '[a-z0-9_]{3,30}')->name('profile.show');
 
 // Published websites: learner code, always sent with a sandbox header (SiteController)
 Route::get('/site/{slug}', SiteController::class)->name('site.show');
@@ -131,6 +137,7 @@ Route::middleware(['auth', 'verified', 'active', 'learner'])->group(function () 
 
     // Stage-completion certificates: the printable page, owner only
     Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
+    Route::patch('/certificates/{certificate}/pin', CertificatePinController::class)->name('certificates.pin');
 
     // "My pictures" in the workspace
     Route::get('/pictures', [PictureController::class, 'index'])->name('pictures.index');
