@@ -68,6 +68,14 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Pictures the learner uploaded for their pages ("My pictures").
+     */
+    public function pictures(): HasMany
+    {
+        return $this->hasMany(LearnerPicture::class);
+    }
+
+    /**
      * The progress rows of all the user's projects.
      */
     public function stageProgress(): HasManyThrough

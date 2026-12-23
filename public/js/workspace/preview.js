@@ -2,6 +2,8 @@
 // The iframe is sandboxed with allow-scripts ONLY (never the same-origin flag), so the
 // learner's code cannot reach this page. Errors are only used to show a warning.
 
+import { rewritePictures } from './pictures-rewrite.js';
+
 const LINKED_STYLESHEET = /<link\b[^>]*\bhref\s*=\s*["']?(?:\.\/)?style\.css["']?[^>]*>/gi;
 const LINKED_SCRIPT = /<script\b[^>]*\bsrc\s*=\s*["']?(?:\.\/)?script\.js["']?[^>]*>\s*<\/script\s*>/gi;
 
@@ -131,6 +133,7 @@ export function createPreview(iframe, onErrors, site = null) {
     let page = '';
     let hover = false;
     let last = null;
+    let pictures = {};
 
     window.addEventListener('message', (event) => {
         if (event.source !== iframe.contentWindow || !event.data || event.data.nonce !== nonce) {
@@ -143,7 +146,7 @@ export function createPreview(iframe, onErrors, site = null) {
     function render(code) {
         last = code;
         nonce = randomNonce();
-        page = buildDocument(code.html, code.css, code.js, nonce, { hover, site });
+        page = buildDocument(rewritePictures(code.html, pictures), rewritePictures(code.css, pictures), code.js, nonce, { hover, site });
         onErrors([], page);
         iframe.srcdoc = page;
     }
@@ -153,6 +156,13 @@ export function createPreview(iframe, onErrors, site = null) {
         /** Show the :hover styles (or not) and redraw at once. */
         setHover(on) {
             hover = on;
+            if (last) {
+                render(last);
+            }
+        },
+        /** The learner's picture names and addresses ("My pictures"); redraws at once. */
+        setPictures(map) {
+            pictures = map || {};
             if (last) {
                 render(last);
             }

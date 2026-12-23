@@ -15,6 +15,8 @@
         <x-admin.stat :label="__('admin.dashboard.stats.deployments')" :value="$totals['deployments']"
                       :detail="trans_choice('admin.dashboard.stats.deployments_detail', $totals['completed_projects'], ['count' => number_format($totals['completed_projects'])])" />
     </dl>
+    {{-- The four cards are full: pictures sit on one small line under them --}}
+    <p class="mt-2 text-sm text-[#6E5B70]" data-stats-pictures>{{ __('admin.dashboard.stats.pictures_line', ['count' => number_format($totals['pictures']), 'size' => app(\App\Services\PictureService::class)->megabytes($totals['picture_bytes'])]) }}</p>
 
     <div class="mt-4 grid gap-4 xl:grid-cols-2">
         <x-admin.area-chart name="signups" :title="__('admin.dashboard.charts.signups')" :series="$signups" :days="$days" />

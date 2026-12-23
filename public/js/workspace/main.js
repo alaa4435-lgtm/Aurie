@@ -9,6 +9,7 @@ import { CALM_OPTIONS, defineAurieTheme, fontReady } from '../editor/monaco-them
 import { colorTextarea } from '../editor/colored-textarea.js';
 import { createMentor } from './mentor.js';
 import { chipState, ringOffset } from './todo-chip.js';
+import { createPictures } from './pictures.js';
 
 const config = JSON.parse(document.getElementById('workspace-config').textContent);
 const labels = config.labels;
@@ -1006,6 +1007,9 @@ completeForm?.addEventListener('submit', (event) => {
 });
 
 // ───────────────────────── Start ─────────────────────────
+
+// My pictures: the preview learns which picture names to show (before the first drawing)
+createPictures({ config: config.pictures, onMap: (map) => preview.setPictures(map) });
 
 mentor = createMentor({
     config: config.mentor,

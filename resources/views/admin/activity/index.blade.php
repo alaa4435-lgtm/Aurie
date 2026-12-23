@@ -6,7 +6,7 @@
     $isFiltered = array_filter($filters) !== [];
     // A chip keeps the search and the dates
     $chipUrl = fn (?string $group): string => route('admin.activity.index', array_filter([
-        ...Arr::only($filters, ['user', 'range', 'from', 'to']),
+        ...Arr::only($filters, ['user', 'subject', 'range', 'from', 'to']),
         'group' => $group,
     ]));
     $dateInput = 'h-9 rounded-lg border border-[#ECE4DC] bg-white py-0 text-sm text-[#2B1730] focus:border-[#935073] focus:outline-none focus:ring-2 focus:ring-[#935073]/30';
@@ -23,6 +23,13 @@
                 <x-admin.chip :href="$chipUrl($group)" :active="($filters['group'] ?? null) === $group">{{ $label }}</x-admin.chip>
             @endforeach
         </x-slot:chips>
+
+        {{-- Filter by the account an admin action was about (suspended, reactivated, deleted, pictures) --}}
+        <div class="w-full sm:w-52">
+            <label for="subject" class="sr-only">{{ __('admin.activity.subject') }}</label>
+            <input id="subject" name="subject" type="search" value="{{ $filters['subject'] ?? '' }}" maxlength="100" autocomplete="off" placeholder="{{ __('admin.activity.subject_placeholder') }}" data-subject-filter
+                   class="h-9 w-full rounded-lg border border-[#ECE4DC] bg-white px-3 text-sm text-[#2B1730] placeholder:text-[#6E5B70] focus:border-[#935073] focus:outline-none focus:ring-2 focus:ring-[#935073]/30">
+        </div>
 
         <div class="flex flex-wrap items-center gap-2">
             <label for="range" class="sr-only">{{ __('admin.activity.range') }}</label>

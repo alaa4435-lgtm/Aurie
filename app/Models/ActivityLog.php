@@ -14,6 +14,7 @@ class ActivityLog extends Model
 
     protected $fillable = [
         'user_id',
+        'subject_user_id',
         'action',
         'description',
         'ip_address',
@@ -42,6 +43,17 @@ class ActivityLog extends Model
     }
 
     /**
+     * The account an admin action was about (suspended, reactivated, deleted); null for other rows,
+     * and once that account is deleted (the description still holds its email).
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function subjectUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'subject_user_id');
+    }
+
+    /**
      * Rows by the user, plus the admin rows about their account (suspended, reactivated, deleted).
      *
      * @param  Builder<ActivityLog>  $query
@@ -50,6 +62,8 @@ class ActivityLog extends Model
     {
         $query->where(fn (Builder $rows) => $rows
             ->where('user_id', $user->id)
+            ->orWhere('subject_user_id', $user->id)
+            // Older rows have no subject yet: their description is the account's email
             ->orWhere(fn (Builder $about) => $about
                 ->whereIn('action', array_map(fn (ActivityAction $action) => $action->value, ActivityAction::accountActions()))
                 ->where('description', $user->email)));

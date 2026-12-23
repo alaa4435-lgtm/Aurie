@@ -22,6 +22,9 @@ enum ActivityAction: string
     case ResourceUpdated = 'resource_updated';
     case ResourceDeleted = 'resource_deleted';
     case SettingsUpdated = 'settings_updated';
+    case PictureSettingsUpdated = 'picture_settings_updated';
+    case PictureAdded = 'picture_added';
+    case PictureDeleted = 'picture_deleted';
 
     /**
      * The action's name in the interface language (resources/lang/{en,ar}/activity.php).
@@ -48,7 +51,7 @@ enum ActivityAction: string
     {
         return [
             'signins' => [self::UserLogin, self::UserLogout],
-            'content' => [self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted, self::SettingsUpdated],
+            'content' => [self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted, self::SettingsUpdated, self::PictureSettingsUpdated, self::PictureAdded, self::PictureDeleted],
             'accounts' => [
                 self::UserRegistered, self::EmailVerified, self::PasswordReset,
                 self::UserSuspended, self::UserReactivated, self::UserDeleted,
@@ -63,7 +66,7 @@ enum ActivityAction: string
     {
         return match ($this) {
             self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated => 'green',
-            self::UserSuspended, self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted => 'red',
+            self::UserSuspended, self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted, self::PictureDeleted => 'red',
             default => 'plum',
         };
     }
@@ -85,7 +88,9 @@ enum ActivityAction: string
             self::UserSuspended => 'ban',
             self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted => 'trash',
             self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated => 'edit',
-            self::SettingsUpdated => 'settings',
+            self::SettingsUpdated, self::PictureSettingsUpdated => 'settings',
+            self::PictureAdded => 'image',
+            self::PictureDeleted => 'trash',
         };
     }
 
@@ -107,7 +112,7 @@ enum ActivityAction: string
         return in_array($this, [
             self::UserSuspended, self::UserReactivated, self::UserDeleted,
             self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted,
-            self::SettingsUpdated,
+            self::SettingsUpdated, self::PictureSettingsUpdated, self::PictureAdded, self::PictureDeleted,
         ], true);
     }
 }

@@ -73,6 +73,28 @@
         // The to-do drawer opens by itself the first time each file of THIS stage is opened (localStorage)
         'todoSeenKey' => 'aurie-todo-seen-' . $progress->id,
         // The AI mentor (mentor.js): the server asks the model; the key is never here
+        'pictures' => [
+            ...$pictures,
+            'urls' => [
+                'store' => route('pictures.store'),
+                'destroy' => route('pictures.destroy', ['picture' => '__ID__']),
+            ],
+            'labels' => [
+                'added' => __('pictures.added', ['name' => '__NAME__']),
+                'deleted' => __('pictures.deleted', ['name' => '__NAME__']),
+                'drop' => __('pictures.drop'),
+                'notPicture' => __('pictures.not_picture'),
+                'uploading' => __('pictures.uploading', ['name' => '__NAME__']),
+                'copied' => __('pictures.copied'),
+                'deleteConfirm' => __('pictures.delete_confirm', ['name' => '__NAME__']),
+                'starter' => __('pictures.starter'),
+                'tooBig' => __('pictures.errors.too_big', ['name' => '__NAME__', 'size' => '__SIZE__', 'max' => '__MAX__']),
+                'wrongType' => __('pictures.errors.wrong_type', ['name' => '__NAME__']),
+                'tooMany' => __('pictures.errors.too_many', ['count' => '__COUNT__']),
+                'server' => __('pictures.errors.server'),
+                'offline' => __('pictures.errors.offline'),
+            ],
+        ],
         'mentor' => [
             ...$mentor,
             'urls' => [
@@ -179,6 +201,32 @@
     [data-todo-toggle][aria-expanded="true"] { border-color: #CDB9C7; }
     [data-todo-toggle][aria-expanded="true"] [data-todo-chevron] { transform: rotate(180deg); }
     [data-todo-ring] { transition: stroke-dashoffset .3s ease-out; }
+    /* My pictures */
+    .ws-pic-count { position: absolute; top: .3rem; inset-inline-end: .2rem; min-width: 1rem; height: 1rem; padding: 0 .25rem; border-radius: 999px; background: #502D55; color: #fff; font-size: 10px; font-weight: 700; line-height: 1rem; text-align: center; }
+    .ws-pics { position: fixed; z-index: 46; width: min(20rem, calc(100vw - 1rem)); padding: .75rem; box-shadow: 0 12px 32px rgb(43 23 48 / .18); }
+    .ws-pic-add, .ws-pic { position: relative; aspect-ratio: 1; border-radius: .5rem; overflow: hidden; }
+    .ws-pic-add { display: flex; align-items: center; justify-content: center; border: 1.5px dashed #A99BAB; color: #502D55; transition: border-color .15s, background-color .15s; }
+    .ws-pic-add:hover { border-color: #502D55; background: #F6F0F1; }
+    .ws-pic { border: 1px solid #ECE4DC; background: #F6F0F1; }
+    .ws-pic img { width: 100%; height: 100%; object-fit: cover; }
+    .ws-pic[aria-pressed="true"] { outline: 2px solid #502D55; outline-offset: 1px; }
+    .ws-pic-add:focus-visible, .ws-pic:focus-visible { outline: 2px solid #935073; outline-offset: 2px; }
+    .ws-pic-starter { position: absolute; bottom: .25rem; inset-inline-end: .25rem; width: .5rem; height: .5rem; border-radius: 999px; background: #F6DBC0; box-shadow: 0 0 0 2px #502D55; }
+    .ws-pic-progress { position: absolute; inset-inline: .25rem; bottom: .25rem; height: .25rem; border-radius: 999px; background: rgb(255 255 255 / .7); overflow: hidden; }
+    .ws-pic-progress > span { display: block; height: 100%; background: #502D55; transition: width .15s; }
+    .ws-pic-tool { display: flex; width: 2.25rem; height: 2.25rem; align-items: center; justify-content: center; border-radius: 6px; color: #6E5B70; transition: color .15s, background-color .15s; }
+    .ws-pic-tool:hover { color: #502D55; background: #F6F0F1; }
+    .ws-pic-tool:focus-visible { outline: 2px solid #935073; outline-offset: 1px; }
+    .ws-pic-zoom { position: absolute; z-index: 1; bottom: calc(100% + .5rem); inset-inline-end: 0; width: 14rem; max-height: 14rem; object-fit: contain; border-radius: .75rem; background: #fff; border: 1px solid #ECE4DC; box-shadow: 0 12px 32px rgb(43 23 48 / .18); pointer-events: none; }
+    .ws-pic-toast { position: fixed; z-index: 47; padding: .5rem .75rem; border-radius: .5rem; background: #2A1630; color: #F8F4E9; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgb(43 23 48 / .25); }
+    /* Drop layer: plum at ~58% so the code shows through, a dashed frame inset 8px. :not(.hidden), so the class
+       `hidden` always wins (this rule comes after learner.css and would otherwise keep it on screen) */
+    .ws-drop:not(.hidden) { position: absolute; inset: 0; z-index: 30; display: flex; padding: .5rem; background: rgb(80 45 85 / .58); pointer-events: none; }
+    .ws-drop-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .625rem; padding: 1rem; border: 2px dashed rgb(248 244 233 / .9); border-radius: .75rem; color: #fff; font-size: 15px; font-weight: 600; text-align: center; text-shadow: 0 1px 2px rgb(43 23 48 / .35); }
+    .ws-drop [data-drop-refused-icon], .ws-drop[data-state="refused"] [data-drop-icon] { display: none; }
+    .ws-drop[data-state="refused"] [data-drop-refused-icon] { display: block; }
+    .ws-drop[data-state="refused"] { background: rgb(43 23 48 / .6); }
+    @media (hover: none) { .ws-pic-zoom { display: none !important; } }
     /* To-do list as a stepper: done = plum disc with a tick, current = bold with a soft ring, later = grey circle;
        a thin line joins the circles */
     .ws-step { position: relative; }
@@ -358,7 +406,17 @@
 <div class="flex min-h-0 flex-1 flex-col gap-2 bg-[#F6F0F1] p-2 sm:gap-3 sm:p-4 lg:grid lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)] lg:gap-4" data-workspace>
 
     {{-- ───────── Code ───────── --}}
-    <section class="ws-card flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:col-start-1 lg:row-start-1 lg:flex" aria-label="{{ __('workspace.code_editor') }}" data-pane="code">
+    <section class="ws-card relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:col-start-1 lg:row-start-1 lg:flex" aria-label="{{ __('workspace.code_editor') }}" data-pane="code">
+        @if ($pictures['enabled'])
+            {{-- Shown only while a file from the computer is dragged over the page (drop-overlay.js) --}}
+            <div class="ws-drop hidden" aria-hidden="true" data-pictures-drop>
+                <div class="ws-drop-box">
+                    <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-drop-icon><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path d="M16 5h6M19 2v6"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+                    <svg class="h-9 w-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-drop-refused-icon><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                    <span data-pictures-drop-text>{{ __('pictures.drop') }}</span>
+                </div>
+            </div>
+        @endif
         <div class="flex shrink-0 items-stretch border-b border-[#EBE2EA] bg-[#FAF5F6]">
             {{-- One file tab per step --}}
             <div class="flex min-w-0 flex-1" role="tablist" aria-label="{{ __('workspace.focus.steps') }}">
@@ -400,6 +458,14 @@
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-expand-icon><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                 <svg class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-collapse-icon><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             </button>
+            @if ($pictures['enabled'])
+                {{-- My pictures: the icon and how many the learner has; the panel opens under it --}}
+                <button type="button" aria-expanded="false" aria-controls="ws-pictures" aria-label="{{ __('pictures.button') }}" title="{{ __('pictures.button') }}" data-pictures-toggle
+                    class="relative flex min-h-[44px] w-11 shrink-0 items-center justify-center text-[#6E5B70] transition-colors hover:bg-white hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] aria-expanded:bg-white aria-expanded:text-[#502D55]">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+                    <span class="ws-pic-count{{ count($pictures['own']) === 0 ? ' hidden' : '' }}" dir="ltr" aria-hidden="true" data-pictures-count>{{ count($pictures['own']) }}</span>
+                </button>
+            @endif
         </div>
 
 
@@ -459,6 +525,40 @@
 
 {{-- ───────── Bottom bar: the to-do chip, the AI mentor (robot, Explain, Hint) and ONE primary button ───────── --}}
 <div class="relative z-30 shrink-0 border-t border-[#EBE2EA] bg-[#FCF7F6]">
+    @if ($pictures['enabled'])
+        {{-- ───────── My pictures: opens under its icon in the file row (fixed, so the code card cannot cut it) ───────── --}}
+        <div id="ws-pictures" class="ws-pics ws-card hidden" role="dialog" aria-label="{{ __('pictures.button') }}" data-pictures-panel>
+            <div class="grid grid-cols-4 gap-2" data-pictures-grid>
+                <button type="button" class="ws-pic-add" title="{{ __('pictures.upload') }} · {{ __('pictures.limits', ['max' => $pictures['maxMb']]) }}" aria-label="{{ __('pictures.upload') }} ({{ __('pictures.limits', ['max' => $pictures['maxMb']]) }})" data-pictures-add>
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+            </div>
+            <p class="mt-2 hidden text-[13px] leading-5 text-[#B91C1C]" role="alert" data-pictures-error><span data-pictures-error-text></span> <button type="button" class="hidden font-semibold text-[#502D55] transition-colors hover:text-[#935073]" data-pictures-retry>{{ __('pictures.try_again') }}</button></p>
+            {{-- The selected picture: its name to write in the code, copy, delete --}}
+            <div class="mt-2 flex min-h-[2.25rem] items-center gap-1 border-t border-[#ECE4DC] pt-2" data-pictures-selected>
+                <code class="min-w-0 flex-1 truncate font-mono text-[13px] text-[#2B1730]" dir="ltr" data-pictures-name></code>
+                <button type="button" class="ws-pic-tool" aria-label="{{ __('pictures.copy_name') }}" title="{{ __('pictures.copy_name') }}" data-pictures-copy>
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+                <button type="button" class="ws-pic-tool hover:!text-[#B91C1C]" aria-label="{{ __('pictures.delete') }}" title="{{ __('pictures.delete') }}" data-pictures-delete>
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </button>
+            </div>
+            {{-- Delete, asked in the panel (no browser dialog) --}}
+            <div class="mt-2 hidden rounded-lg bg-[#F6F0F1] p-2 text-[13px] leading-5 text-[#2B1730]" role="alertdialog" aria-labelledby="ws-pictures-confirm-text" data-pictures-confirm>
+                <p id="ws-pictures-confirm-text" data-pictures-confirm-text></p>
+                <div class="mt-2 flex justify-end gap-2">
+                    <button type="button" class="ws-btn inline-flex !h-8" data-pictures-keep>{{ __('pictures.keep') }}</button>
+                    <button type="button" class="ws-btn inline-flex !h-8 !border-[#B91C1C] !bg-[#B91C1C] !text-white hover:!bg-[#991B1B]" data-pictures-delete-yes>{{ __('pictures.delete_yes') }}</button>
+                </div>
+            </div>
+            <img class="ws-pic-zoom hidden" alt="" data-pictures-zoom>
+            <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp" data-pictures-input>
+        </div>
+        <p class="ws-pic-toast hidden" role="status" data-pictures-toast></p>
+        <span class="sr-only" aria-live="polite" data-pictures-live></span>
+    @endif
+
     {{-- ───────── Status, loading and errors: one small toast above the bar (the live region is the sr-only line below) ───────── --}}
     <div class="ws-toast hidden" data-mentor-toast>
         <span class="hidden ws-spin shrink-0 text-[#502D55]" aria-hidden="true" data-mentor-toast-spinner></span>
@@ -590,7 +690,7 @@
 <script src="{{ asset('js/code-check.js') }}?v={{ filemtime(public_path('js/code-check.js')) }}"></script>
 {{-- The files main.js imports get a version too, so a learner never runs an old copy after an update --}}
 @php
-    $importMap = ['imports' => collect(['js/workspace/preview.js', 'js/workspace/mentor.js', 'js/workspace/todo-chip.js', 'js/editor/monaco-theme.js', 'js/editor/highlight.js', 'js/editor/colored-textarea.js'])
+    $importMap = ['imports' => collect(['js/workspace/preview.js', 'js/workspace/mentor.js', 'js/workspace/todo-chip.js', 'js/workspace/pictures.js', 'js/workspace/pictures-rewrite.js', 'js/workspace/drop-overlay.js', 'js/editor/monaco-theme.js', 'js/editor/highlight.js', 'js/editor/colored-textarea.js'])
         ->mapWithKeys(fn ($file) => [asset($file) => asset($file).'?v='.filemtime(public_path($file))])->all()];
 @endphp
 <script type="importmap">@json($importMap)</script>

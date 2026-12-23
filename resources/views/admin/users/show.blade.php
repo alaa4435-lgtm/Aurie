@@ -98,6 +98,47 @@
             @endif
         </section>
 
+        {{-- Pictures the learner uploaded ("My pictures"): view, delete, or add one to their account --}}
+        @unless ($user->isAdmin())
+            <section aria-labelledby="pictures-heading" class="rounded-2xl border border-[#ECE4DC] bg-white p-5 shadow-sm sm:p-6 xl:col-span-3" data-user-pictures>
+                <div class="flex flex-wrap items-baseline justify-between gap-3">
+                    <h2 id="pictures-heading" class="font-serif text-xl text-[#2B1730]">{{ __('pictures.admin.title') }}</h2>
+                    <p class="text-sm text-[#6E5B70]" dir="auto" data-pictures-usage>{{ __('pictures.admin.usage', ['count' => $pictures->count(), 'max' => $pictureLimit, 'size' => $pictureSize]) }}</p>
+                </div>
+
+                @error('picture')
+                    <p class="mt-3 text-sm text-[#B91C1C]" role="alert" data-picture-error>{{ $message }}</p>
+                @enderror
+
+                <ul class="mt-4 flex flex-wrap gap-3">
+                    @foreach ($pictures as $picture)
+                        <li class="relative h-20 w-20" data-admin-picture="{{ $picture->name }}">
+                            <button type="button" data-open-dialog="picture-view-{{ $picture->id }}" aria-label="{{ __('pictures.admin.view', ['name' => $picture->name]) }}" title="{{ $picture->name }}"
+                                    class="block h-20 w-20 overflow-hidden rounded-lg border border-[#ECE4DC] bg-[#F8F4E9] transition-colors hover:border-[#935073] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073]">
+                                <img src="{{ $picture->url() }}" alt="" loading="lazy" class="h-full w-full object-cover">
+                            </button>
+                            <button type="button" data-open-dialog="picture-delete-{{ $picture->id }}" aria-label="{{ __('pictures.admin.delete', ['name' => $picture->name]) }}" title="{{ __('pictures.admin.delete', ['name' => $picture->name]) }}"
+                                    class="absolute -top-2 -end-2 flex h-6 w-6 items-center justify-center rounded-full border border-[#ECE4DC] bg-white text-[#6E5B70] shadow-sm transition-colors hover:text-[#B91C1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B91C1C]">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                            </button>
+                        </li>
+                    @endforeach
+                    <li>
+                        {{-- Add a picture to this account: same limits and checks as the learner's own uploads --}}
+                        <form method="POST" action="{{ route('admin.users.pictures.store', $user) }}" enctype="multipart/form-data" data-admin-picture-form>
+                            @csrf
+                            <label class="flex h-20 w-20 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-dashed border-[#A99BAB] text-[#502D55] transition-colors hover:border-[#502D55] hover:bg-[#F8F4E9] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#935073]"
+                                   title="{{ __('pictures.admin.add') }} · {{ __('pictures.limits', ['max' => \App\Support\PictureSettings::maxMb()]) }}">
+                                <span class="sr-only">{{ __('pictures.admin.add') }}</span>
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                                <input type="file" name="picture" accept="image/jpeg,image/png,image/webp" class="sr-only" onchange="this.form.submit()">
+                            </label>
+                        </form>
+                    </li>
+                </ul>
+            </section>
+        @endunless
+
         {{-- Recent activity --}}
         <section aria-labelledby="activity-heading" class="rounded-2xl border border-[#ECE4DC] bg-white p-5 shadow-sm sm:p-6 xl:col-span-3">
             <div class="flex flex-wrap items-baseline justify-between gap-3">
@@ -127,6 +168,22 @@
             @endif
         </section>
     </div>
+
+    @foreach ($pictures as $picture)
+        <dialog id="picture-view-{{ $picture->id }}" aria-label="{{ $picture->name }}" class="w-[calc(100%-2rem)] max-w-3xl rounded-2xl border border-[#ECE4DC] bg-white p-0 shadow-xl backdrop:bg-[#2B1730]/60" data-confirm-dialog>
+            <div class="flex items-center justify-between gap-3 border-b border-[#ECE4DC] px-4 py-2">
+                <code class="truncate font-mono text-sm text-[#2B1730]" dir="ltr">{{ $picture->name }}</code>
+                <button type="button" data-close-dialog aria-label="{{ __('pictures.close') }}" class="flex h-10 w-10 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <img src="{{ $picture->url() }}" alt="" class="mx-auto max-h-[75vh] w-auto">
+        </dialog>
+        <x-admin.confirm :id="'picture-delete-'.$picture->id" :action="route('admin.users.pictures.destroy', [$user, $picture])" method="DELETE"
+                         :title="__('pictures.admin.delete', ['name' => $picture->name])" :confirm="__('pictures.delete_yes')" danger>
+            {{ __('pictures.admin.delete_confirm', ['name' => $picture->name]) }}
+        </x-admin.confirm>
+    @endforeach
 
     @can('suspend', $user)
         <x-admin.confirm id="suspend-user" :action="route('admin.users.suspend', $user)" method="PATCH"

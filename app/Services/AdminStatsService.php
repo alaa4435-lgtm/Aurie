@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Deployment;
+use App\Models\LearnerPicture;
 use App\Models\Project;
 use App\Models\StageProgress;
 use App\Models\User;
@@ -40,6 +41,9 @@ class AdminStatsService
             // Counted in parts (guide + build), like the learner's own progress
             'stages_completed' => StageProgress::query()->countsAsPart()->where('status', StageProgress::STATUS_COMPLETED)->count(),
             'deployments' => Deployment::query()->whereNotNull('published_at')->count(),
+            // Learner pictures ("My pictures"): how many, and the space they take
+            'pictures' => LearnerPicture::query()->count(),
+            'picture_bytes' => (int) LearnerPicture::query()->sum('size'),
         ];
     }
 

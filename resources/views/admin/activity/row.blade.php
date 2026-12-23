@@ -6,7 +6,10 @@
     $name = $log->user
         ? '<a href="'.e(route('admin.users.show', $log->user)).'" class="font-medium text-[#2B1730] transition-colors hover:text-[#935073] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-[#502D55]"><bdi>'.e($log->user->name).'</bdi></a>'
         : '<span class="font-medium">'.e(__('admin.deleted_user')).'</span>';
-    $target = '<bdi class="font-medium text-[#2B1730]">'.e($accountNames[$log->description] ?? $log->description ?? __('admin.deleted_user')).'</bdi>';
+    // Who the action was on: the account (a link) while it exists, else the email kept in the description
+    $target = $log->subjectUser
+        ? '<a href="'.e(route('admin.users.show', $log->subjectUser)).'" class="font-medium text-[#2B1730] transition-colors hover:text-[#935073] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-[#502D55]" data-log-subject><bdi>'.e($log->subjectUser->name).'</bdi></a>'
+        : '<bdi class="font-medium text-[#2B1730]">'.e($accountNames[$log->description] ?? $log->description ?? __('admin.deleted_user')).'</bdi>';
     // An action the app does not know shows its raw key
     $sentence = strtr(e($action?->sentence() ?? ':user '.$log->action), [':user' => $name, ':target' => $target]);
 @endphp

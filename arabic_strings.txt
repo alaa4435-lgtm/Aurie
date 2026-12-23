@@ -7398,3 +7398,61 @@ Workspace bottom bar (added 2026-12-23, drafts)
   (removed) ai.ready
 
 (removed) workspace.reset_short: the reset button is an icon only now (2026-12-23)
+
+
+My pictures (added 2026-12-23, drafts)
+pictures.button = صوري
+pictures.upload = أضف صورة
+pictures.limits = JPG أو PNG أو WebP، حتى :max ميغابايت
+pictures.drop = أفلت الصورة لإضافتها
+pictures.uploading = جارٍ إضافة :name...
+pictures.added = أُضيفت باسم :name
+pictures.deleted = حُذفت :name
+pictures.copy_name = انسخ الاسم
+pictures.copied = نُسخ الاسم
+pictures.delete = احذف هذه الصورة
+pictures.delete_confirm = هل تحذف :name؟ لن تظهر في الشيفرة التي تستخدمها.
+pictures.delete_yes = احذف
+pictures.keep = أبقِها
+pictures.starter = صورة جاهزة
+pictures.try_again = حاول مجددًا
+pictures.close = إغلاق
+pictures.errors.missing = اختر صورة لإضافتها.
+pictures.errors.too_big = حجم :name هو :size ميغابايت. الحد الأقصى :max ميغابايت.
+pictures.errors.wrong_type = :name ليست صورة JPG أو PNG أو WebP.
+pictures.errors.too_many = لديك :count صورة. احذف واحدة أولًا.
+pictures.errors.too_many_pixels = :name كبيرة جدًا ولا يمكن فتحها. استخدم صورة أصغر.
+pictures.errors.broken = تعذّر فتح :name كصورة.
+pictures.errors.off = إضافة الصور متوقفة.
+pictures.errors.throttled = صور كثيرة في وقت واحد. انتظر دقيقة.
+pictures.errors.server = لم تُضف الصورة. حاول مجددًا.
+pictures.errors.offline = لا يوجد اتصال. لم تُضف الصورة.
+pictures.admin.title = الصور
+pictures.admin.usage = :count من :max · :size ميغابايت
+pictures.admin.none = لا توجد صور بعد.
+pictures.admin.add = أضف صورة إلى هذا الحساب
+pictures.admin.delete = احذف :name
+pictures.admin.delete_confirm = هل تحذف :name من هذا الحساب؟ لن تظهر في الشيفرة التي تستخدمها.
+pictures.admin.view = اعرض :name
+privacy (new paragraph, after "النشر العام") = الصور: تُحفظ الصور التي ترفعها على خادمنا، وتصبح عامة إذا نشرت موقعًا يستخدمها.
+activity.actions.picture_settings_updated = غيّر إعدادات الصور
+activity.actions.picture_added = أضاف صورة
+activity.actions.picture_deleted = حذف صورة
+activity.sentences.picture_settings_updated = :user غيّر إعدادات الصور
+activity.sentences.picture_added = :user أضاف صورة إلى حساب متعلم
+activity.sentences.picture_deleted = :user حذف صورة من حساب متعلم
+admin.settings.pictures_heading = الصور
+admin.settings.pictures_intro = يضيف المتعلمون صورهم في مساحة العمل ويستخدمونها باسمها في الشيفرة.
+admin.settings.pictures_enabled = رفع الصور
+admin.settings.pictures_enabled_help = عند إيقافه لا يرى المتعلمون «صوري» ويُرفض الرفع. تبقى الصور المضافة ظاهرة.
+admin.settings.pictures_max_mb = الحجم الأقصى لكل صورة (ميغابايت)
+admin.settings.pictures_max_mb_help = من 1 إلى 20 ميغابايت. تُصغَّر الصور بعد الرفع.
+admin.settings.pictures_max_count = عدد الصور لكل متعلم
+admin.settings.pictures_max_count_help = من 1 إلى 50. لا تُحسب الصور الجاهزة.
+admin.settings.pictures_types = الأنواع المسموح بها
+admin.settings.pictures_save = احفظ إعدادات الصور
+admin.settings.pictures_saved = حُفظت إعدادات الصور.
+admin.dashboard.stats.pictures_line = الصور: :count · المساحة المستخدمة: :size ميغابايت
+admin.activity.subject = المستخدم المعني
+admin.activity.subject_placeholder = المستخدم المعني (الاسم أو البريد)
+pictures.not_picture = هذا الملف ليس صورة

@@ -32,6 +32,7 @@ return [
                 'Email provider: we use an email service to send account-related messages such as verification and password reset emails.',
                 'Hosting and infrastructure providers: we use hosting providers that store and process data on our behalf.',
                 'Public deployments: if you deploy a project, the combined code on that deployed page is publicly visible to anyone with the link.',
+                'Pictures: pictures you upload are stored on our server, and they are public if you publish a site that uses them.',
                 'Legal requirements: we may disclose information if required by law or to protect the rights, safety, or security of users and the platform.',
             ],
         ],

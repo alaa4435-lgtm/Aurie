@@ -170,7 +170,7 @@ class ActivityLogTest extends TestCase
         // 1) The activity_logs table has no columns capable of holding credentials.
         $columns = Schema::getColumnListing('activity_logs');
         $this->assertEqualsCanonicalizing(
-            ['id', 'user_id', 'action', 'description', 'ip_address', 'user_agent', 'created_at', 'updated_at'],
+            ['id', 'user_id', 'subject_user_id', 'action', 'description', 'ip_address', 'user_agent', 'created_at', 'updated_at'],
             $columns
         );
 

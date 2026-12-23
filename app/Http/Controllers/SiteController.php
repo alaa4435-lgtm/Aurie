@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Deployment;
+use App\Services\SiteAssembler;
 use Illuminate\Http\Response;
 
 class SiteController extends Controller
@@ -22,12 +23,13 @@ class SiteController extends Controller
     /**
      * A published website, open to everyone with the link.
      */
-    public function __invoke(string $slug): Response
+    public function __invoke(string $slug, SiteAssembler $assembler): Response
     {
         $deployment = Deployment::with('project.user')->where('slug', $slug)->whereNotNull('published_at')->firstOrFail();
 
         abort_if($deployment->project->user->isSuspended(), 404);
 
-        return response($deployment->html, 200, self::HEADERS);
+        // Pictures resolve when the page is sent: one added after publishing shows, a deleted one stops showing
+        return response($assembler->withPictures($deployment->html, $deployment->project), 200, self::HEADERS);
     }
 }

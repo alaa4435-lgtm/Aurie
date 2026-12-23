@@ -13,10 +13,12 @@ class ActivityLogService
     public function log(
         ActivityAction $action,
         ?User $user = null,
-        ?string $description = null
+        ?string $description = null,
+        ?User $subject = null
     ): ActivityLog {
         return ActivityLog::create([
             'user_id' => $user?->id,
+            'subject_user_id' => $subject?->id,
             'action' => $action->value,
             'description' => $description,
             'ip_address' => $this->resolveIp(),

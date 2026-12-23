@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Models\Stage;
 use App\Services\AiAssistantService;
+use App\Services\PictureService;
 use App\Services\SiteAssembler;
+use App\Support\PictureSettings;
 use Illuminate\View\View;
 
 class WorkspaceController extends Controller
@@ -15,7 +17,7 @@ class WorkspaceController extends Controller
      * The workspace of a build step. The page is the same for every stage; only the stage_builds data differs.
      * Locked steps and other learners' projects are refused; a completed build opens for review and editing.
      */
-    public function show(Project $project, Stage $stage, SiteAssembler $assembler, AiAssistantService $assistant): View
+    public function show(Project $project, Stage $stage, SiteAssembler $assembler, AiAssistantService $assistant, PictureService $pictures): View
     {
         abort_unless($stage->isBuild(), 404);
 
@@ -44,6 +46,15 @@ class WorkspaceController extends Controller
             'previewPage' => $assembler->previewPage($project, $stage),
             // The AI mentor's start: on or off, requests left, this stage's hints and last answer
             'mentor' => $assistant->state(request()->user(), $progress),
+            // "My pictures": the learner's own pictures, the starter pictures and the limits
+            'pictures' => [
+                'enabled' => PictureSettings::enabled(),
+                'own' => $pictures->picturesOf(request()->user())->map->toPanel()->values()->all(),
+                'starters' => $pictures->starters(),
+                'maxMb' => PictureSettings::maxMb(),
+                'maxBytes' => PictureSettings::maxBytes(),
+                'maxCount' => PictureSettings::maxCount(),
+            ],
         ]);
     }
 }

@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Models\Stage;
 use App\Models\StageBuild;
 use App\Models\StageProgress;
+use App\Support\PictureRewriter;
 use Dom\HTMLDocument;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -41,14 +42,23 @@ class SiteAssembler
         '/<script\b[^>]*\bsrc\s*=\s*["\']?(?:\.\/)?script\.js["\']?[^>]*>\s*<\/script\s*>/i',
     ];
 
-    public function __construct(private ProjectProgressService $progress) {}
+    public function __construct(private ProjectProgressService $progress, private PictureService $pictures) {}
 
     /**
      * The whole website: every part with saved code.
      */
     public function site(Project $project): string
     {
-        return $this->join($this->parts($project)->all(), $project->title);
+        return $this->withPictures($this->join($this->parts($project)->all(), $project->title), $project);
+    }
+
+    /**
+     * Bare picture names (url("sunset.jpg"), src="sunset.jpg") become the addresses of the project owner's
+     * pictures or of the starter pictures. Other names stay as they are.
+     */
+    public function withPictures(string $page, Project $project): string
+    {
+        return PictureRewriter::rewrite($page, $this->pictures->mapFor($project->user));
     }
 
     /**
@@ -67,7 +77,7 @@ class SiteAssembler
             ->takeUntil(fn (StageProgress $step): bool => $step->stage_id === $stage->id)
             ->filter(fn (StageProgress $step): bool => $step->isCompleted());
 
-        return $this->forFrame($this->join([...$this->savedCode($earlier), self::LIVE_PART], $project->title));
+        return $this->withPictures($this->forFrame($this->join([...$this->savedCode($earlier), self::LIVE_PART], $project->title)), $project);
     }
 
     /**

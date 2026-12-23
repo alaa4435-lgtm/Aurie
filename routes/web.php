@@ -6,10 +6,12 @@ use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageCo
 use App\Http\Controllers\Admin\ContentManagementController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserManagementController;
+use App\Http\Controllers\Admin\UserPictureController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\Learner\AiMentorController;
 use App\Http\Controllers\Learner\CertificateController;
 use App\Http\Controllers\Learner\DashboardController;
+use App\Http\Controllers\Learner\PictureController;
 use App\Http\Controllers\Learner\ProjectCompleteController;
 use App\Http\Controllers\Learner\ProjectController;
 use App\Http\Controllers\Learner\ProjectSiteController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Learner\PublishProjectController;
 use App\Http\Controllers\Learner\StageGuideController;
 use App\Http\Controllers\Learner\StageProgressController;
 use App\Http\Controllers\Learner\WorkspaceController;
+use App\Http\Controllers\PictureFileController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\WelcomeController;
@@ -58,12 +61,15 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             Route::patch('/{user}/suspend', 'suspend')->name('suspend');
             Route::patch('/{user}/reactivate', 'reactivate')->name('reactivate');
             Route::delete('/{user}', 'destroy')->name('destroy');
+            Route::post('/{user}/pictures', [UserPictureController::class, 'store'])->middleware('throttle:30,1')->name('pictures.store');
+            Route::delete('/{user}/pictures/{picture}', [UserPictureController::class, 'destroy'])->name('pictures.destroy');
         });
 
         Route::get('/activity', ActivityLogController::class)->name('activity.index');
 
         Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::put('/settings/pictures', [SettingsController::class, 'updatePictures'])->name('settings.pictures');
 
         Route::controller(ContentManagementController::class)->prefix('content')->name('content.')->group(function () {
             Route::get('/', 'index')->name('index');
@@ -93,6 +99,11 @@ Route::middleware(['auth', 'active'])->group(function () {
 // Published websites: learner code, always sent with a sandbox header (SiteController)
 Route::get('/site/{slug}', SiteController::class)->name('site.show');
 
+// Learner pictures: public by a random key (published sites and the sandboxed preview have no cookies)
+Route::get('/pictures/file/{path}', PictureFileController::class)
+    ->where('path', '[A-Za-z0-9]{40}\.(jpg|png|webp)')
+    ->name('pictures.file');
+
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/contact', 'legal.contact')->name('contact');
@@ -120,6 +131,11 @@ Route::middleware(['auth', 'verified', 'active', 'learner'])->group(function () 
 
     // Stage-completion certificates: the printable page, owner only
     Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
+
+    // "My pictures" in the workspace
+    Route::get('/pictures', [PictureController::class, 'index'])->name('pictures.index');
+    Route::post('/pictures', [PictureController::class, 'store'])->middleware('throttle:pictures')->name('pictures.store');
+    Route::delete('/pictures/{picture}', [PictureController::class, 'destroy'])->name('pictures.destroy');
 
     // Stage steps (Phase 4): guide page; completing a step unlocks the next one
     Route::get('/projects/{project}/stages/{stage}/guide', [StageGuideController::class, 'show'])

@@ -23,6 +23,9 @@ return [
         'resource_updated' => 'عدّل مصدرًا',
         'resource_deleted' => 'حذف مصدرًا',
         'settings_updated' => 'غيّر الإعدادات',
+        'picture_settings_updated' => 'غيّر إعدادات الصور',
+        'picture_added' => 'أضاف صورة',
+        'picture_deleted' => 'حذف صورة',
     ],
 
     // App\ActivityAction::sentence(): :user did it, :target is the account it was done to
@@ -45,6 +48,9 @@ return [
         'resource_updated' => ':user حفظ المصادر',
         'resource_deleted' => ':user حذف مصدرًا',
         'settings_updated' => ':user غيّر الإعدادات',
+        'picture_settings_updated' => ':user غيّر إعدادات الصور',
+        'picture_added' => ':user أضاف صورة إلى حساب متعلم',
+        'picture_deleted' => ':user حذف صورة من حساب متعلم',
     ],
 
     'portfolio' => [

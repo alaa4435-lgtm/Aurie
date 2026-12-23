@@ -23,6 +23,9 @@ return [
         'resource_updated' => 'Edited a resource',
         'resource_deleted' => 'Deleted a resource',
         'settings_updated' => 'Changed the settings',
+        'picture_settings_updated' => 'Changed the picture settings',
+        'picture_added' => 'Added a picture',
+        'picture_deleted' => 'Deleted a picture',
     ],
 
     // App\ActivityAction::sentence(): :user did it, :target is the account it was done to
@@ -45,6 +48,9 @@ return [
         'resource_updated' => ':user saved resources',
         'resource_deleted' => ':user deleted a resource',
         'settings_updated' => ':user changed the settings',
+        'picture_settings_updated' => ':user changed the picture settings',
+        'picture_added' => ':user added a picture to a learner account',
+        'picture_deleted' => ':user deleted a picture from a learner account',
     ],
 
     'portfolio' => [

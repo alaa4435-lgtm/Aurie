@@ -31,6 +31,8 @@ class FilterActivityRequest extends FormRequest
     {
         return [
             'user' => ['nullable', 'string', 'max:100'],
+            // The account an admin action was about (name or email)
+            'subject' => ['nullable', 'string', 'max:100'],
             'action' => ['nullable', Rule::enum(ActivityAction::class)],
             'group' => ['nullable', Rule::in(array_keys(ActivityAction::groups()))],
             'range' => ['nullable', Rule::in(['7', '30', 'custom'])],
@@ -46,6 +48,7 @@ class FilterActivityRequest extends FormRequest
     {
         return [
             'user' => __('admin.activity.user'),
+            'subject' => __('admin.activity.subject'),
             'action' => __('admin.activity.action'),
             'group' => __('admin.activity.group'),
             'range' => __('admin.activity.range'),

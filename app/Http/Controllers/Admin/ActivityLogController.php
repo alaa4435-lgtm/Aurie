@@ -25,7 +25,7 @@ class ActivityLogController extends Controller
         };
 
         $logs = ActivityLog::query()
-            ->with('user:id,name,email,avatar')
+            ->with(['user:id,name,email,avatar', 'subjectUser:id,name,email'])
             ->when($filters['user'] ?? null, function ($query, string $search) {
                 $like = '%'.addcslashes($search, '%_\\').'%';
 
@@ -37,6 +37,17 @@ class ActivityLogController extends Controller
                         ->where(fn ($account) => $account
                             ->where('description', 'like', $like)
                             ->orWhereIn('description', User::query()->select('email')->where('name', 'like', $like)))));
+            })
+            // The account the action was about; deleted accounts (no subject any more) by the email in the description
+            ->when($filters['subject'] ?? null, function ($query, string $search) {
+                $like = '%'.addcslashes($search, '%_\\').'%';
+
+                $query->where(fn ($rows) => $rows
+                    ->whereHas('subjectUser', fn ($subject) => $subject->whereAny(['name', 'email'], 'like', $like))
+                    ->orWhere(fn ($gone) => $gone
+                        ->whereNull('subject_user_id')
+                        ->whereIn('action', array_map(fn (ActivityAction $action) => $action->value, ActivityAction::accountActions()))
+                        ->where('description', 'like', $like)));
             })
             ->when($filters['action'] ?? null, fn ($query, string $action) => $query->where('action', $action))
             ->when($filters['group'] ?? null, fn ($query, string $group) => $query->whereIn('action', array_column(ActivityAction::groups()[$group], 'value')))

@@ -9,6 +9,8 @@ use App\Models\ActivityLog;
 use App\Models\StageProgress;
 use App\Models\User;
 use App\Services\ActivityLogService;
+use App\Services\PictureService;
+use App\Support\PictureSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -71,7 +73,11 @@ class UserManagementController extends Controller
         $lastLogin = $user->activityLogs()->where('action', ActivityAction::UserLogin->value)->latest()->value('created_at');
         $activity = ActivityLog::query()->involving($user)->with('user:id,name')->latest()->latest('id')->limit(8)->get();
 
-        return view('admin.users.show', compact('user', 'lastLogin', 'activity'));
+        $pictures = $user->pictures()->latest('id')->get();
+        $pictureLimit = PictureSettings::maxCount();
+        $pictureSize = app(PictureService::class)->megabytes((int) $pictures->sum('size'));
+
+        return view('admin.users.show', compact('user', 'lastLogin', 'activity', 'pictures', 'pictureLimit', 'pictureSize'));
     }
 
     public function suspend(Request $request, User $user): RedirectResponse
@@ -79,7 +85,7 @@ class UserManagementController extends Controller
         Gate::authorize('suspend', $user);
 
         $user->forceFill(['status' => 'suspended'])->save();
-        $this->activity->log(ActivityAction::UserSuspended, $request->user(), $user->email);
+        $this->activity->log(ActivityAction::UserSuspended, $request->user(), $user->email, subject: $user);
 
         return back()->with('status', __('admin.users.suspended', ['name' => $user->name]));
     }
@@ -89,7 +95,7 @@ class UserManagementController extends Controller
         Gate::authorize('reactivate', $user);
 
         $user->forceFill(['status' => 'active'])->save();
-        $this->activity->log(ActivityAction::UserReactivated, $request->user(), $user->email);
+        $this->activity->log(ActivityAction::UserReactivated, $request->user(), $user->email, subject: $user);
 
         return back()->with('status', __('admin.users.reactivated', ['name' => $user->name]));
     }
@@ -105,8 +111,10 @@ class UserManagementController extends Controller
             Storage::disk('public')->delete($user->avatar);
         }
 
+        // Logged first, while the account still exists; deleting it then clears subject_user_id (nullOnDelete)
+        // and the email in the description keeps the row readable
+        $this->activity->log(ActivityAction::UserDeleted, $request->user(), $user->email, subject: $user);
         $user->delete();
-        $this->activity->log(ActivityAction::UserDeleted, $request->user(), $user->email);
 
         return redirect()
             ->route('admin.users.index')
