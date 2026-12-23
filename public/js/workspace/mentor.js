@@ -1,7 +1,9 @@
 // The AI mentor in the workspace bottom bar: Explain (selected code), Hint (3 levels) and the words after a
 // failed Check my work. Every answer comes from the server (AiMentorController); the browser never talks to
 // the model and never decides pass or fail. Answers arrive as escaped HTML (only inline code), shown in a
-// card above the bar (phones: a bottom sheet). The status line is the polite live region.
+// card above the bar (phones: a bottom sheet). Status, loading and errors show in a small toast above the bar;
+// a hidden line that is always in the page reads them out. The robot button shows the requests left today and
+// opens the last answer again.
 
 import { highlight } from '../editor/highlight.js';
 
@@ -27,8 +29,14 @@ export function createMentor(hooks) {
     const alertIcon = $('[data-mentor-alert]');
     const retryButton = $('[data-mentor-retry]');
     const lastButton = $('[data-mentor-last]');
+    const lastDot = $('[data-mentor-last-dot]');
     const left = $('[data-mentor-left]');
     const announce = $('[data-mentor-announce]');
+    const live = $('[data-mentor-live]');
+    const toast = $('[data-mentor-toast]');
+    const toastSpinner = $('[data-mentor-toast-spinner]');
+    const toastClose = $('[data-mentor-toast-close]');
+    const TOAST_MS = 8000;
     const explainButton = $('[data-ai="explain"]');
     const hintButton = $('[data-ai="hint"]');
     const explainTip = $('[data-ai-explain-tip]');
@@ -45,48 +53,72 @@ export function createMentor(hooks) {
         hasSelection: false,
         retry: null, // what "Try again" does
         retryTimer: null,
+        toastTimer: null,
         last: null, // () => opens the last answer again
         opener: null, // the button that opened the card (focus goes back to it)
     };
 
-    // ───────────────────────── Status line ─────────────────────────
+    // ───────────────────────── Toast (status, loading, errors) ─────────────────────────
 
-    function setStatus(text, { alert = false, retry = null, retryAfter = 0 } = {}) {
-        status.textContent = text;
-        status.title = text;
-        alertIcon.classList.toggle('hidden', !alert);
+    /**
+     * Says something about the mentor. The hidden live line always reads it out; the toast shows it unless
+     * a card opens with the same news (toast: false). Loading (spinner) stays until the answer comes;
+     * everything else hides after about 8 seconds, or on ×.
+     */
+    function setStatus(text, { alert = false, retry = null, retryAfter = 0, spinner = false, toast: showToast = true } = {}) {
+        live.textContent = text;
         clearTimeout(state.retryTimer);
+        clearTimeout(state.toastTimer);
         state.retry = retry;
         retryButton.classList.toggle('hidden', retry === null);
         retryButton.disabled = retryAfter > 0;
         if (retryAfter > 0) {
             state.retryTimer = setTimeout(() => { retryButton.disabled = false; }, retryAfter * 1000);
         }
-        renderLast();
-    }
 
-    function idleStatus() {
-        if (!state.available) {
-            setStatus(labels.off, { alert: true });
-        } else if (state.remaining === 0) {
-            setStatus(labels.limited, { alert: true });
-        } else {
-            setStatus(labels.ready);
+        if (!showToast) {
+            hideToast();
+
+            return;
+        }
+        status.textContent = text;
+        toast.title = text;
+        alertIcon.classList.toggle('hidden', !alert);
+        toastSpinner.classList.toggle('hidden', !spinner);
+        toast.classList.remove('hidden');
+        if (!spinner) {
+            state.toastTimer = setTimeout(hideToast, TOAST_MS);
         }
     }
 
-    function renderLeft() {
-        left.classList.toggle('hidden', state.remaining === null || state.remaining === undefined);
-        left.textContent = labels.leftToday.replace('__COUNT__', state.remaining ?? '');
+    function hideToast() {
+        clearTimeout(state.toastTimer);
+        toast.classList.add('hidden');
     }
 
-    function renderLast() {
-        lastButton.classList.toggle('hidden', state.last === null || !card.classList.contains('hidden') || state.retry !== null);
+    /** The robot: requests left in the badge; "Last answer · 30 left today" as its name and tooltip. */
+    function renderRobot() {
+        const hasLimit = state.remaining !== null && state.remaining !== undefined;
+        left.classList.toggle('hidden', !hasLimit);
+        left.textContent = hasLimit ? String(state.remaining) : '';
+
+        const hasLast = state.last !== null;
+        lastDot.classList.toggle('hidden', !hasLast);
+
+        const leftText = hasLimit ? labels.leftToday.replace('__COUNT__', state.remaining) : null;
+        const label = [hasLast ? labels.lastAnswer : null, state.available ? leftText : labels.off].filter(Boolean).join(' · ') || labels.mentor;
+        lastButton.setAttribute('aria-label', label);
+        lastButton.title = label;
     }
 
     // ───────────────────────── Buttons ─────────────────────────
 
     const blocked = () => !state.available || state.remaining === 0;
+
+    /** A blocked Explain or Hint says why in the toast (touch screens have no tooltips). */
+    function blockedStatus() {
+        setStatus(state.available ? labels.limited : labels.off, { alert: true });
+    }
 
     function renderButtons() {
         const explainBlocked = blocked() || !state.hasSelection;
@@ -98,7 +130,7 @@ export function createMentor(hooks) {
         // Hints already given can always be read again
         const hintBlocked = blocked() && state.hints.length === 0;
         hintButton.setAttribute('aria-disabled', String(hintBlocked));
-        hintButton.title = !state.available ? labels.off : state.remaining === 0 && hintBlocked ? labels.limited : '';
+        hintButton.title = !state.available ? labels.off : state.remaining === 0 && hintBlocked ? labels.limited : labels.hint;
 
         explainButton.disabled = state.busy;
         hintButton.disabled = state.busy;
@@ -116,7 +148,7 @@ export function createMentor(hooks) {
         hooks.busy(on);
         renderButtons();
         if (on) {
-            setStatus(labels.thinking);
+            setStatus(labels.thinking, { spinner: true });
         }
     }
 
@@ -140,7 +172,7 @@ export function createMentor(hooks) {
     function remember(answer) {
         if (answer && 'remaining' in answer) {
             state.remaining = answer.remaining;
-            renderLeft();
+            renderRobot();
         }
     }
 
@@ -150,9 +182,10 @@ export function createMentor(hooks) {
         if (code === 'off') {
             state.available = false;
             setStatus(labels.off, { alert: true });
+            renderRobot();
         } else if (code === 'limited') {
             state.remaining = 0;
-            renderLeft();
+            renderRobot();
             setStatus(labels.limited, { alert: true });
         } else if (code === 'throttled') {
             setStatus(labels.throttled, { alert: true, retry, retryAfter: answer.retry_after ?? 3 });
@@ -202,7 +235,7 @@ export function createMentor(hooks) {
         card.classList.remove('hidden');
         state.opener = opener ?? null;
         announce.textContent = spoken ?? '';
-        renderLast();
+        hideToast(); // the card and the toast share the corner above the bar
         card.focus({ preventScroll: true });
     }
 
@@ -212,7 +245,6 @@ export function createMentor(hooks) {
         }
         card.classList.add('hidden');
         hooks.highlight(false);
-        renderLast();
         if (returnFocus) {
             state.opener?.focus();
         }
@@ -240,6 +272,7 @@ export function createMentor(hooks) {
         hooks.highlight(true);
         openCard({ title: labels.explainTitle, nodes: [box, answer(html), another], spoken: plain(html), opener });
         state.last = () => showExplain(code, tab, html, lastButton);
+        renderRobot();
     }
 
     function explain() {
@@ -247,7 +280,9 @@ export function createMentor(hooks) {
             return;
         }
         if (explainButton.getAttribute('aria-disabled') === 'true') {
-            if (state.available && state.remaining !== 0) {
+            if (blocked()) {
+                blockedStatus();
+            } else {
                 setStatus(labels.explainTooltip);
             }
 
@@ -274,7 +309,7 @@ export function createMentor(hooks) {
                 return;
             }
             const lines = json.lines ?? 1;
-            setStatus(lines === 1 ? labels.explainedOne : labels.explainedMany.replace('__COUNT__', lines));
+            setStatus(lines === 1 ? labels.explainedOne : labels.explainedMany.replace('__COUNT__', lines), { toast: false });
             showExplain(code, tab, json.html, explainButton);
         });
     }
@@ -313,6 +348,7 @@ export function createMentor(hooks) {
 
         openCard({ title: labels.hintTitle, nodes, spoken: `${labels.hintStatus.replace('__LEVEL__', level)}. ${plain(latest.html)}`, opener });
         state.last = () => showHints(lastButton);
+        renderRobot();
     }
 
     function requestHint(opener = hintButton) {
@@ -327,7 +363,7 @@ export function createMentor(hooks) {
                 state.hints = json.hints;
             }
             if (json.status === 'done') {
-                setStatus(state.hints.length >= 3 ? labels.allHints : labels.done);
+                setStatus(state.hints.length >= 3 ? labels.allHints : labels.done, { toast: state.hints.length === 0 });
                 if (state.hints.length) {
                     showHints(opener);
                 }
@@ -339,18 +375,23 @@ export function createMentor(hooks) {
 
                 return;
             }
-            setStatus(labels.hintStatus.replace('__LEVEL__', json.level));
+            setStatus(labels.hintStatus.replace('__LEVEL__', json.level), { toast: false });
             showHints(hintButton);
         });
     }
 
     function hint() {
-        if (state.busy || hintButton.getAttribute('aria-disabled') === 'true') {
+        if (state.busy) {
+            return;
+        }
+        if (hintButton.getAttribute('aria-disabled') === 'true') {
+            blockedStatus();
+
             return;
         }
         // Hints already given open again without a new request; "Another hint" asks for the next one
         if (state.hints.length) {
-            setStatus(labels.hintStatus.replace('__LEVEL__', state.hints[state.hints.length - 1].level));
+            setStatus(labels.hintStatus.replace('__LEVEL__', state.hints[state.hints.length - 1].level), { toast: false });
             showHints(hintButton);
 
             return;
@@ -373,6 +414,7 @@ export function createMentor(hooks) {
         const heading = el('h3', 'mt-4 text-xs font-semibold uppercase tracking-[0.08em] text-[#6E5B70] rtl:normal-case rtl:tracking-normal rtl:text-[13px]', labels.stillMissing);
         openCard({ title: labels.checkTitle, chip: labels.notComplete, nodes: [answer(json.ai.html), heading, list], spoken: plain(json.ai.html), opener });
         state.last = () => showCheck(json, lastButton);
+        renderRobot();
     }
 
     /** The mentor can add words to Check my work (on, requests left, not asking already). */
@@ -401,7 +443,7 @@ export function createMentor(hooks) {
                 return false;
             }
             const count = json.unmet?.length ?? 0;
-            setStatus(count === 1 ? labels.missingOne : labels.missingMany.replace('__COUNT__', count));
+            setStatus(count === 1 ? labels.missingOne : labels.missingMany.replace('__COUNT__', count), { toast: false });
             showCheck(json, opener);
 
             return true;
@@ -415,10 +457,12 @@ export function createMentor(hooks) {
     retryButton.addEventListener('click', () => {
         const again = state.retry;
         if (again) {
-            idleStatus();
+            hideToast();
             again();
         }
     });
+    toastClose.addEventListener('click', hideToast);
+    // Without a last answer the robot only shows its tooltip
     lastButton.addEventListener('click', () => state.last?.());
     $('[data-ai-close]').addEventListener('click', () => closeCard(true));
 
@@ -441,9 +485,8 @@ export function createMentor(hooks) {
         state.last = () => openCard({ title: titles[config.last.mode] ?? labels.lastTitle, nodes: [answer(config.last.html)], spoken: plain(config.last.html), opener: lastButton });
     }
 
-    renderLeft();
+    renderRobot();
     renderButtons();
-    idleStatus();
 
     return {
         canCheck,

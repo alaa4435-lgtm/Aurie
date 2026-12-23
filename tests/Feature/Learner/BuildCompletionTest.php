@@ -64,7 +64,7 @@ it('completes with passing saved code and unlocks the next step', function () {
         ->assertSee(__('workspace.completed_flash'));
 });
 
-it('shows the stage completed card on the roadmap once, linking to the next stage guide', function () {
+it('shows the stage complete dialog on the roadmap once, linking to the next stage guide', function () {
     $this->build->update(stageZeroPassingCode());
     $this->learner->update(['name' => 'Alex Smith']);
     $navbarGuide = workspaceStep($this->project, 'navbar-guide');
@@ -73,16 +73,16 @@ it('shows the stage completed card on the roadmap once, linking to the next stag
         ->followingRedirects()
         ->post(route('stage-progress.complete', $this->build))
         ->assertSee('data-stage-completed', false)
-        ->assertSee(__('project.stage_done.title', ['stage' => __('catalog.stages.intro-web-dev')]))
-        ->assertSee(__('project.stage_done.text', ['name' => 'Alex', 'next' => __('catalog.stages.navbar')]))
-        ->assertSee(__('project.stage_done.percent', ['percent' => 0]))
+        ->assertSee(__('certificate.dialog_title'))
+        ->assertSee(__('certificate.dialog_text', ['stage' => __('catalog.stages.intro-web-dev')]))
+        ->assertSee('Alex Smith')
         ->assertSee(route('stage-guide.show', [$this->project, $navbarGuide->stage]))
-        ->assertSee(__('project.stage_done.continue', ['next' => __('catalog.stages.navbar')]))
-        ->assertSee(__('project.stage_done.dashboard'))
+        ->assertSee(__('certificate.next_stage'))
+        ->assertSee(__('certificate.all_stages'))
         ->assertDontSee('Stage 0')
         ->assertDontSee('completed!');
 
-    // A normal visit has no card
+    // A normal visit has no dialog
     $this->actingAs($this->learner)->get(route('projects.show', $this->project))
         ->assertDontSee('data-stage-completed', false);
 });
@@ -105,10 +105,10 @@ it('closes the stage completed card without alpine (the learner layout has none)
         ->not->toContain('x-data="{ open: true }"');
 });
 
-it('has the stage completed card keys in both languages', function () {
-    foreach (['title', 'text', 'progress', 'percent', 'continue', 'view_roadmap', 'dashboard', 'close'] as $key) {
-        expect(trans("project.stage_done.{$key}", [], 'en'))->not->toBe("project.stage_done.{$key}")
-            ->and(trans("project.stage_done.{$key}", [], 'ar'))->not->toBe("project.stage_done.{$key}");
+it('has the stage complete dialog keys in both languages', function () {
+    foreach (['dialog_title', 'dialog_text', 'print', 'all_stages', 'next_stage', 'close'] as $key) {
+        expect(trans("certificate.{$key}", [], 'en'))->not->toBe("certificate.{$key}")
+            ->and(trans("certificate.{$key}", [], 'ar'))->not->toBe("certificate.{$key}");
     }
 });
 
@@ -258,7 +258,7 @@ it('drops the stage description from the roadmap once the stage is finished', fu
         ->assertDontSee($description);
 });
 
-it('keeps the stage completed card to one small column: star, title, one line, progress, one button, a link', function (string $locale) {
+it('keeps the stage complete dialog to one column: check, title, one line, certificate, buttons', function (string $locale) {
     $this->build->update(stageZeroPassingCode());
 
     $html = $this->actingAs($this->learner)->withSession(['locale' => $locale])
@@ -267,21 +267,21 @@ it('keeps the stage completed card to one small column: star, title, one line, p
         ->getContent();
     $card = Str::between($html, 'data-stage-completed>', '<style>');
 
-    expect($card)->toContain('max-w-[340px]')
-        ->toContain('h-14 w-14')
-        ->toContain('p-[22px]')
+    expect($card)->toContain('max-w-[440px]')
+        ->toContain('h-12 w-12')
+        ->toContain('data-certificate')
         ->and(substr_count($card, 'data-stage-completed-primary'))->toBe(1)
-        ->and(substr_count($card, 'bg-[#502D55] px-5'))->toBe(1)
+        ->and(substr_count($card, 'rounded-lg bg-[#502D55] px-5'))->toBe(1)
         ->and($card)->not->toContain('grid-cols-2')
         ->not->toContain('rounded-full bg-[#502D55] px')
         ->not->toContain('→')
         ->not->toContain('autofocus');
 })->with(['en', 'ar']);
 
-it('has no card after the last stage: that one opens the finished website page', function () {
+it('shows the dialog on the finished website page after the last stage, without "Next stage"', function () {
     $component = file_get_contents(resource_path('views/components/roadmap/stage-completed.blade.php'));
 
-    expect($component)->toContain('@if ($completedPart && $nextPart)')
-        ->not->toContain('title_last')
+    expect($component)->toContain('@if ($nextUrl)')
+        ->and(file_get_contents(resource_path('views/learner/projects/complete.blade.php')))->toContain('<x-roadmap.stage-completed')
         ->and(__('project.complete.title', [], 'en'))->toBe('Your website is ready');
 });

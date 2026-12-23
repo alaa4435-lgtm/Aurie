@@ -44,18 +44,6 @@ return [
     'guide_unavailable' => 'The stage guide is coming soon.',
     'time_estimate' => '~:minutes mins',
 
-    // "Stage N completed" card, shown on the roadmap after a build step is completed
-    'stage_done' => [
-        'title' => ':stage completed',
-        'text' => 'Great work, :name. :next is open now.',
-        'progress' => 'Project progress',
-        'percent' => ':percent% complete',
-        'continue' => 'Continue to :next',
-        'view_roadmap' => 'View your roadmap',
-        'dashboard' => 'Back to dashboard',
-        'close' => 'Close',
-    ],
-
     // "Your website is ready" page, after the last stage
     'complete' => [
         'page_title' => 'All stages completed',

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\ActivityAction;
+use App\Models\Certificate;
 use App\Models\Project;
 use App\Models\StageProgress;
 use Illuminate\Support\Collection;
@@ -136,6 +137,10 @@ class ProjectProgressService
             $project = $progress->project;
             $this->activity->log(ActivityAction::StageCompleted, $project->user, $project->title.' · '.$progress->stage->title);
 
+            if ($progress->stage->isBuild()) {
+                $this->issueCertificate($progress);
+            }
+
             $steps = $this->orderedSteps($project);
             $position = $steps->search(fn (StageProgress $step) => $step->is($progress));
             $next = $steps->get($position + 1);
@@ -175,6 +180,26 @@ class ProjectProgressService
         if (! $result['all_passed']) {
             throw ValidationException::withMessages(['workspace' => $this->verifier->failingMessages($result)]);
         }
+    }
+
+    /**
+     * The certificate for a completed stage (its build step): issued once per learner per stage.
+     * Completing the stage again (another project on the same template, Stage 0 in a second project)
+     * returns the first certificate, with its date unchanged.
+     */
+    public function issueCertificate(StageProgress $buildProgress): Certificate
+    {
+        $userId = $buildProgress->project->user_id;
+        $issuedAt = now();
+
+        return Certificate::query()->firstOrCreate(
+            ['user_id' => $userId, 'stage_id' => $buildProgress->stage_id],
+            [
+                'project_id' => $buildProgress->project_id,
+                'code' => Certificate::newCode((int) $issuedAt->format('Y')),
+                'issued_at' => $issuedAt,
+            ],
+        );
     }
 
     /**

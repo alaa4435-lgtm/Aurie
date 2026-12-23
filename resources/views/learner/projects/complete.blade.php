@@ -22,6 +22,10 @@
 @section('no_footer', true)
 
 @section('content')
+{{-- Right after the last stage: the "Stage complete" dialog with its certificate (no "Next stage") --}}
+@if (session('stage-completed'))
+    <x-roadmap.stage-completed :project="$project" :completed-progress-id="session('stage-completed')" />
+@endif
 <div class="bg-white">
 <div class="mx-auto flex h-[calc(100dvh-4rem-1px)] min-h-[540px] w-full max-w-[640px] flex-col items-center justify-center px-4 py-3 text-center">
     <p class="shrink-0 text-xs font-semibold uppercase tracking-[0.18em] text-[#502D55] rtl:text-sm rtl:tracking-normal">{{ __('project.complete.page_title') }}</p>

@@ -40,6 +40,7 @@
             'savingWork' => __('workspace.saving_work'),
             'complete' => __('workspace.complete'),
             'saved' => __('workspace.saved'),
+            'save' => __('workspace.focus.save_short'),
             'saveFailed' => __('workspace.save_failed'),
             'checking' => __('workspace.checking'),
             'verifyFailed' => __('workspace.verify_failed'),
@@ -50,6 +51,8 @@
             'checkWork' => __('workspace.check_my_work'),
             'next' => __('workspace.focus.next', ['file' => '__FILE__']),
             'todoNext' => __('workspace.focus.todo_next', ['item' => '__ITEM__']),
+            'todoTitle' => __('workspace.focus.todo'),
+            'allDone' => __('workspace.focus.all_done'),
             'lockedNote' => __('workspace.focus.locked_note', ['file' => '__FILE__', 'done' => '__DONE__', 'total' => '__TOTAL__']),
             'tabLocked' => __('workspace.tab_locked'),
             'tabPassed' => __('workspace.tab_passed'),
@@ -79,7 +82,9 @@
             ],
             'maxSelection' => (int) config('ai.max_selection_characters'),
             'labels' => [
-                'ready' => __('ai.ready', ['stage' => $partTitle]),
+                'hint' => __('ai.hint'),
+                'lastAnswer' => __('ai.last_answer'),
+                'mentor' => __('ai.label'),
                 'thinking' => __('ai.thinking'),
                 'explainTooltip' => __('ai.explain_tooltip'),
                 'explain' => __('ai.explain'),
@@ -138,6 +143,11 @@
     .ws-btn:active { background: #F2E9EE; box-shadow: none; }
     .ws-btn:focus-visible { outline: 2px solid #935073; outline-offset: 2px; }
     .ws-btn-icon { width: 2.25rem; padding: 0; }
+    /* Save button: plum "Save" with the disk while there are changes; quiet "Saved" with a tick once stored */
+    .ws-save [data-saved-icon], .ws-save[data-save-state="saved"] [data-save-icon] { display: none; }
+    .ws-save[data-save-state="saved"] [data-saved-icon] { display: block; }
+    .ws-save[data-save-state="saved"] { color: #6E5B70; }
+    .ws-save[data-save-state="saving"] { cursor: progress; }
     .ws-btn-primary { background: #502D55; border-color: #502D55; color: #fff; box-shadow: 0 1px 0 rgb(43 23 48 / .2); padding: 0 1rem; }
     .ws-btn-primary:hover { background: #45264A; border-color: #45264A; }
     .ws-btn-primary:active { background: #3A1F40; border-color: #3A1F40; }
@@ -153,13 +163,26 @@
         [data-workspace][data-expanded] [data-pane="result"] { display: none; }
     }
 
-    /* To-do drawer: part of the page, right above the bottom bar. When it opens, the code and the preview
-       get shorter: it never covers the code. Short screens keep it small so the code stays usable. */
-    .ws-drawer { position: relative; margin: .5rem .5rem 0; border-color: #ECE4DC; box-shadow: 0 1px 2px rgb(43 23 48 / .05); }
-    [data-todo-scroll] { max-height: 32vh; }
-    @media (min-width: 640px) { .ws-drawer { margin: .75rem 1rem 0; } }
-    @media (max-height: 700px) { [data-todo-scroll] { max-height: 26vh; } }
-    [data-todo-toggle][aria-expanded="true"] { background: #fff; box-shadow: inset 0 0 0 1px #ECE4DC; }
+    /* To-do popover: opens from the to-do chip, floating just above it (start side). Click outside or Esc closes it. */
+    .ws-drawer { position: absolute; z-index: 44; bottom: calc(100% + .5rem); inset-inline-start: .5rem; width: min(26rem, calc(100vw - 1rem)); border-color: #ECE4DC; box-shadow: 0 16px 40px rgb(43 23 48 / .18), 0 2px 6px rgb(43 23 48 / .06); }
+    [data-todo-scroll] { max-height: min(50vh, 26rem); }
+    @media (min-width: 640px) { .ws-drawer { inset-inline-start: 1.25rem; } }
+    @media (max-height: 700px) { [data-todo-scroll] { max-height: 40vh; } }
+
+    /* To-do chip: progress ring, done/total, one "Next: …" line, chevron (points up; down while open) */
+    .ws-chip { height: 2.5rem; }
+    @media (pointer: coarse) { .ws-chip { height: 2.75rem; } }
+    .ws-chip:hover { background: #FCF7F6; border-color: #CDB9C7; }
+    [data-todo-toggle][aria-expanded="true"] { border-color: #CDB9C7; }
+    [data-todo-toggle][aria-expanded="true"] [data-todo-chevron] { transform: rotate(180deg); }
+    [data-todo-ring] { transition: stroke-dashoffset .3s ease-out; }
+    /* A toast is showing (an error after Check my work, say): the popover opens above it, never on top of it */
+    .ws-toast:not(.hidden) ~ .ws-drawer { bottom: calc(100% + 3.75rem); }
+    /* Small phones: the chip keeps the ring and done/total; the next task is in its name and in the popover */
+    @media (max-width: 479px) {
+        .ws-chip { flex: 0 0 auto; }
+        .ws-chip .ws-next-line, .ws-chip [data-todo-chevron] { display: none; }
+    }
 
     /* Slim brand scrollbar instead of the grey system one */
     .ws-scroll { scrollbar-width: thin; scrollbar-color: #CDB9C7 transparent; scrollbar-gutter: stable; }
@@ -204,12 +227,6 @@
     [data-hover-switch][aria-checked="true"] .ws-switch-track { background: #502D55; box-shadow: none; }
     [data-hover-switch][aria-checked="true"] .ws-switch-thumb { inset-inline-start: 1.125rem; }
 
-    /* Phones and small tablets: the "Next: …" line may take two lines instead of being cut with "…" */
-    @media (max-width: 1023px) {
-        .ws-next-line { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.125rem; }
-        [data-todo-toggle] .ws-next-line code { white-space: normal; }
-    }
-
     /* Phone turned sideways: thin header and bar, code and result side by side, the to-do list a drawer over the result */
     @media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
         .ws-page [data-ws-header-row] { height: 2.75rem; }
@@ -223,10 +240,8 @@
         .ws-page [data-fallback] { font-size: 14px; line-height: 22px; padding: .5rem 1rem; }
         .ws-page [data-ws-bar-row] { height: 3.25rem; min-height: 0; flex-wrap: nowrap; padding-block: 0; }
         .ws-page [data-mentor] { display: none; }
-        .ws-page [data-todo-toggle] { min-height: 2.75rem; }
-        .ws-page [data-todo-icon] { width: 2rem; height: 2rem; }
-        .ws-page [data-todo-label] { display: none; }
-        .ws-drawer { position: fixed; z-index: 40; top: 3.25rem; bottom: 3.75rem; inset-inline-end: .5rem; width: min(24rem, calc(50vw - .75rem)); margin: 0; box-shadow: 0 12px 32px rgb(43 23 48 / .18); }
+        .ws-drawer { position: fixed; z-index: 40; top: 3.25rem; bottom: 3.75rem; inset-inline-start: auto; inset-inline-end: .5rem; width: min(24rem, calc(50vw - .75rem)); margin: 0; box-shadow: 0 12px 32px rgb(43 23 48 / .18); }
+        .ws-page .ws-toast:not(.hidden) ~ .ws-drawer { bottom: 3.75rem; }
         .ws-drawer [data-todo-scroll] { max-height: none; height: 100%; }
     }
 
@@ -244,10 +259,22 @@
     .ws-ai-card summary::-webkit-details-marker { display: none; }
     .ws-ai-code { background: #2A1630; color: #F3ECE4; border-radius: .5rem; padding: .625rem .875rem; font-size: 13px; line-height: 1.6; overflow-x: auto; white-space: pre; text-align: left; }
     .ws-ai-selection { background: rgb(246 219 192 / .28); }
-    /* The status line may take two lines (an error must be read whole); never more */
-    .ws-mentor-status { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.125rem; }
+    /* Status, loading and errors: one small toast just above the bar (end side); it may take two lines on phones */
+    .ws-toast { position: absolute; z-index: 44; bottom: calc(100% + .5rem); inset-inline-end: .5rem; display: flex; align-items: center; gap: .5rem; max-width: min(30rem, calc(100vw - 1rem)); padding: .375rem .25rem .375rem .75rem; padding-inline: .75rem .25rem; border: 1px solid #ECE4DC; border-radius: .75rem; background: #fff; color: #2B1730; font-size: 13px; line-height: 1.125rem; box-shadow: 0 8px 24px rgb(43 23 48 / .14); }
+    .ws-toast.hidden { display: none; }
+    .ws-toast-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    @media (min-width: 640px) { .ws-toast { inset-inline-end: 1.25rem; } .ws-toast-text { -webkit-line-clamp: 1; } }
+
+    /* Robot button: requests left in a small badge, a peach dot when there is a last answer to open again */
+    .ws-badge { position: absolute; top: -.4rem; inset-inline-end: -.45rem; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: 999px; background: #502D55; color: #fff; font-size: 11px; font-weight: 600; line-height: 1.25rem; text-align: center; box-shadow: 0 0 0 2px #FCF7F6; }
+    .ws-last-dot { position: absolute; bottom: -.15rem; inset-inline-end: -.15rem; width: .625rem; height: .625rem; border-radius: 999px; background: #F6DBC0; box-shadow: 0 0 0 2px #FCF7F6; }
+
+    /* Below 700px Explain and Hint are icons with tooltips (the label stays for screen readers); Check my work keeps its text */
+    @media (max-width: 699px) {
+        .ws-ai-btn { width: 2.75rem; padding: 0; }
+        .ws-ai-text { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    }
     @media (max-width: 639px) {
-        .ws-ai-btn { flex-direction: column; gap: .125rem; height: 2.75rem; padding: 0 .5rem; font-size: 11px; min-width: 2.75rem; }
         .ws-ai-card { inset-inline: 0; bottom: 100%; width: auto; max-height: 68vh; border-radius: 1rem 1rem 0 0; border-bottom: 0; box-shadow: 0 -12px 32px rgb(43 23 48 / .18); }
     }
 
@@ -267,24 +294,24 @@
 <header class="z-30 shrink-0 border-b border-[#EBE2EA] bg-[#FCF7F6]">
     <div class="flex h-16 items-center gap-2 px-2 sm:gap-4 sm:px-5" data-ws-header-row>
         <a href="{{ $roadmapUrl }}" aria-label="{{ __('workspace.focus.close') }}" title="{{ __('workspace.focus.close') }}"
-            class="ws-btn ws-btn-icon inline-flex shrink-0">
+            class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#502D55] transition-colors hover:text-[#935073] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]" data-workspace-back>
             <svg class="h-5 w-5 rtl:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         </a>
-        <x-ui.logo :href="auth()->user()->dashboardUrl()" class="hidden shrink-0 text-xl text-[#502D55] sm:inline-flex" />
+        <x-ui.logo :href="auth()->user()->dashboardUrl()" class="hidden shrink-0 !text-[26px] text-[#502D55] sm:inline-flex" />
         <span class="hidden h-7 w-px bg-[#EBE2EA] sm:block" aria-hidden="true"></span>
         {{-- One line in the house format "Project | Stage" (phones: the stage; the project stays for screen readers) --}}
-        <h1 class="min-w-0 truncate text-sm text-[#2B1730] sm:text-[15px]" data-workspace-title><span class="sr-only sm:not-sr-only"><span class="font-medium text-[#6E5B70]">{{ $projectLabel }}</span> | </span><span class="font-semibold">{{ $partTitle }}</span></h1>
+        <h1 class="min-w-0 truncate text-xs text-[#2B1730] sm:text-[13px]" data-workspace-title><span class="sr-only sm:not-sr-only"><span class="font-medium text-[#6E5B70]">{{ $projectLabel }}</span> | </span><span class="font-semibold">{{ $partTitle }}</span></h1>
 
         <div class="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
-            <span class="inline-flex items-center gap-1.5 text-xs text-[#6E5B70]" title="{{ __('workspace.saved') }}">
-                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/><path d="m9.5 14 2 2 3.5-3.5"/></svg>
-                <span class="sr-only lg:not-sr-only" role="status" aria-live="polite" data-save-status>{{ __('workspace.saved') }}</span>
-            </span>
-            {{-- Saving is automatic; the button is for learners who want to be sure. Phones: the status icon only. --}}
-            <button type="button" title="{{ __('workspace.focus.save') }}" data-save-now class="ws-btn hidden sm:inline-flex">
-                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-                <span>{{ __('workspace.focus.save_short') }}</span>
+            {{-- One button for saving: "Save" while there are changes, "Saving..." on the way, "Saved" once stored.
+                 Saving is automatic; Ctrl+S (⌘S) or a click saves now. Phones: the icon only. --}}
+            <button type="button" title="{{ __('workspace.focus.save') }}" aria-keyshortcuts="Control+S Meta+S" data-save-now data-save-shortcut data-save-state="saved" class="ws-btn ws-save inline-flex">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-save-icon><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-saved-icon><polyline points="20 6 9 17 4 12"/></svg>
+                <span class="sr-only sm:not-sr-only" data-save-label>{{ __('workspace.saved') }}</span>
             </button>
+            {{-- Read out once the code is stored (or could not be) --}}
+            <span class="sr-only" role="status" aria-live="polite" data-save-status></span>
             @if ($guideUrl)
                 {{-- A new tab, so the learner can look at the lesson and keep their code open --}}
                 <a href="{{ $guideUrl }}" target="_blank" rel="noopener" title="{{ __('workspace.open_guide') }}" data-open-guide class="ws-btn inline-flex">
@@ -344,23 +371,22 @@
                 @endforeach
             </div>
 
-            {{-- Tools for the open file sit with the files: copy, wider editor (desktop), reset --}}
+            {{-- Tools for the open file sit with the files: copy, reset, wider editor (desktop) --}}
             <button type="button" aria-label="{{ __('workspace.focus.copy') }}" title="{{ __('workspace.focus.copy') }}" data-copy
                 class="hidden min-h-[44px] w-11 shrink-0 items-center justify-center text-[#6E5B70] transition-colors hover:bg-white hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] sm:flex">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-copy-icon><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 <svg class="hidden h-4 w-4 text-[#502D55]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-copied-icon><polyline points="20 6 9 17 4 12"/></svg>
             </button>
             <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+            {{-- Reset acts on the open file: the icon only, its name in the tooltip and for screen readers --}}
+            <button type="button" aria-label="{{ __('workspace.reset_tab') }}" title="{{ __('workspace.reset_tab') }}" data-reset-tab
+                class="flex min-h-[44px] w-11 shrink-0 items-center justify-center text-[#6E5B70] transition-colors hover:bg-white hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073]">
+                <svg class="h-4 w-4 shrink-0 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
             <button type="button" aria-pressed="false" aria-label="{{ __('workspace.focus.expand') }}" title="{{ __('workspace.focus.expand') }}" data-expand
                 class="hidden min-h-[44px] w-11 shrink-0 items-center justify-center text-[#6E5B70] transition-colors hover:bg-white hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] lg:flex">
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-expand-icon><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                 <svg class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-collapse-icon><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            </button>
-            {{-- Reset acts on the open file, so it sits with the files --}}
-            <button type="button" aria-label="{{ __('workspace.reset_tab') }}" title="{{ __('workspace.reset_tab') }}" class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 px-3 text-sm font-semibold text-[#502D55] transition-colors hover:bg-white hover:text-[#935073] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#935073] max-sm:max-w-[3.75rem] max-sm:flex-col max-sm:gap-0.5 max-sm:px-2 max-sm:text-center max-sm:text-[11px] max-sm:leading-tight sm:px-4" data-reset-tab>
-                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                <span class="xl:hidden" data-reset-word>{{ __('workspace.reset_short') }}</span>
-                <span class="hidden xl:inline">{{ __('workspace.reset_tab') }}</span>
             </button>
         </div>
 
@@ -394,7 +420,8 @@
             {{-- The learner's <title>, shown like a browser tab, so a changed title shows at once. A fragment (one part of the site, like a <nav>) has no <title>. --}}
             @if ($build->mode === \App\Models\StageBuild::MODE_DOCUMENT)
             <p class="ms-auto flex min-w-0 max-w-[55%] items-center gap-2 rounded-md border border-[#EBE2EA] bg-[#FCF7F6] px-2.5 py-1.5 text-[13px] text-[#2B1730]" title="{{ __('workspace.focus.page_title') }}" data-page-title-tab>
-                <svg class="h-3.5 w-3.5 shrink-0 text-[#935073]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                {{-- The same icon the published website shows in its browser tab (it has none of its own, so the browser uses /favicon.ico) --}}
+                <img src="{{ asset('favicon.svg') }}" alt="" class="h-3.5 w-3.5 shrink-0 rounded-sm" data-page-title-icon>
                 <span class="sr-only">{{ __('workspace.focus.page_title') }}:</span>
                 <span class="truncate" dir="auto" data-page-title data-untitled="{{ __('workspace.focus.untitled') }}">{{ $pageTitle ?: __('workspace.focus.untitled') }}</span>
             </p>
@@ -418,9 +445,24 @@
     </section>
 </div>
 
-{{-- ───────── Bottom bar: the to-do summary and ONE button ───────── --}}
+{{-- ───────── Bottom bar: the to-do chip, the AI mentor (robot, Explain, Hint) and ONE primary button ───────── --}}
 <div class="relative z-30 shrink-0 border-t border-[#EBE2EA] bg-[#FCF7F6]">
-    {{-- ───────── To-do drawer: opens from the to-do button, above the bar (it pushes the code up, never covers it) ───────── --}}
+    {{-- ───────── Status, loading and errors: one small toast above the bar (the live region is the sr-only line below) ───────── --}}
+    <div class="ws-toast hidden" data-mentor-toast>
+        <span class="hidden ws-spin shrink-0 text-[#502D55]" aria-hidden="true" data-mentor-toast-spinner></span>
+        <svg class="hidden h-4 w-4 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-mentor-alert><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span class="ws-toast-text min-w-0" dir="auto" data-mentor-status></span>
+        <button type="button" class="hidden shrink-0 rounded font-semibold text-[#502D55] transition-colors hover:text-[#935073] disabled:cursor-not-allowed disabled:opacity-50" data-mentor-retry>{{ __('ai.try_again') }}</button>
+        <button type="button" aria-label="{{ __('ai.close') }}" title="{{ __('ai.close') }}" data-mentor-toast-close
+            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#6E5B70] transition-colors hover:bg-[#F6F0F1] hover:text-[#502D55]">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+    </div>
+    {{-- Status for screen readers, and the answer itself: always in the page (never inside a hidden part), so nothing is lost --}}
+    <span class="sr-only" role="status" aria-live="polite" data-mentor-live></span>
+    <span class="sr-only" aria-live="polite" data-mentor-announce></span>
+
+    {{-- ───────── To-do popover: opens from the to-do chip, floating above it (click outside or Esc closes it) ───────── --}}
     <section id="ws-todo" class="ws-drawer ws-card hidden" role="region" aria-labelledby="ws-todo-title" data-todo-panel>
         <div class="ws-scroll overflow-y-auto rounded-2xl px-4 pb-3 pt-1 sm:px-5 sm:pb-4" data-todo-scroll>
             {{-- Step label + the checks: the checks are the one place that says what to do --}}
@@ -463,51 +505,46 @@
         <div class="ws-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4 pt-1 text-[15px] leading-6 text-[#2B1730] sm:px-5" data-ai-body></div>
     </section>
 
-    <div class="flex min-h-[4.75rem] flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 sm:flex-nowrap sm:gap-4 sm:px-5 sm:py-0" data-ws-bar-row>
-        {{-- Label, dots and count only: no instruction text in the bar --}}
+    @php
+        // The robot's start (mentor.js keeps it in sync): requests left, and whether a last answer can open again
+        $hasLastAnswer = $mentor['last'] !== null;
+        $leftToday = $mentor['remaining'] !== null ? __('ai.left_today', ['count' => $mentor['remaining']]) : null;
+        $robotLabel = collect([$hasLastAnswer ? __('ai.last_answer') : null, $mentor['available'] ? $leftToday : __('ai.off')])->filter()->implode(' · ') ?: __('ai.label');
+    @endphp
+
+    <div class="flex h-[4.25rem] items-center gap-2 px-2 sm:gap-3 sm:px-5" data-ws-bar-row>
+        {{-- To-do chip: ring, done/total, the next task on one line; opens the to-do popover above it --}}
         <button type="button" aria-expanded="false" aria-controls="ws-todo" data-todo-toggle
-            class="flex min-h-[48px] min-w-0 flex-1 items-center sm:max-w-[17rem] lg:max-w-[20rem] gap-2.5 rounded-lg px-1 pe-3 text-start transition-colors hover:bg-[#F6F0F1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073] sm:gap-3 sm:px-2">
-            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F2E9EE] text-[#502D55]" aria-hidden="true" data-todo-icon>
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </span>
-            <span class="min-w-0 flex-1">
-                <span data-todo-label class="flex items-center gap-2 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.08em] rtl:tracking-normal rtl:text-[13px] text-[#6E5B70]">
-                    <span class="truncate" data-todo-heading>{{ __('workspace.focus.todo') }}</span>
-                    <span class="flex shrink-0 gap-1" data-todo-dots aria-hidden="true"></span>
-                </span>
-                <span class="ws-next-line block truncate text-sm font-medium leading-5 text-[#2B1730]" data-todo-count>{{ __('workspace.checking') }}</span>
-            </span>
+            class="ws-chip flex min-w-0 flex-1 items-center gap-2 overflow-hidden rounded-lg border border-[#ECE4DC] bg-white ps-2 pe-1.5 text-start transition-colors sm:max-w-[22rem] lg:max-w-[28rem]">
+            <svg class="h-6 w-6 shrink-0 -rotate-90" viewBox="0 0 24 24" aria-hidden="true" data-todo-ring-svg>
+                <circle cx="12" cy="12" r="9" fill="none" stroke="#ECE4DC" stroke-width="3"/>
+                <circle cx="12" cy="12" r="9" fill="none" stroke="#502D55" stroke-width="3" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="56.55" data-todo-ring />
+            </svg>
+            <span class="shrink-0 text-[13px] font-semibold tabular-nums text-[#502D55]" dir="ltr" data-todo-fraction>0/0</span>
+            <span class="ws-next-line min-w-0 flex-1 truncate text-[13px] text-[#2B1730] sm:text-sm" data-todo-count>{{ __('workspace.checking') }}</span>
+            <svg class="h-4 w-4 shrink-0 text-[#6E5B70] transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-todo-chevron><polyline points="18 15 12 9 6 15"/></svg>
         </button>
 
-        {{-- AI mentor: robot, label, one status line (polite), requests left; phones: its own row on top --}}
-        <div class="order-first flex w-full min-w-0 items-center gap-2.5 sm:order-none sm:w-auto sm:flex-1 sm:border-s sm:border-[#EBE2EA] sm:ps-4" data-mentor>
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#502D55] text-white sm:h-9 sm:w-9 sm:rounded-lg" aria-hidden="true">
-                <svg class="h-3.5 w-3.5 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/><path d="M2 13v3M22 13v3"/></svg>
-            </span>
-            <div class="min-w-0 flex-1">
-                <p class="hidden text-[10px] font-semibold uppercase leading-4 tracking-[0.12em] text-[#935073] sm:block rtl:text-xs rtl:normal-case rtl:tracking-normal">{{ __('ai.label') }}</p>
-                <p class="flex min-w-0 items-center gap-1.5 text-[13px] leading-5 text-[#2B1730]">
-                    <svg class="hidden h-4 w-4 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-mentor-alert><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    <span class="ws-mentor-status min-w-0" role="status" aria-live="polite" data-mentor-status>{{ __('ai.ready', ['stage' => $partTitle]) }}</span>
-                    <button type="button" class="hidden shrink-0 rounded font-semibold text-[#502D55] transition-colors hover:text-[#935073] disabled:cursor-not-allowed disabled:opacity-50" data-mentor-retry>{{ __('ai.try_again') }}</button>
-                    <button type="button" class="hidden shrink-0 rounded font-semibold text-[#502D55] transition-colors hover:text-[#935073]" aria-controls="ws-ai-card" data-mentor-last>{{ __('ai.last_answer') }}</button>
-                </p>
-            </div>
-            <span class="hidden shrink-0 whitespace-nowrap rounded-md bg-[#EFE7F1] px-2 py-1 text-xs font-semibold text-[#502D55]" data-mentor-left></span>
-            {{-- The answer itself, read out politely (the card can be hidden, this line is always there) --}}
-            <span class="sr-only" aria-live="polite" data-mentor-announce></span>
+        {{-- AI mentor: the robot (requests left; opens the last answer again), Explain, Hint --}}
+        <div class="ms-auto flex shrink-0 items-center" data-mentor>
+            <button type="button" aria-controls="ws-ai-card" aria-label="{{ $robotLabel }}" title="{{ $robotLabel }}" data-mentor-last
+                class="ws-btn ws-btn-icon relative inline-flex">
+                <svg class="h-5 w-5 text-[#502D55]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="currentColor"/><circle cx="15" cy="14" r="1.2" fill="currentColor"/><path d="M2 13v3M22 13v3"/></svg>
+                <span @class(['ws-badge', 'hidden' => $mentor['remaining'] === null]) dir="ltr" aria-hidden="true" data-mentor-left>{{ $mentor['remaining'] }}</span>
+                <span @class(['ws-last-dot', 'hidden' => ! $hasLastAnswer]) aria-hidden="true" data-mentor-last-dot></span>
+            </button>
         </div>
 
         <button type="button" data-ai="explain" aria-disabled="true" title="{{ __('ai.explain_tooltip') }}" aria-describedby="ws-ai-explain-tip" aria-controls="ws-ai-card" class="ws-btn ws-ai-btn inline-flex shrink-0">
             <span class="hidden ws-spin" aria-hidden="true" data-ai-spinner></span>
             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-ai-icon><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>{{ __('ai.explain') }}</span>
+            <span class="ws-ai-text">{{ __('ai.explain') }}</span>
         </button>
         <span id="ws-ai-explain-tip" class="sr-only" data-ai-explain-tip>{{ __('ai.explain_tooltip') }}</span>
-        <button type="button" data-ai="hint" aria-controls="ws-ai-card" class="ws-btn ws-ai-btn inline-flex shrink-0">
+        <button type="button" data-ai="hint" title="{{ __('ai.hint') }}" aria-controls="ws-ai-card" class="ws-btn ws-ai-btn inline-flex shrink-0">
             <span class="hidden ws-spin" aria-hidden="true" data-ai-spinner></span>
             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-ai-icon><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
-            <span>{{ __('ai.hint') }}</span>
+            <span class="ws-ai-text">{{ __('ai.hint') }}</span>
         </button>
 
         <button type="button" data-primary data-mode="check" class="ws-btn ws-btn-primary inline-flex shrink-0">
@@ -538,7 +575,7 @@
 <script src="{{ asset('js/code-check.js') }}?v={{ filemtime(public_path('js/code-check.js')) }}"></script>
 {{-- The files main.js imports get a version too, so a learner never runs an old copy after an update --}}
 @php
-    $importMap = ['imports' => collect(['js/workspace/preview.js', 'js/workspace/mentor.js', 'js/editor/monaco-theme.js', 'js/editor/highlight.js', 'js/editor/colored-textarea.js'])
+    $importMap = ['imports' => collect(['js/workspace/preview.js', 'js/workspace/mentor.js', 'js/workspace/todo-chip.js', 'js/editor/monaco-theme.js', 'js/editor/highlight.js', 'js/editor/colored-textarea.js'])
         ->mapWithKeys(fn ($file) => [asset($file) => asset($file).'?v='.filemtime(public_path($file))])->all()];
 @endphp
 <script type="importmap">@json($importMap)</script>

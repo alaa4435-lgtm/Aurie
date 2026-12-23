@@ -37,7 +37,18 @@
     </p>
 
     @if (session('stage-completed'))
-        <x-roadmap.stage-completed :project="$project" :parts="$parts" :completed-progress-id="session('stage-completed')" />
+        @php
+            // "Next stage" in the dialog: the open part's guide, or its workspace when it has no guide
+            $nextPart = $parts->first(fn (array $part) => $part['status'] === 'in_progress');
+            $nextBuildStage = $nextPart['build']?->stage;
+            $nextUrl = match (true) {
+                $nextPart === null => null,
+                $nextPart['guide'] !== null => route('stage-guide.show', [$project, $nextPart['guide']->stage]),
+                (bool) $nextBuildStage?->buildSpec => route('workspace.show', [$project, $nextBuildStage]),
+                default => null,
+            };
+        @endphp
+        <x-roadmap.stage-completed :project="$project" :completed-progress-id="session('stage-completed')" :next-url="$nextUrl" />
     @endif
 
     @if (session('roadmap-status'))
@@ -145,6 +156,9 @@
                             @endif
                             @if ($part['guide'])
                                 <a href="{{ route('stage-guide.show', [$project, $part['guide']->stage]) }}" class="inline-flex min-h-[44px] items-center text-[#6E5B70] transition-colors hover:text-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] lg:min-h-0" data-roadmap-review="guide">{{ __('workspace.review_guide') }}</a>
+                            @endif
+                            @if ($certificate = $buildStage ? $certificates->get($buildStage->id) : null)
+                                <a href="{{ route('certificates.show', $certificate) }}" class="inline-flex min-h-[44px] items-center font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073] lg:min-h-0" data-roadmap-certificate>{{ __('certificate.link') }}<span class="sr-only">: {{ $partTitle }}</span></a>
                             @endif
                         </div>
                     @endif

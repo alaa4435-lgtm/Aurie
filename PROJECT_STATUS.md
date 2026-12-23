@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-23_
 
 ## Overview
 Bilingual (en/ar) learning platform where learners build web projects (portfolio, landing page) from templates, stage by stage. Laravel 12 / PHP 8.5 (Herd php85), Breeze (Blade + Tailwind), Pest, served by Herd.
@@ -110,6 +110,24 @@ Facts checked for the workspace round (no changes made):
 - Workspace bar: `[data-mentor]` block (robot, label, status line with amber alert `#B45309`, Try again, Last answer, "N left today") + Explain / Hint + primary Check my work; answer card `[data-ai-card]` above the bar (bottom sheet under 640px). JS `public/js/workspace/mentor.js` (`createMentor`), wired in `main.js`. Lang `ai.*` en/ar, privacy sentence in section 3.
 - Tests: `AiMentorTest`, `SettingsPageTest`, `AdminAccessTest` settings routes. Screenshots checked at 1440 + 390, en + ar.
 - **Live check (2026-12-23):** local `.env` uses `AI_MODEL=gemini-3.5-flash-lite` (Explain, Hint and Check all answered). `gemini-3.8-flash` was overloaded (503 / over the 15s timeout) and `gemini-2.5-flash` is closed to new keys. A 403 "free tier is not available for this project" means the Google project needs billing or a key from another project.
+
+## Stage certificates (part 4, 2026-12-23)
+- Spec: `.claude/skills/aurie-certificate-design/SKILL.md` (CLAUDE.md wins). Table `certificates` (user_id, stage_id = the stage's BUILD step, project_id nullable nullOnDelete for the project name, code `AUR-<year>-<5 digits>` unique, issued_at), unique(user_id, stage_id). Issued in `ProjectProgressService::completeStage` → `issueCertificate()` (firstOrCreate: never a second one, date never changes; Stage 0 and a second project on the same template reuse the first certificate). Stages completed before this have none (no backfill): their roadmap shows no "Certificate" link.
+- `x-roadmap.stage-completed` is now the "Stage complete" dialog: peach check circle (keeps `data-stage-completed-medal` + brand confetti), title, "You finished <stage>", `x-certificate.card` preview, buttons Print or save as PDF (→ `/certificates/{code}?print=1`) / All stages / Next stage (primary; hidden on the last stage, then All stages is primary). Focus trap, Esc, ×, first focus = primary. Middle stages: roadmap; last stage: `projects.complete` (same `stage-completed` flash).
+- `/certificates/{code}` (`certificates.show`, `CertificatePolicy`: owner only, 403 otherwise): `x-certificate.card size="print"` + print CSS (A4 landscape, chrome hidden, exact colours); `window.print()`, no PDF library. Roadmap: small "Certificate" link on completed stages. Texts `certificate.*` (en/ar; Arabic drafts in arabic_strings.txt). Old `project.stage_done.*` keys removed.
+- Tests: `CertificateTest`; `BuildCompletionTest` updated to the dialog.
+
+## Save button + Ctrl+S everywhere (2026-12-23)
+- Workspace header: no separate "Saved" text. The save button `[data-save-now]` shows the state through `data-save-state` (unsaved → "Save" with a disk, saving → "Saving...", saved → muted "Saved" with a tick). `setSaveState()` in main.js; `[data-save-status]` is only the sr-only live region. Phones show the icon only.
+- `public/js/save-shortcut.js` (plain script, loaded in all 4 layouts): Ctrl+S / ⌘S (by `event.code`, so it works on Arabic keyboards) never opens "Save page as" and presses `[data-save-shortcut]`. The button in the focused form wins; `data-save-shortcut="focus"` buttons (password form, project name) only fire from their own form. Listens on window, so a page's own document handler (admin lesson editor) runs first and wins.
+- Header: the title is smaller (`text-xs sm:text-[13px]`); Back has no border; reset is icon-only, between copy and the wider-editor button (`workspace.reset_short` removed).
+
+## Workspace bottom bar (2026-12-23)
+- Row: to-do chip (start) · robot · Explain · Hint · Check my work (the only plum button; Complete replaces it at the end). No mentor label, no "Ready to help" line (`ai.ready` removed), no separate Last answer link or "N left" pill.
+- To-do chip `[data-todo-toggle]`: ring `[data-todo-ring]` (r 9, dash 56.55), `[data-todo-fraction]` done/total, `[data-todo-count]` one line ("Next: …" / "All done" = `workspace.focus.all_done` / "Checking…"), chevron. Logic in `public/js/workspace/todo-chip.js` (`chipState`, `ringOffset`; order: notice, first unfinished, problem), tested in Node. The panel `#ws-todo` is now an absolute POPOVER above the chip (covers the bottom of the code; was a drawer in the page flow): click outside (not the chip, not `[data-primary]`) or Esc closes; still opens by itself the first time each file is opened.
+- Robot `[data-mentor-last]`: badge `[data-mentor-left]` (requests left; hidden with no limit), peach dot `[data-mentor-last-dot]` when a last answer exists; name/tooltip "Last answer · N left today" (`ai.off` when off, `ai.label` as fallback); start state rendered in Blade, kept in sync by `renderRobot()`.
+- Toast `[data-mentor-toast]` above the bar (end side) for status, loading (spinner, stays while asking) and errors (+ Try again); hides after 8s or ×; never on page load; hidden when an answer card opens. Screen readers: always-present `[data-mentor-live]`.
+- Robot is never `aria-disabled` (would dim it to 50%); a blocked Explain/Hint shows `ai.limited` / `ai.off` in the toast (touch screens have no tooltips). Live regions sit outside `[data-mentor]` (hidden on landscape phones). A visible toast lifts the popover above it. Below 480px the chip shows only ring + done/total. Below 700px Explain/Hint are icon-only (`.ws-ai-text` clipped, not display:none). `WorkspaceBottomBarTest` also checks that every `$('[data-…]')` in main.js / mentor.js exists in the page.
 
 ## Last completed task
 Phase 8 admin area (2026-12-19), see the section above. Checked in the browser at 1440 and 390, EN + AR.

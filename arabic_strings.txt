@@ -7378,3 +7378,23 @@ AI mentor in the workspace (added 2026-12-22, drafts)
   activity.actions.settings_updated = غيّر الإعدادات
   activity.sentences.settings_updated = :user غيّر الإعدادات
   privacy.privacy_sections.3 (new line) = المرشد الذكي: الكود الذي ترسله إلى المرشد الذكي في مساحة العمل يعالجه مزود خارجي هو Google (Gemini).
+
+Stage-completion certificate (added 2026-12-23, drafts)
+  certificate.label = شهادة إتمام
+  certificate.certifies = تُمنح هذه الشهادة إلى
+  certificate.completed_stage = لإتمام المرحلة
+  certificate.issued_on = تاريخ الإصدار: :date
+  certificate.dialog_title = اكتملت المرحلة
+  certificate.dialog_text = أنهيت :stage
+  certificate.print = طباعة أو حفظ بصيغة PDF
+  certificate.all_stages = جميع المراحل
+  certificate.next_stage = المرحلة التالية
+  certificate.close = إغلاق
+  certificate.link = الشهادة
+  certificate.page_title = شهادة إتمام
+
+Workspace bottom bar (added 2026-12-23, drafts)
+  workspace.focus.all_done = اكتمل كل شيء
+  (removed) ai.ready
+
+(removed) workspace.reset_short: the reset button is an icon only now (2026-12-23)

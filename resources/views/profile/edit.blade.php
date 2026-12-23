@@ -127,7 +127,7 @@
             </div>
 
             <div class="flex justify-end">
-                <button type="submit" class="{{ $primary }}">
+                <button type="submit" class="{{ $primary }}" data-save-shortcut>
                     {{ __('profile.save') }}
                 </button>
             </div>
@@ -191,7 +191,7 @@
                     {{ __('auth.forgot_password') }}
                 </a>
 
-                <button type="submit" class="{{ $primary }}">
+                <button type="submit" class="{{ $primary }}" data-save-shortcut="focus">
                     {{ __('profile.update_password') }}
                 </button>
             </div>

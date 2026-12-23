@@ -8,6 +8,8 @@
 
     <title>{{ config('app.name', 'Laravel') }}</title>
     <x-layout.favicons />
+    {{-- Ctrl+S / ⌘S presses the page's save button, on every page --}}
+    <script src="{{ asset('js/save-shortcut.js') }}" defer></script>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">

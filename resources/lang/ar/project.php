@@ -44,18 +44,6 @@ return [
     'guide_unavailable' => 'دليل المرحلة سيتوفر قريباً.',
     'time_estimate' => '~:minutes دقيقة',
 
-    // بطاقة "اكتملت المرحلة" تظهر في الخارطة بعد إكمال خطوة البناء
-    'stage_done' => [
-        'title' => 'اكتملت مرحلة :stage',
-        'text' => 'عمل رائع يا :name. مرحلة :next مفتوحة الآن.',
-        'progress' => 'تقدّم المشروع',
-        'percent' => 'مكتمل :percent%',
-        'continue' => 'تابع إلى :next',
-        'view_roadmap' => 'عرض خارطة المشروع',
-        'dashboard' => 'العودة إلى لوحة التحكم',
-        'close' => 'إغلاق',
-    ],
-
     // "Your website is ready" page, after the last stage
     'complete' => [
         'page_title' => 'اكتملت كل المراحل',

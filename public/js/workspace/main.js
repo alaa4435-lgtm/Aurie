@@ -8,6 +8,7 @@ import { createPreview } from './preview.js';
 import { CALM_OPTIONS, defineAurieTheme, fontReady } from '../editor/monaco-theme.js';
 import { colorTextarea } from '../editor/colored-textarea.js';
 import { createMentor } from './mentor.js';
+import { chipState, ringOffset } from './todo-chip.js';
 
 const config = JSON.parse(document.getElementById('workspace-config').textContent);
 const labels = config.labels;
@@ -35,6 +36,14 @@ const $ = (selector) => document.querySelector(selector);
 const tabButtons = new Map(tabs.map((tab) => [tab, $(`[data-tab="${tab}"]`)]));
 const panels = new Map(tabs.map((tab) => [tab, $(`[data-panel="${tab}"]`)]));
 const saveStatus = $('[data-save-status]');
+const saveButton = $('[data-save-now]');
+const saveLabel = $('[data-save-label]');
+
+/** The save button says where the code stands: "Save" (changes not stored yet), "Saving...", "Saved". */
+function setSaveState(saveState) {
+    saveButton.dataset.saveState = saveState;
+    saveLabel.textContent = { unsaved: labels.save, saving: labels.saving, saved: labels.saved }[saveState];
+}
 const saveError = $('[data-save-error]');
 const verifyStatus = $('[data-verify-status]');
 const checksList = $('[data-checks]');
@@ -46,7 +55,9 @@ const primaryText = $('[data-primary-text]');
 const finish = $('[data-finish]');
 const todoPanel = $('[data-todo-panel]');
 const todoToggle = $('[data-todo-toggle]');
-const todoDots = $('[data-todo-dots]');
+const todoRing = $('[data-todo-ring]');
+const todoFraction = $('[data-todo-fraction]');
+const RING_LENGTH = 56.55; // 2πr, r = 9 (the ring in the to-do chip)
 const todoCount = $('[data-todo-count]');
 const todoTitle = $('#ws-todo-title');
 const codeProblem = $('[data-code-problem]');
@@ -548,9 +559,8 @@ function updateTodoFade() {
 }
 
 /**
- * The bottom bar: one dot per to-do line and the next thing to do as one short line
- * ("Next: add a link to #about"); when the file passes, the count. And ONE button:
- * Check my work, then "Next: style.css", then Complete.
+ * The bottom bar: the to-do chip (ring, "done/total", then "Next: <first unfinished task>" or "All done")
+ * and ONE button: Check my work, then "Next: style.css", then Complete.
  */
 function renderBar() {
     const checks = state.result?.tabs?.[state.active]?.checks ?? [];
@@ -558,28 +568,29 @@ function renderBar() {
     const last = index === tabs.length - 1;
     const passedHere = tabPassed(state.active);
     const allPassed = allTabsPassed();
-    const done = checks.filter((check) => check.passed).length;
 
-    // Dots + "2 of 4 done"
-    todoDots.replaceChildren(...checks.map((check) => Object.assign(document.createElement('span'), {
-        className: `h-2 w-2 rounded-full ${check.passed ? 'ws-dot-done' : 'ws-dot-todo'}`,
-    })));
-    const countText = labels.todoCount.replace('__DONE__', done).replace('__TOTAL__', checks.length);
-    todoToggle.setAttribute('aria-label', `${$('[data-todo-heading]').textContent}: ${countText}`);
-
-    // What to do next: code in the wrong file first, then a mistake line once every to-do is ticked,
-    // then the next unfinished item; the count once everything passes
-    const notice = state.result?.tabs?.[state.active]?.notice;
+    // What to do next: code in the wrong file first, then the next unfinished item,
+    // then a mistake line once every to-do is ticked (todo-chip.js)
+    const notice = state.result?.tabs?.[state.active]?.notice ?? null;
     const problem = CodeCheck ? problemsOf(state.active)[0] : null;
-    const nextCheck = notice ?? checks.find((check) => !check.passed)
-        ?? (problem ? { message: CodeCheck.describe(problem, checkTexts) } : null);
+    const chip = chipState({ checks, notice, problem: problem ? { message: CodeCheck.describe(problem, checkTexts) } : null });
+
+    todoRing.setAttribute('stroke-dashoffset', String(ringOffset(chip.ratio, RING_LENGTH)));
+    todoFraction.textContent = `${chip.done}/${chip.total}`;
+    const countText = labels.todoCount.replace('__DONE__', chip.done).replace('__TOTAL__', chip.total);
+    const nextCheck = chip.next;
     if (nextCheck) {
         const [before, after = ''] = labels.todoNext.split('__ITEM__');
         todoCount.replaceChildren(before, formatted(nextCheck), after);
-        todoToggle.setAttribute('aria-label', `${$('[data-todo-heading]').textContent}: ${countText}. ${before}${nextCheck.message}${after}`);
+        todoToggle.setAttribute('aria-label', `${labels.todoTitle}: ${countText}. ${before}${nextCheck.message}${after}`);
+    } else if (chip.allDone) {
+        todoCount.textContent = labels.allDone;
+        todoToggle.setAttribute('aria-label', `${labels.todoTitle}: ${countText}. ${labels.allDone}`);
     } else {
-        todoCount.textContent = countText;
+        todoCount.textContent = labels.checking;
+        todoToggle.setAttribute('aria-label', `${labels.todoTitle}: ${labels.checking}`);
     }
+    todoToggle.title = todoCount.textContent;
 
     // ONE button
     const mode = last && allPassed ? 'finish' : (passedHere && !last ? 'next' : 'check');
@@ -697,11 +708,13 @@ function isWaiting() {
 function save(isRetry = false) {
     clearTimeout(saveTimer);
     saveTimer = null;
-    saveStatus.textContent = labels.saving;
+    setSaveState('saving');
 
     pendingSave = send('PUT', config.saveUrl)
         .then(() => {
             saveBroken = false;
+            // A change made while this save was on its way is not stored yet: the button keeps saying "Save"
+            setSaveState(saveTimer === null ? 'saved' : 'unsaved');
             saveStatus.textContent = labels.saved;
             saveError.classList.add('hidden');
         })
@@ -712,6 +725,7 @@ function save(isRetry = false) {
             } else {
                 // The code stays in the editor; the next change or the Save button tries again
                 saveBroken = true;
+                setSaveState('unsaved');
                 saveStatus.textContent = '';
                 saveError.textContent = labels.saveFailed;
                 saveError.classList.remove('hidden');
@@ -795,7 +809,7 @@ function onCodeChange(tab, value) {
         setTodoOpen(false);
     }
 
-    saveStatus.textContent = labels.saving;
+    setSaveState('unsaved');
     preview.schedule(state.code);
 
     clearTimeout(problemTimer);
@@ -828,7 +842,13 @@ $('[data-todo-close]').addEventListener('click', () => setTodoOpen(false, true))
     }
 }));
 
-// Clicks elsewhere (the code, the preview) never close it: the learner reads it while they work
+// A click outside the popover and its chip closes it (not on the big button: a failed check opens it again)
+document.addEventListener('pointerdown', (event) => {
+    if (isTodoOpen() && !todoPanel.contains(event.target) && !todoToggle.contains(event.target) && !event.target.closest('[data-primary]')) {
+        setTodoOpen(false);
+    }
+});
+
 // File tabs: arrow keys move between them (flipped on right-to-left pages), Home / End jump to the ends
 $('[role="tablist"]').addEventListener('keydown', (event) => {
     const keys = { ArrowRight: 1, ArrowLeft: -1, Home: 'first', End: 'last' };
@@ -927,7 +947,11 @@ $('[data-todo-scroll]').addEventListener('scroll', updateTodoFade, { passive: tr
 window.addEventListener('resize', updateTodoFade);
 
 // Save progress: send the code now instead of waiting for the autosave
-$('[data-save-now]').addEventListener('click', () => {
+// Save: send the code now instead of waiting for the autosave (Ctrl+S / ⌘S press this button too)
+saveButton.addEventListener('click', () => {
+    if (saveButton.dataset.saveState === 'saving') {
+        return;
+    }
     save().catch(() => {});
 });
 

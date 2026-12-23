@@ -282,7 +282,9 @@ it('shows the wrong-file message first in the to-do list and in the bar', functi
 
     expect(strpos($renderChecks, '.notice'))->toBeLessThan(strpos($renderChecks, 'problemsOf(state.active)[0]'))
         ->and(strpos($renderChecks, 'problemsOf(state.active)[0]'))->toBeLessThan(strpos($renderChecks, 'checks.forEach'))
-        ->and($renderBar)->toContain('const nextCheck = notice ?? checks.find((check) => !check.passed)');
+        // 2026-12-23: the order lives in todo-chip.js (the to-do chip); renderBar passes the notice to it
+        ->and($renderBar)->toContain('const chip = chipState({ checks, notice, problem:')
+        ->and(file_get_contents(public_path('js/workspace/todo-chip.js')))->toContain('const next = notice ?? checks.find((check) => !check.passed) ?? problem ?? null;');
 });
 
 // ───────────────────────── C9: small letters ─────────────────────────

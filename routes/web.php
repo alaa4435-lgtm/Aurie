@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\ContactMessageController;
 use App\Http\Controllers\Learner\AiMentorController;
+use App\Http\Controllers\Learner\CertificateController;
 use App\Http\Controllers\Learner\DashboardController;
 use App\Http\Controllers\Learner\ProjectCompleteController;
 use App\Http\Controllers\Learner\ProjectController;
@@ -116,6 +117,9 @@ Route::middleware(['auth', 'verified', 'active', 'learner'])->group(function () 
         ->middleware('throttle:10,1')
         ->name('projects.publish');
     Route::delete('/projects/{project}/publish', [PublishProjectController::class, 'destroy'])->name('projects.unpublish');
+
+    // Stage-completion certificates: the printable page, owner only
+    Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
 
     // Stage steps (Phase 4): guide page; completing a step unlocks the next one
     Route::get('/projects/{project}/stages/{stage}/guide', [StageGuideController::class, 'show'])

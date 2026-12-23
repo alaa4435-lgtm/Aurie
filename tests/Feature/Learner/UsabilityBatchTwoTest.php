@@ -6,6 +6,7 @@ use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 
@@ -53,6 +54,8 @@ it('C7: lays code and result side by side on a phone turned sideways, with a thi
         ->toContain('[data-workspace] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);')
         ->toContain('[data-pane] { display: flex !important; }')
         ->toContain('.ws-drawer { position: fixed;')
+        // the popover stays on the result side (its start offset from the normal layout is undone)
+        ->toContain('inset-inline-start: auto; inset-inline-end: .5rem;')
         ->and($html)->toContain('data-ws-header-row')->toContain('data-view-switch')->toContain('data-ws-bar-row')
         // At least 8 lines: smaller lines in Monaco (and the fallback) while sideways
         ->and(batchTwoFile('public/js/workspace/main.js'))
@@ -167,13 +170,11 @@ it('C13: gives the call to action stage a child-friendly name in both languages'
         ->not->toContain('دعوة لاتخاذ إجراء')->not->toContain('يطلب الإجراء');
 });
 
-it('K4: lets the "Next" line wrap to two lines on phones and tablets only', function () {
+it('K4: keeps the "Next" line of the to-do chip to one line with an ellipsis on every screen (2026-12-23)', function () {
     $html = batchTwoWorkspace();
-    $phones = Str::betweenFirst($html, '@media (max-width: 1023px) {', "\n    }\n");
 
-    expect($html)->toContain('class="ws-next-line block truncate')
-        ->and($phones)->toContain('.ws-next-line { white-space: normal;')
-        ->toContain('-webkit-line-clamp: 2;');
+    expect($html)->toContain('class="ws-next-line min-w-0 flex-1 truncate')
+        ->not->toContain('.ws-next-line { white-space: normal;');
 });
 
 it('K6: gives the roadmap Workspace and Guide links a 44px tap height on phones', function () {
@@ -192,17 +193,14 @@ it('K6: gives the roadmap Workspace and Guide links a 44px tap height on phones'
     }
 });
 
-it('K7: shows the word Reset next to the icon, in english and arabic', function (string $locale, string $word) {
+it('K7: shows reset as an icon only, named in its tooltip in english and arabic (2026-12-23, the owner removed the word)', function (string $locale) {
     $html = batchTwoWorkspace($locale);
+    $name = e(__('workspace.reset_tab', [], $locale));
 
-    expect(__('workspace.reset_short', [], $locale))->toBe($word)
-        ->and($html)->toContain('<span class="xl:hidden" data-reset-word>'.e($word).'</span>')
-        // laptops (xl) keep the long label they had
-        ->toContain('<span class="hidden xl:inline">'.e(__('workspace.reset_tab', [], $locale)).'</span>');
-})->with([
-    'en' => ['en', 'Reset'],
-    'ar' => ['ar', 'ابدأ من جديد'],
-]);
+    expect($html)->toContain('aria-label="'.$name.'" title="'.$name.'" data-reset-tab')
+        ->not->toContain('data-reset-word')
+        ->and(Lang::has('workspace.reset_short'))->toBeFalse();
+})->with(['en', 'ar']);
 
 it('keeps the laptop layout: every new rule is limited to phones, touch screens or the keyboard', function () {
     $html = batchTwoWorkspace();
@@ -211,6 +209,6 @@ it('keeps the laptop layout: every new rule is limited to phones, touch screens 
     expect($style)
         ->toContain('@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px)')
         ->toContain('@media (hover: none) { .ws-hover-row { display: flex; } }')
-        ->toContain('@media (max-width: 1023px) {')
+        ->toContain('@media (max-width: 699px) {')
         ->toContain('html[data-keyboard] [data-editor-host]:focus-within::after');
 });

@@ -3,7 +3,6 @@
 // المرشد الذكي في شريط مساحة العمل السفلي (public/js/workspace/mentor.js). مسودات: انظر arabic_strings.txt.
 return [
     'label' => 'مرشد Aurie الذكي',
-    'ready' => 'جاهز لمساعدتك في قسم :stage.',
     'thinking' => 'جارٍ التفكير...',
     'explain' => 'اشرح',
     'hint' => 'تلميح',

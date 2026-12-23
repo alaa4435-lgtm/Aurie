@@ -6,6 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · Aurie</title>
     <x-layout.favicons />
+    {{-- Ctrl+S / ⌘S presses the page's save button, on every page --}}
+    <script src="{{ asset('js/save-shortcut.js') }}" defer></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

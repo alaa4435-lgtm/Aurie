@@ -12,6 +12,8 @@
 
     <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name', 'Aurie') }}</title>
     <x-layout.favicons />
+    {{-- Ctrl+S / ⌘S presses the page's save button, on every page --}}
+    <script src="{{ asset('js/save-shortcut.js') }}" defer></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -43,7 +43,7 @@
             @if ($isOpen) aria-invalid="true" aria-describedby="{{ $fieldId }}-error" autofocus @endif
             class="w-0 min-w-0 flex-1 rounded-lg border border-[#9C8A9E] bg-white px-3 py-1.5 text-[15px] text-[#2B1730] focus:border-[#935073] focus:outline-none focus:ring-2 focus:ring-[#935073]/30">
 
-        <button type="submit" title="{{ __('project.rename_save') }}" data-title-save
+        <button type="submit" title="{{ __('project.rename_save') }}" data-title-save data-save-shortcut="focus"
             class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#502D55] text-[#F8F4E9] hover:bg-[#3D2143] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073]">
             <span class="sr-only">{{ __('project.rename_save') }}</span>
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>

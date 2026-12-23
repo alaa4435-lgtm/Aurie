@@ -3,7 +3,6 @@
 // The AI mentor in the workspace bottom bar (public/js/workspace/mentor.js). No "please", no "!".
 return [
     'label' => 'Aurie AI mentor',
-    'ready' => 'Ready to help with your :stage section.',
     'thinking' => 'Thinking...',
     'explain' => 'Explain',
     'hint' => 'Hint',

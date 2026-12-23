@@ -22,8 +22,8 @@ class StageProgressController extends Controller
      * Mark a guide or build step completed; the service unlocks the next step.
      * A guide step with untried challenges is sent back to the first one.
      * A finished guide opens its workspace; a finished build returns to the roadmap,
-     * which shows the "Stage N completed" card for it (`stage-completed` flash).
-     * The last build opens "Your website is ready" instead.
+     * which shows the "Stage complete" dialog with its certificate (`stage-completed` flash).
+     * The last build opens "Your website is ready" instead, with the same dialog (no "Next stage").
      * A build step is checked on its SAVED code only — nothing from this request is used.
      */
     public function complete(StageProgress $stageProgress): RedirectResponse
@@ -45,7 +45,9 @@ class StageProgressController extends Controller
         }
 
         if ($next === null) {
-            return redirect()->route('projects.complete', $stageProgress->project_id);
+            return redirect()
+                ->route('projects.complete', $stageProgress->project_id)
+                ->with('stage-completed', $stageProgress->id);
         }
 
         return redirect()

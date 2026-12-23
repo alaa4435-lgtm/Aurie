@@ -99,7 +99,7 @@ class ProjectController extends Controller
      * عرض مشروع واحد مع مراحله.
      * Route Model Binding يجيب المشروع، والـ Policy تتأكد إنه ملك المتعلم.
      */
-    public function show(Project $project)
+    public function show(Request $request, Project $project)
     {
         $this->authorize('view', $project);
 
@@ -112,7 +112,13 @@ class ProjectController extends Controller
         // Workspace data of the build steps (a build without one shows "coming soon")
         EloquentCollection::make($parts->pluck('build')->filter()->values())->loadMissing('stage.buildSpec');
 
-        return view('learner.projects.show', compact('project', 'parts'));
+        // Certificates of the completed stages, by build stage id (the "Certificate" link)
+        $certificates = $request->user()->certificates()
+            ->whereIn('stage_id', $parts->pluck('build')->filter()->pluck('stage_id'))
+            ->get()
+            ->keyBy('stage_id');
+
+        return view('learner.projects.show', compact('project', 'parts', 'certificates'));
     }
 
     /**

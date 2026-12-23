@@ -35,7 +35,7 @@
         </div>
 
         <div class="mt-8 flex justify-end">
-            <button type="submit" class="inline-flex min-h-[44px] items-center rounded-lg bg-[#502D55] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#45264A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073]">{{ __('admin.settings.save') }}</button>
+            <button type="submit" data-save-shortcut class="inline-flex min-h-[44px] items-center rounded-lg bg-[#502D55] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#45264A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073]">{{ __('admin.settings.save') }}</button>
         </div>
     </form>
 @endsection
