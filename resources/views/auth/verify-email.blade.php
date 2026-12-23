@@ -13,6 +13,11 @@
         <x-auth.session-status class="mt-6" :status="__('auth.verification_link_sent')" />
     @endif
 
+    {{-- The email could not be sent (mail server problem): a calm note, the learner can resend later --}}
+    @if (session('mail_error'))
+        <p class="mt-6 rounded-xl border border-[#F6DBC0] bg-[#F6DBC0]/40 px-4 py-3 text-sm text-[#2B1730]" role="alert" data-mail-error>{{ session('mail_error') }}</p>
+    @endif
+
     <form method="POST" action="{{ route('verification.send') }}" class="mt-8">
         @csrf
         <x-auth.submit>{{ __('auth.resend_verification_email') }}</x-auth.submit>

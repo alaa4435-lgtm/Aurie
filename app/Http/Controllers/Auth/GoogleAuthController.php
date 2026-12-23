@@ -56,6 +56,7 @@ class GoogleAuthController extends Controller
             $user = User::create([
                 'name' => $googleUser->getName() ?? $googleUser->getNickname() ?? 'Google User',
                 'email' => $googleUser->getEmail(),
+                'locale' => app()->getLocale(),
                 'password' => Str::random(32), // hashed by the model cast
             ]);
 

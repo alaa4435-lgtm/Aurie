@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\MailFailure;
 use App\Support\Username;
+use Illuminate\Auth\Notifications\VerifyEmail as VerifyEmailNotification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,11 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'username', 'email', 'password', 'avatar', 'bio'];
+    protected $fillable = ['name', 'username', 'email', 'locale', 'password', 'avatar', 'bio'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -38,6 +41,27 @@ class User extends Authenticatable implements MustVerifyEmail
                 $user->username = Username::generate($user->name, $user->email);
             }
         });
+    }
+
+    /**
+     * Sends the "confirm your email" email; a mail-server failure is logged instead of breaking the page
+     * (registration, the resend button). The caller checks app(MailFailure::class)->hasFailed().
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        app(MailFailure::class)->attempt(
+            fn () => $this->notify(new VerifyEmailNotification),
+            'verify email',
+            ['user_id' => $this->getKey()],
+        );
+    }
+
+    /**
+     * The language of this user's emails (saved on register and on every language switch).
+     */
+    public function preferredLocale(): ?string
+    {
+        return in_array($this->locale, config('app.supported_locales', ['en', 'ar']), true) ? $this->locale : null;
     }
 
     /**

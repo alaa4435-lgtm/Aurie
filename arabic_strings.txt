@@ -7541,3 +7541,22 @@ profile.remove_picture = إزالة الصورة
 profile.picture_removed = أُزيلت الصورة.
 profile.undo = تراجع
 profile.username_hint = حروف لاتينية صغيرة وأرقام و_ فقط.
+
+# Account emails (added 2026-12-23, drafts)
+emails.greeting = مرحبًا :name،
+emails.signoff = نراك قريبًا،
+emails.team = فريق Aurie
+emails.subcopy = إذا لم يعمل الزر، انسخ هذا الرابط والصقه في المتصفح:
+emails.footer_link = زيارة Aurie
+emails.expires = يعمل هذا الرابط لمدة :count دقيقة.
+emails.verify.subject = أكّد بريدك الإلكتروني في Aurie
+emails.verify.intro = أهلًا بك في Aurie. أكّد بريدك الإلكتروني لتبدأ بناء موقعك الأول.
+emails.verify.button = تأكيد البريد الإلكتروني
+emails.verify.ignore = إذا لم تنشئ حسابًا في Aurie، يمكنك تجاهل هذه الرسالة.
+emails.reset.subject = إعادة تعيين كلمة المرور في Aurie
+emails.reset.intro = وصلنا طلب لإعادة تعيين كلمة المرور لحسابك في Aurie.
+emails.reset.button = اختيار كلمة مرور جديدة
+emails.reset.ignore = إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة، وستبقى كلمة المرور كما هي.
+
+# Mail failure (added 2026-12-23, draft)
+messages.mail_failed = تعذّر إرسال البريد الإلكتروني الآن. حاول مرة أخرى بعد بضع دقائق.

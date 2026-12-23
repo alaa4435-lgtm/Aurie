@@ -27,4 +27,6 @@ return [
     'no_data' => 'لا يوجد بيانات',
     'are_you_sure' => 'متأكد؟',
     'platform_description' => 'طوّر مهاراتك خطوة بخطوة من خلال دروس عملية، وطبّق ما تتعلمه، واحصل على المساعدة عندما تحتاج إليها.',
+    // A mail-server failure (forgot password, verification email)
+    'mail_failed' => 'تعذّر إرسال البريد الإلكتروني الآن. حاول مرة أخرى بعد بضع دقائق.',
 ];

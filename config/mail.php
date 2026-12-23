@@ -115,4 +115,25 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown Mail Settings
+    |--------------------------------------------------------------------------
+    |
+    | Aurie's look (Violet Dusk) for every Markdown email:
+    | resources/views/vendor/mail/html/themes/aurie.css.
+    |
+    */
+
+    // The wordmark at the top of every email. Must be a public address: Gmail downloads it (it cannot reach
+    // localhost). Empty = the site's own public/images/email-logo.png (APP_URL).
+    'logo_url' => env('MAIL_LOGO_URL'),
+
+    'markdown' => [
+        'theme' => 'aurie',
+        'paths' => [
+            resource_path('views/vendor/mail'),
+        ],
+    ],
+
 ];

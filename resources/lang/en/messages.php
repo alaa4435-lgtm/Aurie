@@ -27,4 +27,6 @@ return [
     'no_data' => 'No data available',
     'are_you_sure' => 'Are you sure?',
     'platform_description' => 'Build your skills step by step with practical lessons, hands-on coding, and guidance whenever you need it.',
+    // A mail-server failure (forgot password, verification email)
+    'mail_failed' => 'We could not send the email right now. Try again in a few minutes.',
 ];

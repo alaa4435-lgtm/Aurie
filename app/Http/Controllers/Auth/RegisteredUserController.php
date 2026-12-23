@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\MailFailure;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,12 +42,18 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'locale' => app()->getLocale(),
             'password' => $request->password,
         ]);
 
         event(new Registered($user));
 
         Auth::login($user);
+
+        // The account is made even when the welcome email cannot be sent; the verify page says so
+        if (app(MailFailure::class)->hasFailed()) {
+            return redirect()->route('verification.notice')->with('mail_error', __('messages.mail_failed'));
+        }
 
         return redirect(route('dashboard', absolute: false));
     }

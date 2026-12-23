@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\UserPictureController;
 use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\Dev\EmailPreviewController;
 use App\Http\Controllers\Learner\AiMentorController;
 use App\Http\Controllers\Learner\CertificateController;
 use App\Http\Controllers\Learner\CertificatePinController;
@@ -36,8 +37,18 @@ Route::get('/language/{locale}', function (string $locale) {
 
     session()->put('locale', $locale);
 
+    // Signed-in users get their emails in the language they chose last
+    request()->user()?->forceFill(['locale' => $locale])->save();
+
     return redirect()->back();
 })->name('language.switch');
+
+// Local-only email previews (never registered in production; the controller also refuses outside local)
+if (! app()->isProduction()) {
+    Route::get('/dev/emails/{kind}/{locale}', EmailPreviewController::class)
+        ->where(['kind' => 'verify|reset', 'locale' => 'en|ar'])
+        ->name('dev.emails');
+}
 
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
 
