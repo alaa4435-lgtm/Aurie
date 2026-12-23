@@ -34,6 +34,22 @@ Instead of focusing only on traditional coding lessons, the platform encourages 
 * Encourage experimentation and independent learning.
 * Provide an accessible environment for students to create their first websites.
 
+# Setup
+
+Requirements: PHP 8.4 or newer, Composer, Node.js and a database (MySQL or SQLite).
+
+1. Install the packages: `composer install` and `npm install`.
+2. Copy the settings: `cp .env.example .env`, then `php artisan key:generate`.
+3. Fill in the database settings in `.env`.
+4. Choose the first admin account in `.env`:
+   * `ADMIN_EMAIL` (default `admin@aurie.test`) and `ADMIN_NAME`.
+   * `ADMIN_PASSWORD`: a strong password. It is never stored in the code.
+     If you leave it empty, the seeder stops in production. Locally it makes a random password and prints it once in the console, so copy it then.
+5. Create the tables and the content: `php artisan migrate --seed`.
+   Running the seeder again never changes the password of an admin that already exists. It only makes sure the account is an active admin.
+6. Build the assets: `npm run build`.
+7. Run the tests: `php artisan test`.
+
 # Target Audience
 
 * University students.
