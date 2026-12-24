@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Models\Stage;
 use App\Models\StageBuild;
 use App\Models\StageProgress;
+use App\Support\LogoFont;
 use App\Support\PictureRewriter;
 use Dom\HTMLDocument;
 use Illuminate\Support\Collection;
@@ -58,21 +59,16 @@ class SiteAssembler
     public const PARTS_WITHOUT_PICTURES = ['navbar', 'header', 'footer'];
 
     /**
-     * The deployed website only (never the workspace preview): the learner's .logo is always written in the
-     * Aurie logo font (Pacifico), added at the end of <head> so it wins over the learner's own CSS.
+     * The brand name in the Aurie logo font (LogoFont), at the end of <head>. Every joined page already has it (the
+     * preview and the site alike); this adds it to a page saved before that (an older deployment).
      */
     public function withLogoFont(string $page): string
     {
-        if (str_contains($page, 'data-aurie-logo-font')) {
+        if (str_contains($page, LogoFont::MARKER)) {
             return $page;
         }
 
-        $font = '<link rel="preconnect" href="https://fonts.googleapis.com">'
-            .'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            .'<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">'
-            ."<style data-aurie-logo-font>.logo { font-family: 'Pacifico', cursive !important; }</style>";
-
-        return str_contains($page, '</head>') ? Str::replaceFirst('</head>', $font.'</head>', $page) : $font.$page;
+        return str_contains($page, '</head>') ? Str::replaceFirst('</head>', LogoFont::style().'</head>', $page) : LogoFont::style().$page;
     }
 
     /**
@@ -140,6 +136,7 @@ class SiteAssembler
             '<meta name="viewport" content="width=device-width, initial-scale=1">',
             '<title>'.e($title).'</title>',
             ...$css,
+            LogoFont::style(),
             '</head>',
             '<body>',
             ...array_filter($html, fn (string $part): bool => $part !== ''),

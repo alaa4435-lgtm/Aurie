@@ -7746,3 +7746,16 @@ hero-guide center-and-size step-6 = color: darkslategray يجعل لون الج�
 admin.content.lessons.preview_label = صفحة النتيجة (HTML)
 admin.content.lessons.preview_note = الصفحة التي يعمل فيها كود هذا الدرس في النتيجة. اتركها كما هي لتبقى صفحة الدرس الأصلية.
 admin.content.lessons.preview_saved = معدّلة
+
+## One continuous page, PART C (2026-12-25, draft)
+# Lesson texts: the lesson row (migration 2026_12_24_230000) + StageGuideSeeder
+portfolio/navbar-guide one-row-with-flexbox intro = display: flex يضع الشعار والروابط بجانب بعضها. يبدأ الملف style.css بالقاعدة body { margin: 0 }، فتختفي الحافة البيضاء التي يضيفها المتصفح ويصل الشريط إلى الجانبين. اسمك (class="logo") مكتوب مسبقاً بخط شعار Aurie.
+landing-page/header-guide one-row intro = Flexbox يضع الاسم في طرف والروابط في الطرف الآخر. يبدأ الملف style.css بالقاعدة body { margin: 0 }، فتختفي الحافة البيضاء التي يضيفها المتصفح ويصل رأس الصفحة إلى الجانبين. اسم المنتج (class="brand") مكتوب مسبقاً بخط شعار Aurie.
+portfolio/about-guide a-row-of-skills note-5 = مسافة داخل القسم، حتى يبتعد النص عن حواف الصفحة.
+portfolio/about-guide a-row-of-skills step-6 = padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النص عن حواف الصفحة.
+portfolio/projects-guide a-grid-that-fits-any-screen note-5 = مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.
+portfolio/projects-guide a-grid-that-fits-any-screen step-4 = padding: 40px 20px يضع مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.
+portfolio/contact-guide a-tidy-form note-5 = مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.
+portfolio/contact-guide a-tidy-form step-9 = padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.
+landing-page/features-guide side-by-side note-5 = مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.
+landing-page/features-guide side-by-side step-5 = padding: 40px 20px يضع مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.

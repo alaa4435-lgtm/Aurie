@@ -53,7 +53,8 @@ HTML;
 </section>
 HTML;
 
-    private const ABOUT_CSS = '.skills { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; }
+    private const ABOUT_CSS = '#about { padding:40px 20px; }
+.skills { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; }
 ';
 
     private const PROJECTS_HTML = <<<'HTML'
@@ -79,7 +80,8 @@ HTML;
 </section>
 HTML;
 
-    private const PROJECTS_GRID_CSS = '.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:16px; }
+    private const PROJECTS_GRID_CSS = '#projects { padding:40px 20px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:16px; }
 ';
 
     private const CONTACT_HTML = <<<'HTML'
@@ -100,7 +102,8 @@ HTML;
 </section>
 HTML;
 
-    private const CONTACT_FORM_CSS = 'form { display:grid; gap:8px; max-width:320px; }
+    private const CONTACT_FORM_CSS = '#contact { padding:40px 20px; }
+form { display:grid; gap:8px; max-width:320px; }
 input, textarea { padding:8px; border:1px solid lightgray; border-radius:8px; font:inherit; }
 ';
 
@@ -159,7 +162,7 @@ HTML;
 </section>
 HTML;
 
-    private const FEATURES_GRID_CSS = ".features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n.features h2 { grid-column:1 / -1; }\n";
+    private const FEATURES_GRID_CSS = ".features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n.features h2 { grid-column:1 / -1; }\n#features { padding:40px 20px; }\n";
 
     private const FEATURES_CARD_CSS = ".feature { background:ivory; padding:16px; border-radius:12px; }\n.feature h3 { margin:0 0 8px; }\n";
 
@@ -174,7 +177,7 @@ HTML;
 </section>
 HTML;
 
-    private const CTA_BOX_CSS = ".cta { background:purple; color:white; text-align:center; padding:40px 20px; border-radius:12px; }\n.cta form { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }\n";
+    private const CTA_BOX_CSS = ".cta { background:purple; color:white; text-align:center; padding:40px 20px; }\n.cta form { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }\n";
 
     private const LANDING_FOOTER_HTML = <<<'HTML'
 <footer class="site-footer">
@@ -578,8 +581,8 @@ CODE,
                             key: 'one-row-with-flexbox',
                             title: ['One row with Flexbox', 'صف واحد بـ Flexbox'],
                             intro: [
-                                'display: flex puts the logo and the links side by side.',
-                                'display: flex يضع الشعار والروابط بجانب بعضها.',
+                                'display: flex puts the logo and the links side by side. Your style.css already starts with body { margin: 0 }, so the white edge the browser adds is gone and the bar reaches both sides. Your name (class="logo") is already in the Aurie logo font.',
+                                'display: flex يضع الشعار والروابط بجانب بعضها. يبدأ الملف style.css بالقاعدة body { margin: 0 }، فتختفي الحافة البيضاء التي يضيفها المتصفح ويصل الشريط إلى الجانبين. اسمك (class="logo") مكتوب مسبقاً بخط شعار Aurie.',
                             ],
                             tags: ['css-display-flex', 'css-justify-content', 'css-gap', 'css-list-style'],
                             language: 'css',
@@ -993,12 +996,17 @@ CODE,
   list-style: none;
   padding: 0;
 }
+
+#about {
+  padding: 40px 20px;
+}
 CODE,
                             explain: [
                                 ['display: flex;', 'The skills in one row.', 'المهارات في صف واحد.'],
                                 ['flex-wrap: wrap;', 'No room? The next skill goes to a new line.', 'لا توجد مساحة؟ تنتقل المهارة التالية إلى سطر جديد.'],
                                 ['list-style: none;', 'Removes the bullets.', 'يزيل النقاط.'],
                                 ['padding: 0;', 'Removes the space a list has on its start side.', 'يزيل المسافة التي تكون في بداية القائمة.'],
+                                ['#about { padding: 40px 20px; }', 'Space inside the section, so the text stays off the edges of the page.', 'مسافة داخل القسم، حتى يبتعد النص عن حواف الصفحة.'],
                             ],
                             logic: [
                                 'A list is still a list for screen readers, even when it looks like a row.',
@@ -1016,6 +1024,7 @@ CODE,
                                 [[4], '.skills', 'gap: 8px puts space between the skills.', 'gap: 8px يضع مسافة بين المهارات.'],
                                 [[5], '.skills', 'list-style: none removes the bullets.', 'list-style: none يزيل النقاط.'],
                                 [[6], '.skills', 'padding: 0 removes the space a list has by itself on the side.', 'padding: 0 يزيل المسافة التي تأخذها القائمة تلقائياً على الجانب.'],
+                                [[8, 9, 10, 11], '#about', 'padding: 40px 20px puts space inside the section, so the text stays off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النص عن حواف الصفحة.'],
                             ],
                         ),
 
@@ -1135,12 +1144,17 @@ CODE,
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 16px;
 }
+
+#projects {
+  padding: 40px 20px;
+}
 CODE,
                             explain: [
                                 ['display: grid;', 'The cards go into a grid.', 'توضع البطاقات في شبكة.'],
                                 ['minmax(160px, 1fr)', 'A column is at least 160px wide, and shares the rest equally.', 'عرض العمود 160px على الأقل، ويتقاسم المساحة الباقية بالتساوي.'],
                                 ['repeat(auto-fit, …)', 'As many of those columns as fit in the row.', 'عدد الأعمدة الذي يتسع له الصف.'],
                                 ['gap: 16px;', 'Space between the cards.', 'مسافة بين البطاقات.'],
+                                ['#projects { padding: 40px 20px; }', 'Space inside the section, so the cards stay off the edges of the page.', 'مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.'],
                             ],
                             logic: [
                                 'No media query needed: the grid counts the columns for you.',
@@ -1156,6 +1170,7 @@ CODE,
                                 [[1, 2, 5], '.grid', 'display: grid turns the box into a grid. With no columns yet, the cards stay one under the other.', 'display: grid يحوّل الصندوق إلى شبكة. ولأنه لا توجد أعمدة بعد، تبقى البطاقات واحدة تحت الأخرى.'],
                                 [[3], '.grid', 'This line makes as many columns as fit, each at least 160px wide. Wide screen: more columns.', 'هذا السطر يصنع أكبر عدد من الأعمدة يتسع له المكان، وعرض كل عمود 160px على الأقل. شاشة أعرض: أعمدة أكثر.'],
                                 [[4], '.grid', 'gap: 16px puts space between the cards.', 'gap: 16px يضع مسافة بين البطاقات.'],
+                                [[6, 7, 8, 9], '#projects', 'padding: 40px 20px puts space inside the section, so the cards stay off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.'],
                             ],
                         ),
 
@@ -1290,12 +1305,17 @@ textarea {
   border-radius: 8px;
   font: inherit;
 }
+
+#contact {
+  padding: 40px 20px;
+}
 CODE,
                             explain: [
                                 ['display: grid; gap: 8px;', 'One field under the other, 8px apart.', 'حقل تحت الآخر، وبينهما 8px.'],
                                 ['max-width: 320px;', 'The form is never wider than 320px.', 'لا يصبح النموذج أعرض من 320px.'],
                                 ['input, textarea', 'A comma gives both the same style.', 'الفاصلة تعطي الاثنين التنسيق نفسه.'],
                                 ['font: inherit;', 'The fields use the same font as the page.', 'تستخدم الحقول خط الصفحة نفسه.'],
+                                ['#contact { padding: 40px 20px; }', 'Space inside the section, so the form stays off the edges of the page.', 'مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.'],
                             ],
                             logic: [
                                 'Fields of the same width, one under the other, are the easiest to fill in.',
@@ -1316,6 +1336,7 @@ CODE,
                                 [[10], 'input, textarea', 'border: 1px solid lightgray draws a thin grey line around them.', 'border: 1px solid lightgray يرسم خطاً رمادياً رفيعاً حولها.'],
                                 [[11], 'input, textarea', 'border-radius: 8px rounds the corners.', 'border-radius: 8px يجعل الزوايا مدورة.'],
                                 [[12], 'input, textarea', 'font: inherit uses the page font inside the boxes too.', 'font: inherit يستخدم خط الصفحة داخل الصناديق أيضاً.'],
+                                [[14, 15, 16, 17], '#contact', 'padding: 40px 20px puts space inside the section, so the form stays off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.'],
                             ],
                         ),
 
@@ -1583,8 +1604,8 @@ CODE,
                             key: 'one-row',
                             title: ['One row', 'صف واحد'],
                             intro: [
-                                'Flexbox puts the name at one end and the links at the other.',
-                                'Flexbox يضع الاسم في طرف والروابط في الطرف الآخر.',
+                                'Flexbox puts the name at one end and the links at the other. Your style.css already starts with body { margin: 0 }, so the white edge the browser adds is gone and the header reaches both sides. The product name (class="brand") is already in the Aurie logo font.',
+                                'Flexbox يضع الاسم في طرف والروابط في الطرف الآخر. يبدأ الملف style.css بالقاعدة body { margin: 0 }، فتختفي الحافة البيضاء التي يضيفها المتصفح ويصل رأس الصفحة إلى الجانبين. اسم المنتج (class="brand") مكتوب مسبقاً بخط شعار Aurie.',
                             ],
                             tags: ['css-display-flex', 'css-justify-content', 'css-align-items', 'css-gap'],
                             language: 'css',
@@ -1937,6 +1958,10 @@ CODE,
 .features h2 {
   grid-column: 1 / -1;
 }
+
+#features {
+  padding: 40px 20px;
+}
 CODE,
                             explain: [
                                 ['display: grid;', 'The children go into a grid.', 'الأبناء يدخلون في شبكة.'],
@@ -1944,6 +1969,7 @@ CODE,
                                 ['gap: 16px;', 'Space between the cards.', 'مسافة بين البطاقات.'],
                                 // English in both languages until the owner adds the Arabic (arabic_strings.txt)
                                 ['grid-column: 1 / -1;', 'The title takes a whole row, above the cards.', 'The title takes a whole row, above the cards.'],
+                                ['#features { padding: 40px 20px; }', 'Space inside the section, so the cards stay off the edges of the page.', 'مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.'],
                             ],
                             logic: [
                                 'Like flex, grid is written on the parent. The cards move by themselves.',
@@ -1960,6 +1986,7 @@ CODE,
                                 [[3], '.features', 'repeat(3, 1fr) makes three equal columns, so the reasons sit side by side.', 'repeat(3, 1fr) يصنع ثلاثة أعمدة متساوية، فتصبح الأسباب جنباً إلى جنب.'],
                                 [[4], '.features', 'gap: 16px puts space between them.', 'gap: 16px يضع مسافة بينها.'],
                                 [[6, 7, 8, 9], '.features h2', 'The title is inside the grid too, so it took the place of a card. grid-column: 1 / -1 gives it a whole row: from the first line of the grid to the last.', 'The title is inside the grid too, so it took the place of a card. grid-column: 1 / -1 gives it a whole row: from the first line of the grid to the last.'],
+                                [[10, 11, 12, 13], '#features', 'padding: 40px 20px puts space inside the section, so the cards stay off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.'],
                             ],
                         ),
 
@@ -2044,7 +2071,7 @@ CODE,
                                 'Change 600px to 2000px: no screen here is that wide, so you see one column.',
                                 'غيّر 600px إلى 2000px: لا توجد شاشة هنا بهذا العرض، فسترى عموداً واحداً.',
                             ],
-                            previewHtml: "<style>\n.features { display:grid; gap:16px; }\n.features h2 { grid-column:1 / -1; }\n".self::FEATURES_CARD_CSS."</style>\n".self::FEATURES_HTML,
+                            previewHtml: "<style>\n.features { display:grid; gap:16px; }\n.features h2 { grid-column:1 / -1; }\n#features { padding:40px 20px; }\n".self::FEATURES_CARD_CSS."</style>\n".self::FEATURES_HTML,
                             steps: [
                                 [[1, 3], '.features', '.features picks the section. Empty for now.', '.features يختار القسم. فارغ الآن.'],
                                 [[2], '.features', 'grid-template-columns: 1fr makes one column: the size for phones.', 'grid-template-columns: 1fr يصنع عموداً واحداً: الحجم المناسب للهاتف.'],
@@ -2128,7 +2155,6 @@ CODE,
   color: white;
   text-align: center;
   padding: 40px 20px;
-  border-radius: 12px;
 }
 
 .cta form {
@@ -2156,17 +2182,16 @@ CODE,
                             compare: true,
                             previewHtml: self::CTA_HTML,
                             steps: [
-                                [[1, 7], '.cta', '.cta picks the section. Empty for now.', '.cta يختار القسم. فارغ الآن.'],
+                                [[1, 6], '.cta', '.cta picks the section. Empty for now.', '.cta يختار القسم. فارغ الآن.'],
                                 [[2], '.cta', 'background: purple makes it purple, so it stands out.', 'background: purple يجعله بنفسجياً، فيظهر بوضوح.'],
                                 [[3], '.cta', 'color: white makes the text readable.', 'color: white يجعل النص مقروءاً.'],
                                 [[4], '.cta', 'text-align: center puts the text in the middle.', 'text-align: center يضع النص في الوسط.'],
                                 [[5], '.cta', 'padding: 40px 20px adds space inside.', 'padding: 40px 20px يضيف مسافة داخلية.'],
-                                [[6], '.cta', 'border-radius: 12px rounds the corners.', 'border-radius: 12px يجعل الزوايا مدورة.'],
-                                [[8, 9, 10, 15], '.cta form', 'display: flex puts the label, the box and the button in one row.', 'display: flex يضع العنوان والصندوق والزر في صف واحد.'],
-                                [[11], '.cta form', 'flex-wrap: wrap moves them to a new line when the row is full.', 'flex-wrap: wrap ينقلها إلى سطر جديد عندما يمتلئ الصف.'],
-                                [[12], '.cta form', 'justify-content: center puts the row in the middle.', 'justify-content: center يضع الصف في الوسط.'],
-                                [[13], '.cta form', 'align-items: center lines them up in the middle.', 'align-items: center يحاذيها في المنتصف.'],
-                                [[14], '.cta form', 'gap: 8px puts space between them.', 'gap: 8px يضع مسافة بينها.'],
+                                [[7, 8, 9, 14], '.cta form', 'display: flex puts the label, the box and the button in one row.', 'display: flex يضع العنوان والصندوق والزر في صف واحد.'],
+                                [[10], '.cta form', 'flex-wrap: wrap moves them to a new line when the row is full.', 'flex-wrap: wrap ينقلها إلى سطر جديد عندما يمتلئ الصف.'],
+                                [[11], '.cta form', 'justify-content: center puts the row in the middle.', 'justify-content: center يضع الصف في الوسط.'],
+                                [[12], '.cta form', 'align-items: center lines them up in the middle.', 'align-items: center يحاذيها في المنتصف.'],
+                                [[13], '.cta form', 'gap: 8px puts space between them.', 'gap: 8px يضع مسافة بينها.'],
                             ],
                         ),
 

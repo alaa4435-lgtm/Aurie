@@ -177,7 +177,8 @@ it('joins the full projects of the demo account into one working page', function
     $sections = collect($document->body->children)->reject(fn ($element) => $element->tagName === 'SCRIPT')->values();
 
     expect($sections)->toHaveCount(count($selectors))
-        ->and($document->querySelectorAll('style'))->toHaveCount(count($selectors))
+        ->and($document->querySelectorAll('style:not([data-aurie-logo-font])'))->toHaveCount(count($selectors))
+        ->and($document->querySelectorAll('style[data-aurie-logo-font]'))->toHaveCount(1)
         ->and($document->querySelectorAll('body > script'))->toHaveCount(1)
         ->and($document->querySelector('body > script')->textContent)->toBe(GuideSolutions::for($template, 'footer')['js_code']);
 

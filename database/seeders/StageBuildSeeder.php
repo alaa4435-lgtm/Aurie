@@ -175,6 +175,12 @@ class StageBuildSeeder extends Seeder
                 <!-- 3. A list (<ul>) of links to #about, #projects and #contact -->
                 HTML,
             'starter_css' => <<<'CSS'
+                /* Ready for you: no white edge around the page, and a clean font */
+                body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+
+                /* Ready for you: your name in the Aurie logo font */
+                .logo { font-family: "Pacifico", system-ui, "Segoe UI", Arial, sans-serif; text-decoration: none; }
+
                 /* 1. The logo and the links on one row */
 
                 /* 2. The links without bullets */
@@ -885,6 +891,12 @@ class StageBuildSeeder extends Seeder
                 <!-- 4. A sign-up link with class="button" to #signup -->
                 HTML,
             <<<'CSS'
+                /* Ready for you: no white edge around the page, and a clean font */
+                body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+
+                /* Ready for you: the product name in the Aurie logo font, not blue and not underlined */
+                .brand { font-family: "Pacifico", system-ui, "Segoe UI", Arial, sans-serif; color: inherit; text-decoration: none; }
+
                 /* 1. The name and the links in one row */
 
                 /* 2. The sign-up button: a background and space inside */

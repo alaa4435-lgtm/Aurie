@@ -1,0 +1,775 @@
+[
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/navbar-build",
+        "column": "starter_css",
+        "old": [
+            "67b7d415f0bbbb3226a20a010e285643742ee0af"
+        ],
+        "new": "/* Ready for you: no white edge around the page, and a clean font */\nbody { margin: 0; font-family: system-ui, \"Segoe UI\", Arial, sans-serif; }\n\n/* Ready for you: your name in the Aurie logo font */\n.logo { font-family: \"Pacifico\", system-ui, \"Segoe UI\", Arial, sans-serif; text-decoration: none; }\n\n/* 1. The logo and the links on one row */\n\n/* 2. The links without bullets */\n\n/* 3. A background color and some space inside the bar */\n\n/* 4. A link color that is easy to read on that background */\n\n/* 5. A color for the links when the mouse is on them */"
+    },
+    {
+        "table": "stage_builds",
+        "stage": "landing-page/header-build",
+        "column": "starter_css",
+        "old": [
+            "7cec4f9dec2ded514e1b4972e4f33673f7e955a9"
+        ],
+        "new": "/* Ready for you: no white edge around the page, and a clean font */\nbody { margin: 0; font-family: system-ui, \"Segoe UI\", Arial, sans-serif; }\n\n/* Ready for you: the product name in the Aurie logo font, not blue and not underlined */\n.brand { font-family: \"Pacifico\", system-ui, \"Segoe UI\", Arial, sans-serif; color: inherit; text-decoration: none; }\n\n/* 1. The name and the links in one row */\n\n/* 2. The sign-up button: a background and space inside */\n\n/* 3. A color for the button when the mouse is on it */\n\n/* 4. The header stays at the top while scrolling */"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/navbar-guide",
+        "lesson": "one-row-with-flexbox",
+        "path": "intro_en",
+        "old": [
+            "9d677ff7daf856ba998e9ff911fc1b8ef242f34a"
+        ],
+        "new": "display: flex puts the logo and the links side by side. Your style.css already starts with body { margin: 0 }, so the white edge the browser adds is gone and the bar reaches both sides. Your name (class=\"logo\") is already in the Aurie logo font."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/navbar-guide",
+        "lesson": "one-row-with-flexbox",
+        "path": "intro_ar",
+        "old": [
+            "0015d2b563a8086f96410927244589b15c3f57e7"
+        ],
+        "new": "display: flex يضع الشعار والروابط بجانب بعضها. يبدأ الملف style.css بالقاعدة body { margin: 0 }، فتختفي الحافة البيضاء التي يضيفها المتصفح ويصل الشريط إلى الجانبين. اسمك (class=\"logo\") مكتوب مسبقاً بخط شعار Aurie."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/about-guide",
+        "lesson": "a-row-of-skills",
+        "path": "code",
+        "old": [
+            "7dd49aba1e2b0c02a8a653ded1e17c6f7e9595c0"
+        ],
+        "new": ".skills {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px;\n  list-style: none;\n  padding: 0;\n}\n\n#about {\n  padding: 40px 20px;\n}"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/about-guide",
+        "lesson": "a-row-of-skills",
+        "path": "explain_en",
+        "old": [
+            "9af3d031ca10199dd45ea7fe11c703c15bd5c3a3"
+        ],
+        "new": [
+            {
+                "code": "display: flex;",
+                "text": "The skills in one row."
+            },
+            {
+                "code": "flex-wrap: wrap;",
+                "text": "No room? The next skill goes to a new line."
+            },
+            {
+                "code": "list-style: none;",
+                "text": "Removes the bullets."
+            },
+            {
+                "code": "padding: 0;",
+                "text": "Removes the space a list has on its start side."
+            },
+            {
+                "code": "#about { padding: 40px 20px; }",
+                "text": "Space inside the section, so the text stays off the edges of the page."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/about-guide",
+        "lesson": "a-row-of-skills",
+        "path": "explain_ar",
+        "old": [
+            "a80afa7611324b87f4b54bd1b4d4742a376b828f"
+        ],
+        "new": [
+            {
+                "code": "display: flex;",
+                "text": "المهارات في صف واحد."
+            },
+            {
+                "code": "flex-wrap: wrap;",
+                "text": "لا توجد مساحة؟ تنتقل المهارة التالية إلى سطر جديد."
+            },
+            {
+                "code": "list-style: none;",
+                "text": "يزيل النقاط."
+            },
+            {
+                "code": "padding: 0;",
+                "text": "يزيل المسافة التي تكون في بداية القائمة."
+            },
+            {
+                "code": "#about { padding: 40px 20px; }",
+                "text": "مسافة داخل القسم، حتى يبتعد النص عن حواف الصفحة."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/about-guide",
+        "lesson": "a-row-of-skills",
+        "path": "steps",
+        "old": [
+            "57fedbea5c66beee1d2cb2a7b87f31928e4a7345"
+        ],
+        "new": [
+            {
+                "lines": [
+                    1,
+                    2,
+                    7
+                ],
+                "mark": ".skills",
+                "text_en": "display: flex puts the skills in one row.",
+                "text_ar": "display: flex يضع المهارات في صف واحد."
+            },
+            {
+                "lines": [
+                    3
+                ],
+                "mark": ".skills",
+                "text_en": "flex-wrap: wrap lets them move to a new line when the row is full.",
+                "text_ar": "flex-wrap: wrap يسمح لها بالانتقال إلى سطر جديد عندما يمتلئ الصف."
+            },
+            {
+                "lines": [
+                    4
+                ],
+                "mark": ".skills",
+                "text_en": "gap: 8px puts space between the skills.",
+                "text_ar": "gap: 8px يضع مسافة بين المهارات."
+            },
+            {
+                "lines": [
+                    5
+                ],
+                "mark": ".skills",
+                "text_en": "list-style: none removes the bullets.",
+                "text_ar": "list-style: none يزيل النقاط."
+            },
+            {
+                "lines": [
+                    6
+                ],
+                "mark": ".skills",
+                "text_en": "padding: 0 removes the space a list has by itself on the side.",
+                "text_ar": "padding: 0 يزيل المسافة التي تأخذها القائمة تلقائياً على الجانب."
+            },
+            {
+                "lines": [
+                    8,
+                    9,
+                    10,
+                    11
+                ],
+                "mark": "#about",
+                "text_en": "padding: 40px 20px puts space inside the section, so the text stays off the edges of the page.",
+                "text_ar": "padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النص عن حواف الصفحة."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/about-guide",
+        "lesson": "skills-as-tags",
+        "path": "preview_html",
+        "old": [
+            "42bade926cf4c3c3419edd1fea2035a018bf4653"
+        ],
+        "new": "<style>\n#about { padding:40px 20px; }\n.skills { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; }\n</style>\n<section id=\"about\">\n  <h2>About me</h2>\n  <p>I am a student who loves design and code.</p>\n  <ul class=\"skills\">\n    <li>HTML</li>\n    <li>CSS</li>\n    <li>JavaScript</li>\n  </ul>\n</section>"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/projects-guide",
+        "lesson": "a-grid-that-fits-any-screen",
+        "path": "code",
+        "old": [
+            "625635016e19eab668742de58159e79a14ab162c"
+        ],
+        "new": ".grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));\n  gap: 16px;\n}\n\n#projects {\n  padding: 40px 20px;\n}"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/projects-guide",
+        "lesson": "a-grid-that-fits-any-screen",
+        "path": "explain_en",
+        "old": [
+            "23fd9be8cfb7524338beae0f2ca10dd607d5ecf6"
+        ],
+        "new": [
+            {
+                "code": "display: grid;",
+                "text": "The cards go into a grid."
+            },
+            {
+                "code": "minmax(160px, 1fr)",
+                "text": "A column is at least 160px wide, and shares the rest equally."
+            },
+            {
+                "code": "repeat(auto-fit, …)",
+                "text": "As many of those columns as fit in the row."
+            },
+            {
+                "code": "gap: 16px;",
+                "text": "Space between the cards."
+            },
+            {
+                "code": "#projects { padding: 40px 20px; }",
+                "text": "Space inside the section, so the cards stay off the edges of the page."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/projects-guide",
+        "lesson": "a-grid-that-fits-any-screen",
+        "path": "explain_ar",
+        "old": [
+            "ad1492be9a702f303eca0b5d3e89ffd7668ccaf6"
+        ],
+        "new": [
+            {
+                "code": "display: grid;",
+                "text": "توضع البطاقات في شبكة."
+            },
+            {
+                "code": "minmax(160px, 1fr)",
+                "text": "عرض العمود 160px على الأقل، ويتقاسم المساحة الباقية بالتساوي."
+            },
+            {
+                "code": "repeat(auto-fit, …)",
+                "text": "عدد الأعمدة الذي يتسع له الصف."
+            },
+            {
+                "code": "gap: 16px;",
+                "text": "مسافة بين البطاقات."
+            },
+            {
+                "code": "#projects { padding: 40px 20px; }",
+                "text": "مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/projects-guide",
+        "lesson": "a-grid-that-fits-any-screen",
+        "path": "steps",
+        "old": [
+            "ee521e80cad42adcbe819f61cad24f61c967b3f1"
+        ],
+        "new": [
+            {
+                "lines": [
+                    1,
+                    2,
+                    5
+                ],
+                "mark": ".grid",
+                "text_en": "display: grid turns the box into a grid. With no columns yet, the cards stay one under the other.",
+                "text_ar": "display: grid يحوّل الصندوق إلى شبكة. ولأنه لا توجد أعمدة بعد، تبقى البطاقات واحدة تحت الأخرى."
+            },
+            {
+                "lines": [
+                    3
+                ],
+                "mark": ".grid",
+                "text_en": "This line makes as many columns as fit, each at least 160px wide. Wide screen: more columns.",
+                "text_ar": "هذا السطر يصنع أكبر عدد من الأعمدة يتسع له المكان، وعرض كل عمود 160px على الأقل. شاشة أعرض: أعمدة أكثر."
+            },
+            {
+                "lines": [
+                    4
+                ],
+                "mark": ".grid",
+                "text_en": "gap: 16px puts space between the cards.",
+                "text_ar": "gap: 16px يضع مسافة بين البطاقات."
+            },
+            {
+                "lines": [
+                    6,
+                    7,
+                    8,
+                    9
+                ],
+                "mark": "#projects",
+                "text_en": "padding: 40px 20px puts space inside the section, so the cards stay off the edges of the page.",
+                "text_ar": "padding: 40px 20px يضع مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/projects-guide",
+        "lesson": "cards-you-want-to-click",
+        "path": "preview_html",
+        "old": [
+            "fc11f11cac7d326b7576d902521cbcd98935719c"
+        ],
+        "new": "<style>\n#projects { padding:40px 20px; }\n.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:16px; }\n</style>\n<section id=\"projects\">\n  <h2>Projects</h2>\n  <div class=\"grid\">\n    <article class=\"card\">\n      <h3>Recipe site</h3>\n      <p>A page for my family's recipes.</p>\n      <a href=\"https://example.com\">View project</a>\n    </article>\n    <article class=\"card\">\n      <h3>Weather app</h3>\n      <p>Today's weather in my city.</p>\n      <a href=\"https://example.com\">View project</a>\n    </article>\n    <article class=\"card\">\n      <h3>Photo gallery</h3>\n      <p>My best photos from last summer.</p>\n      <a href=\"https://example.com\">View project</a>\n    </article>\n  </div>\n</section>"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "a-tidy-form",
+        "path": "code",
+        "old": [
+            "142b4898a68ea78aa5429b8e9018de3fb59ff8d4"
+        ],
+        "new": "form {\n  display: grid;\n  gap: 8px;\n  max-width: 320px;\n}\n\ninput,\ntextarea {\n  padding: 8px;\n  border: 1px solid lightgray;\n  border-radius: 8px;\n  font: inherit;\n}\n\n#contact {\n  padding: 40px 20px;\n}"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "a-tidy-form",
+        "path": "explain_en",
+        "old": [
+            "b68fbaa41a34b252bd56610fb6638b9fd5d30452"
+        ],
+        "new": [
+            {
+                "code": "display: grid; gap: 8px;",
+                "text": "One field under the other, 8px apart."
+            },
+            {
+                "code": "max-width: 320px;",
+                "text": "The form is never wider than 320px."
+            },
+            {
+                "code": "input, textarea",
+                "text": "A comma gives both the same style."
+            },
+            {
+                "code": "font: inherit;",
+                "text": "The fields use the same font as the page."
+            },
+            {
+                "code": "#contact { padding: 40px 20px; }",
+                "text": "Space inside the section, so the form stays off the edges of the page."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "a-tidy-form",
+        "path": "explain_ar",
+        "old": [
+            "bd1c1523b50250d70798fb7efeabe616064af4aa"
+        ],
+        "new": [
+            {
+                "code": "display: grid; gap: 8px;",
+                "text": "حقل تحت الآخر، وبينهما 8px."
+            },
+            {
+                "code": "max-width: 320px;",
+                "text": "لا يصبح النموذج أعرض من 320px."
+            },
+            {
+                "code": "input, textarea",
+                "text": "الفاصلة تعطي الاثنين التنسيق نفسه."
+            },
+            {
+                "code": "font: inherit;",
+                "text": "تستخدم الحقول خط الصفحة نفسه."
+            },
+            {
+                "code": "#contact { padding: 40px 20px; }",
+                "text": "مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "a-tidy-form",
+        "path": "steps",
+        "old": [
+            "0b9e7fbaea5c2c819964aa2297c0a1d390fdb4f3"
+        ],
+        "new": [
+            {
+                "lines": [
+                    1,
+                    2,
+                    5
+                ],
+                "mark": "form",
+                "text_en": "display: grid puts each label, field and the button on its own line.",
+                "text_ar": "display: grid يضع كل عنوان وحقل والزر في سطر خاص."
+            },
+            {
+                "lines": [
+                    3
+                ],
+                "mark": "form",
+                "text_en": "gap: 8px puts space between them.",
+                "text_ar": "gap: 8px يضع مسافة بينها."
+            },
+            {
+                "lines": [
+                    4
+                ],
+                "mark": "form",
+                "text_en": "max-width: 320px stops the form from getting too wide.",
+                "text_ar": "max-width: 320px يمنع النموذج من أن يصبح عريضاً جداً."
+            },
+            {
+                "lines": [
+                    6,
+                    7,
+                    8,
+                    13
+                ],
+                "mark": "input, textarea",
+                "text_en": "input, textarea picks both kinds of boxes (the comma means \"and\"). Empty for now.",
+                "text_ar": "input, textarea يختار نوعي الصناديق (الفاصلة تعني \"و\"). فارغ الآن."
+            },
+            {
+                "lines": [
+                    9
+                ],
+                "mark": "input, textarea",
+                "text_en": "padding: 8px adds space inside the boxes.",
+                "text_ar": "padding: 8px يضيف مسافة داخل الصناديق."
+            },
+            {
+                "lines": [
+                    10
+                ],
+                "mark": "input, textarea",
+                "text_en": "border: 1px solid lightgray draws a thin grey line around them.",
+                "text_ar": "border: 1px solid lightgray يرسم خطاً رمادياً رفيعاً حولها."
+            },
+            {
+                "lines": [
+                    11
+                ],
+                "mark": "input, textarea",
+                "text_en": "border-radius: 8px rounds the corners.",
+                "text_ar": "border-radius: 8px يجعل الزوايا مدورة."
+            },
+            {
+                "lines": [
+                    12
+                ],
+                "mark": "input, textarea",
+                "text_en": "font: inherit uses the page font inside the boxes too.",
+                "text_ar": "font: inherit يستخدم خط الصفحة داخل الصناديق أيضاً."
+            },
+            {
+                "lines": [
+                    14,
+                    15,
+                    16,
+                    17
+                ],
+                "mark": "#contact",
+                "text_en": "padding: 40px 20px puts space inside the section, so the form stays off the edges of the page.",
+                "text_ar": "padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "where-am-i-typing",
+        "path": "preview_html",
+        "old": [
+            "af3b884df1a9bf24dadf357bd1c8ea1d58da1192"
+        ],
+        "new": "<style>\n#contact { padding:40px 20px; }\nform { display:grid; gap:8px; max-width:320px; }\ninput, textarea { padding:8px; border:1px solid lightgray; border-radius:8px; font:inherit; }\n</style>\n<section id=\"contact\">\n  <h2>Contact</h2>\n  <form>\n    <label for=\"name\">Name</label>\n    <input id=\"name\" type=\"text\" required>\n\n    <label for=\"email\">Email</label>\n    <input id=\"email\" type=\"email\" required>\n\n    <label for=\"message\">Message</label>\n    <textarea id=\"message\" required></textarea>\n\n    <button type=\"submit\">Send</button>\n  </form>\n</section>"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/header-guide",
+        "lesson": "one-row",
+        "path": "intro_en",
+        "old": [
+            "44c594b2c882369dd86e5bb50122be537a1008c0"
+        ],
+        "new": "Flexbox puts the name at one end and the links at the other. Your style.css already starts with body { margin: 0 }, so the white edge the browser adds is gone and the header reaches both sides. The product name (class=\"brand\") is already in the Aurie logo font."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/header-guide",
+        "lesson": "one-row",
+        "path": "intro_ar",
+        "old": [
+            "29287adf8b42613d2d6153e7b391cd4dcef3ac8c"
+        ],
+        "new": "Flexbox يضع الاسم في طرف والروابط في الطرف الآخر. يبدأ الملف style.css بالقاعدة body { margin: 0 }، فتختفي الحافة البيضاء التي يضيفها المتصفح ويصل رأس الصفحة إلى الجانبين. اسم المنتج (class=\"brand\") مكتوب مسبقاً بخط شعار Aurie."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "side-by-side",
+        "path": "code",
+        "old": [
+            "191d048045efb4eee62b3e555724478a83059ab8"
+        ],
+        "new": ".features {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 16px;\n}\n\n.features h2 {\n  grid-column: 1 / -1;\n}\n\n#features {\n  padding: 40px 20px;\n}"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "side-by-side",
+        "path": "explain_en",
+        "old": [
+            "1f5f618991bcf63adb20a6f7dd602c10b8443577"
+        ],
+        "new": [
+            {
+                "code": "display: grid;",
+                "text": "The children go into a grid."
+            },
+            {
+                "code": "repeat(3, 1fr)",
+                "text": "Three columns, each one equal part (fr)."
+            },
+            {
+                "code": "gap: 16px;",
+                "text": "Space between the cards."
+            },
+            {
+                "code": "grid-column: 1 / -1;",
+                "text": "The title takes a whole row, above the cards."
+            },
+            {
+                "code": "#features { padding: 40px 20px; }",
+                "text": "Space inside the section, so the cards stay off the edges of the page."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "side-by-side",
+        "path": "explain_ar",
+        "old": [
+            "4dd59729f41873ae9a494be58f6878f6f9bb65c8"
+        ],
+        "new": [
+            {
+                "code": "display: grid;",
+                "text": "الأبناء يدخلون في شبكة."
+            },
+            {
+                "code": "repeat(3, 1fr)",
+                "text": "ثلاثة أعمدة، كل عمود جزء متساوٍ (fr)."
+            },
+            {
+                "code": "gap: 16px;",
+                "text": "مسافة بين البطاقات."
+            },
+            {
+                "code": "grid-column: 1 / -1;",
+                "text": "The title takes a whole row, above the cards."
+            },
+            {
+                "code": "#features { padding: 40px 20px; }",
+                "text": "مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "side-by-side",
+        "path": "steps",
+        "old": [
+            "a65c9ea3d320527a56949b3dac936aa033cf6cc6"
+        ],
+        "new": [
+            {
+                "lines": [
+                    1,
+                    2,
+                    5
+                ],
+                "mark": ".features",
+                "text_en": "display: grid turns the section into a grid. With no columns yet, the reasons stay one under the other.",
+                "text_ar": "display: grid يحوّل القسم إلى شبكة. ولأنه لا توجد أعمدة بعد، تبقى الأسباب واحداً تحت الآخر."
+            },
+            {
+                "lines": [
+                    3
+                ],
+                "mark": ".features",
+                "text_en": "repeat(3, 1fr) makes three equal columns, so the reasons sit side by side.",
+                "text_ar": "repeat(3, 1fr) يصنع ثلاثة أعمدة متساوية، فتصبح الأسباب جنباً إلى جنب."
+            },
+            {
+                "lines": [
+                    4
+                ],
+                "mark": ".features",
+                "text_en": "gap: 16px puts space between them.",
+                "text_ar": "gap: 16px يضع مسافة بينها."
+            },
+            {
+                "lines": [
+                    6,
+                    7,
+                    8,
+                    9
+                ],
+                "mark": ".features h2",
+                "text_en": "The title is inside the grid too, so it took the place of a card. grid-column: 1 / -1 gives it a whole row: from the first line of the grid to the last.",
+                "text_ar": "The title is inside the grid too, so it took the place of a card. grid-column: 1 / -1 gives it a whole row: from the first line of the grid to the last."
+            },
+            {
+                "lines": [
+                    10,
+                    11,
+                    12,
+                    13
+                ],
+                "mark": "#features",
+                "text_en": "padding: 40px 20px puts space inside the section, so the cards stay off the edges of the page.",
+                "text_ar": "padding: 40px 20px يضع مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "look-like-cards",
+        "path": "preview_html",
+        "old": [
+            "9b7e66110e059b48b3960d3af037c83879b36e10"
+        ],
+        "new": "<style>\n.features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n.features h2 { grid-column:1 / -1; }\n#features { padding:40px 20px; }\n</style>\n<section id=\"features\" class=\"features\">\n  <h2>Features</h2>\n  <div class=\"feature\">\n    <h3>Reminders</h3>\n    <p>Get a message when a plant is thirsty.</p>\n  </div>\n  <div class=\"feature\">\n    <h3>Plant library</h3>\n    <p>Care tips for 500 plants.</p>\n  </div>\n  <div class=\"feature\">\n    <h3>Shared homes</h3>\n    <p>Split the watering with your family.</p>\n  </div>\n</section>"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "phones-get-one-column",
+        "path": "preview_html",
+        "old": [
+            "ed29c5e901a5c0de053dffd60e3f5ef4cf1e9d0d"
+        ],
+        "new": "<style>\n.features { display:grid; gap:16px; }\n.features h2 { grid-column:1 / -1; }\n#features { padding:40px 20px; }\n.feature { background:ivory; padding:16px; border-radius:12px; }\n.feature h3 { margin:0 0 8px; }\n</style>\n<section id=\"features\" class=\"features\">\n  <h2>Features</h2>\n  <div class=\"feature\">\n    <h3>Reminders</h3>\n    <p>Get a message when a plant is thirsty.</p>\n  </div>\n  <div class=\"feature\">\n    <h3>Plant library</h3>\n    <p>Care tips for 500 plants.</p>\n  </div>\n  <div class=\"feature\">\n    <h3>Shared homes</h3>\n    <p>Split the watering with your family.</p>\n  </div>\n</section>"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/cta-guide",
+        "lesson": "a-dark-box",
+        "path": "code",
+        "old": [
+            "ac29555fd7bcf9ee96df9c9c233fefed22975302"
+        ],
+        "new": ".cta {\n  background: purple;\n  color: white;\n  text-align: center;\n  padding: 40px 20px;\n}\n\n.cta form {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: center;\n  align-items: center;\n  gap: 8px;\n}"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/cta-guide",
+        "lesson": "a-dark-box",
+        "path": "steps",
+        "old": [
+            "e928b796acad4fe61aa69e6ae757e6e0e7f6fe3f"
+        ],
+        "new": [
+            {
+                "lines": [
+                    1,
+                    6
+                ],
+                "mark": ".cta",
+                "text_en": ".cta picks the section. Empty for now.",
+                "text_ar": ".cta يختار القسم. فارغ الآن."
+            },
+            {
+                "lines": [
+                    2
+                ],
+                "mark": ".cta",
+                "text_en": "background: purple makes it purple, so it stands out.",
+                "text_ar": "background: purple يجعله بنفسجياً، فيظهر بوضوح."
+            },
+            {
+                "lines": [
+                    3
+                ],
+                "mark": ".cta",
+                "text_en": "color: white makes the text readable.",
+                "text_ar": "color: white يجعل النص مقروءاً."
+            },
+            {
+                "lines": [
+                    4
+                ],
+                "mark": ".cta",
+                "text_en": "text-align: center puts the text in the middle.",
+                "text_ar": "text-align: center يضع النص في الوسط."
+            },
+            {
+                "lines": [
+                    5
+                ],
+                "mark": ".cta",
+                "text_en": "padding: 40px 20px adds space inside.",
+                "text_ar": "padding: 40px 20px يضيف مسافة داخلية."
+            },
+            {
+                "lines": [
+                    7,
+                    8,
+                    9,
+                    14
+                ],
+                "mark": ".cta form",
+                "text_en": "display: flex puts the label, the box and the button in one row.",
+                "text_ar": "display: flex يضع العنوان والصندوق والزر في صف واحد."
+            },
+            {
+                "lines": [
+                    10
+                ],
+                "mark": ".cta form",
+                "text_en": "flex-wrap: wrap moves them to a new line when the row is full.",
+                "text_ar": "flex-wrap: wrap ينقلها إلى سطر جديد عندما يمتلئ الصف."
+            },
+            {
+                "lines": [
+                    11
+                ],
+                "mark": ".cta form",
+                "text_en": "justify-content: center puts the row in the middle.",
+                "text_ar": "justify-content: center يضع الصف في الوسط."
+            },
+            {
+                "lines": [
+                    12
+                ],
+                "mark": ".cta form",
+                "text_en": "align-items: center lines them up in the middle.",
+                "text_ar": "align-items: center يحاذيها في المنتصف."
+            },
+            {
+                "lines": [
+                    13
+                ],
+                "mark": ".cta form",
+                "text_en": "gap: 8px puts space between them.",
+                "text_ar": "gap: 8px يضع مسافة بينها."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/cta-guide",
+        "lesson": "ready-to-press",
+        "path": "preview_html",
+        "old": [
+            "e8cd00456e219a07218820b77c30b9e9f07da82c"
+        ],
+        "new": "<style>\n.cta { background:purple; color:white; text-align:center; padding:40px 20px; }\n.cta form { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }\n</style>\n<section id=\"signup\" class=\"cta\">\n  <h2>Start caring for your plants today</h2>\n  <form>\n    <label for=\"email\">Email</label>\n    <input id=\"email\" type=\"email\" required>\n    <button type=\"submit\">Create my account</button>\n  </form>\n</section>"
+    }
+]

@@ -434,3 +434,12 @@ function adminProject(User $user, array $attributes = []): Project
         ...$attributes,
     ]);
 }
+
+/**
+ * A starter's style.css without its "Ready for you" rules (the body rule and the brand name font): what is left are
+ * the hints the learner fills in.
+ */
+function learnerHints(string $css): string
+{
+    return (string) preg_replace('/\/\* Ready for you:[^*]*\*\/\s*[^{]+\{[^}]*\}\s*/', '', $css);
+}

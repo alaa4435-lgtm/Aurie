@@ -47,7 +47,7 @@ it('starts from hints only: the learner writes the navbar, the starter passes no
     $result = verifyNavbar($this->navbar, $this->navbar->starterFor('html'), $this->navbar->starterFor('css'));
 
     expect($this->navbar->starterFor('html'))->not->toContain('</nav>')
-        ->and($this->navbar->starterFor('css'))->not->toContain('{')
+        ->and(learnerHints($this->navbar->starterFor('css')))->not->toContain('{')
         ->and(collect($result['tabs'])->flatMap(fn (array $tab) => $tab['checks'])->where('passed', true))->toBeEmpty()
         ->and($result['all_passed'])->toBeFalse();
 });
