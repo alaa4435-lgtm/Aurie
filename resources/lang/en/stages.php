@@ -95,7 +95,6 @@ return [
         'gate_heading_intro' => 'Build your first page',
         'gate_result_label' => 'How your result will look',
         'gate_progress' => ':done of :total challenges tried',
-        'gate_missing' => 'Try the challenge in lesson :number first.',
         'gate_open' => 'No challenges in this guide. You can go straight to the workspace.',
         'unlocked' => 'Guide finished. The build step is unlocked.',
         'workspace_soon' => 'The workspace for building this stage is coming soon.',

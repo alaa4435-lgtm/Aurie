@@ -121,10 +121,6 @@ class ProjectProgressService
                 throw new LogicException("Stage progress [{$progress->id}] cannot be completed in its current state.");
             }
 
-            if ($this->missingTries($progress) !== []) {
-                throw new LogicException("Stage progress [{$progress->id}] still has lesson challenges to try.");
-            }
-
             if ($progress->stage->isBuild()) {
                 $this->ensureBuildPasses($progress);
             }

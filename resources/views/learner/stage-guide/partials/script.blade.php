@@ -243,10 +243,6 @@
         // Every challenge tried: the bar and the count give way to one "ready" line
         gate.querySelector('[data-gate-pending]')?.classList.toggle('hidden', missing.length === 0);
         gate.querySelector('[data-gate-ready]')?.classList.toggle('hidden', missing.length > 0);
-
-        if (! missing.length) {
-            gate.querySelector('[data-gate-message]')?.classList.add('hidden');
-        }
     }
 
     function markTried(lesson) {
@@ -497,25 +493,5 @@
         });
     });
 
-    // The workspace button explains what is missing instead of being silently disabled
-    document.querySelectorAll('[data-gate-form]').forEach((form) => form.addEventListener('submit', (event) => {
-        const untried = [...document.querySelectorAll('[data-requires-try]')].find((lesson) => lesson.dataset.tried !== '1');
-
-        if (! untried) {
-            return;
-        }
-
-        event.preventDefault();
-
-        const number = Number(untried.dataset.lessonIndex) + 1;
-        const message = gate.querySelector('[data-gate-message]');
-        message.textContent = gate.dataset.missingTemplate.replace('__NUMBER__', number);
-        message.classList.remove('hidden');
-
-        // Turn to that lesson's challenge (slides.js), then put the cursor in its editor
-        document.dispatchEvent(new CustomEvent('guide:show-lesson', { detail: number }));
-        untried.querySelector('[data-challenge]')?.scrollIntoView({ block: 'start' });
-        untried.querySelector('[data-try-code]')?.focus({ preventScroll: true });
-    }));
 </script>
 <script type="module" src="{{ asset('js/guide/code-colors.js') }}"></script>

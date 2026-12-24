@@ -7674,3 +7674,22 @@ footer.github = Aurie على GitHub
 footer.email = راسل Aurie
 privacy (section 10 Contact) = لأسئلة الخصوصية أو الطلبات المتعلقة بها، تواصل معنا على aurie.web@gmail.com.
 terms (section 11 Contact) = لأي أسئلة حول هذه الشروط، تواصل معنا على aurie.web@gmail.com.
+
+# Learner-test blockers (2026-12-24, draft)
+# Removed: stages.guide_page.gate_missing ("Skip for now" no longer blocks the workspace)
+workspace.use_id_not_class = استخدم `id=":name"` هنا، وليس `class=":name"`.
+workspace.use_class_not_id = استخدم `class=":name"` هنا، وليس `id=":name"`.
+# Portfolio Footer guide, lesson "your-profiles": guide_text_overrides (migration 2026_12_24_164140) + StageGuideSeeder
+footer-guide your-profiles lesson.intro = التذييل يربط إلى مواقع أخرى، ويوضح أن هذا العمل لك.
+footer-guide your-profiles lesson.try = غيّر الرابط الأول إلى أي موقع تحبه، مثل https://example.com.
+footer-guide your-profiles step-2 = رابط إلى موقع آخر، وهنا GitHub. أي عنوان كامل يصلح، مثل https://example.com. و target="_blank" يفتحه في تبويب جديد.
+footer-guide your-profiles step-3 = رابط ثانٍ بالطريقة نفسها. لا تحتاج إلى حساب في GitHub أو LinkedIn: أي موقع يصلح.
+# Portfolio Footer guide (StageGuideSeeder only, not in the overrides layer)
+footer-guide objective = تُنهي معرض أعمالك بتذييل: روابط إلى مواقع تحبها، وسطر حقوق نشر يعرض السنة الحالية دائماً.
+footer-guide concept 2 = target="_blank" يفتح روابطك في تبويب جديد.
+footer-guide requirement 1 = في الملف index.html أضف <footer> فيه رابطان إلى أي موقعين (مثل https://example.com).
+footer-guide requirement 2 = افتح الروابط في تبويب جديد (target="_blank").
+# Portfolio Footer workspace (StageBuildSeeder::portfolioFooter)
+footer-build instruction 1 = في الملف index.html ابنِ <footer> فيه رابطان إلى أي موقعين (مثل https://example.com) يفتحان في تبويب جديد، وسطر حقوق النشر وفيه <span id="year"> فارغ.
+footer-build check 2 = أضف رابطين إلى أي موقعين، بالعنوان الكامل وكلمة داخل كل رابط: `<a href="https://example.com">My favourite site</a>`.
+footer-build check 3 = افتح هذه الروابط في تبويب جديد: أضف `target="_blank"` إلى كل رابط.

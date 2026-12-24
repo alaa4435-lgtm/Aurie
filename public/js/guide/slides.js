@@ -375,14 +375,12 @@ function start(player) {
         }
     });
 
-    // The workspace gate sends the learner to the first untried challenge
-    document.addEventListener('guide:show-lesson', (event) => show(practiceStepOf(Number(event.detail) - 1), { focus: false, scroll: false }));
     // A tried challenge turns "Skip for now" into "Continue"
     document.addEventListener('guide:tried', () => render());
 
     // ───────────── Start ─────────────
 
-    // After "Try the challenge in lesson N first", #lesson-N opens that lesson's challenge
+    // With a guide error on the page, #lesson-N opens that lesson's challenge
     const fromHash = indexFromHash(location.hash, { toChallenge: Boolean(document.querySelector('[data-guide-error]')) });
     // A saved place past the end (the guide has fewer screens now) opens its last screen
     const initial = fromHash ?? (saved.step !== null && saved.step >= 0 ? Math.min(saved.step, total - 1) : 0);

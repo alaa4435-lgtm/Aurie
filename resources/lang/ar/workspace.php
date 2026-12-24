@@ -94,6 +94,8 @@ return [
         'js_not_here' => 'يبدو أن هذا كود JavaScript. لا يوجد ملف `script.js` في هذه الخطوة.',
     ],
     'small_letters' => 'اكتب بحروف صغيرة: `:word`',
+    'use_id_not_class' => 'استخدم `id=":name"` هنا، وليس `class=":name"`.',
+    'use_class_not_id' => 'استخدم `class=":name"` هنا، وليس `id=":name"`.',
     'saving_work' => 'جارٍ حفظ عملك…',
     'hover_preview' => 'معاينة تأثير المرور (hover)',
     'hover_on' => 'يعمل',

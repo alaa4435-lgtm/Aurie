@@ -465,6 +465,9 @@ class StageBuildSeeder extends Seeder
     /**
      * Padding written any way: the shorthand, logical or one side.
      */
+    /** A footer link with a full web address (http:// or https://): any website counts. */
+    private const FULL_LINK = 'footer a[href^="http://"], footer a[href^="https://"]';
+
     private const PADDING = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right'];
 
     /**
@@ -736,12 +739,12 @@ class StageBuildSeeder extends Seeder
         return $this->fragment(
             [
                 [
-                    'In index.html (the page content), build a <footer> with links to two of your profiles that open in a new tab, and a copyright line with an empty <span id="year">.',
+                    'In index.html (the page content), build a <footer> with two links to any websites (for example https://example.com) that open in a new tab, and a copyright line with an empty <span id="year">.',
                     'In style.css (the look), give the footer a dark background, space inside, centered text and colors that are easy to read.',
                     'In script.js (what the page does), find #year and write the current year into it.',
                 ],
                 [
-                    'في الملف index.html ابنِ <footer> فيه رابطان إلى حسابين لك يفتحان في تبويب جديد، وسطر حقوق النشر وفيه <span id="year"> فارغ.',
+                    'في الملف index.html ابنِ <footer> فيه رابطان إلى أي موقعين (مثل https://example.com) يفتحان في تبويب جديد، وسطر حقوق النشر وفيه <span id="year"> فارغ.',
                     'في الملف style.css أعطِ التذييل خلفية داكنة، ومسافة داخلية، ونصاً في الوسط، وألواناً سهلة القراءة.',
                     'في الملف script.js ابحث عن #year واكتب السنة الحالية داخله.',
                 ],
@@ -749,7 +752,7 @@ class StageBuildSeeder extends Seeder
             <<<'HTML'
                 <!-- Your footer: write it your way -->
                 <!-- 1. A <footer> that holds everything -->
-                <!-- 2. Links to two of your profiles, with target="_blank" -->
+                <!-- 2. Two links to any websites (for example https://example.com), with target="_blank" -->
                 <!-- 3. A copyright line with an empty <span id="year"></span> -->
                 HTML,
             <<<'CSS'
@@ -774,16 +777,16 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'element_count', 'selector' => 'footer a[href^="http"]', 'min' => 2],
+                            ['type' => 'element_count', 'selector' => self::FULL_LINK, 'min' => 2],
                             ['type' => 'element_text_not_empty', 'selector' => 'footer a'],
                         ],
-                        'message_en' => 'Add links to two of your profiles, with the full address and a word in each: `<a href="https://github.com/">GitHub</a>`.',
-                        'message_ar' => 'أضف رابطين إلى حسابين لك، بالعنوان الكامل وكلمة داخل كل رابط: `<a href="https://github.com/">GitHub</a>`.',
+                        'message_en' => 'Add two links to any websites, with the full address and a word in each: `<a href="https://example.com">My favourite site</a>`.',
+                        'message_ar' => 'أضف رابطين إلى أي موقعين، بالعنوان الكامل وكلمة داخل كل رابط: `<a href="https://example.com">My favourite site</a>`.',
                     ],
                     [
-                        'type' => 'element_count', 'selector' => 'footer a[href^="http"][target="_blank"]', 'min' => 2,
-                        'message_en' => 'Open your profile links in a new tab: add `target="_blank"` to each one.',
-                        'message_ar' => 'افتح روابط حساباتك في تبويب جديد: أضف `target="_blank"` إلى كل رابط.',
+                        'type' => 'element_count', 'selector' => 'footer a[href^="http://"][target="_blank"], footer a[href^="https://"][target="_blank"]', 'min' => 2,
+                        'message_en' => 'Open these links in a new tab: add `target="_blank"` to each one.',
+                        'message_ar' => 'افتح هذه الروابط في تبويب جديد: أضف `target="_blank"` إلى كل رابط.',
                     ],
                     [
                         'type' => 'element_count', 'selector' => 'footer #year', 'min' => 1, 'max' => 1,

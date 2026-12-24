@@ -104,19 +104,28 @@ it('does not record tries on a locked guide', function () {
 
 // ───────────────────────── The workspace gate ─────────────────────────
 
-it('will not continue to the workspace until every challenge is tried', function () {
+it('continues to the workspace when challenges were skipped', function () {
     gateService()->recordTry($this->guide, 0);
     gateService()->recordTry($this->guide->fresh(), 1);
 
+    $build = $this->project->stageProgress()
+        ->whereHas('stage', fn ($query) => $query->where('slug', 'intro-web-dev-build'))->with('stage')->first();
+
     $this->actingAs($this->learner)
         ->post(route('stage-progress.complete', $this->guide))
-        ->assertRedirect($this->guideUrl.'#lesson-3')
-        ->assertSessionHas('guide-error', __('stages.guide_page.gate_missing', ['number' => 3]));
+        ->assertRedirect(route('workspace.show', [$this->project, $build->stage]))
+        ->assertSessionMissing('guide-error');
 
-    expect($this->guide->fresh()->status)->toBe('in_progress')
-        ->and(StageProgress::where('project_id', $this->project->id)->where('status', 'in_progress')->count())->toBe(1);
+    expect($this->guide->fresh()->status)->toBe('completed')
+        ->and($build->fresh()->status)->toBe('in_progress');
+});
 
-    expect(fn () => gateService()->completeStage($this->guide->fresh()))->toThrow(LogicException::class);
+it('continues to the workspace when no challenge was tried at all', function () {
+    $this->actingAs($this->learner)
+        ->post(route('stage-progress.complete', $this->guide))
+        ->assertRedirectContains('/workspace');
+
+    expect($this->guide->fresh()->status)->toBe('completed');
 });
 
 it('continues to the workspace once every challenge is tried', function () {
@@ -153,12 +162,12 @@ it('shows the gate progress and the untried challenges on the page', function ()
         ->toContain(__('stages.continue_to_workspace'));
 });
 
-it('shows the error after an early continue', function () {
-    $this->actingAs($this->learner)
-        ->followingRedirects()
-        ->post(route('stage-progress.complete', $this->guide))
-        ->assertSee(__('stages.guide_page.gate_missing', ['number' => 1]))
-        ->assertSee('role="alert"', false);
+it('lets the workspace button submit with untried challenges', function () {
+    $gate = gateHtml($this->actingAs($this->learner)->get($this->guideUrl)->getContent());
+
+    expect($gate)->toContain('data-gate-submit')
+        ->not->toContain('data-gate-message')
+        ->not->toContain('data-missing-template');
 });
 
 // ───────────────────────── Page layout ─────────────────────────

@@ -103,14 +103,8 @@ class StageProgressController extends Controller
     {
         $stage = $stageProgress->stage;
         $guideUrl = route('stage-guide.show', [$stageProgress->project_id, $stage]);
-        $missing = $this->progress->missingTries($stageProgress);
 
-        if ($missing !== []) {
-            return redirect()
-                ->to($guideUrl.'#lesson-'.($missing[0] + 1))
-                ->with('guide-error', __('stages.guide_page.gate_missing', ['number' => $missing[0] + 1]));
-        }
-
+        // A skipped "Your turn" challenge never blocks the workspace: tries are progress information only
         // Fail closed: a guide whose build step has no workspace yet is not completed
         $buildStage = $stage->build;
 

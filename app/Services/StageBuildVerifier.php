@@ -72,6 +72,11 @@ class StageBuildVerifier
                     $message = $this->smallLettersHint($tab, $check, $source) ?? $message;
                 }
 
+                // The right name on the wrong attribute (class="about" where id="about" is needed): say so first
+                if (! $passed && ($hint = $this->swappedAttributeHint($build, $check, $html)) !== null) {
+                    $message = $hint.' '.$message;
+                }
+
                 $results[] = [
                     'passed' => $passed,
                     'message' => $message,
@@ -328,6 +333,98 @@ class StageBuildVerifier
         }
 
         return null;
+    }
+
+    /**
+     * "Use id="about" here, not class="about"." when a failed check needs an id (#about) and the
+     * learner's HTML has that name only as a class, or the other way round (.logo written as id="logo").
+     * A name the workspace needs both ways (section#features.features) gets no hint: both are asked for.
+     *
+     * @param  array<string, mixed>  $check
+     */
+    private function swappedAttributeHint(StageBuild $build, array $check, string $html): ?string
+    {
+        [$ids, $classes] = $this->namesBySign($this->checkSelectors($check));
+
+        if ($ids === [] && $classes === []) {
+            return null;
+        }
+
+        $everyCheck = collect($build->checks ?? [])->flatten(1)->flatMap(fn (mixed $part): array => $this->checkSelectors((array) $part))->all();
+        [$allIds, $allClasses] = $this->namesBySign($everyCheck);
+
+        try {
+            $document = $this->parseHtml($build, $html);
+
+            foreach (array_keys(array_diff_key($ids, $allClasses)) as $name) {
+                if ($this->select($document, '[id="'.$name.'"]') === [] && $this->select($document, '[class~="'.$name.'"]') !== []) {
+                    return __('workspace.use_id_not_class', ['name' => $name]);
+                }
+            }
+
+            foreach (array_keys(array_diff_key($classes, $allIds)) as $name) {
+                if ($this->select($document, '[class~="'.$name.'"]') === [] && $this->select($document, '[id="'.$name.'"]') !== []) {
+                    return __('workspace.use_class_not_id', ['name' => $name]);
+                }
+            }
+        } catch (Throwable) {
+            return null;
+        }
+
+        return null;
+    }
+
+    /**
+     * The id names (#about) and class names (.logo) in selectors, as two sets keyed by name.
+     *
+     * @param  list<string>  $selectors
+     * @return array{0: array<string, true>, 1: array<string, true>}
+     */
+    private function namesBySign(array $selectors): array
+    {
+        $ids = [];
+        $classes = [];
+
+        foreach ($selectors as $selector) {
+            // [href="#signup"] is an attribute value, not an id
+            $selector = preg_replace('/\[[^\]]*\]/', '', $selector) ?? '';
+            preg_match_all('/([.#])([A-Za-z_][\w-]*)/', $selector, $found, PREG_SET_ORDER);
+
+            foreach ($found as [, $sign, $name]) {
+                if ($sign === '#') {
+                    $ids[$name] = true;
+                } else {
+                    $classes[$name] = true;
+                }
+            }
+        }
+
+        return [$ids, $classes];
+    }
+
+    /**
+     * The CSS selectors a check (and the checks inside an all_of) looks for in the page.
+     *
+     * @param  array<string, mixed>  $check
+     * @return list<string>
+     */
+    private function checkSelectors(array $check): array
+    {
+        $selectors = [];
+
+        foreach (['selector', 'within', 'target'] as $key) {
+            foreach ((array) ($check[$key] ?? []) as $selector) {
+                if (is_string($selector)) {
+                    $selectors[] = $selector;
+                }
+            }
+        }
+
+        foreach ((array) ($check['checks'] ?? []) as $part) {
+            array_push($selectors, ...$this->checkSelectors((array) $part));
+        }
+
+        return $selectors;
     }
 
     /**

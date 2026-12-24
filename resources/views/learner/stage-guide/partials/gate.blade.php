@@ -20,8 +20,7 @@
     $line = 'mt-2 max-w-[52ch] text-[17px] leading-7 text-[#6E5B70]';
 @endphp
 <section id="workspace" class="scroll-mt-24" aria-labelledby="workspace-heading"
-    data-gate data-missing="{{ count($missingTries) }}"
-    data-missing-template="{{ __('stages.guide_page.gate_missing', ['number' => '__NUMBER__']) }}">
+    data-gate data-missing="{{ count($missingTries) }}">
     <div @class([
         'grid content-center items-center gap-8 rounded-3xl bg-[#F8F4E9] px-6 py-8 sm:px-10 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-14',
         'lg:min-h-[calc(100dvh-12rem)]' => $gateInPlayer,
@@ -53,7 +52,6 @@
             @unless ($workspaceUrl || $previewBackUrl)
                 <p class="mt-2 text-sm text-[#6E5B70]">{{ __('stages.guide_page.workspace_soon') }}</p>
             @endunless
-            <p class="mt-3 hidden max-w-[52ch] text-sm font-medium text-[#B91C1C]" role="alert" data-gate-message></p>
 
             @if ($requirements)
                 {{-- The build brief: what the learner builds in the workspace --}}

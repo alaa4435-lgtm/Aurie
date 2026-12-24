@@ -176,14 +176,7 @@ it('finishes the guide, unlocks the build step and shows the guide as done', fun
     $stage = guideStage($project, 'intro-web-dev-guide');
     $progress = $project->stageProgress()->where('stage_id', $stage->id)->first();
 
-    $this->actingAs($user)
-        ->post(route('stage-progress.complete', $progress))
-        ->assertRedirect(route('stage-guide.show', [$project, $stage]).'#lesson-1');
-
-    expect($progress->fresh()->status)->toBe('in_progress');
-
-    tryEveryChallenge($progress);
-
+    // Untried ("Skip for now") challenges never block the workspace
     $buildStage = guideStage($project, 'intro-web-dev-build');
 
     $this->actingAs($user)

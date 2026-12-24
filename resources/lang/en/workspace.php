@@ -94,6 +94,8 @@ return [
         'js_not_here' => 'This looks like JavaScript. This step has no `script.js` file.',
     ],
     'small_letters' => 'Use small letters: `:word`',
+    'use_id_not_class' => 'Use `id=":name"` here, not `class=":name"`.',
+    'use_class_not_id' => 'Use `class=":name"` here, not `id=":name"`.',
     'saving_work' => 'Saving your work…',
     'hover_preview' => 'Preview hover',
     'hover_on' => 'On',
