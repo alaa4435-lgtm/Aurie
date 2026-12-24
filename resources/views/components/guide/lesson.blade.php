@@ -28,6 +28,8 @@
     $explain = $steps === [] ? ($text('explain') ?? []) : [];
     $logic = $text('logic');
     $try = $text('try');
+    // What the challenge asks for (App\Support\GuideTryGoals): Run says "Done" only when the code does it
+    $tryGoal = $hasPreview ? \App\Support\GuideTryGoals::for($guide, $lesson) : null;
     $lessonOf = $count ? __('stages.lesson_of', ['current' => $number, 'total' => $count]) : __('stages.lesson_number', ['number' => $number]);
     $eyebrow = $lessonOf.' · '.$title;
     $heading = 'focus:outline-none font-serif text-[1.75rem] leading-tight text-[#2B1730] sm:text-[2rem]';
@@ -35,7 +37,8 @@
 
 <section id="{{ $id }}" aria-labelledby="{{ $id }}-title" data-lesson
     data-lesson-index="{{ $number - 1 }}"
-    @if ($hasPreview) data-requires-try data-tried="{{ $tried ? '1' : '0' }}" data-try-url="{{ $tryUrl }}" @endif>
+    @if ($hasPreview) data-requires-try data-tried="{{ $tried ? '1' : '0' }}" data-try-url="{{ $tryUrl }}" @endif
+    @if ($tryGoal) data-try-goal="{{ json_encode($tryGoal, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}" @endif>
 
     {{-- Without steps: learn first (the title, the code, what it shows, what each line does) --}}
     @if ($steps === [])

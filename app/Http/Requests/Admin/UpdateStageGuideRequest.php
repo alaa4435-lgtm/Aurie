@@ -92,6 +92,8 @@ class UpdateStageGuideRequest extends FormRequest
         $rules['lesson_steps.*'] = ['string'];
         $rules['lesson_code'] = ['sometimes', 'array'];
         $rules['lesson_code.*'] = ['nullable', 'string', 'max:'.GuideLessonSteps::MAX_MANUAL_CODE_LENGTH];
+        $rules['lesson_preview'] = ['sometimes', 'array'];
+        $rules['lesson_preview.*'] = ['nullable', 'string', 'max:'.GuideLessonSteps::MAX_MANUAL_CODE_LENGTH];
         $rules['deleted_resources'] = ['sometimes', 'array'];
         $rules['deleted_resources.*'] = ['integer'];
 
@@ -242,6 +244,16 @@ class UpdateStageGuideRequest extends FormRequest
     public function lessonCodes(): array
     {
         return $this->lessonCodes;
+    }
+
+    /**
+     * The preview HTML sent for each lesson (lesson key => HTML; empty = the lesson's own).
+     *
+     * @return array<string, string>
+     */
+    public function lessonPreviews(): array
+    {
+        return array_map(fn (?string $html): string => (string) $html, array_filter((array) $this->validated('lesson_preview', []), fn (mixed $html): bool => is_string($html) || $html === null));
     }
 
     /**

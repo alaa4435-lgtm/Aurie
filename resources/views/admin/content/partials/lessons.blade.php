@@ -141,6 +141,23 @@
                         </div>
                     @endif
                 @endforeach
+
+                {{-- The page a CSS or JavaScript lesson's code runs in (guide_lesson_previews) --}}
+                @if ($lesson['preview'])
+                    <div>
+                        <div class="mb-2 flex items-center gap-2">
+                            <label for="lesson-preview-{{ $lesson['key'] }}" class="{{ $blockLabel }}">{{ __('admin.content.lessons.preview_label') }}</label>
+                            @if ($lesson['preview']['is_saved'])
+                                <span class="rounded bg-[#F6DBC0] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#502D55]">{{ __('admin.content.lessons.preview_saved') }}</span>
+                            @endif
+                        </div>
+                        <div class="overflow-hidden rounded-lg bg-[#2A1630] text-left" dir="ltr">
+                            <textarea id="lesson-preview-{{ $lesson['key'] }}" name="lesson_preview[{{ $lesson['key'] }}]" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" dir="ltr" wrap="off" data-preview-editor data-auto-height aria-describedby="lesson-preview-{{ $lesson['key'] }}-note"
+                                      class="code-font code-input block w-full resize-none overflow-x-auto overflow-y-hidden !whitespace-pre !break-normal border-0 bg-[#2A1630] px-4 py-3 text-left text-[#F3ECE4]">{{ "\n".$lesson['preview']['value'] }}</textarea>
+                        </div>
+                        <p id="lesson-preview-{{ $lesson['key'] }}-note" class="mt-2 text-xs text-[#6E5B70]">{{ __('admin.content.lessons.preview_note') }}</p>
+                    </div>
+                @endif
             </section>
         @endforeach
     </div>

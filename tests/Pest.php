@@ -101,6 +101,7 @@ function navbarPassingCode(): array
             nav { display: flex; justify-content: space-between; background-color: #1e3a5f; padding-inline: 24px; }
             nav ul { display: flex; gap: 12px; list-style-type: none; }
             nav a { color: white; }
+            .logo { color: white; }
             nav a:hover { color: gold; }
             CSS,
         'js_code' => null,
@@ -269,6 +270,7 @@ function partPassingCode(string $template, string $part): array
             'features' => fn () => [
                 'html_code' => <<<'HTML'
                     <section id="features" class="features">
+                      <h2>Why dog owners like it</h2>
                       <div class="feature"><h3>Walk alerts</h3><p>A message when it is time.</p></div>
                       <div class="feature"><h3>Vet notes</h3><p>Keep every visit in one place.</p></div>
                       <div class="feature"><h3>Family plan</h3><p>Share the walks at home.</p></div>
@@ -276,6 +278,7 @@ function partPassingCode(string $template, string $part): array
                     HTML,
                 'css_code' => <<<'CSS'
                     .features { display: grid; grid-template-columns: 1fr; gap: 12px; }
+                    .features h2 { grid-column: 1/-1; }
                     .feature { background-color: peachpuff; padding: 20px; border-radius: 8px; }
                     @media (min-width: 700px) {
                       .features { grid-template-columns: 1fr 1fr 1fr; }
@@ -312,7 +315,7 @@ function partPassingCode(string $template, string $part): array
                     </footer>
                     HTML,
                 'css_code' => <<<'CSS'
-                    .site-footer { display: flex; flex-wrap: wrap; gap: 12px; background-color: #2a1630; padding: 24px; }
+                    .site-footer { display: flex; flex-wrap: wrap; gap: 12px; background-color: #2a1630; padding: 24px; color: peachpuff; }
                     .site-footer a { color: ivory; }
                     .site-footer p { flex-basis: 100%; }
                     CSS,

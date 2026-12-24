@@ -1,26 +1,124 @@
 <?php
 
+use App\Models\GuideLessonPreview;
+use App\Models\GuideTextOverride;
 use App\Models\Stage;
 use App\Models\StageBuild;
 use App\Models\StageGuide;
+use App\Models\User;
+use App\Support\GuideLessonTexts;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Testing\TestResponse;
 
 /**
  * Lessons live in the database (the admin edits them): changes go live through a migration that updates a value only
- * while it still holds an earlier seeder value, and the seeders refuse to run again.
+ * while it still holds an earlier seeder value, the seeders refuse to run again, and the preview HTML is admin-editable.
  */
 beforeEach(function () {
     $this->withoutVite();
     $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class, StageBuildSeeder::class]);
+    $this->heroGuide = Stage::query()->where('slug', 'hero-guide')->whereHas('template', fn ($query) => $query->where('slug', 'portfolio'))->firstOrFail();
+    $this->heroBuild = Stage::query()->where('slug', 'hero-build')->whereHas('template', fn ($query) => $query->where('slug', 'portfolio'))->firstOrFail();
 });
+
+const OLD_HERO_LOGIC = 'Keep the color even when you use a picture: it shows while the picture loads, or if the picture is missing. Pick a light picture so the dark text stays easy to read.';
+const OLD_HERO_INSTRUCTION = 'In style.css (the look), center the hero text, add space inside, make your name big, give the hero a background, and turn the link into a button with a hover color.';
 
 function lessonUpdates(): object
 {
     return require database_path('migrations/2026_12_24_211010_make_lesson_fixes_live.php');
 }
+
+/**
+ * The hero guide and workspace as an older install has them: dimgray, the old texts, the old instruction.
+ */
+function makeHeroOld(Stage $guideStage, Stage $buildStage): void
+{
+    $guide = $guideStage->guide;
+    $lessons = collect($guide->lessons)->map(function (array $lesson): array {
+        unset($lesson['key']); // older rows have no lesson key: it is found from the title
+        $lesson['code'] = str_replace('darkslategray', 'dimgray', $lesson['code']);
+        $lesson['preview_html'] = str_replace('darkslategray', 'dimgray', (string) $lesson['preview_html']) ?: null;
+        $lesson['steps'] = array_map(fn (array $step): array => [...$step, 'text_en' => str_replace('darkslategray', 'dimgray', $step['text_en']), 'text_ar' => str_replace('darkslategray', 'dimgray', $step['text_ar'])], $lesson['steps'] ?? []);
+
+        if (GuideLessonTexts::key($lesson) === 'a-color-or-a-picture-behind') {
+            $lesson['logic_en'] = OLD_HERO_LOGIC;
+            $lesson['logic_ar'] = 'احتفظ باللون حتى عند استخدام صورة: فهو يظهر أثناء تحميل الصورة، أو إذا لم توجد. واختر صورة فاتحة حتى يبقى النص الداكن سهل القراءة.';
+        }
+
+        return $lesson;
+    });
+    $guide->update(['lessons' => $lessons->all()]);
+
+    $build = $buildStage->buildSpec;
+    $build->update(['instructions_en' => [$build->instructions_en[0], OLD_HERO_INSTRUCTION]]);
+}
+
+function heroLesson(Stage $stage, string $key): array
+{
+    return collect(GuideLessonTexts::applyTo($stage->guide()->first())->lessons)->first(fn (array $lesson) => GuideLessonTexts::key($lesson) === $key);
+}
+
+// ───────────────────────── The migration ─────────────────────────
+
+it('updates every value that still holds the old seeder value, and changes nothing on a second run', function () {
+    makeHeroOld($this->heroGuide, $this->heroBuild);
+
+    lessonUpdates()->up();
+
+    expect(heroLesson($this->heroGuide, 'center-and-size')['code'])->toContain('color: darkslategray;')->not->toContain('dimgray')
+        ->and(heroLesson($this->heroGuide, 'a-color-or-a-picture-behind')['preview_html'])->toContain('color:darkslategray;')
+        ->and(heroLesson($this->heroGuide, 'make-a-button')['preview_html'])->toContain('color:darkslategray;')
+        ->and(heroLesson($this->heroGuide, 'a-color-or-a-picture-behind')['logic_en'])->toContain('add a dark layer on top')
+        ->and($this->heroBuild->buildSpec()->first()->instructions_en[1])->toContain('background color or picture');
+
+    $before = [StageGuide::all()->toArray(), StageBuild::all()->toArray()];
+    lessonUpdates()->up();
+
+    expect([StageGuide::all()->toArray(), StageBuild::all()->toArray()])->toBe($before);
+});
+
+it('keeps what the admin changed and lists it', function () {
+    makeHeroOld($this->heroGuide, $this->heroBuild);
+    $admin = User::factory()->admin()->create();
+    GuideTextOverride::create(['stage_id' => $this->heroGuide->id, 'lesson_key' => 'a-color-or-a-picture-behind', 'block_key' => 'lesson', 'field' => 'logic', 'locale' => 'en', 'text' => 'My own words.']);
+    GuideLessonPreview::create(['stage_id' => $this->heroGuide->id, 'lesson_key' => 'make-a-button', 'preview_html' => '<p>Mine</p>', 'updated_by' => $admin->id]);
+    $build = $this->heroBuild->buildSpec;
+    $build->update(['instructions_en' => [$build->instructions_en[0], 'The admin wrote this.']]);
+
+    ob_start();
+    lessonUpdates()->up();
+    $output = ob_get_clean();
+
+    $base = collect($this->heroGuide->guide()->first()->lessons);
+
+    expect(heroLesson($this->heroGuide, 'a-color-or-a-picture-behind')['logic_en'])->toBe('My own words.')
+        ->and($base->first(fn ($lesson) => GuideLessonTexts::key($lesson) === 'a-color-or-a-picture-behind')['logic_en'])->toBe(OLD_HERO_LOGIC)
+        ->and(heroLesson($this->heroGuide, 'make-a-button')['preview_html'])->toBe('<p>Mine</p>')
+        ->and($base->first(fn ($lesson) => GuideLessonTexts::key($lesson) === 'make-a-button')['preview_html'])->toContain('dimgray')
+        ->and($build->fresh()->instructions_en[1])->toBe('The admin wrote this.')
+        // The rest still changes
+        ->and(heroLesson($this->heroGuide, 'center-and-size')['code'])->toContain('darkslategray')
+        ->and($output)->toContain('portfolio/hero-guide lesson a-color-or-a-picture-behind logic_en')
+        ->and($output)->toContain('portfolio/hero-guide lesson make-a-button preview_html')
+        ->and($output)->toContain('portfolio/hero-build instructions_en');
+});
+
+it('removes a text override an earlier migration wrote once the lesson itself says the text', function () {
+    makeHeroOld($this->heroGuide, $this->heroBuild);
+    $written = 'Keep the color even when you use a picture: it shows while the picture loads, or if the picture is missing. When text sits on a picture, add a dark layer on top so the text stays easy to read: background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("/images/guide/hero.svg"); and color: white for the text.';
+    GuideTextOverride::create(['stage_id' => $this->heroGuide->id, 'lesson_key' => 'a-color-or-a-picture-behind', 'block_key' => 'lesson', 'field' => 'logic', 'locale' => 'en', 'text' => $written]);
+
+    lessonUpdates()->up();
+
+    $base = collect($this->heroGuide->guide()->first()->lessons)->first(fn ($lesson) => GuideLessonTexts::key($lesson) === 'a-color-or-a-picture-behind');
+
+    expect(GuideTextOverride::where('stage_id', $this->heroGuide->id)->count())->toBe(0)
+        ->and($base['logic_en'])->toBe($written);
+});
 
 it('does nothing on a fresh install: the seeders already wrote the new values', function () {
     $before = [StageGuide::all()->toArray(), StageBuild::all()->toArray()];
@@ -48,3 +146,45 @@ it('seeds again only when ALLOW_LESSON_RESEED is set, e.g. on a throwaway copy',
 
     expect(StageGuide::count())->toBe(12);
 });
+
+// ───────────────────────── Preview HTML in the admin ─────────────────────────
+
+/**
+ * Saves the hero guide's editor form with this preview HTML for "A color or a picture behind".
+ */
+function saveHeroPreview(Stage $stage, string $html): TestResponse
+{
+    $guide = $stage->guide()->firstOrFail();
+
+    return test()->from(route('admin.content.edit', $stage))->put(route('admin.content.guide.update', $stage), [
+        ...$guide->only(['objective_en', 'objective_ar', 'estimated_minutes']),
+        ...collect(['concepts_en', 'concepts_ar', 'requirements_en', 'requirements_ar'])->mapWithKeys(fn (string $field): array => [$field => implode("\n", $guide->{$field})])->all(),
+        'lesson_preview' => ['a-color-or-a-picture-behind' => $html],
+    ]);
+}
+
+it('lets the admin change the preview HTML of a css lesson, and learners get it', function () {
+    $this->actingAs(User::factory()->admin()->create());
+
+    $this->get(route('admin.content.edit', $this->heroGuide))
+        ->assertOk()
+        ->assertSee('name="lesson_preview[a-color-or-a-picture-behind]"', false)
+        ->assertSee('Result page HTML')
+        ->assertDontSee('name="lesson_preview[name-sentence-button]"', false); // an HTML lesson is its own page
+
+    saveHeroPreview($this->heroGuide, "<section class=\"hero\">\r\n  <h1>Mine</h1>\r\n</section>")->assertSessionHasNoErrors();
+
+    expect(GuideLessonPreview::sole()->preview_html)->toBe("<section class=\"hero\">\n  <h1>Mine</h1>\n</section>")
+        ->and(heroLesson($this->heroGuide, 'a-color-or-a-picture-behind')['preview_html'])->toBe("<section class=\"hero\">\n  <h1>Mine</h1>\n</section>")
+        ->and(heroLesson($this->heroGuide, 'make-a-button')['preview_html'])->toContain('color:darkslategray;');
+});
+
+it('goes back to the lesson\'s own preview HTML when the admin sends it unchanged or empty', function (string $sent) {
+    $this->actingAs(User::factory()->admin()->create());
+    GuideLessonPreview::create(['stage_id' => $this->heroGuide->id, 'lesson_key' => 'a-color-or-a-picture-behind', 'preview_html' => '<p>Mine</p>']);
+    $own = collect($this->heroGuide->guide->lessons)->first(fn ($lesson) => GuideLessonTexts::key($lesson) === 'a-color-or-a-picture-behind')['preview_html'];
+
+    saveHeroPreview($this->heroGuide, $sent === 'own' ? $own : '')->assertSessionHasNoErrors();
+
+    expect(GuideLessonPreview::count())->toBe(0);
+})->with(['own', 'empty']);

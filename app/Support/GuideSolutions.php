@@ -61,7 +61,7 @@ class GuideSolutions
                 ],
                 'hero' => [
                     '<section class="hero"><h1>Hi, I am Sara</h1><p>I design simple websites.</p><a class="btn" href="#projects">See my work</a></section>',
-                    ".hero { text-align: center; padding: 40px 20px; }\n.hero h1 { font-size: 48px; margin: 0 0 12px; }\n.hero p { font-size: 20px; color: dimgray; }\n.hero { background-color: lavender; background-image: url(\"/images/guide/hero.svg\"); background-size: cover; background-position: center; }\n.btn { display: inline-block; background: purple; color: white; padding: 12px 28px; border-radius: 8px; text-decoration: none; }\n.btn:hover { background: indigo; }",
+                    ".hero { text-align: center; padding: 40px 20px; }\n.hero h1 { font-size: 48px; margin: 0 0 12px; }\n.hero p { font-size: 20px; color: darkslategray; }\n.hero { background-color: lavender; background-image: url(\"/images/guide/hero.svg\"); background-size: cover; background-position: center; }\n.btn { display: inline-block; background: purple; color: white; padding: 12px 28px; border-radius: 8px; text-decoration: none; }\n.btn:hover { background: indigo; }",
                 ],
                 'about' => [
                     '<section id="about"><h2>About me</h2><p>I am a student who loves design and code.</p><ul class="skills"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></section>',

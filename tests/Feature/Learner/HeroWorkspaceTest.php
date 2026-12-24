@@ -85,7 +85,7 @@ it('accepts the hero written like in the guide lessons', function () {
     $css = <<<'CSS'
         .hero { text-align: center; padding: 40px 20px; }
         .hero h1 { font-size: 48px; margin: 0 0 12px; }
-        .hero p { font-size: 20px; color: dimgray; }
+        .hero p { font-size: 20px; color: darkslategray; }
         .hero { background-color: lavender; background-image: url("/images/guide/hero.svg"); background-size: cover; background-position: center; }
         .btn { display: inline-block; background: purple; color: white; padding: 12px 28px; border-radius: 8px; text-decoration: none; }
         .btn:hover { background: indigo; }

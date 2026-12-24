@@ -238,19 +238,23 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => ['background', 'background-color'], 'color_only' => true],
                             ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
                         ],
                         'message_en' => 'Give the bar a background color and some space inside, for example `nav { background: black; padding: 16px 32px; }`',
                         'message_ar' => 'أعطِ الشريط لون خلفية ومسافة داخلية، مثلاً `nav { background: black; padding: 16px 32px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => 'nav a', 'property' => 'color',
-                        'message_en' => 'Give the links a color that is easy to read on your background, for example `nav a { color: white; }`',
-                        'message_ar' => 'أعطِ الروابط لوناً سهل القراءة فوق الخلفية، مثلاً `nav a { color: white; }`',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => 'nav a', 'property' => 'color'],
+                            ['type' => 'readable_text', 'target' => ['nav .logo', 'nav a']],
+                        ],
+                        'message_en' => 'Give the logo and the links a color that is easy to read on your background, for example `nav a, .logo { color: white; }`',
+                        'message_ar' => 'أعطِ الشعار والروابط لوناً سهل القراءة فوق الخلفية، مثلاً `nav a, .logo { color: white; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => 'nav a', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'],
+                        'type' => 'css_selector_matches', 'target' => 'nav a', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'], 'color_only' => true,
                         'message_en' => 'Change the links when the mouse is on them, for example `nav a:hover { color: peachpuff; }`',
                         'message_ar' => 'غيّر الروابط عند مرور الفأرة عليها، مثلاً `nav a:hover { color: peachpuff; }`',
                     ],
@@ -270,11 +274,11 @@ class StageBuildSeeder extends Seeder
         return [
             'instructions_en' => [
                 'In index.html (the page content), build a <section class="hero"> with your name in an <h1>, one sentence in a <p> and a link with class="btn" to #projects.',
-                'In style.css (the look), center the hero text, add space inside, make your name big, give the hero a background, and turn the link into a button with a hover color.',
+                'In style.css (the look), center the hero text, add space inside, make your name big, give the hero a background color or picture, and turn the link into a button with a hover color.',
             ],
             'instructions_ar' => [
                 'في الملف index.html ابنِ <section class="hero"> فيه اسمك داخل <h1>، وجملة واحدة داخل <p>، ورابطاً له class="btn" إلى #projects.',
-                'في الملف style.css اجعل نص القسم الرئيسي (hero) في الوسط، وأضف مسافة داخلية، وكبّر اسمك، وأعطِ القسم خلفية، وحوّل الرابط إلى زر يتغير لونه عند مرور الفأرة.',
+                'في الملف style.css اجعل نص القسم الرئيسي (hero) في الوسط، وأضف مسافة داخلية، وكبّر اسمك، وأعطِ القسم لون خلفية أو صورة، وحوّل الرابط إلى زر يتغير لونه عند مرور الفأرة.',
             ],
             'starter_html' => <<<'HTML'
                 <!-- Your hero: write it your way -->
@@ -288,7 +292,7 @@ class StageBuildSeeder extends Seeder
 
                 /* 2. Your name bigger than the sentence */
 
-                /* 3. A background color or picture behind the hero */
+                /* 3. A background color or picture behind the hero (a picture: add a dark layer on top) */
 
                 /* 4. The link as a button: a background and space inside */
 
@@ -342,21 +346,27 @@ class StageBuildSeeder extends Seeder
                         'message_ar' => 'كبّر اسمك، مثلاً `.hero h1 { font-size: 48px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['background', 'background-color', 'background-image'],
-                        'message_en' => 'Give the hero a background color or picture, for example `.hero { background-color: lavender; }`',
-                        'message_ar' => 'أعطِ القسم الرئيسي لون خلفية أو صورة، مثلاً `.hero { background-color: lavender; }`',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => self::ANY_BACKGROUND],
+                            ['type' => 'readable_text', 'target' => '.hero h1', 'min' => 3],
+                            ['type' => 'readable_text', 'target' => '.hero p'],
+                        ],
+                        'message_en' => 'Give the hero a background color or picture, for example `.hero { background-color: lavender; }`. On a picture, put a dark layer on top and make the text white: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-dusk.jpg"); color: white; }`',
+                        'message_ar' => 'أعطِ القسم الرئيسي لون خلفية أو صورة، مثلاً `.hero { background-color: lavender; }`. وعلى الصورة ضع طبقة داكنة فوقها واجعل النص أبيض: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-dusk.jpg"); color: white; }`',
                     ],
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => self::ANY_BACKGROUND],
+                            ['type' => 'readable_text', 'target' => '.hero .btn'],
                             ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
                         ],
-                        'message_en' => 'Make the link look like a button with a background and space inside, for example `.btn { background: purple; color: white; padding: 12px 28px; }`',
-                        'message_ar' => 'اجعل الرابط يبدو مثل زر له خلفية ومسافة داخلية، مثلاً `.btn { background: purple; color: white; padding: 12px 28px; }`',
+                        'message_en' => 'Make the link look like a button with a background color or picture, readable text and space inside, for example `.btn { background: purple; color: white; padding: 12px 28px; }`',
+                        'message_ar' => 'اجعل الرابط يبدو مثل زر له لون خلفية أو صورة، ونص سهل القراءة، ومسافة داخلية، مثلاً `.btn { background: purple; color: white; padding: 12px 28px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '.hero .btn', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'],
+                        'type' => 'css_selector_matches', 'target' => '.hero .btn', 'state' => 'hover', 'property' => ['color', ...self::ANY_BACKGROUND],
                         'message_en' => 'Change the button when the mouse is on it, for example `.btn:hover { background: indigo; }`',
                         'message_ar' => 'غيّر الزر عند مرور الفأرة عليه، مثلاً `.btn:hover { background: indigo; }`',
                     ],
@@ -378,11 +388,11 @@ class StageBuildSeeder extends Seeder
         return [
             'instructions_en' => [
                 'In index.html (the page content), build a <section id="about"> with a title in an <h2>, a short paragraph about you and a <ul class="skills"> with at least three skills.',
-                'In style.css (the look), put the skills in a row that wraps, remove the bullets, and turn each skill into a tag with a background, space inside and round corners.',
+                'In style.css (the look), put the skills in a row that wraps, remove the bullets, and turn each skill into a tag with a background color or picture, space inside and round corners.',
             ],
             'instructions_ar' => [
                 'في الملف index.html ابنِ <section id="about"> فيه عنوان داخل <h2>، وفقرة قصيرة عنك، وقائمة <ul class="skills"> فيها ثلاث مهارات على الأقل.',
-                'في الملف style.css ضع المهارات في صف يلتف، وأزل النقاط، وحوّل كل مهارة إلى وسم له خلفية ومسافة داخلية وزوايا مدورة.',
+                'في الملف style.css ضع المهارات في صف يلتف، وأزل النقاط، وحوّل كل مهارة إلى وسم له لون خلفية أو صورة، ومسافة داخلية وزوايا مدورة.',
             ],
             'starter_html' => <<<'HTML'
                 <!-- Your about section: write it your way -->
@@ -396,7 +406,7 @@ class StageBuildSeeder extends Seeder
 
                 /* 2. The skills without bullets */
 
-                /* 3. A background color for each skill */
+                /* 3. A background color or picture for each skill */
 
                 /* 4. Space inside each skill and round corners */
                 CSS,
@@ -448,9 +458,13 @@ class StageBuildSeeder extends Seeder
                         'message_ar' => 'أزل النقاط: `.skills { list-style: none; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '#about .skills li', 'property' => ['background', 'background-color'],
-                        'message_en' => 'Give each skill a background color, for example `.skills li { background: peachpuff; }`',
-                        'message_ar' => 'أعطِ كل مهارة لون خلفية، مثلاً `.skills li { background: peachpuff; }`',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#about .skills li', 'property' => self::ANY_BACKGROUND],
+                            ['type' => 'readable_text', 'target' => '#about .skills li'],
+                        ],
+                        'message_en' => 'Give each skill a background color or picture, for example `.skills li { background: peachpuff; }`.'.self::DARK_LAYER_EN,
+                        'message_ar' => 'أعطِ كل مهارة لون خلفية أو صورة، مثلاً `.skills li { background: peachpuff; }`.'.self::DARK_LAYER_AR,
                     ],
                     [
                         'type' => 'all_of',
@@ -471,6 +485,14 @@ class StageBuildSeeder extends Seeder
      */
     /** A footer link with a full web address (http:// or https://): any website counts. */
     private const FULL_LINK = 'footer a[href^="http://"], footer a[href^="https://"]';
+
+    /** A background that may be a color or a picture (url or gradient), in any of the ways CSS writes it. */
+    private const ANY_BACKGROUND = ['background', 'background-color', 'background-image'];
+
+    /** Text on a picture: the hint for a dark layer (the contrast check never blocks on a picture). */
+    private const DARK_LAYER_EN = ' With a picture, add a dark layer so the text stays easy to read.';
+
+    private const DARK_LAYER_AR = ' مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة.';
 
     private const PADDING = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right'];
 
@@ -611,7 +633,7 @@ class StageBuildSeeder extends Seeder
                         'message_ar' => 'أضف مسافة داخل كل بطاقة، مثلاً `.card { padding: 16px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '#projects .card', 'state' => 'hover', 'property' => ['border', 'border-color', 'background', 'background-color', 'box-shadow'],
+                        'type' => 'css_selector_matches', 'target' => '#projects .card', 'state' => 'hover', 'property' => ['border', 'border-color', ...self::ANY_BACKGROUND, 'box-shadow'],
                         'message_en' => 'Change the card when the mouse is on it, for example `.card:hover { border-color: indigo; }`',
                         'message_ar' => 'غيّر البطاقة عند مرور الفأرة عليها، مثلاً `.card:hover { border-color: indigo; }`',
                     ],
@@ -655,7 +677,7 @@ class StageBuildSeeder extends Seeder
 
                 /* 3. A clear outline on the field you are typing in */
 
-                /* 4. The button: a background color */
+                /* 4. The button: a background color or picture */
 
                 /* 5. A color for the button when the mouse is on it */
                 CSS,
@@ -683,9 +705,13 @@ class StageBuildSeeder extends Seeder
                         'message_ar' => 'داخل `<form>` واحد أضف ثلاثة حقول: `<input>` للاسم، و`<input type="email">`، و`<textarea>` للرسالة.',
                     ],
                     [
-                        'type' => 'element_count', 'selector' => '#contact form label', 'min' => 3,
-                        'message_en' => 'Give every field a `<label>`: `<label for="email">Email</label>` above `<input id="email" type="email">`.',
-                        'message_ar' => 'أعطِ كل حقل `<label>`: `<label for="email">Email</label>` فوق `<input id="email" type="email">`.',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'element_count', 'selector' => '#contact form label', 'min' => 3],
+                            ['type' => 'labels_match', 'within' => '#contact form'],
+                        ],
+                        'message_en' => 'Give every field a `<label>` with the same word in `for` and in the field\'s `id`: `<label for="email">Email</label>` above `<input id="email" type="email">`.',
+                        'message_ar' => 'أعطِ كل حقل `<label>` واكتب الكلمة نفسها في `for` وفي `id` الحقل: `<label for="email">Email</label>` فوق `<input id="email" type="email">`.',
                     ],
                     [
                         'type' => 'element_count', 'selector' => '#contact form :is(input, textarea)[required]', 'min' => 3,
@@ -714,17 +740,21 @@ class StageBuildSeeder extends Seeder
                         'message_ar' => 'أعطِ الحقول مسافة داخلية وإطاراً: `input, textarea { padding: 8px; border: 1px solid lightgray; border-radius: 8px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => $fields, 'state' => 'focus', 'property' => ['outline', 'outline-color', 'border', 'border-color', 'box-shadow', 'background', 'background-color'],
+                        'type' => 'css_selector_matches', 'target' => $fields, 'state' => 'focus', 'property' => ['outline', 'outline-color', 'border', 'border-color', 'box-shadow', ...self::ANY_BACKGROUND],
                         'message_en' => 'Show where the visitor is typing: `input:focus, textarea:focus { outline: 2px solid indigo; }`',
                         'message_ar' => 'أظهر مكان الكتابة: `input:focus, textarea:focus { outline: 2px solid indigo; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '#contact button', 'property' => ['background', 'background-color'],
-                        'message_en' => 'Give the button a background color, for example `button { background: purple; color: white; }`',
-                        'message_ar' => 'أعطِ الزر لون خلفية، مثلاً `button { background: purple; color: white; }`',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#contact button', 'property' => self::ANY_BACKGROUND],
+                            ['type' => 'readable_text', 'target' => '#contact button'],
+                        ],
+                        'message_en' => 'Give the button a background color or picture and readable text, for example `button { background: purple; color: white; }`.'.self::DARK_LAYER_EN,
+                        'message_ar' => 'أعطِ الزر لون خلفية أو صورة ونصاً سهل القراءة، مثلاً `button { background: purple; color: white; }`.'.self::DARK_LAYER_AR,
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '#contact button', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'],
+                        'type' => 'css_selector_matches', 'target' => '#contact button', 'state' => 'hover', 'property' => ['color', ...self::ANY_BACKGROUND],
                         'message_en' => 'Change the button when the mouse is on it, for example `button:hover { background: indigo; }`',
                         'message_ar' => 'غيّر الزر عند مرور الفأرة عليه، مثلاً `button:hover { background: indigo; }`',
                     ],
@@ -802,7 +832,7 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => 'footer', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => 'footer', 'property' => ['background', 'background-color'], 'color_only' => true],
                             ['type' => 'css_selector_matches', 'target' => 'footer', 'property' => self::PADDING],
                         ],
                         'message_en' => 'Give the footer a dark background and space inside: `footer { background: black; padding: 24px; }`',
@@ -818,6 +848,7 @@ class StageBuildSeeder extends Seeder
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => 'footer', 'property' => 'color'],
                             ['type' => 'css_selector_matches', 'target' => 'footer a', 'property' => 'color'],
+                            ['type' => 'readable_text', 'target' => ['footer p', 'footer a']],
                         ],
                         'message_en' => 'Make the text and the links easy to read on the dark background: `footer { color: white; }` and `footer a { color: peachpuff; }`',
                         'message_ar' => 'اجعل النص والروابط سهلة القراءة فوق الخلفية الداكنة: `footer { color: white; }` و`footer a { color: peachpuff; }`',
@@ -907,14 +938,15 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '.site-header .button', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.site-header .button', 'property' => ['background', 'background-color'], 'color_only' => true],
                             ['type' => 'css_selector_matches', 'target' => '.site-header .button', 'property' => self::PADDING],
+                            ['type' => 'readable_text', 'target' => '.site-header .button'],
                         ],
-                        'message_en' => 'Make the button stand out with a background and space inside, for example `.button { background: purple; color: white; padding: 10px 20px; }`',
-                        'message_ar' => 'اجعل الزر بارزاً بخلفية ومسافة داخلية، مثلاً `.button { background: purple; color: white; padding: 10px 20px; }`',
+                        'message_en' => 'Make the button stand out with a background color, readable text and space inside, for example `.button { background: purple; color: white; padding: 10px 20px; }`',
+                        'message_ar' => 'اجعل الزر بارزاً بلون خلفية ونص سهل القراءة ومسافة داخلية، مثلاً `.button { background: purple; color: white; padding: 10px 20px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '.site-header .button', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'],
+                        'type' => 'css_selector_matches', 'target' => '.site-header .button', 'state' => 'hover', 'property' => ['color', 'background', 'background-color'], 'color_only' => true,
                         'message_en' => 'Change the button when the mouse is on it, for example `.button:hover { background: indigo; }`',
                         'message_ar' => 'غيّر الزر عند مرور الفأرة عليه، مثلاً `.button:hover { background: indigo; }`',
                     ],
@@ -923,7 +955,8 @@ class StageBuildSeeder extends Seeder
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => '.site-header', 'property' => 'position', 'value' => 'sticky'],
                             ['type' => 'css_selector_matches', 'target' => '.site-header', 'property' => 'top'],
-                            ['type' => 'css_selector_matches', 'target' => '.site-header', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.site-header', 'property' => ['background', 'background-color'], 'color_only' => true],
+                            ['type' => 'readable_text', 'target' => ['.site-header .brand', '.site-header nav a:not(.button)']],
                         ],
                         'message_en' => 'Keep the header at the top while scrolling, with a background so the page does not show through: `.site-header { position: sticky; top: 0; background: white; }`',
                         'message_ar' => 'اجعل رأس الصفحة ثابتاً في الأعلى أثناء التمرير، مع خلفية حتى لا تظهر الصفحة من خلفه: `.site-header { position: sticky; top: 0; background: white; }`',
@@ -944,11 +977,11 @@ class StageBuildSeeder extends Seeder
             [
                 [
                     'In index.html (the page content), build a <section class="hero"> with the main benefit in an <h1>, one supporting sentence in a <p> and a sign-up link with class="button" to #signup.',
-                    'In style.css (the look), give the hero a background, center the text with space inside, make the title big and keep the sentence narrow.',
+                    'In style.css (the look), give the hero a background color or picture, center the text with space inside, make the title big and keep the sentence narrow.',
                 ],
                 [
                     'في الملف index.html ابنِ <section class="hero"> فيه الفائدة الرئيسية داخل <h1>، وجملة داعمة واحدة داخل <p>، ورابط تسجيل class="button" إلى #signup.',
-                    'في الملف style.css أعطِ القسم الرئيسي (hero) خلفية، ووسّط النص مع مسافة داخلية، وكبّر العنوان، واجعل الجملة ضيقة.',
+                    'في الملف style.css أعطِ القسم الرئيسي (hero) لون خلفية أو صورة، ووسّط النص مع مسافة داخلية، وكبّر العنوان، واجعل الجملة ضيقة.',
                 ],
             ],
             <<<'HTML'
@@ -959,7 +992,7 @@ class StageBuildSeeder extends Seeder
                 <!-- 4. A sign-up link with class="button" to #signup -->
                 HTML,
             <<<'CSS'
-                /* 1. A calm background behind the hero */
+                /* 1. A calm background color or picture behind the hero (a picture: add a dark layer on top) */
 
                 /* 2. The text in the middle, with space inside */
 
@@ -997,9 +1030,14 @@ class StageBuildSeeder extends Seeder
                 ],
                 'css' => [
                     [
-                        'type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['background', 'background-color', 'background-image'],
-                        'message_en' => 'Give the hero a calm background, for example `.hero { background: ivory; }`',
-                        'message_ar' => 'أعطِ القسم الرئيسي خلفية هادئة، مثلاً `.hero { background: ivory; }`',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => self::ANY_BACKGROUND],
+                            ['type' => 'readable_text', 'target' => '.hero h1', 'min' => 3],
+                            ['type' => 'readable_text', 'target' => '.hero p'],
+                        ],
+                        'message_en' => 'Give the hero a calm background color or picture, for example `.hero { background: ivory; }`. On a picture, put a dark layer on top and make the text white: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-dusk.jpg"); color: white; }`',
+                        'message_ar' => 'أعطِ القسم الرئيسي لون خلفية هادئاً أو صورة، مثلاً `.hero { background: ivory; }`. وعلى الصورة ضع طبقة داكنة فوقها واجعل النص أبيض: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-dusk.jpg"); color: white; }`',
                     ],
                     [
                         'type' => 'all_of',
@@ -1040,11 +1078,11 @@ class StageBuildSeeder extends Seeder
             [
                 [
                     'In index.html (the page content), build a <section id="features" class="features"> with three <div class="feature"> cards, each with an <h3> and a <p>.',
-                    'In style.css (the look), lay the cards out in a grid, give each one a background, space inside and round corners, and show one column on phones and three on wide screens.',
+                    'In style.css (the look), lay the cards out in a grid with the title on a row of its own, give each card a background color or picture, space inside and round corners, and show one column on phones and three on wide screens.',
                 ],
                 [
                     'في الملف index.html ابنِ <section id="features" class="features"> فيه ثلاث بطاقات <div class="feature">، في كل منها <h3> و<p>.',
-                    'في الملف style.css رتّب البطاقات في شبكة، وأعطِ كل بطاقة خلفية ومسافة داخلية وزوايا مدورة، واعرض عموداً واحداً على الهاتف وثلاثة أعمدة على الشاشات العريضة.',
+                    'في الملف style.css رتّب البطاقات في شبكة واجعل العنوان في صف وحده، وأعطِ كل بطاقة لون خلفية أو صورة، ومسافة داخلية وزوايا مدورة، واعرض عموداً واحداً على الهاتف وثلاثة أعمدة على الشاشات العريضة.',
                 ],
             ],
             <<<'HTML'
@@ -1057,7 +1095,7 @@ class StageBuildSeeder extends Seeder
             <<<'CSS'
                 /* 1. The cards in a grid, and the title on a row of its own */
 
-                /* 2. A background color for each card */
+                /* 2. A background color or picture for each card */
 
                 /* 3. Space inside each card and round corners */
 
@@ -1090,14 +1128,23 @@ class StageBuildSeeder extends Seeder
                 ],
                 'css' => [
                     [
-                        'type' => 'css_selector_matches', 'target' => '#features', 'property' => 'display', 'value' => 'grid',
-                        'message_en' => 'Lay the cards out in a grid: `.features { display: grid; gap: 16px; }`',
-                        'message_ar' => 'رتّب البطاقات في شبكة: `.features { display: grid; gap: 16px; }`',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'display', 'value' => 'grid'],
+                            // Without its own row the title takes the place of a card on wide screens
+                            ['type' => 'css_selector_matches', 'target' => '#features h2', 'property' => 'grid-column', 'values' => ['1 / -1', 'span 3', '1 / span 3', '1 / 4']],
+                        ],
+                        'message_en' => 'Lay the cards out in a grid and give the title a row of its own: `.features { display: grid; gap: 16px; }` and `.features h2 { grid-column: 1 / -1; }`',
+                        'message_ar' => 'رتّب البطاقات في شبكة واجعل العنوان في صف وحده: `.features { display: grid; gap: 16px; }` و`.features h2 { grid-column: 1 / -1; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '#features .feature', 'property' => ['background', 'background-color'],
-                        'message_en' => 'Give each card a background color, for example `.feature { background: ivory; }`',
-                        'message_ar' => 'أعطِ كل بطاقة لون خلفية، مثلاً `.feature { background: ivory; }`',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '#features .feature', 'property' => self::ANY_BACKGROUND],
+                            ['type' => 'readable_text', 'target' => ['#features .feature h3', '#features .feature p']],
+                        ],
+                        'message_en' => 'Give each card a background color or picture, for example `.feature { background: ivory; }`.'.self::DARK_LAYER_EN,
+                        'message_ar' => 'أعطِ كل بطاقة لون خلفية أو صورة، مثلاً `.feature { background: ivory; }`.'.self::DARK_LAYER_AR,
                     ],
                     [
                         'type' => 'all_of',
@@ -1133,11 +1180,11 @@ class StageBuildSeeder extends Seeder
             [
                 [
                     'In index.html (the page content), build a <section id="signup" class="cta"> with an <h2> that invites the visitor to sign up and a <form> with a <label>, an email <input> and one <button>.',
-                    'In style.css (the look), give the section a dark background with light text, center it with space inside, put the form in one row and style the button for :hover and :focus.',
+                    'In style.css (the look), give the section a dark background color or picture with light text, center it with space inside, put the form in one row and style the button for :hover and :focus.',
                 ],
                 [
                     'في الملف index.html ابنِ <section id="signup" class="cta"> فيه <h2> يدعو الزائر إلى التسجيل، و<form> فيه <label> وحقل بريد <input> وزر <button> واحد.',
-                    'في الملف style.css أعطِ القسم خلفية داكنة ونصاً فاتحاً، ووسّطه مع مسافة داخلية، وضع النموذج في صف واحد، ونسّق الزر لحالتي :hover و:focus.',
+                    'في الملف style.css أعطِ القسم لون خلفية داكناً أو صورة مع نص فاتح، ووسّطه مع مسافة داخلية، وضع النموذج في صف واحد، ونسّق الزر لحالتي :hover و:focus.',
                 ],
             ],
             <<<'HTML'
@@ -1148,7 +1195,7 @@ class StageBuildSeeder extends Seeder
                 <!-- This form is for practice. It does not send anything yet. -->
                 HTML,
             <<<'CSS'
-                /* 1. A dark background and light text */
+                /* 1. A dark background color or picture, and light text */
 
                 /* 2. The text in the middle, with space inside */
 
@@ -1177,9 +1224,10 @@ class StageBuildSeeder extends Seeder
                             ['type' => 'element_count', 'selector' => '.cta form', 'min' => 1, 'max' => 1],
                             ['type' => 'element_count', 'selector' => '.cta form input[type="email"]', 'min' => 1],
                             ['type' => 'element_text_not_empty', 'selector' => '.cta form label'],
+                            ['type' => 'labels_match', 'within' => '.cta form'],
                         ],
-                        'message_en' => 'Add one `<form>` with a `<label>` and an email field: `<label for="email">Email</label> <input id="email" type="email">`.',
-                        'message_ar' => 'أضف `<form>` واحداً فيه `<label>` وحقل بريد: `<label for="email">Email</label> <input id="email" type="email">`.',
+                        'message_en' => 'Add one `<form>` with a `<label>` and an email field, with the same word in `for` and `id`: `<label for="email">Email</label> <input id="email" type="email">`.',
+                        'message_ar' => 'أضف `<form>` واحداً فيه `<label>` وحقل بريد، واكتب الكلمة نفسها في `for` و`id`: `<label for="email">Email</label> <input id="email" type="email">`.',
                     ],
                     [
                         'type' => 'all_of',
@@ -1195,11 +1243,13 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '.cta', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.cta', 'property' => self::ANY_BACKGROUND],
                             ['type' => 'css_selector_matches', 'target' => '.cta', 'property' => 'color'],
+                            ['type' => 'readable_text', 'target' => '.cta h2', 'min' => 3],
+                            ['type' => 'readable_text', 'target' => '.cta label'],
                         ],
-                        'message_en' => 'Give the section a dark background and light text: `.cta { background: purple; color: white; }`',
-                        'message_ar' => 'أعطِ القسم خلفية داكنة ونصاً فاتحاً: `.cta { background: purple; color: white; }`',
+                        'message_en' => 'Give the section a dark background color or picture and light text: `.cta { background: purple; color: white; }`.'.self::DARK_LAYER_EN,
+                        'message_ar' => 'أعطِ القسم لون خلفية داكناً أو صورة ونصاً فاتحاً: `.cta { background: purple; color: white; }`.'.self::DARK_LAYER_AR,
                     ],
                     [
                         'type' => 'all_of',
@@ -1216,15 +1266,19 @@ class StageBuildSeeder extends Seeder
                         'message_ar' => 'ضع النموذج في صف واحد: `.cta form { display: flex; gap: 8px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '.cta button', 'property' => ['background', 'background-color'],
-                        'message_en' => 'Make the button stand out with a background color, for example `.cta button { background: peachpuff; }`',
-                        'message_ar' => 'اجعل الزر بارزاً بلون خلفية، مثلاً `.cta button { background: peachpuff; }`',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.cta button', 'property' => self::ANY_BACKGROUND],
+                            ['type' => 'readable_text', 'target' => '.cta button'],
+                        ],
+                        'message_en' => 'Make the button stand out with a background color or picture and readable text, for example `.cta button { background: peachpuff; color: black; }`',
+                        'message_ar' => 'اجعل الزر بارزاً بلون خلفية أو صورة ونص سهل القراءة، مثلاً `.cta button { background: peachpuff; color: black; }`',
                     ],
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '.cta button', 'state' => 'hover', 'property' => ['color', 'background', 'background-color']],
-                            ['type' => 'css_selector_matches', 'target' => '.cta button', 'state' => 'focus', 'property' => ['color', 'background', 'background-color', 'outline', 'outline-color', 'box-shadow']],
+                            ['type' => 'css_selector_matches', 'target' => '.cta button', 'state' => 'hover', 'property' => ['color', ...self::ANY_BACKGROUND]],
+                            ['type' => 'css_selector_matches', 'target' => '.cta button', 'state' => 'focus', 'property' => ['color', ...self::ANY_BACKGROUND, 'outline', 'outline-color', 'box-shadow']],
                         ],
                         'message_en' => 'Change the button on hover and on focus: `.cta button:hover, .cta button:focus { background: white; }`',
                         'message_ar' => 'غيّر الزر عند مرور الفأرة وعند التركيز: `.cta button:hover, .cta button:focus { background: white; }`',
@@ -1317,14 +1371,18 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '.site-footer', 'property' => ['background', 'background-color']],
+                            ['type' => 'css_selector_matches', 'target' => '.site-footer', 'property' => ['background', 'background-color'], 'color_only' => true],
                             ['type' => 'css_selector_matches', 'target' => '.site-footer', 'property' => self::PADDING],
                         ],
                         'message_en' => 'Give the footer a background color and space inside: `.site-footer { background: black; padding: 24px; }`',
                         'message_ar' => 'أعطِ التذييل لون خلفية ومسافة داخلية: `.site-footer { background: black; padding: 24px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '.site-footer a', 'property' => 'color',
+                        'type' => 'all_of',
+                        'checks' => [
+                            ['type' => 'css_selector_matches', 'target' => '.site-footer a', 'property' => 'color'],
+                            ['type' => 'readable_text', 'target' => ['.site-footer a', '.site-footer p']],
+                        ],
                         'message_en' => 'Give the links a color that is easy to read on your background, for example `.site-footer a { color: ivory; }`',
                         'message_ar' => 'أعطِ الروابط لوناً سهل القراءة فوق الخلفية، مثلاً `.site-footer a { color: ivory; }`',
                     ],

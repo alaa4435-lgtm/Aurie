@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\StageBuild;
+use App\Support\CssColor;
 use App\Support\GuideText;
 use Dom\HTMLDocument;
 use Dom\Node;
@@ -39,6 +40,12 @@ class StageBuildVerifier
      */
     private const STATE_PSEUDO_CLASSES = ['hover', 'focus', 'focus-visible', 'focus-within', 'active', 'visited'];
 
+    /** Text needs this contrast with its background (WCAG AA for normal text) unless a check sets its own `min`. */
+    private const READABLE_CONTRAST = 4.5;
+
+    /** Why the check that just ran failed, in words, when it can say more than its to-do text (a label, a colour pair). */
+    private ?string $detail = null;
+
     /**
      * @param  array{html?: string|null, css?: string|null, js?: string|null}  $code
      * @return array{tabs: array<string, array{passed: bool, checks: list<array{passed: bool, message: string, html: string}>, notice: array{message: string, html: string}|null}>, all_passed: bool}
@@ -59,8 +66,14 @@ class StageBuildVerifier
 
             foreach ($checksByTab[$tab] ?? [] as $check) {
                 $check = (array) $check;
+                $this->detail = null;
                 $passed = $this->runCheck($build, $tab, $check, $source, $html);
                 $message = $this->message($check);
+
+                // labels_match / readable_text name the label or the colours that are wrong
+                if (! $passed && $this->detail !== null) {
+                    $message = $this->detail.' '.$message;
+                }
 
                 // links_to names the links that are still missing
                 if (! $passed && ($check['type'] ?? null) === 'links_to') {
@@ -129,8 +142,10 @@ class StageBuildVerifier
                 ['html', 'element_count'] => $this->elementCount($build, $source, $check),
                 ['html', 'element_text_not_empty'] => $this->elementTextNotEmpty($build, $source, $check),
                 ['html', 'links_to'] => $this->missingHrefs($build, $source, $check) === [],
+                ['html', 'labels_match'] => $this->labelsMatch($build, $source, $check),
                 ['css', 'css_rule_sets'] => $this->cssRuleSets($source, $check),
                 ['css', 'css_selector_matches'] => $this->cssSelectorMatches($build, $source, $html, $check),
+                ['css', 'readable_text'] => $this->readableText($build, $source, $html, $check),
                 ['js', 'js_pattern'] => $this->jsPattern($source, $check),
                 ['js', 'js_selector_matches'] => $this->jsSelectorMatches($build, $source, $html, $check),
                 default => ($check['type'] ?? null) === 'all_of'
@@ -670,6 +685,8 @@ class StageBuildVerifier
 
         $properties = array_map(fn (string $property): string => strtolower(trim($property)), (array) $check['property']);
         $value = isset($check['value']) ? $this->normalizeValue((string) $check['value']) : null;
+        $values = isset($check['values']) ? array_map(fn (string $item): string => $this->compactValue($item), (array) $check['values']) : null;
+        $colorOnly = (bool) ($check['color_only'] ?? false);
         $state = isset($check['state']) ? strtolower(trim((string) $check['state'])) : null;
 
         $stylesheet = (new CssParser($css))->parse();
@@ -678,7 +695,7 @@ class StageBuildVerifier
             : $this->declarationBlocks($stylesheet, (bool) ($check['allow_media'] ?? false));
 
         foreach ($blocks as $block) {
-            if (! $this->blockDeclares($block, $properties, $value)) {
+            if (! $this->blockDeclares($block, $properties, $value, $values, $colorOnly)) {
                 continue;
             }
 
@@ -734,23 +751,49 @@ class StageBuildVerifier
 
     /**
      * @param  list<string>  $properties
+     * @param  list<string>|null  $values  one of these, spaces ignored (1 / -1 = 1/-1)
+     * @param  bool  $colorOnly  a background must be a colour: a picture (url, gradient) does not count
      */
-    private function blockDeclares(DeclarationBlock $block, array $properties, ?string $value): bool
+    private function blockDeclares(DeclarationBlock $block, array $properties, ?string $value, ?array $values = null, bool $colorOnly = false): bool
     {
         foreach ($block->getDeclarations() as $declaration) {
-            if (! in_array(strtolower(trim($declaration->getPropertyName())), $properties, true)) {
+            $property = strtolower(trim($declaration->getPropertyName()));
+
+            if (! in_array($property, $properties, true)) {
                 continue;
             }
 
-            $declared = $declaration->getValue();
-            $rendered = $this->normalizeValue($declared instanceof Renderable ? $declared->render(OutputFormat::create()) : (string) $declared);
+            $rendered = $this->normalizeValue($this->declarationValue($declaration));
 
-            if ($rendered !== '' && ($value === null || $rendered === $value)) {
-                return true;
+            if ($rendered === '' || ($value !== null && $rendered !== $value)) {
+                continue;
             }
+
+            if ($values !== null && ! in_array($this->compactValue($rendered), $values, true)) {
+                continue;
+            }
+
+            if ($colorOnly && str_starts_with($property, 'background')
+                && (CssColor::isPicture($rendered) || ($property === 'background' && CssColor::inShorthand($rendered) === null))) {
+                continue;
+            }
+
+            return true;
         }
 
         return false;
+    }
+
+    private function declarationValue(object $declaration): string
+    {
+        $declared = $declaration->getValue();
+
+        return $declared instanceof Renderable ? $declared->render(OutputFormat::create()) : (string) $declared;
+    }
+
+    private function compactValue(string $value): string
+    {
+        return strtolower(preg_replace('/\s+/', '', $value) ?? '');
     }
 
     /**
@@ -799,6 +842,245 @@ class StageBuildVerifier
         }
 
         return false;
+    }
+
+    // ───────────────────────── Labels, readable colours ─────────────────────────
+
+    /**
+     * Every <label> (inside `within`) belongs to a field: for="x" with a field id="x", or the field inside it.
+     *
+     * @param  array<string, mixed>  $check
+     */
+    private function labelsMatch(StageBuild $build, string $html, array $check): bool
+    {
+        $document = $this->parseHtml($build, $html);
+        $fields = $this->select($document, 'input, textarea, select');
+
+        foreach ($this->select($document, trim(($check['within'] ?? '').' label')) as $label) {
+            $for = trim((string) $label->getAttribute('for'));
+
+            if ($for === '') {
+                if (collect($fields)->contains(fn (object $field): bool => $this->isInside($field, $label))) {
+                    continue;
+                }
+
+                $this->detail = __('workspace.label_without_for');
+
+                return false;
+            }
+
+            if (! collect($fields)->contains(fn (object $field): bool => $field->getAttribute('id') === $for)) {
+                $this->detail = __('workspace.label_for_missing', ['for' => $for]);
+
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function isInside(object $node, object $ancestor): bool
+    {
+        for ($parent = $node->parentNode; $parent !== null; $parent = $parent->parentNode) {
+            if ($parent->isSameNode($ancestor)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The text of every element the `target` selectors find is easy to read on its background: a contrast of at
+     * least `min` (4.5 by default). Colours come from the learner's CSS the way the browser applies them
+     * (specificity, order, inherited text colour, the nearest background). Text on a picture (url, gradient)
+     * or on a colour this cannot read (var(), currentColor) always passes: there is nothing to measure.
+     *
+     * @param  array<string, mixed>  $check
+     */
+    private function readableText(StageBuild $build, string $css, string $html, array $check): bool
+    {
+        $document = $this->parseHtml($build, $html);
+        $rules = $this->cascadeRules($document, $css);
+        $minimum = (float) ($check['min'] ?? self::READABLE_CONTRAST);
+
+        foreach ((array) $check['target'] as $target) {
+            foreach ($this->select($document, $target) as $element) {
+                if ($this->visibleText($element) === '') {
+                    continue;
+                }
+
+                $text = $this->textColor($element, $rules);
+                $background = $this->backgroundColor($element, $rules);
+
+                if ($text === null || $background === null || $background === 'picture') {
+                    continue;
+                }
+
+                if (CssColor::contrast($text['color'], $background['color']) < $minimum) {
+                    $this->detail = __('workspace.hard_to_read', ['selector' => $target, 'text' => $text['written'], 'background' => $background['written']]);
+
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The learner's top-level rules, each with the elements it styles (states like :hover left out),
+     * its specificity and its place in the file.
+     *
+     * @return list<array{elements: list<object>, rank: array{0: int, 1: int}, declarations: list<array{0: string, 1: string, 2: bool}>}>
+     */
+    private function cascadeRules(object $document, string $css): array
+    {
+        $rules = [];
+        $order = 0;
+
+        foreach ($this->declarationBlocks((new CssParser($css))->parse(), false) as $block) {
+            $declarations = array_map(
+                fn (object $declaration): array => [strtolower(trim($declaration->getPropertyName())), $this->normalizeValue($this->declarationValue($declaration)), $declaration->getIsImportant()],
+                $block->getDeclarations(),
+            );
+
+            foreach ($block->getSelectors() as $item) {
+                $selector = $this->selectorForState($item instanceof Selector ? $item->getSelector() : (string) $item, null);
+
+                if ($selector === null) {
+                    continue;
+                }
+
+                try {
+                    $elements = $this->select($document, $selector);
+                } catch (Throwable) {
+                    continue;
+                }
+
+                $rules[] = ['elements' => $elements, 'rank' => [$this->specificity($selector), $order++], 'declarations' => $declarations];
+            }
+        }
+
+        return $rules;
+    }
+
+    /**
+     * The declarations of the given properties that apply to one element, in the order the browser applies them
+     * (specificity, then order in the file, then !important last).
+     *
+     * @param  list<array{elements: list<object>, rank: array{0: int, 1: int}, declarations: list<array{0: string, 1: string, 2: bool}>}>  $rules
+     * @param  list<string>  $properties
+     * @return list<array{0: string, 1: string, 2: bool}>
+     */
+    private function declarationsFor(object $element, array $rules, array $properties): array
+    {
+        $applying = array_values(array_filter($rules, fn (array $rule): bool => collect($rule['elements'])->contains(fn (object $node): bool => $node->isSameNode($element))));
+        usort($applying, fn (array $a, array $b): int => $a['rank'] <=> $b['rank']);
+
+        return collect($applying)
+            ->flatMap(fn (array $rule): array => array_values(array_filter($rule['declarations'], fn (array $declaration): bool => in_array($declaration[0], $properties, true))))
+            ->sortBy(fn (array $declaration, int $position): array => [$declaration[2] ? 1 : 0, $position])
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The text colour of an element: its own, else inherited; links and buttons start with the browser's own.
+     *
+     * @return array{color: array{0: float, 1: float, 2: float, 3: float}, written: string}|null
+     */
+    private function textColor(object $element, array $rules): ?array
+    {
+        for ($node = $element; $node !== null && $node->nodeType === XML_ELEMENT_NODE; $node = $node->parentNode) {
+            $declared = $this->declarationsFor($node, $rules, ['color']);
+
+            if ($declared !== []) {
+                $written = end($declared)[1];
+                $color = CssColor::parse($written);
+
+                return $color === null ? null : ['color' => $color, 'written' => $written];
+            }
+
+            $tag = strtolower($node->nodeName);
+
+            if ($tag === 'a') {
+                return ['color' => [0.0, 0.0, 238.0, 1.0], 'written' => 'blue'];
+            }
+
+            if (in_array($tag, ['button', 'input', 'select', 'textarea'], true)) {
+                return ['color' => [0.0, 0.0, 0.0, 1.0], 'written' => 'black'];
+            }
+        }
+
+        return ['color' => [0.0, 0.0, 0.0, 1.0], 'written' => 'black'];
+    }
+
+    /**
+     * The background behind an element: the nearest colour or picture on it or its parents ('picture' for an
+     * image or a gradient, null for a colour this cannot read); white when none is set.
+     *
+     * @return array{color: array{0: float, 1: float, 2: float, 3: float}, written: string}|'picture'|null
+     */
+    private function backgroundColor(object $element, array $rules): array|string|null
+    {
+        for ($node = $element; $node !== null && $node->nodeType === XML_ELEMENT_NODE; $node = $node->parentNode) {
+            $picture = false;
+            $written = null;
+            $shorthand = false;
+
+            foreach ($this->declarationsFor($node, $rules, ['background', 'background-color', 'background-image']) as [$property, $value]) {
+                if ($property === 'background') {
+                    $picture = CssColor::isPicture($value);
+                    $written = CssColor::inShorthand($value) === null ? null : $value;
+                    $shorthand = true;
+                } elseif ($property === 'background-color') {
+                    $written = $value;
+                    $shorthand = false;
+                } else {
+                    $picture = CssColor::isPicture($value);
+                }
+            }
+
+            if ($picture) {
+                return 'picture';
+            }
+
+            if ($written !== null) {
+                $color = $shorthand ? CssColor::inShorthand($written) : CssColor::parse($written);
+
+                if ($color === null) {
+                    return null;
+                }
+
+                if ($color[3] > 0) {
+                    return ['color' => $color, 'written' => $this->colorWord($written)];
+                }
+            } elseif (in_array(strtolower($node->nodeName), ['button', 'select'], true)) {
+                return ['color' => [239.0, 239.0, 239.0, 1.0], 'written' => 'lightgray'];
+            }
+        }
+
+        return ['color' => [255.0, 255.0, 255.0, 1.0], 'written' => 'white'];
+    }
+
+    /** The colour word inside a background value ("teal" in "teal no-repeat"). */
+    private function colorWord(string $value): string
+    {
+        preg_match_all('/[a-z-]+\([^)]*\)|[^\s,]+/i', $value, $tokens);
+
+        return collect($tokens[0])->first(fn (string $token): bool => CssColor::parse($token) !== null) ?? $value;
+    }
+
+    /** A selector's specificity as one number: ids, then classes / attributes / pseudo-classes, then tags. */
+    private function specificity(string $selector): int
+    {
+        $plain = preg_replace('/\[[^\]]*\]/', '.attr', $selector) ?? $selector;
+        $ids = preg_match_all('/#[\w-]+/', $plain);
+        $classes = preg_match_all('/\.[\w-]+|:(?!:)[\w-]+/', $plain);
+        $tags = preg_match_all('/(?:^|[\s>+~(])([a-z][\w-]*)/i', $plain);
+
+        return $ids * 10000 + $classes * 100 + $tags;
     }
 
     private function normalizeValue(string $value): string

@@ -321,6 +321,104 @@
         return /^\s*<!DOCTYPE/i.test(page) ? page : `<!DOCTYPE html>\n${page}`;
     }
 
+    // ───────────── "Your turn" goals (App\Support\GuideTryGoals) ─────────────
+
+    const flat = (text) => text.replace(/\s+/g, ' ').trim();
+
+    // The value a CSS property gets from the rules for one selector ("" when none sets it); the browser parses the CSS
+    function cssValue(code, selector, property) {
+        const sheet = new CSSStyleSheet();
+        try {
+            sheet.replaceSync(code);
+        } catch {
+            return '';
+        }
+
+        const wanted = flat(selector).toLowerCase();
+        let value = '';
+
+        for (const rule of sheet.cssRules) {
+            if (rule instanceof CSSStyleRule && rule.selectorText.split(',').map((item) => flat(item).toLowerCase()).includes(wanted)) {
+                value = rule.style.getPropertyValue(property).trim() || value;
+            }
+        }
+
+        return value;
+    }
+
+    // A value written the way the browser writes it (0 → 0px), so two spellings of one value compare equal
+    function cssNormal(property, value) {
+        const probe = document.createElement('div');
+        probe.style.setProperty(property, value);
+
+        return probe.style.getPropertyValue(property).trim() || flat(value).toLowerCase();
+    }
+
+    // The message of the first part of the goal the code does not meet yet, or null when it does it all
+    function goalMissed(lesson, code, original) {
+        let goal;
+        try {
+            goal = JSON.parse(lesson.dataset.tryGoal || 'null');
+        } catch {
+            goal = null;
+        }
+
+        if (! Array.isArray(goal)) {
+            return null;
+        }
+
+        const page = (source) => new DOMParser().parseFromString(source, 'text/html');
+        const now = page(code);
+        const before = page(original);
+        const texts = (doc, selector) => [...doc.querySelectorAll(selector)].map((element) => flat(element.textContent));
+
+        const met = (part) => {
+            switch (part.type) {
+                case 'css': {
+                    const value = cssValue(code, part.selector, part.property);
+
+                    if (value === '') {
+                        return false;
+                    }
+
+                    return part.values
+                        ? part.values.some((wanted) => cssNormal(part.property, wanted) === cssNormal(part.property, value))
+                        : value !== cssValue(original, part.selector, part.property);
+                }
+                case 'css_absent':
+                    return ['', 'none', 'initial'].includes(cssValue(code, part.selector, part.property));
+                case 'text': {
+                    const old = texts(before, part.selector);
+                    const own = (text, index) => text !== '' && text !== old[index]
+                        && (! part.values || part.values.some((wanted) => wanted.toLowerCase() === text.toLowerCase()))
+                        && (! part.lacks || ! text.includes(part.lacks));
+                    const found = texts(now, part.selector);
+
+                    return part.mode === 'any' ? found.some(own) : found.length > 0 && found.every(own);
+                }
+                case 'count':
+                    return now.querySelectorAll(part.selector).length >= part.min;
+                case 'attr': {
+                    const old = [...before.querySelectorAll(part.selector)].map((element) => element.getAttribute(part.attribute));
+
+                    return [...now.querySelectorAll(part.selector)].some((element, index) => {
+                        const value = (element.getAttribute(part.attribute) ?? '').trim();
+
+                        return part.values
+                            ? part.values.includes(value)
+                            : new RegExp(part.pattern, 'i').test(value) && value !== old[index];
+                    });
+                }
+                case 'code':
+                    return new RegExp(part.pattern).test(code) && (! part.lacks || ! code.includes(part.lacks));
+                default:
+                    return true;
+            }
+        };
+
+        return goal.find((part) => ! met(part))?.message ?? null;
+    }
+
     // "Try it yourself": edit the lesson's code, Run shows it next to the editor and in the lesson result
     document.querySelectorAll('[data-lesson]').forEach((lesson) => {
         const editor = lesson.querySelector('[data-editor]');
@@ -374,10 +472,11 @@
 
         // 'success' = a cheerful green message; 'unchanged' / 'empty' = a calm plum nudge; 'problem' = the line to fix
         const say = (kind, message = '') => {
-            const calm = kind === 'unchanged' || kind === 'empty';
+            const calm = kind === 'unchanged' || kind === 'empty' || kind === 'notyet';
             const text = document.createElement('span');
             text.textContent = kind === 'success' ? status.dataset.message
                 : (kind === 'unchanged' ? status.dataset.unchanged : (kind === 'empty' ? status.dataset.empty : message));
+            status.dataset.kind = kind;
             status.innerHTML = kind === 'success' ? CHECK_ICON : (calm ? INFO_ICON : ALERT_ICON);
             status.append(text);
             status.className = 'run-status flex min-w-0 flex-1 basis-[12rem] items-start gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold leading-5 '
@@ -429,8 +528,6 @@
                 return;
             }
 
-            recordTry(lesson);
-
             // A mistake on a line comes first: "Nice!" only when the change really works
             const problems = window.CodeCheck ? CodeCheck.check(language, code) : [];
 
@@ -440,6 +537,16 @@
 
                 return;
             }
+
+            // The challenge asks for something: say what is still missing, calmly, and count nothing yet
+            const missed = goalMissed(lesson, code, textarea.defaultValue);
+            if (missed) {
+                say('notyet', missed);
+
+                return;
+            }
+
+            recordTry(lesson);
 
             // Wait for the result to load, so a JavaScript error can speak first
             const done = () => setTimeout(() => {

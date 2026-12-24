@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\ActivityAction;
+use App\Models\GuideLessonPreview;
 use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
 use App\Models\Stage;
@@ -28,16 +29,18 @@ class StageContentService
      * @param  array<string, array<string, array<string, array<string, string>>>>|null  $lessonTexts  lesson key => block key => field => locale => text
      * @param  array<string, array{steps: list<string>, lines: list<array{0: string, 1: string}>}|null>  $lessonSteps  lesson key => its structure, or null for the seeder's own
      * @param  array<string, string|null>  $lessonCodes  lesson key => its full code written by hand, or null to build it from the steps
+     * @param  array<string, string>  $lessonPreviews  lesson key => the preview HTML its CSS or JavaScript runs in
      */
-    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = []): void
+    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = []): void
     {
-        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes): void {
+        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews): void {
             $isGuideChanged = $this->saveGuide($stage, $guide);
             $savedGuide = $stage->guide()->firstOrFail();
             $areStepsChanged = $this->saveLessonSteps($savedGuide, $lessonSteps, $lessonCodes, $lessonTexts ?? [], $admin);
             $areTextsChanged = $lessonTexts !== null && $this->saveLessonTexts($savedGuide, $lessonTexts, $admin);
+            $arePreviewsChanged = $this->saveLessonPreviews($savedGuide, $lessonPreviews, $admin);
 
-            if ($isGuideChanged || $areStepsChanged || $areTextsChanged) {
+            if ($isGuideChanged || $areStepsChanged || $areTextsChanged || $arePreviewsChanged) {
                 $this->activity->log(ActivityAction::GuideUpdated, $admin, $stage->title);
             }
 
@@ -122,6 +125,46 @@ class StageContentService
             GuideLessonStructure::query()->updateOrCreate(
                 ['stage_id' => $guide->stage_id, 'lesson_key' => $lessonKey],
                 ['lines' => $structure['lines'], 'steps' => $steps, 'manual_code' => $manualCode, 'updated_by' => $admin->id],
+            );
+            $isChanged = true;
+        }
+
+        return $isChanged;
+    }
+
+    /**
+     * Writes only the preview HTML that changed. HTML equal to the lesson's own (or empty) removes the row.
+     *
+     * @param  array<string, string>  $sent
+     */
+    private function saveLessonPreviews(StageGuide $guide, array $sent, User $admin): bool
+    {
+        $rows = GuideLessonPreview::query()->where('stage_id', $guide->stage_id)->get()->keyBy('lesson_key');
+        $isChanged = false;
+
+        foreach ($guide->lessons ?? [] as $lesson) {
+            $lessonKey = GuideLessonTexts::key($lesson);
+
+            if (! array_key_exists($lessonKey, $sent) || ! array_key_exists('preview_html', $lesson)) {
+                continue;
+            }
+
+            $html = str_replace("\r\n", "\n", $sent[$lessonKey]);
+            $row = $rows->get($lessonKey);
+
+            if (trim($html) === '' || $html === str_replace("\r\n", "\n", (string) $lesson['preview_html'])) {
+                $isChanged = (bool) $row?->delete() || $isChanged;
+
+                continue;
+            }
+
+            if ($row?->preview_html === $html) {
+                continue;
+            }
+
+            GuideLessonPreview::query()->updateOrCreate(
+                ['stage_id' => $guide->stage_id, 'lesson_key' => $lessonKey],
+                ['preview_html' => $html, 'updated_by' => $admin->id],
             );
             $isChanged = true;
         }

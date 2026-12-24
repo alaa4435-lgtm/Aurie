@@ -60,14 +60,14 @@ it('accepts the learner\'s own navbar: their name, words, colours and way of wri
 
 it('accepts the navbar written like in the guide', function () {
     $html = '<nav><span class="logo">Sara</span><ul><li><a href="#about">About</a></li><li><a href="#projects">Projects</a></li><li><a href="#contact">Contact</a></li></ul></nav>';
-    $css = "nav { display: flex; justify-content: space-between; align-items: center; background: #2d2a26; padding: 16px 32px; }\nul { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; }\na { color: white; text-decoration: none; }\na:hover { color: #f6dbc0; }";
+    $css = "nav { display: flex; justify-content: space-between; align-items: center; background: #2d2a26; padding: 16px 32px; }\nul { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0; }\na, .logo { color: white; text-decoration: none; }\na:hover { color: #f6dbc0; }";
 
     expect(verifyNavbar($this->navbar, $html, $css)['all_passed'])->toBeTrue();
 });
 
 it('accepts css written for the learner\'s own class or id, not only for the tag name', function (string $navAttribute, string $nav, string $list) {
     $html = "<nav {$navAttribute}><span class=\"logo\">Lina</span><ul class=\"links\"><li><a href=\"#about\">Me</a></li><li><a href=\"#projects\">Work</a></li><li><a href=\"#contact\">Hi</a></li></ul></nav>";
-    $css = "{$nav} { display: flex; background: #1e3a5f; padding: 16px; }\n{$list} { display: flex; list-style: none; }\n{$nav} a { color: white; }\n{$nav} a:hover { color: gold; }";
+    $css = "{$nav} { display: flex; background: #1e3a5f; padding: 16px; }\n{$list} { display: flex; list-style: none; }\n{$nav} a, .logo { color: white; }\n{$nav} a:hover { color: gold; }";
 
     expect(verifyNavbar($this->navbar, $html, $css)['all_passed'])->toBeTrue();
 })->with([
@@ -85,7 +85,7 @@ it('does not accept a class rule when the class is on another element', function
     expect($nav->where('passed', false)->pluck('message')->implode("\n"))
         ->toContain('nav { display: flex; }')
         ->toContain('nav { background: black; padding: 16px 32px; }')
-        ->toContain('nav a { color: white; }')
+        ->toContain('nav a, .logo { color: white; }')
         ->and($nav->where('passed', true))->toHaveCount(2);
 });
 

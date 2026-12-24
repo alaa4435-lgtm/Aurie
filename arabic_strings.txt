@@ -7693,3 +7693,56 @@ footer-guide requirement 2 = افتح الروابط في تبويب جديد (t
 footer-build instruction 1 = في الملف index.html ابنِ <footer> فيه رابطان إلى أي موقعين (مثل https://example.com) يفتحان في تبويب جديد، وسطر حقوق النشر وفيه <span id="year"> فارغ.
 footer-build check 2 = أضف رابطين إلى أي موقعين، بالعنوان الكامل وكلمة داخل كل رابط: `<a href="https://example.com">My favourite site</a>`.
 footer-build check 3 = افتح هذه الروابط في تبويب جديد: أضف `target="_blank"` إلى كل رابط.
+
+## Check quality, PART B (2026-12-24, draft)
+# "Your turn" messages (resources/lang/ar/stages.php, try_goal)
+stages.try_goal.or = أو
+stages.try_goal.css_value = ليس بعد: داخل :selector { } اجعل :property بالقيمة :values.
+stages.try_goal.css_new = ليس بعد: داخل :selector { } اختر قيمة جديدة للخاصية :property.
+stages.try_goal.css_absent = ليس بعد: احذف سطر :property من :selector { }.
+stages.try_goal.text = ليس بعد: اكتب كلماتك أنت في :selector.
+stages.try_goal.text_value = ليس بعد: اكتب :values في :selector.
+stages.try_goal.count = ليس بعد: تحتاج الصفحة إلى :min من :selector على الأقل.
+stages.try_goal.attr_value = ليس بعد: اجعل :attribute بالقيمة :values.
+stages.try_goal.attr_link = ليس بعد: ضع عنوان موقع كاملاً في :attribute، مثل https://example.com.
+stages.try_goal.task = ليس بعد. اقرأ المهمة مرة أخرى: :task
+# Workspace messages (resources/lang/ar/workspace.php)
+workspace.label_for_missing = العنصر `<label for=":for">` ليس له حقل فيه `id=":for"`. استخدم الكلمة نفسها في الاثنين.
+workspace.label_without_for = أحد عناصر `<label>` غير مرتبط بحقل: أضف `for` واكتب فيه id الحقل.
+workspace.hard_to_read = يصعب قراءة النص: `:selector` لونه :text فوق :background. اختر لوناً للنص يظهر بوضوح أكبر.
+# Portfolio Hero guide, lesson "a-color-or-a-picture-behind": the lesson row (migration 2026_12_24_211010) + StageGuideSeeder
+hero-guide a-color-or-a-picture-behind lesson.logic = احتفظ باللون حتى عند استخدام صورة: فهو يظهر أثناء تحميل الصورة، أو إذا لم توجد. وعندما يكون النص فوق صورة، أضف فوقها طبقة داكنة حتى يبقى النص سهل القراءة: background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("/images/guide/hero.svg"); واجعل لون النص color: white.
+# Workspaces (StageBuildSeeder): the dark-layer sentence added to several to-do items
+StageBuildSeeder DARK_LAYER_AR = مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة.
+# Portfolio Navbar workspace
+navbar-build check css 4 = أعطِ الشعار والروابط لوناً سهل القراءة فوق الخلفية، مثلاً `nav a, .logo { color: white; }`
+# Portfolio Hero workspace
+hero-build instruction 2 = في الملف style.css اجعل نص القسم الرئيسي (hero) في الوسط، وأضف مسافة داخلية، وكبّر اسمك، وأعطِ القسم لون خلفية أو صورة، وحوّل الرابط إلى زر يتغير لونه عند مرور الفأرة.
+hero-build check css 3 = أعطِ القسم الرئيسي لون خلفية أو صورة، مثلاً `.hero { background-color: lavender; }`. وعلى الصورة ضع طبقة داكنة فوقها واجعل النص أبيض: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-dusk.jpg"); color: white; }`
+hero-build check css 4 = اجعل الرابط يبدو مثل زر له لون خلفية أو صورة، ونص سهل القراءة، ومسافة داخلية، مثلاً `.btn { background: purple; color: white; padding: 12px 28px; }`
+# Portfolio About workspace
+about-build instruction 2 = في الملف style.css ضع المهارات في صف يلتف، وأزل النقاط، وحوّل كل مهارة إلى وسم له لون خلفية أو صورة، ومسافة داخلية وزوايا مدورة.
+about-build check css 3 = أعطِ كل مهارة لون خلفية أو صورة، مثلاً `.skills li { background: peachpuff; }`. مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة.
+# Portfolio Contact workspace
+contact-build check html 3 = أعطِ كل حقل `<label>` واكتب الكلمة نفسها في `for` وفي `id` الحقل: `<label for="email">Email</label>` فوق `<input id="email" type="email">`.
+contact-build check css 4 = أعطِ الزر لون خلفية أو صورة ونصاً سهل القراءة، مثلاً `button { background: purple; color: white; }`. مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة.
+# Landing Header workspace
+header-build check css 2 = اجعل الزر بارزاً بلون خلفية ونص سهل القراءة ومسافة داخلية، مثلاً `.button { background: purple; color: white; padding: 10px 20px; }`
+# Landing Hero workspace
+landing hero-build instruction 2 = في الملف style.css أعطِ القسم الرئيسي (hero) لون خلفية أو صورة، ووسّط النص مع مسافة داخلية، وكبّر العنوان، واجعل الجملة ضيقة.
+landing hero-build check css 1 = أعطِ القسم الرئيسي لون خلفية هادئاً أو صورة، مثلاً `.hero { background: ivory; }`. وعلى الصورة ضع طبقة داكنة فوقها واجعل النص أبيض: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-dusk.jpg"); color: white; }`
+# Landing Features workspace
+features-build instruction 2 = في الملف style.css رتّب البطاقات في شبكة واجعل العنوان في صف وحده، وأعطِ كل بطاقة لون خلفية أو صورة، ومسافة داخلية وزوايا مدورة، واعرض عموداً واحداً على الهاتف وثلاثة أعمدة على الشاشات العريضة.
+features-build check css 1 = رتّب البطاقات في شبكة واجعل العنوان في صف وحده: `.features { display: grid; gap: 16px; }` و`.features h2 { grid-column: 1 / -1; }`
+features-build check css 2 = أعطِ كل بطاقة لون خلفية أو صورة، مثلاً `.feature { background: ivory; }`. مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة.
+# Landing Sign-up workspace
+cta-build instruction 2 = في الملف style.css أعطِ القسم لون خلفية داكناً أو صورة مع نص فاتح، ووسّطه مع مسافة داخلية، وضع النموذج في صف واحد، ونسّق الزر لحالتي :hover و:focus.
+cta-build check html 2 = أضف `<form>` واحداً فيه `<label>` وحقل بريد، واكتب الكلمة نفسها في `for` و`id`: `<label for="email">Email</label> <input id="email" type="email">`.
+cta-build check css 1 = أعطِ القسم لون خلفية داكناً أو صورة ونصاً فاتحاً: `.cta { background: purple; color: white; }`. مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة.
+cta-build check css 4 = اجعل الزر بارزاً بلون خلفية أو صورة ونص سهل القراءة، مثلاً `.cta button { background: peachpuff; color: black; }`
+# Portfolio Hero guide, lesson "center-and-size", step 6: the lesson row (migration 2026_12_24_211010) + StageGuideSeeder
+hero-guide center-and-size step-6 = color: darkslategray يجعل لون الجملة أهدأ من العنوان.
+# Admin lesson editor (resources/lang/ar/admin.php, content.lessons)
+admin.content.lessons.preview_label = صفحة النتيجة (HTML)
+admin.content.lessons.preview_note = الصفحة التي يعمل فيها كود هذا الدرس في النتيجة. اتركها كما هي لتبقى صفحة الدرس الأصلية.
+admin.content.lessons.preview_saved = معدّلة

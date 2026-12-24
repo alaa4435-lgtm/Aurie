@@ -6,6 +6,7 @@ use App\ActivityAction;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StageResourceRequest;
 use App\Http\Requests\Admin\UpdateStageGuideRequest;
+use App\Models\GuideLessonPreview;
 use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
 use App\Models\Project;
@@ -98,7 +99,7 @@ class ContentManagementController extends Controller
     {
         abort_unless($stage->isGuide(), 404);
 
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes());
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews());
 
         return to_route('admin.content.edit', $stage)->with('toast', __('admin.saved'));
     }
@@ -183,8 +184,9 @@ class ContentManagementController extends Controller
             ->mapWithKeys(fn (GuideTextOverride $override): array => [GuideLessonTexts::id($override->lesson_key, $override->block_key, $override->field, $override->locale) => $override->text]);
 
         $structures = GuideLessonStructure::query()->where('stage_id', $stage->id)->get()->keyBy('lesson_key');
+        $previews = GuideLessonPreview::query()->where('stage_id', $stage->id)->pluck('preview_html', 'lesson_key');
 
-        return array_map(function (array $lesson) use ($overrides, $structures): array {
+        return array_map(function (array $lesson) use ($overrides, $structures, $previews): array {
             $steps = ($lesson['steps'] ?? []) !== [] ? $this->stepsState($lesson, $structures->get(GuideLessonTexts::key($lesson))) : null;
             $lesson = $steps['lesson'] ?? $lesson;
             $language = $lesson['language'] ?? 'html';
@@ -229,6 +231,12 @@ class ContentManagementController extends Controller
                 'states' => $this->lessonStates($blocks, ($steps['is_edited'] ?? false) || ($steps['manual'] ?? '') !== ''),
                 'is_manual' => ($steps['manual'] ?? '') !== '',
                 'blocks' => $blocks,
+                // The page a CSS or JavaScript lesson's code runs in (null: an HTML lesson, which is its own page)
+                'preview' => array_key_exists('preview_html', $lesson) && $language !== 'html' && ($lesson['preview'] ?? true) ? [
+                    'default' => (string) $lesson['preview_html'],
+                    'value' => (string) old('lesson_preview.'.GuideLessonTexts::key($lesson), $previews->get(GuideLessonTexts::key($lesson), (string) $lesson['preview_html'])),
+                    'is_saved' => $previews->has(GuideLessonTexts::key($lesson)),
+                ] : null,
             ];
         }, $guide->lessons);
     }

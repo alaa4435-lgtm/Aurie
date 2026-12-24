@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\GuideLessonPreview;
 use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
 use App\Support\GuideLessonSteps;
@@ -16,13 +17,13 @@ use Illuminate\Support\Facades\Log;
  * workspace column (stage_builds), a guide column (stage_guides) or one value inside a guide lesson, the
  * fingerprints of its earlier seeder values and its new value. A value is updated only while it still holds
  * an earlier value; one the admin changed (in the row, a text override, the lesson's own steps or its
- * code) is kept and listed. Running it again changes nothing. A text override that already says the
+ * preview HTML) is kept and listed. Running it again changes nothing. A text override that already says the
  * new text (written by an earlier migration) is removed once the lesson itself says it.
  */
 return new class extends Migration
 {
     /** In the order they were made: a later file starts from the values an earlier one writes. */
-    private const FILES = ['fix-lesson-blockers'];
+    private const FILES = ['fix-lesson-blockers', 'improve-lesson-checks'];
 
     /** @var list<string> */
     private array $skipped = [];
@@ -188,7 +189,7 @@ return new class extends Migration
     }
 
     /**
-     * True when the admin gave this lesson their own code and steps.
+     * True when the admin gave this lesson their own preview HTML (for preview_html) or their own code and steps (for the rest).
      *
      * @param  array{lesson: string, path: string}  $target
      */
@@ -198,7 +199,9 @@ return new class extends Migration
             return false;
         }
 
-        return GuideLessonStructure::query()->where(['stage_id' => $stageId, 'lesson_key' => $target['lesson']])->exists();
+        $table = $target['path'] === 'preview_html' ? GuideLessonPreview::class : GuideLessonStructure::class;
+
+        return $table::query()->where(['stage_id' => $stageId, 'lesson_key' => $target['lesson']])->exists();
     }
 
     /**

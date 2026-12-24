@@ -792,7 +792,7 @@ CODE,
 
 .hero p {
   font-size: 20px;
-  color: dimgray;
+  color: darkslategray;
 }
 CODE,
                             explain: [
@@ -818,7 +818,7 @@ CODE,
                                 [[5, 6, 7, 9], '.hero h1', '.hero h1 picks the h1 inside the hero. font-size: 48px makes it bigger.', '.hero h1 يختار العنوان h1 داخل القسم الرئيسي. و font-size: 48px يجعله أكبر.'],
                                 [[8], '.hero h1', 'margin: 0 0 12px leaves only 12px of space under the title.', 'margin: 0 0 12px يترك مسافة 12px فقط تحت العنوان.'],
                                 [[10, 11, 12, 14], '.hero p', 'font-size: 20px makes the sentence a little bigger than normal text.', 'font-size: 20px يجعل الجملة أكبر قليلاً من النص العادي.'],
-                                [[13], '.hero p', 'color: dimgray makes the sentence a softer color than the title.', 'color: dimgray يجعل لون الجملة أهدأ من العنوان.'],
+                                [[13], '.hero p', 'color: darkslategray makes the sentence a softer color than the title.', 'color: darkslategray يجعل لون الجملة أهدأ من العنوان.'],
                             ],
                         ),
 
@@ -847,15 +847,15 @@ CODE,
                                 ['background-position: center;', 'The middle of the picture stays in view.', 'يبقى منتصف الصورة ظاهراً.'],
                             ],
                             logic: [
-                                'Keep the color even when you use a picture: it shows while the picture loads, or if the picture is missing. Pick a light picture so the dark text stays easy to read.',
-                                'احتفظ باللون حتى عند استخدام صورة: فهو يظهر أثناء تحميل الصورة، أو إذا لم توجد. واختر صورة فاتحة حتى يبقى النص الداكن سهل القراءة.',
+                                'Keep the color even when you use a picture: it shows while the picture loads, or if the picture is missing. When text sits on a picture, add a dark layer on top so the text stays easy to read: background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("/images/guide/hero.svg"); and color: white for the text.',
+                                'احتفظ باللون حتى عند استخدام صورة: فهو يظهر أثناء تحميل الصورة، أو إذا لم توجد. وعندما يكون النص فوق صورة، أضف فوقها طبقة داكنة حتى يبقى النص سهل القراءة: background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("/images/guide/hero.svg"); واجعل لون النص color: white.',
                             ],
                             try: [
                                 'Delete the background-image line to keep only the color, then change lavender to peachpuff.',
                                 'احذف سطر background-image لتبقى الخلفية لوناً فقط، ثم غيّر lavender إلى peachpuff.',
                             ],
                             compare: true,
-                            previewHtml: "<style>\n.hero { text-align:center; padding:40px 20px; }\n.hero h1 { font-size:48px; margin:0 0 12px; }\n.hero p { font-size:20px; color:dimgray; }\n</style>\n".self::HERO_HTML,
+                            previewHtml: "<style>\n.hero { text-align:center; padding:40px 20px; }\n.hero h1 { font-size:48px; margin:0 0 12px; }\n.hero p { font-size:20px; color:darkslategray; }\n</style>\n".self::HERO_HTML,
                             steps: [
                                 [[1, 6], '.hero', '.hero { } picks the hero again. It is empty, so nothing changes yet.', '.hero { } يختار القسم الرئيسي مرة أخرى. وهو فارغ، لذلك لا يتغير شيء بعد.'],
                                 [[2], '.hero', 'background-color: lavender paints the hero a light purple. If you only want a color, you can stop here.', 'background-color: lavender يلوّن القسم الرئيسي بلون بنفسجي فاتح. إذا أردت لوناً فقط، يمكنك التوقف هنا.'],
@@ -904,7 +904,7 @@ CODE,
                                 'غيّر لون خلفية الزر، مثل teal أو crimson.',
                             ],
                             compare: true,
-                            previewHtml: "<style>\n.hero { text-align:center; padding:40px 20px; }\n.hero h1 { font-size:48px; margin:0 0 12px; }\n.hero p { font-size:20px; color:dimgray; }\n</style>\n".self::HERO_HTML,
+                            previewHtml: "<style>\n.hero { text-align:center; padding:40px 20px; }\n.hero h1 { font-size:48px; margin:0 0 12px; }\n.hero p { font-size:20px; color:darkslategray; }\n</style>\n".self::HERO_HTML,
                             steps: [
                                 [[1, 2, 8], '.btn', 'display: inline-block lets the link take space around it, so the next lines can work.', 'display: inline-block يسمح للرابط بأن يأخذ مسافة حوله، حتى تعمل الأسطر التالية.'],
                                 [[3], '.btn', 'background: purple gives the link a purple background.', 'background: purple يعطي الرابط خلفية بنفسجية.'],

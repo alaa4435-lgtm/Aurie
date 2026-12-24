@@ -793,7 +793,7 @@ it('says near the form that it is for practice, in the guide and in the workspac
         ->and($stage->buildSpec->starter_html)->toContain("<!-- {$note} -->");
 })->with([['portfolio', 'contact'], ['landing-page', 'cta']]);
 
-it('gives the landing features a title on a row of its own, optional in the workspace', function () {
+it('gives the landing features a title on a row of its own, and the workspace asks for it', function () {
     $lessons = partGuide('landing-page', 'features')->lessons;
     $build = Stage::where('slug', 'features-build')->firstOrFail()->buildSpec;
 
@@ -803,7 +803,7 @@ it('gives the landing features a title on a row of its own, optional in the work
         ->and($lessons[3]['preview_html'])->toContain('.features h2 { grid-column:1 / -1; }')
         ->and($build->starter_html)->toContain('A title in an <h2>')
         ->and($build->checks['html'])->toHaveCount(3)
-        ->and(json_encode($build->checks))->not->toContain('h2');
+        ->and(collect($build->checks['css'][0]['checks'])->firstWhere('target', '#features h2')['property'])->toBe('grid-column');
 });
 
 it('links the landing hero video to the background color the guide teaches', function () {

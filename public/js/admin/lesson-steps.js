@@ -486,3 +486,6 @@ function start(root) {
 
     render();
 }
+
+// The result page HTML of CSS and JavaScript lessons (lessons.blade.php): coloured like every code box
+document.querySelectorAll('[data-preview-editor]').forEach((area) => colorTextarea(area, 'html'));

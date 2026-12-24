@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\GuideLessonPreview;
 use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
 use App\Models\StageGuide;
@@ -18,7 +19,8 @@ use Illuminate\Support\Str;
  *   field       title, intro, try, logic for "lesson"; text for a step or a note; title and text for an added note
  *   locale      en or ar
  * Only text a learner sees is listed: the notes ("explain") are shown only by lessons without steps.
- * Code and the order of the steps are in guide_lesson_structures; preview HTML, checks and solutions stay in code.
+ * Code and the order of the steps are in guide_lesson_structures, preview HTML in guide_lesson_previews;
+ * "Your turn" goals (App\Support\GuideTryGoals) and solutions stay in code.
  */
 final class GuideLessonTexts
 {
@@ -133,9 +135,14 @@ final class GuideLessonTexts
 
         $structures = GuideLessonStructure::query()->where('stage_id', $guide->stage_id)->get();
         $overrides = GuideTextOverride::query()->where('stage_id', $guide->stage_id)->get();
+        $previews = GuideLessonPreview::query()->where('stage_id', $guide->stage_id)->pluck('preview_html', 'lesson_key');
 
-        if ($structures->isNotEmpty() || $overrides->isNotEmpty()) {
-            $guide->lessons = self::apply(GuideLessonSteps::apply($guide->lessons, $structures), $overrides);
+        if ($structures->isNotEmpty() || $overrides->isNotEmpty() || $previews->isNotEmpty()) {
+            $lessons = self::apply(GuideLessonSteps::apply($guide->lessons, $structures), $overrides);
+            $guide->lessons = array_map(
+                fn (array $lesson): array => $previews->has(self::key($lesson)) ? [...$lesson, 'preview_html' => $previews->get(self::key($lesson))] : $lesson,
+                $lessons,
+            );
             $guide->syncOriginalAttribute('lessons');
         }
 
