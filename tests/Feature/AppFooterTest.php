@@ -78,7 +78,7 @@ it('uses the same plum, peach and ivory colours as the site footer', function ()
     $html = $this->actingAs($this->learner)->get(route('profile.edit'))->getContent();
     $footer = substr($html, strpos($html, '<footer'));
 
-    expect($footer)->toContain('bg-[#2A1630] text-[#F6DBC0]/70')
+    expect($footer)->toContain('bg-[#2A1630] max-md:pb-[calc(env(safe-area-inset-bottom)+0.5rem)] text-[#F8F4E9]/70')
         ->toContain('text-[#F8F4E9]/85')
         ->toContain('hover:text-[#F6DBC0]')
         ->toContain('focus-visible:outline-[#F6DBC0]')

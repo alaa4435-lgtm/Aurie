@@ -10,4 +10,6 @@ return [
     'rights' => 'All rights reserved.',
     'dashboard' => 'Dashboard',
     'contact' => 'Contact',
+    'github' => 'Aurie on GitHub',
+    'email' => 'Email Aurie',
 ];

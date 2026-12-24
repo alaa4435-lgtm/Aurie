@@ -6,10 +6,11 @@
     tabbable while invisible. Plain JS: a passive, rAF-throttled scroll listener.
     Usage (first thing in <main>): <x-legal.bar :origin="$origin" :title="$title" />
 --}}
-@props(['origin', 'title'])
+@props(['origin', 'title', 'tabs' => true])
 
 @php
-    $tabs = \App\Support\LegalPages::tabs($origin);
+    $showTabs = $tabs;
+    $tabs = $showTabs ? \App\Support\LegalPages::tabs($origin) : [];
 @endphp
 
 @once
@@ -26,11 +27,16 @@
             inset-inline: 0;
             top: 0;
             height: 3rem;           /* 48px, one row; no shadow under it */
-            background: #2A1630;
+            /* Same colours as the dark page header (.doc-band) along its top edge: lighter at the start side */
+            background: linear-gradient(90deg, #3D2143 0%, #2A1630 72%);
             opacity: 0;
             visibility: hidden;
             transform: translateY(-0.375rem);
             transition: opacity 150ms ease, transform 150ms ease, visibility 0s linear 150ms;
+        }
+
+        [dir="rtl"] .legal-bar {
+            background: linear-gradient(270deg, #3D2143 0%, #2A1630 72%);
         }
 
         .legal-bar.is-shown {
@@ -81,6 +87,7 @@
     <div class="legal-bar" data-legal-bar inert>
         <div class="legal-container flex h-full items-center justify-between gap-4">
             <p class="truncate text-sm font-medium text-[#F8F4E9]">{{ $title }}</p>
+            @if ($showTabs)
             <nav aria-label="{{ __('terms.legal_nav') }}" class="flex shrink-0 items-center gap-1">
                 @foreach ($tabs as $index => $tab)
                     <a href="{{ $tab['url'] }}" class="legal-bar__link" data-legal-bar-link="{{ $index }}"
@@ -90,6 +97,7 @@
                     </a>
                 @endforeach
             </nav>
+            @endif
         </div>
     </div>
 </div>

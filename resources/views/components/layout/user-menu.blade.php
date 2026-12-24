@@ -1,7 +1,9 @@
 {{--
     Signed-in user's avatar with a dropdown (dashboard, projects, profile, log out).
-    Usage: <x-layout.user-menu />
+    Usage: <x-layout.user-menu />  (on a dark top bar: <x-layout.user-menu dark />, a light ring keeps the avatar visible)
 --}}
+
+@props(['dark' => false])
 
 @auth
     @php $user = auth()->user(); @endphp
@@ -9,7 +11,7 @@
     <details {{ $attributes->merge(['class' => 'relative']) }}>
         <summary
             aria-label="{{ $user->name }}"
-            class="flex cursor-pointer list-none items-center [&::-webkit-details-marker]:hidden"
+            @class(['flex cursor-pointer list-none items-center rounded-full [&::-webkit-details-marker]:hidden', 'ring-2 ring-[#F8F4E9]/40' => $dark])
         >
             <x-ui.avatar :user="$user" size="h-9 w-9" />
         </summary>

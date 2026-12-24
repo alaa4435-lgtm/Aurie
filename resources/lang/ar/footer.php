@@ -10,4 +10,6 @@ return [
     'rights' => 'جميع الحقوق محفوظة.',
     'dashboard' => 'لوحة التحكم',
     'contact' => 'تواصل معنا',
+    'github' => 'Aurie على GitHub',
+    'email' => 'راسل Aurie',
 ];

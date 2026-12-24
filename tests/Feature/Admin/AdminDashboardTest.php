@@ -23,7 +23,7 @@ it('shows the overview inside the admin layout', function () {
         ->assertSee(__('admin.nav.content'))
         ->assertSee(__('admin.nav.messages'))
         ->assertSee('data-chart', false)
-        ->assertSee('<title>'.__('admin.dashboard.title').' | '.__('admin.title').'</title>', false);
+        ->assertSee('<title>'.__('admin.dashboard.title').' | '.__('admin.title').' · Aurie</title>', false);
 });
 
 it('hides the chart tables inside a wrapper, so they do not push the page below the footer', function () {

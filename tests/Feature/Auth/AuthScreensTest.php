@@ -39,7 +39,7 @@ it('gives each screen its own tab title, the vite build only and the arabic font
     [$titleKey, $open] = authScreens()[$screen];
 
     $open()->assertOk()
-        ->assertSee('<title>'.e(__($titleKey)).' · '.config('app.name').'</title>', false)
+        ->assertSee('<title>'.e(__($titleKey)).' · Aurie</title>', false)
         ->assertDontSee('cdn.tailwindcss.com', false)
         ->assertSee('family=Tajawal', false)
         ->assertSee('data-mobile-brand', false);

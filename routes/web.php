@@ -124,6 +124,7 @@ Route::get('/pictures/file/{path}', PictureFileController::class)
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/contact', 'legal.contact')->name('contact');
+Route::view('/guide', 'legal.guide')->name('guide');
 Route::post('/contact', [ContactMessageController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('contact.store');

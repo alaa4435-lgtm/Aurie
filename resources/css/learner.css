@@ -3,3 +3,17 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Pages that end in the dark footer paint the page canvas in the footer colour, so a phone's overscroll and the
+   area under its toolbar show the footer, never a light band. Bodies keep their own light background. */
+html:has(footer[data-app-footer]),
+html:has(footer[data-site-footer]) {
+    background-color: #2A1630;
+}
+
+@media print {
+    html:has(footer[data-app-footer]),
+    html:has(footer[data-site-footer]) {
+        background-color: #fff;
+    }
+}

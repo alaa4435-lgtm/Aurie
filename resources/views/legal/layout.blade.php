@@ -5,6 +5,9 @@
         @section('updated')   optional "Last updated" date
         @section('lead')      optional short hero line (pages without a date, e.g. Contact)
         $sections             optional: the page's sections (lang array of heading / toc / paragraphs):
+                              a section may also hold intro / steps (numbered) / image + alt (public/images/guide) / faq
+        $legalNav             optional: false hides the Terms / Privacy / Contact icon tabs (the User Guide page)
+        @section('top')       optional: full-width block above the reading area (the guide's video)
                               rendered as numbered sections plus an "On this page" list of their short `toc` labels
         @section('body')      optional: a full-width body instead (e.g. the contact page's info + form columns)
     Speed: no Alpine/app.js here (nothing on these pages uses it), one font family per language,
@@ -17,6 +20,7 @@
     $origin = \App\Support\LegalOrigin::fromRequest(request());
     $pageTitle = trim($__env->yieldContent('title'));
     $sections = $sections ?? null;
+    $legalNav = $legalNav ?? true;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
@@ -227,25 +231,26 @@
 <body class="min-h-screen flex flex-col bg-white text-[#2B1730] antialiased">
     <x-layout.skip-link />
 
-    {{-- Solid header here: the dark hero scrolling under a see-through header left a blurred shape behind it --}}
-    <x-layout.header class="!bg-white !backdrop-blur-none">
+    {{-- Solid dark header in the page header's colours: the top bar and the dark hero below it read as one block
+         (solid, not see-through: the hero scrolling under a blurred header left a shape behind it) --}}
+    <x-layout.header dark>
         <x-slot:end>
-            <x-layout.language-switcher />
+            <x-layout.language-switcher dark />
 
             @guest
-                <a href="{{ route('login') }}" class="text-sm font-semibold text-[#502D55] hover:text-[#935073] transition-colors">
+                <a href="{{ route('login') }}" class="text-sm font-semibold text-[#F8F4E9] transition-colors hover:text-[#F6DBC0] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6DBC0]">
                     {{ __('welcome.nav.log_in') }}
                 </a>
             @endguest
 
-            <x-layout.user-menu />
+            <x-layout.user-menu dark />
         </x-slot:end>
     </x-layout.header>
 
     <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
 
         {{-- Past ~80px of scroll the hero "collapses" into this slim sticky bar (takes no room, nothing jumps) --}}
-        <x-legal.bar :origin="$origin" :title="$pageTitle" />
+        <x-legal.bar :origin="$origin" :title="$pageTitle" :tabs="$legalNav" />
 
         {{-- Title band: full-width purple, its content in the centred container --}}
         <div class="doc-band">
@@ -278,8 +283,16 @@
 
         {{-- The legal nav hangs down from the hero like a tab, on the container's start edge --}}
         <div class="legal-container" data-legal-nav-slot>
-            <x-legal.nav :origin="$origin" />
+            @if ($legalNav)
+                <x-legal.nav :origin="$origin" />
+            @endif
         </div>
+
+        @hasSection('top')
+            <div class="legal-container pt-10 lg:pt-12">
+                @yield('top')
+            </div>
+        @endif
 
         @hasSection('body')
             {{-- Full-width body (e.g. the contact page's info + form columns) --}}
@@ -291,6 +304,8 @@
             <div @class([
                 'legal-container pt-14 pb-12 lg:pt-16 lg:pb-16',
                 'min-[900px]:grid min-[900px]:grid-cols-[13rem_minmax(0,1fr)] min-[900px]:gap-14' => $sections,
+                // Below 900px the floating Contents button (60px from the bottom) never covers the last line
+                'max-[899px]:pb-24' => $sections,
             ])>
                 @if ($sections)
                     {{-- The column sticks under the slim bar and fills the screen height below it (2rem air at the bottom);
@@ -351,9 +366,10 @@
                         @foreach ($sections as $section)
                             <section id="section-{{ $loop->iteration }}" data-toc-section tabindex="-1" class="focus:outline-none">
                                 <h2>{{ $section['heading'] }}</h2>
-                                @foreach ($section['paragraphs'] as $paragraph)
+                                @foreach ($section['paragraphs'] ?? [] as $paragraph)
                                     <p>{{ $paragraph }}</p>
                                 @endforeach
+                                @include('legal.partials.guide-section', ['section' => $section])
                             </section>
                         @endforeach
                     @endif
@@ -364,7 +380,7 @@
         @endif
     </main>
 
-    <x-layout.footer />
+    <x-layout.footer :clear-contents-button="(bool) $sections" />
 
     @if ($sections)
         <script>

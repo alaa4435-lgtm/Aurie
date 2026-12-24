@@ -82,7 +82,7 @@ return [
             'heading' => '10. Contact',
             'toc' => 'Contact',
             'paragraphs' => [
-                'For privacy questions or requests, contact us at [ao301057@gmail.com].',
+                'For privacy questions or requests, contact us at aurie.web@gmail.com.',
             ],
         ],
     ],

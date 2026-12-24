@@ -26,24 +26,25 @@ it('puts new project in the page header next to the title, not in the top bar', 
     expect($positions)->toBe(collect($positions)->sort()->values()->all());
 });
 
-it('is full width on phones, end-aligned beside the title from sm, with a plus icon', function () {
+it('is full width, 46px high with 12px corners on phones, end-aligned beside the title from md, with a plus icon', function () {
     workspaceProject($this->learner);
 
     $this->actingAs($this->learner)->get(route('projects.index'))
-        ->assertSee('sm:flex-row sm:items-end sm:justify-between', false)
-        ->assertSee('h-10 w-full', false)
-        ->assertSee('sm:w-auto', false)
+        ->assertSee('md:flex-row md:items-end md:justify-between', false)
+        ->assertSee('h-[46px] w-full', false)
+        ->assertSee('md:h-10 md:w-auto md:rounded-lg', false)
         ->assertSee('<line x1="12" y1="5" x2="12" y2="19"/>', false);
 });
 
-it('is a plain solid plum button: 8px corners, no pill, circle, ring or animation', function () {
+it('is a plain solid plum button: 12px corners on phones and 8px from md, no pill, circle, ring or animation', function () {
     workspaceProject($this->learner);
 
     $html = $this->actingAs($this->learner)->get(route('projects.index'))->getContent();
     $button = substr($html, strpos($html, 'data-new-project'));
     $button = substr($button, 0, strpos($button, '</a>'));
 
-    expect($button)->toContain('rounded-lg bg-[#502D55]')
+    expect($button)->toContain('rounded-xl bg-[#502D55]')
+        ->toContain('md:rounded-lg')
         ->toContain('text-white')
         ->toContain('hover:bg-[#3D2143]')
         ->toContain('focus-visible:outline-[#935073]')
@@ -84,7 +85,7 @@ it('makes the whole project card open the project, with rename and delete still 
     $card = substr($html, $start);
     $card = substr($card, 0, strpos($card, '</form>', strpos($card, 'value="DELETE"')) + 7);
 
-    expect($card)->toContain('group relative flex cursor-pointer')
+    expect($card)->toContain('group relative flex min-w-0 cursor-pointer')
         ->toContain('hover:-translate-y-0.5')
         ->toContain('motion-reduce:hover:translate-y-0')
         // the Continue link is stretched over the whole card

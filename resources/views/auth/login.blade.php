@@ -1,5 +1,5 @@
 <x-guest-layout :title="__('auth.login')">
-    <x-auth.heading :title="__('auth.login_into_app', ['app' => config('app.name', 'Aurie')])" />
+    <x-auth.heading :title="__('auth.login_into_app', ['app' => 'Aurie'])" />
 
     <x-auth.session-status class="mt-5" :status="session('status')" />
 

@@ -1,5 +1,5 @@
 <x-guest-layout :title="__('auth.register')">
-    <x-auth.heading :title="__('auth.create_account', ['app' => config('app.name', 'Aurie')])" />
+    <x-auth.heading :title="__('auth.create_account', ['app' => 'Aurie'])" />
 
     <form method="POST" action="{{ route('register') }}" class="mt-8 space-y-5" novalidate>
         @csrf

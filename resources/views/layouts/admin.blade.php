@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="robots" content="noindex">
-    <title>@yield('title') | {{ __('admin.title') }}</title>
+    <title>@yield('title') | {{ __('admin.title') }} · Aurie</title>
     <x-layout.favicons />
     {{-- Ctrl+S / ⌘S presses the page's save button, on every page --}}
     <script src="{{ asset('js/save-shortcut.js') }}" defer></script>

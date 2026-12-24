@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 {{--
     Auth screens (login, register, forgot / reset / confirm password, verify email).
-    Desktop: dark brand panel | form. Below lg: a short brand band on top, then the form.
+    Desktop: dark brand panel | form. Below lg: a slim brand strip (logo + language) on top, then the form.
     Styles come from the Vite build (resources/css/learner.css, like every other page); no Alpine: the password
     buttons use public/js/site-ui.js. Brand palette only, no Tailwind grays.
 --}}
@@ -11,7 +11,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name', 'Aurie') }}</title>
+    <title>{{ $title ? $title.' · ' : '' }}Aurie</title>
     <x-layout.favicons />
     {{-- Ctrl+S / ⌘S presses the page's save button, on every page --}}
     <script src="{{ asset('js/save-shortcut.js') }}" defer></script>
@@ -80,13 +80,10 @@
 
         {{-- Form side --}}
         <div class="flex flex-col bg-white">
-            {{-- Brand band (below lg): logo, language, one welcome line --}}
-            <div class="panel-dark px-6 pb-6 pt-5 text-[#F8F4E9] sm:px-12 lg:hidden" data-mobile-brand>
-                <div class="flex items-center justify-between gap-4">
-                    <x-ui.logo class="text-[#F8F4E9]" />
-                    <x-layout.language-switcher dark />
-                </div>
-                <p class="mt-4 text-[15px] leading-6 text-[#F8F4E9]/80">{{ __('messages.welcome') }} · {{ __('messages.learn_build') }}</p>
+            {{-- Brand strip (below lg): a slim 60px band with the logo and the language switch, no welcome line --}}
+            <div class="panel-dark flex h-[60px] items-center justify-between gap-4 px-6 text-[#F8F4E9] sm:px-12 lg:hidden" data-mobile-brand>
+                <x-ui.logo class="text-[#F8F4E9]" />
+                <x-layout.language-switcher dark />
             </div>
 
             <div class="hidden justify-end px-20 pt-8 lg:flex">

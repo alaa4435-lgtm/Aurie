@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'meta_title' => 'Aurie — Learn Front-End Development by Building',
+    'meta_title' => 'Learn Front-End Development by Building · Aurie',
 
     'nav' => [
         'features' => 'Features',

@@ -122,8 +122,9 @@ test('the slim bar shows only once the hero and its hanging tab are behind it, a
         ->toContain("const slot = document.querySelector('[data-legal-nav-slot]');")
         ->toContain("slot?.querySelector('[data-legal-bubble]')")
         ->toContain('const show = hangBottom <= bar.parentElement.getBoundingClientRect().top + bar.offsetHeight;')
-        // A solid header: nothing scrolling under it shows through
-        ->toContain('!bg-white !backdrop-blur-none')
+        // A solid dark header in the page header's colours: nothing scrolling under it shows through
+        ->toContain('sticky top-0 z-50 bg-[linear-gradient(90deg,#3D2143_0%,#2A1630_72%)] rtl:bg-[linear-gradient(270deg,#3D2143_0%,#2A1630_72%)]')
+        ->toContain('data-header-dark')
         ->toContain('{ passive: true }')
         ->toContain('bar.inert = ! show;')
         ->toContain('transition: opacity 150ms ease')
