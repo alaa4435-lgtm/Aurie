@@ -14,6 +14,8 @@ use Illuminate\Database\Seeder;
  */
 class StageGuideSeeder extends Seeder
 {
+    use RefusesLiveReseed;
+
     /** Shown in both languages until the owner adds the Arabic (draft in arabic_strings.txt). */
     private const PRACTICE_FORM = 'This form is for practice. It does not send anything yet.';
 
@@ -187,6 +189,8 @@ HTML;
 
     public function run(): void
     {
+        $this->refuseLiveReseed(StageGuide::query()->whereHas('stage', fn ($query) => $query->whereNull('template_id')->where('slug', 'intro-web-dev-guide'))->exists());
+
         $stageZero = Stage::query()
             ->whereNull('template_id')
             ->where('slug', 'intro-web-dev-guide')

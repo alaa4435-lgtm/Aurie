@@ -18,6 +18,8 @@ use Illuminate\Database\Seeder;
  */
 class StageBuildSeeder extends Seeder
 {
+    use RefusesLiveReseed;
+
     /**
      * The workspace of every template part: template slug => part slug => method.
      *
@@ -43,6 +45,8 @@ class StageBuildSeeder extends Seeder
 
     public function run(): void
     {
+        $this->refuseLiveReseed(StageBuild::query()->whereHas('stage', fn ($query) => $query->whereNull('template_id')->where('slug', 'intro-web-dev-build'))->exists());
+
         $stage = Stage::where('slug', 'intro-web-dev-build')->whereNull('template_id')->first();
 
         if ($stage === null) {

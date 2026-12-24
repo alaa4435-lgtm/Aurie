@@ -84,6 +84,7 @@ it('seeds every stage as a guide step paired with a build step', function () {
 it('keeps the stage seeder idempotent', function () {
     $count = Stage::count();
 
+    config(['app.allow_lesson_reseed' => true]); // a throwaway test database
     $this->seed(StageSeeder::class);
 
     expect(Stage::count())->toBe($count)->toBe(2 + 12 + 10);

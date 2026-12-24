@@ -1,0 +1,318 @@
+[
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/footer-build",
+        "column": "instructions_en",
+        "old": [
+            "8a0fca4da2f85a7ed5e66e83bd834689dcc31c9c"
+        ],
+        "new": [
+            "In index.html (the page content), build a <footer> with two links to any websites (for example https://example.com) that open in a new tab, and a copyright line with an empty <span id=\"year\">.",
+            "In style.css (the look), give the footer a dark background, space inside, centered text and colors that are easy to read.",
+            "In script.js (what the page does), find #year and write the current year into it."
+        ]
+    },
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/footer-build",
+        "column": "instructions_ar",
+        "old": [
+            "a72bba7a6081f494564b6926186bc449b6e70b0e"
+        ],
+        "new": [
+            "في الملف index.html ابنِ <footer> فيه رابطان إلى أي موقعين (مثل https://example.com) يفتحان في تبويب جديد، وسطر حقوق النشر وفيه <span id=\"year\"> فارغ.",
+            "في الملف style.css أعطِ التذييل خلفية داكنة، ومسافة داخلية، ونصاً في الوسط، وألواناً سهلة القراءة.",
+            "في الملف script.js ابحث عن #year واكتب السنة الحالية داخله."
+        ]
+    },
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/footer-build",
+        "column": "starter_html",
+        "old": [
+            "cce4e448c7feb9ba8762eaf396cc5716646f77a1"
+        ],
+        "new": "<!-- Your footer: write it your way -->\n<!-- 1. A <footer> that holds everything -->\n<!-- 2. Two links to any websites (for example https://example.com), with target=\"_blank\" -->\n<!-- 3. A copyright line with an empty <span id=\"year\"></span> -->"
+    },
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/footer-build",
+        "column": "checks",
+        "old": [
+            "825158372bd7c80b0f739587776b7ed3fd6e9116"
+        ],
+        "new": {
+            "html": [
+                {
+                    "type": "element_count",
+                    "selector": "footer",
+                    "min": 1,
+                    "max": 1,
+                    "message_en": "Put the whole footer inside one `<footer>`.",
+                    "message_ar": "ضع التذييل كله داخل `<footer>` واحد."
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "element_count",
+                            "selector": "footer a[href^=\"http://\"], footer a[href^=\"https://\"]",
+                            "min": 2
+                        },
+                        {
+                            "type": "element_text_not_empty",
+                            "selector": "footer a"
+                        }
+                    ],
+                    "message_en": "Add two links to any websites, with the full address and a word in each: `<a href=\"https://example.com\">My favourite site</a>`.",
+                    "message_ar": "أضف رابطين إلى أي موقعين، بالعنوان الكامل وكلمة داخل كل رابط: `<a href=\"https://example.com\">My favourite site</a>`."
+                },
+                {
+                    "type": "element_count",
+                    "selector": "footer a[href^=\"http://\"][target=\"_blank\"], footer a[href^=\"https://\"][target=\"_blank\"]",
+                    "min": 2,
+                    "message_en": "Open these links in a new tab: add `target=\"_blank\"` to each one.",
+                    "message_ar": "افتح هذه الروابط في تبويب جديد: أضف `target=\"_blank\"` إلى كل رابط."
+                },
+                {
+                    "type": "element_count",
+                    "selector": "footer #year",
+                    "min": 1,
+                    "max": 1,
+                    "message_en": "Add a copyright line with an empty `<span id=\"year\">`: `<p>&copy; <span id=\"year\"></span> Your name</p>`.",
+                    "message_ar": "أضف سطر حقوق النشر وفيه `<span id=\"year\">` فارغ: `<p>&copy; <span id=\"year\"></span> Your name</p>`."
+                }
+            ],
+            "css": [
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": "footer",
+                            "property": [
+                                "background",
+                                "background-color"
+                            ]
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": "footer",
+                            "property": [
+                                "padding",
+                                "padding-block",
+                                "padding-inline",
+                                "padding-top",
+                                "padding-bottom",
+                                "padding-left",
+                                "padding-right"
+                            ]
+                        }
+                    ],
+                    "message_en": "Give the footer a dark background and space inside: `footer { background: black; padding: 24px; }`",
+                    "message_ar": "أعطِ التذييل خلفية داكنة ومسافة داخلية: `footer { background: black; padding: 24px; }`"
+                },
+                {
+                    "type": "css_selector_matches",
+                    "target": "footer",
+                    "property": "text-align",
+                    "value": "center",
+                    "message_en": "Put the text in the middle: `footer { text-align: center; }`",
+                    "message_ar": "ضع النص في الوسط: `footer { text-align: center; }`"
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": "footer",
+                            "property": "color"
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": "footer a",
+                            "property": "color"
+                        }
+                    ],
+                    "message_en": "Make the text and the links easy to read on the dark background: `footer { color: white; }` and `footer a { color: peachpuff; }`",
+                    "message_ar": "اجعل النص والروابط سهلة القراءة فوق الخلفية الداكنة: `footer { color: white; }` و`footer a { color: peachpuff; }`"
+                }
+            ],
+            "js": [
+                {
+                    "type": "js_selector_matches",
+                    "target": "#year",
+                    "message_en": "Find the year `<span>` with code: `const year = document.getElementById('year');`",
+                    "message_ar": "ابحث عن `<span>` السنة بالكود: `const year = document.getElementById('year');`"
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "js_pattern",
+                            "pattern": "getFullYear\\s*\\("
+                        },
+                        {
+                            "type": "js_pattern",
+                            "pattern": "\\.\\s*(textContent|innerText|innerHTML)\\s*=(?!=)"
+                        }
+                    ],
+                    "message_en": "Write the current year into it: `year.textContent = new Date().getFullYear();`",
+                    "message_ar": "اكتب السنة الحالية داخله: `year.textContent = new Date().getFullYear();`"
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "column": "objective_en",
+        "old": [
+            "592137f058bee6657de274a46732d98e2f871a03"
+        ],
+        "new": "Finish your portfolio with a footer: links to websites you like and a copyright line that always shows this year."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "column": "objective_ar",
+        "old": [
+            "6625ed61a38a7e9b9b758fde5f00237958d56034"
+        ],
+        "new": "تُنهي معرض أعمالك بتذييل: روابط إلى مواقع تحبها، وسطر حقوق نشر يعرض السنة الحالية دائماً."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "column": "concepts_en",
+        "old": [
+            "a6440cc21c7fbc534f9cebdf5a470e39beeae4d6"
+        ],
+        "new": [
+            "<footer> sits at the very end of the page.",
+            "target=\"_blank\" opens your links in a new tab.",
+            "JavaScript can write the current year for you."
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "column": "concepts_ar",
+        "old": [
+            "e37eed2a9de809991cdc5399d136bcddc43bc35c"
+        ],
+        "new": [
+            "العنصر <footer> يكون في نهاية الصفحة تماماً.",
+            "target=\"_blank\" يفتح روابطك في تبويب جديد.",
+            "يستطيع JavaScript كتابة السنة الحالية نيابةً عنك."
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "column": "requirements_en",
+        "old": [
+            "c3ed1178f1e35f6e03ae7d5a72fcadfba61f89ae"
+        ],
+        "new": [
+            "In index.html (the page content), add a <footer> with two links to any websites (for example https://example.com).",
+            "Open the links in a new tab (target=\"_blank\").",
+            "Add a copyright line with an empty <span id=\"year\">.",
+            "In style.css (the look), style the footer; in script.js (what the page does), write the current year into #year."
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "column": "requirements_ar",
+        "old": [
+            "56714f263c7c0f465c76492cac29226d72275c36"
+        ],
+        "new": [
+            "في الملف index.html أضف <footer> فيه رابطان إلى أي موقعين (مثل https://example.com).",
+            "افتح الروابط في تبويب جديد (target=\"_blank\").",
+            "أضف سطر حقوق النشر وفيه <span id=\"year\"> فارغ.",
+            "في الملف style.css نسّق التذييل، وفي الملف script.js اكتب السنة الحالية في #year."
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "your-profiles",
+        "path": "intro_en",
+        "old": [
+            "615f2e90d501fe4eca382ff43bd9c58299d01cd0"
+        ],
+        "new": "The footer links to other websites and says the work is yours."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "your-profiles",
+        "path": "intro_ar",
+        "old": [
+            "99afb5c4246371a8551d60f8521868e79748c0a0"
+        ],
+        "new": "التذييل يربط إلى مواقع أخرى، ويوضح أن هذا العمل لك."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "your-profiles",
+        "path": "try_en",
+        "old": [
+            "98f2ff5071c18f1d8fda6ac9837d21e7714f5f5a"
+        ],
+        "new": "Change the first link to any website you like, for example https://example.com."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "your-profiles",
+        "path": "try_ar",
+        "old": [
+            "18b32132dd4cdec875b9947ba54b068871de4ac6"
+        ],
+        "new": "غيّر الرابط الأول إلى أي موقع تحبه، مثل https://example.com."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "your-profiles",
+        "path": "steps.1.text_en",
+        "old": [
+            "c2ba7c8c0f25f3d92e7ca0105d05f3b9e7ba439c"
+        ],
+        "new": "A link to another website, here GitHub. Any full address works, for example https://example.com. target=\"_blank\" opens it in a new tab."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "your-profiles",
+        "path": "steps.1.text_ar",
+        "old": [
+            "cf9441fceda6a57b67c812c5c9dc6568ecba9162"
+        ],
+        "new": "رابط إلى موقع آخر، وهنا GitHub. أي عنوان كامل يصلح، مثل https://example.com. و target=\"_blank\" يفتحه في تبويب جديد."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "your-profiles",
+        "path": "steps.2.text_en",
+        "old": [
+            "5091993562f13ab86fd0ccd6a1942a4459dcdb10"
+        ],
+        "new": "A second link, the same way. You do not need your own GitHub or LinkedIn: any website works."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "your-profiles",
+        "path": "steps.2.text_ar",
+        "old": [
+            "b68e4b5c675ba6ded2351e6d4510546812005af4"
+        ],
+        "new": "رابط ثانٍ بالطريقة نفسها. لا تحتاج إلى حساب في GitHub أو LinkedIn: أي موقع يصلح."
+    }
+]

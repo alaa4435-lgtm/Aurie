@@ -223,6 +223,7 @@ it('disables the guide button and completes nothing when the stage has no worksp
 // ───────────────────────── Seeder ─────────────────────────
 
 it('seeds a workspace for every build step and stays idempotent', function () {
+    config(['app.allow_lesson_reseed' => true]); // a throwaway test database
     $this->seed(StageBuildSeeder::class);
 
     $stageZero = Stage::where('slug', 'intro-web-dev-build')->firstOrFail()->buildSpec;

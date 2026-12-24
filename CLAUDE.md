@@ -49,6 +49,7 @@
 - A guide lesson has 4 to 7 explain rows; each guide has at most one optional (non-blocking) build challenge; a new concept is taught in the lesson that needs it, not in Stage 0.
 - Lessons, hints and to-do messages use CSS colour names (`purple`, `peachpuff`, `gold`), never hex codes (guarded by `ColorNamesTest`).
 - PHP only runs from PowerShell on this machine (not Git Bash).
+- The database is the single source of truth for lessons (the admin edits it); seeders fill fresh installs only. Lesson changes go live through a migration that updates a value only while it still holds the old seeder value (admin edits kept and listed), like `2026_12_24_211010_make_lesson_fixes_live` + `database/migrations/data/lesson-updates/`; never a reseed. Keep the seeders in sync.
 
 <laravel-boost-guidelines>
 === foundation rules ===

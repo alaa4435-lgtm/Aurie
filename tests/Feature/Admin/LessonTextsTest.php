@@ -187,6 +187,7 @@ it('keeps the overrides when the seeder runs again, and new defaults show only w
     // A new default text for both titles (as if the owner changed the seeder), then the seeder again
     $guide = $stage->guide()->first();
     $guide->update(['lessons' => [array_replace($first, ['title_en' => 'Old default']), array_replace($second, ['title_en' => 'Old default 2']), ...array_slice($guide->lessons, 2)]]);
+    config(['app.allow_lesson_reseed' => true]); // a throwaway test database
     $this->seed(StageGuideSeeder::class);
 
     $lessons = GuideLessonTexts::applyTo($stage->guide()->first())->lessons;

@@ -15,6 +15,8 @@ use Illuminate\Database\Seeder;
  */
 class StageSeeder extends Seeder
 {
+    use RefusesLiveReseed;
+
     /**
      * @var array<string, list<array{0: string, 1: string}>> template slug => [title, part slug]
      */
@@ -38,6 +40,8 @@ class StageSeeder extends Seeder
 
     public function run(): void
     {
+        $this->refuseLiveReseed(Stage::query()->whereNull('template_id')->where('slug', 'intro-web-dev-guide')->exists());
+
         $this->seedStageZero();
 
         foreach (self::PARTS_BY_TEMPLATE as $templateSlug => $parts) {

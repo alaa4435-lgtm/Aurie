@@ -208,6 +208,7 @@ it('stores nothing for steps nobody changed', function () {
 
 it('keeps the steps when the seeder runs again', function () {
     saveLessonSteps(withBlogStep($this->lesson), blogTexts());
+    config(['app.allow_lesson_reseed' => true]); // a throwaway test database
     $this->seed(StageGuideSeeder::class);
 
     expect(shownLesson()['code'])->toContain('#blog');

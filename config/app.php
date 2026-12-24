@@ -134,6 +134,13 @@ return [
     |
     */
 
+    /*
+    | Lesson seeders (StageSeeder, StageGuideSeeder, StageBuildSeeder) refuse to run on a database that already
+    | has the lessons: lessons change through migrations. True lets them run anyway, e.g. on a throwaway copy.
+    */
+
+    'allow_lesson_reseed' => (bool) env('ALLOW_LESSON_RESEED', false),
+
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),

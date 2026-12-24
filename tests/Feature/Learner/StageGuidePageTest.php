@@ -66,6 +66,7 @@ it('seeds a bilingual guide with resources for every guide step', function () {
 });
 
 it('keeps the stage guide seeder idempotent', function () {
+    config(['app.allow_lesson_reseed' => true]); // a throwaway test database
     $this->seed(StageGuideSeeder::class);
 
     expect(StageGuide::count())->toBe(12);
