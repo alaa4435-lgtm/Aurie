@@ -33,6 +33,8 @@ return [
     'how_it_works' => 'How it works',
     'challenge' => 'Challenge',
     'challenge_todo' => 'Not tried yet',
+    // An optional lesson (a picture): never counted
+    'optional' => 'Optional',
     'challenge_done' => 'Done',
     'try_it_yourself' => 'Try it yourself',
     'run' => 'Run',

@@ -254,7 +254,7 @@ function start(player) {
         });
 
         if (railSummary) {
-            const done = lessonSlides.filter((slide, lesson) => lessonDone(lesson)).length;
+            const done = lessonSlides.filter((slide, lesson) => !slide.hasAttribute('data-optional-slide') && lessonDone(lesson)).length;
             railSummary.textContent = railSummary.dataset.template.replace('__DONE__', done);
         }
     }

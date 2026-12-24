@@ -416,6 +416,15 @@ class GuideTags
                 'use_ar' => 'الرقم الأكبر يعطي زوايا أكثر استدارة.',
                 'sample' => '<div style="display:inline-block;background:#502D55;color:white;padding:8px 20px;border-radius:8px">Rounded</div>',
             ],
+            'css-object-fit' => [
+                'label' => 'object-fit', 'kind' => 'css',
+                'name_en' => 'Fit a picture', 'name_ar' => 'ملاءمة الصورة',
+                'what_en' => 'Says how a picture fills its box.',
+                'what_ar' => 'يحدد كيف تملأ الصورة صندوقها.',
+                'use_en' => 'cover fills the box without stretching; a little of the picture may be cut.',
+                'use_ar' => 'القيمة cover تملأ الصندوق دون مطّ الصورة، وقد يُقص جزء صغير منها.',
+                'sample' => '<div style="display:flex;gap:8px"><div style="width:72px;height:48px;background:plum;border-radius:6px"></div><div style="width:72px;height:48px;background:purple;border-radius:6px"></div></div>',
+            ],
             'css-hover' => [
                 'label' => ':hover', 'kind' => 'css',
                 'name_en' => 'Hover', 'name_ar' => 'عند مرور الفأرة',

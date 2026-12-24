@@ -43,6 +43,73 @@ class StageBuildSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Optional "make it yours" steps (stage_builds.extras): a picture from My pictures. Shown under the to-do list,
+     * never checked and never counted. Navbar, Header and Footers take no pictures (SiteAssembler::PARTS_WITHOUT_PICTURES).
+     */
+    private const EXTRAS = [
+        'portfolio' => [
+            'hero' => [
+                'css' => [[
+                    'en' => 'Your own picture behind the hero, with a dark layer on top so the words stay easy to read: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-sunset.jpg"); background-size: cover; background-position: center; color: white; }` `.hero p { color: white; }` Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture.',
+                    'ar' => 'صورتك خلف القسم الرئيسي، مع طبقة داكنة فوقها حتى تبقى الكلمات سهلة القراءة: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-sunset.jpg"); background-size: cover; background-position: center; color: white; }` `.hero p { color: white; }` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك.',
+                ]],
+            ],
+            'about' => [
+                'html' => [[
+                    'en' => 'Your photo beside the sentence: put the sentence and a picture in one box, `<div class="intro"><img src="starter-portrait.jpg" alt="Me, smiling"><p>…</p></div>` Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورتك بجانب الجملة: ضع الجملة وصورة في صندوق واحد، `<div class="intro"><img src="starter-portrait.jpg" alt="Me, smiling"><p>…</p></div>` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'A round photo beside the words: `.intro { display: flex; align-items: center; gap: 16px; }` and `.intro img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; flex-shrink: 0; }`',
+                    'ar' => 'صورة مدورة بجانب الكلمات: `.intro { display: flex; align-items: center; gap: 16px; }` و`.intro img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; flex-shrink: 0; }`',
+                ]],
+            ],
+            'projects' => [
+                'html' => [[
+                    'en' => 'A photo for each project: put `<img src="starter-desk.jpg" alt="My recipe site on a laptop">` first in each card. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورة لكل مشروع: ضع `<img src="starter-desk.jpg" alt="My recipe site on a laptop">` في بداية كل بطاقة. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'Three photos that match: `.card img { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }` `.grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }` object-fit: cover fills the box without stretching the photo, and on a phone each card takes the whole row.',
+                    'ar' => 'ثلاث صور متناسقة: `.card img { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }` `.grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }` القيمة object-fit: cover تملأ الصندوق دون مطّ الصورة، وعلى الهاتف تأخذ كل بطاقة الصف كله.',
+                ]],
+            ],
+        ],
+        'landing-page' => [
+            'hero' => [
+                'html' => [[
+                    'en' => 'A picture beside the words: put the title, the sentence and the button in `<div class="hero-text">…</div>`, then add `<img src="starter-plants.jpg" alt="A plant in a pot">` after it. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورة بجانب الكلمات: ضع العنوان والجملة والزر داخل `<div class="hero-text">…</div>`، ثم أضف بعده `<img src="starter-plants.jpg" alt="A plant in a pot">`. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'Side by side, and under the words on a phone: `.hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; }` `.hero-text { flex: 0 1 560px; }` `.hero img { width: 320px; max-width: 100%; border-radius: 12px; max-height: 320px; object-fit: cover; }`',
+                    'ar' => 'بجانب بعضهما، وتحت الكلمات على الهاتف: `.hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; }` `.hero-text { flex: 0 1 560px; }` `.hero img { width: 320px; max-width: 100%; border-radius: 12px; max-height: 320px; object-fit: cover; }`',
+                ]],
+            ],
+            'features' => [
+                'html' => [[
+                    'en' => 'A small picture on each card: put `<img src="starter-phone.jpg" alt="A phone showing a reminder">` first in each `.feature`. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورة صغيرة على كل بطاقة: ضع `<img src="starter-phone.jpg" alt="A phone showing a reminder">` في بداية كل `.feature`. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'The same size on every card: `.feature img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }`',
+                    'ar' => 'الحجم نفسه في كل بطاقة: `.feature img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }`',
+                ]],
+            ],
+            'cta' => [
+                'html' => [[
+                    'en' => 'A picture beside the form: put a picture and the form in one box, `<div class="signup-row"><img src="starter-plants.jpg" alt="A plant in a pot"><form>…</form></div>` Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورة بجانب النموذج: ضع صورة والنموذج في صندوق واحد، `<div class="signup-row"><img src="starter-plants.jpg" alt="A plant in a pot"><form>…</form></div>` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'Side by side, and stacked on a phone: `.signup-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; }` `.signup-row img { width: 220px; max-width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }`',
+                    'ar' => 'بجانب بعضهما، وفوق بعضهما على الهاتف: `.signup-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; }` `.signup-row img { width: 220px; max-width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }`',
+                ]],
+            ],
+        ],
+    ];
+
     public function run(): void
     {
         $this->refuseLiveReseed(StageBuild::query()->whereHas('stage', fn ($query) => $query->whereNull('template_id')->where('slug', 'intro-web-dev-build'))->exists());
@@ -62,7 +129,7 @@ class StageBuildSeeder extends Seeder
                 $build = Stage::where('slug', "{$part}-build")->where('template_id', $templateId)->first();
 
                 if ($build !== null) {
-                    StageBuild::updateOrCreate(['stage_id' => $build->id], $this->{$method}());
+                    StageBuild::updateOrCreate(['stage_id' => $build->id], [...$this->{$method}(), 'extras' => self::EXTRAS[$templateSlug][$part] ?? null]);
                 }
             }
         }

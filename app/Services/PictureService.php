@@ -146,15 +146,30 @@ class PictureService
     }
 
     /**
-     * Starter pictures: name => address.
+     * Starter pictures: name => address. The drawn backgrounds (images/starter/starter-*.jpg) come first, then the
+     * ready-made photos (config pictures.starter_photos_folder, starter-*.jpg or .webp); a photo never replaces a
+     * background with the same name.
      *
      * @return array<string, string>
      */
     public function starters(): array
     {
-        return collect(glob(public_path(self::STARTER_FOLDER.'/'.self::STARTER_PREFIX.'*.jpg')) ?: [])
+        $backgrounds = $this->startersIn(self::STARTER_FOLDER, ['jpg']);
+        $photos = $this->startersIn(trim((string) config('pictures.starter_photos_folder', self::STARTER_FOLDER.'/photos'), '/'), ['jpg', 'webp']);
+
+        return $backgrounds + $photos;
+    }
+
+    /**
+     * @param  list<string>  $extensions
+     * @return array<string, string>
+     */
+    private function startersIn(string $folder, array $extensions): array
+    {
+        return collect(glob(public_path($folder.'/'.self::STARTER_PREFIX.'*')) ?: [])
+            ->filter(fn (string $file): bool => is_file($file) && in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), $extensions, true))
             ->sort()
-            ->mapWithKeys(fn (string $file): array => [basename($file) => asset(self::STARTER_FOLDER.'/'.basename($file))])
+            ->mapWithKeys(fn (string $file): array => [basename($file) => asset($folder.'/'.basename($file))])
             ->all();
     }
 

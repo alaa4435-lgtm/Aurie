@@ -28,7 +28,7 @@ class StageBuild extends Model
         'stage_id',
         'instructions_en', 'instructions_ar',
         'starter_html', 'starter_css', 'starter_js',
-        'tabs', 'mode', 'include_in_site', 'checks',
+        'tabs', 'mode', 'include_in_site', 'checks', 'extras',
     ];
 
     protected $attributes = [
@@ -45,8 +45,24 @@ class StageBuild extends Model
             'instructions_ar' => 'array',
             'tabs' => 'array',
             'checks' => 'array',
+            'extras' => 'array',
             'include_in_site' => 'boolean',
         ];
+    }
+
+    /**
+     * The optional "make it yours" steps of one file, in the given language: shown under the to-do list,
+     * never checked and never counted.
+     *
+     * @return list<string>
+     */
+    public function extrasFor(string $tab, string $locale): array
+    {
+        return collect($this->extras[$tab] ?? [])
+            ->map(fn (mixed $extra): string => is_array($extra) ? (string) ($extra[$locale] ?? $extra['en'] ?? '') : '')
+            ->filter()
+            ->values()
+            ->all();
     }
 
     public function stage(): BelongsTo

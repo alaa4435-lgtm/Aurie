@@ -598,6 +598,20 @@
             @endif
             <p class="text-xs text-[#6E5B70] empty:hidden" aria-live="polite" data-verify-status>{{ __('workspace.checking') }}</p>
             <ul class="ws-steps mt-2 text-[15px]" data-checks></ul>
+            {{-- Optional "make it yours" steps of the open file (a picture, for example): never checked, never counted --}}
+            @foreach ($tabs as $tab)
+                @php $extras = $build->extrasFor($tab, app()->getLocale()); @endphp
+                @if ($extras !== [])
+                    <div class="mt-3 hidden border-t border-[#ECE4DC] pt-3" data-extras="{{ $tab }}">
+                        <p class="text-xs font-semibold text-[#935073]">{{ __('workspace.extras_title') }}</p>
+                        <ul class="mt-1 space-y-2 text-sm leading-6 text-[#2B1730]">
+                            @foreach ($extras as $extra)
+                                <li dir="auto" class="break-words">{!! \App\Support\GuideText::format($extra) !!}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            @endforeach
             <div class="pointer-events-none sticky bottom-0 -mx-4 -mt-8 h-8 bg-gradient-to-t from-white sm:-mx-5" aria-hidden="true" data-todo-fade></div>
         </div>
     </section>

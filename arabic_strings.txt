@@ -7759,3 +7759,118 @@ portfolio/contact-guide a-tidy-form note-5 = مسافة داخل القسم، ح
 portfolio/contact-guide a-tidy-form step-9 = padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.
 landing-page/features-guide side-by-side note-5 = مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.
 landing-page/features-guide side-by-side step-5 = padding: 40px 20px يضع مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.
+
+## Picture lessons, PART F (2026-12-25, draft)
+# Optional lessons at the end of 5 guides (migration 2026_12_25_100100) + StageGuideSeeder::pictureLessons()
+portfolio/about-guide your-photo-beside-the-words title = صورتك بجانب الكلمات
+portfolio/about-guide your-photo-beside-the-words intro = ضع جملتك وصورة في صندوق واحد: <div class="intro">، وفيه <img src="starter-portrait.jpg" alt="Sara smiling"> و<p> الخاص بك. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.
+portfolio/about-guide your-photo-beside-the-words logic = الصورة المدورة بجانب كلماتك تجعل الصفحة تشبهك.
+portfolio/about-guide your-photo-beside-the-words try = كبّر الصورة: غيّر العرض والارتفاع إلى 160px.
+portfolio/about-guide your-photo-beside-the-words note-1 = src هو اسم صورة في «صوري». alt يصف الصورة لمن لا يستطيع رؤيتها.
+portfolio/about-guide your-photo-beside-the-words note-2 = يضع الصورة والجملة بجانب بعضهما.
+portfolio/about-guide your-photo-beside-the-words note-3 = مسافة بين الصورة والكلمات.
+portfolio/about-guide your-photo-beside-the-words note-4 = العرض والارتفاع المتساويان يصنعان مربعاً.
+portfolio/about-guide your-photo-beside-the-words note-5 = يملأ المربع دون أن يمطّ الصورة.
+portfolio/about-guide your-photo-beside-the-words note-6 = يحوّل المربع إلى دائرة.
+portfolio/about-guide your-photo-beside-the-words note-7 = يبقي الصورة مدورة على الشاشة الضيقة.
+portfolio/about-guide your-photo-beside-the-words step-1 = .intro يختار الصندوق حول صورتك وجملتك. فارغ الآن.
+portfolio/about-guide your-photo-beside-the-words step-2 = display: flex يضع الصورة والجملة بجانب بعضهما.
+portfolio/about-guide your-photo-beside-the-words step-3 = align-items: center يحاذيهما في المنتصف.
+portfolio/about-guide your-photo-beside-the-words step-4 = gap: 16px يضع مسافة بينهما.
+portfolio/about-guide your-photo-beside-the-words step-5 = .intro img يختار صورتك.
+portfolio/about-guide your-photo-beside-the-words step-6 = العرض والارتفاع 120px يصنعان مربعاً.
+portfolio/about-guide your-photo-beside-the-words step-7 = object-fit: cover يملأ المربع دون أن يمطّ الصورة.
+portfolio/about-guide your-photo-beside-the-words step-8 = border-radius: 50% يحوّل المربع إلى دائرة.
+portfolio/about-guide your-photo-beside-the-words step-9 = flex-shrink: 0 يبقي الصورة مدورة عندما تكون الشاشة ضيقة.
+portfolio/projects-guide photos-in-your-cards title = صور في بطاقاتك
+portfolio/projects-guide photos-in-your-cards intro = ضع صورة واحدة أعلى كل بطاقة، مثل <img src="starter-desk.jpg" alt="The recipe site on a laptop">. ثم اجعل الصور الثلاث بالحجم نفسه، حتى تتناسق الصور مهما اختلف شكلها. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.
+portfolio/projects-guide photos-in-your-cards logic = الصور بأحجام مختلفة تبدو غير مرتبة. الارتفاع الواحد مع object-fit: cover يصنعان ثلاث صور متساوية في صف.
+portfolio/projects-guide photos-in-your-cards try = اجعل الصور أطول: غيّر الارتفاع إلى 220px.
+portfolio/projects-guide photos-in-your-cards note-1 = صورة من «صوري» أعلى البطاقة. alt يصف الصورة لمن لا يستطيع رؤيتها.
+portfolio/projects-guide photos-in-your-cards note-2 = كل صورة بعرض بطاقتها.
+portfolio/projects-guide photos-in-your-cards note-3 = تأخذ الصور الثلاث الارتفاع نفسه.
+portfolio/projects-guide photos-in-your-cards note-4 = كل صورة تملأ صندوقها دون أن تُمطّ، فتتناسق الصور المختلفة.
+portfolio/projects-guide photos-in-your-cards note-5 = زوايا مدورة لكل صورة.
+portfolio/projects-guide photos-in-your-cards note-6 = البطاقات التي فيها صورة عرضها 240px على الأقل: على الهاتف تأخذ كل بطاقة الصف كله.
+portfolio/projects-guide photos-in-your-cards note-7 = مسافة بين البطاقات.
+portfolio/projects-guide photos-in-your-cards step-1 = .card img يختار الصورة في كل بطاقة. فارغ الآن.
+portfolio/projects-guide photos-in-your-cards step-2 = display: block يزيل الفراغ الصغير تحت كل صورة.
+portfolio/projects-guide photos-in-your-cards step-3 = width: 100% يجعل كل صورة بعرض بطاقتها.
+portfolio/projects-guide photos-in-your-cards step-4 = height: 180px يعطي الصور الثلاث الارتفاع نفسه.
+portfolio/projects-guide photos-in-your-cards step-5 = object-fit: cover يملأ هذا الصندوق دون مطّ، فتتناسق الصور المختلفة.
+portfolio/projects-guide photos-in-your-cards step-6 = border-radius: 8px يدوّر الزوايا.
+portfolio/projects-guide photos-in-your-cards step-7 = minmax(240px, 1fr) يجعل عرض كل بطاقة 240px على الأقل، فتأخذ كل بطاقة الصف كله على الهاتف.
+portfolio/projects-guide photos-in-your-cards step-8 = gap: 24px يضع مسافة بين البطاقات.
+landing-page/hero-guide a-picture-beside-the-words title = صورة بجانب الكلمات
+landing-page/hero-guide a-picture-beside-the-words intro = ضع العنوان والجملة والزر داخل <div class="hero-text">، ثم أضف بعده <img src="starter-plants.jpg" alt="A plant in a pot">. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.
+landing-page/hero-guide a-picture-beside-the-words logic = الصورة توضح فكرة المنتج قبل أن يقرأ أحد.
+landing-page/hero-guide a-picture-beside-the-words try = ضع مسافة أكبر بين الكلمات والصورة: غيّر gap إلى 48px.
+landing-page/hero-guide a-picture-beside-the-words note-1 = src هو اسم صورة في «صوري». alt يصف الصورة لمن لا يستطيع رؤيتها.
+landing-page/hero-guide a-picture-beside-the-words note-2 = يضع الكلمات والصورة بجانب بعضهما.
+landing-page/hero-guide a-picture-beside-the-words note-3 = على الهاتف تنتقل الصورة تحت الكلمات.
+landing-page/hero-guide a-picture-beside-the-words note-4 = عرض الكلمات حتى 560px، وأضيق على الشاشة الصغيرة.
+landing-page/hero-guide a-picture-beside-the-words note-5 = عرض الصورة.
+landing-page/hero-guide a-picture-beside-the-words note-6 = لا تصبح أعرض من الشاشة أبداً.
+landing-page/hero-guide a-picture-beside-the-words note-7 = الصورة الطويلة لا يزيد ارتفاعها عن 320px، وobject-fit: cover يقصها بشكل مرتب.
+landing-page/hero-guide a-picture-beside-the-words step-1 = .hero يختار القسم كله. فارغ الآن.
+landing-page/hero-guide a-picture-beside-the-words step-2 = display: flex يضع الكلمات والصورة بجانب بعضهما.
+landing-page/hero-guide a-picture-beside-the-words step-3 = flex-wrap: wrap ينقل الصورة تحت الكلمات على الهاتف.
+landing-page/hero-guide a-picture-beside-the-words step-4 = align-items وjustify-content يضعانهما في المنتصف.
+landing-page/hero-guide a-picture-beside-the-words step-5 = gap: 32px يضع مسافة بينهما.
+landing-page/hero-guide a-picture-beside-the-words step-6 = flex: 0 1 560px يجعل عرض الكلمات حتى 560px، فتبقى الكلمات والصورة معاً في الوسط.
+landing-page/hero-guide a-picture-beside-the-words step-7 = .hero img يختار الصورة.
+landing-page/hero-guide a-picture-beside-the-words step-8 = width: 320px يحدد عرضها، وmax-width: 100% يبقيها داخل الشاشة الصغيرة.
+landing-page/hero-guide a-picture-beside-the-words step-9 = border-radius: 12px يدوّر الزوايا.
+landing-page/hero-guide a-picture-beside-the-words step-10 = max-height: 320px وobject-fit: cover يمنعان الصورة الطويلة من ملء شاشة الهاتف.
+landing-page/features-guide a-picture-on-each-card title = صورة على كل بطاقة
+landing-page/features-guide a-picture-on-each-card intro = ضع صورة صغيرة في بداية كل بطاقة، مثل <img src="starter-phone.jpg" alt="A laptop showing a reminder">، ثم أعطِ الصور الثلاث الحجم نفسه. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.
+landing-page/features-guide a-picture-on-each-card logic = الصورة الصغيرة تساعد الزائر على فهم كل سبب بنظرة.
+landing-page/features-guide a-picture-on-each-card try = اجعل الصور أطول: غيّر الارتفاع إلى 160px.
+landing-page/features-guide a-picture-on-each-card note-1 = صورة من «صوري» في بداية البطاقة. alt يصف الصورة لمن لا يستطيع رؤيتها.
+landing-page/features-guide a-picture-on-each-card note-2 = بعرض البطاقة.
+landing-page/features-guide a-picture-on-each-card note-3 = صورة صغيرة: الارتفاع نفسه في كل بطاقة.
+landing-page/features-guide a-picture-on-each-card note-4 = يملأ الصندوق دون أن يمطّ الصورة.
+landing-page/features-guide a-picture-on-each-card note-5 = زوايا مدورة، مثل البطاقة.
+landing-page/features-guide a-picture-on-each-card step-1 = .feature img يختار الصورة في كل بطاقة. فارغ الآن.
+landing-page/features-guide a-picture-on-each-card step-2 = display: block وwidth: 100% يجعلانها بعرض البطاقة.
+landing-page/features-guide a-picture-on-each-card step-3 = height: 120px يبقيها صغيرة، وبالحجم نفسه في كل بطاقة.
+landing-page/features-guide a-picture-on-each-card step-4 = object-fit: cover يملأ الصندوق دون أن يمطّ الصورة.
+landing-page/features-guide a-picture-on-each-card step-5 = border-radius: 8px يدوّر الزوايا، مثل البطاقة.
+landing-page/cta-guide a-picture-beside-the-form title = صورة بجانب النموذج
+landing-page/cta-guide a-picture-beside-the-form intro = ضع صورة والنموذج في صندوق واحد: <div class="signup-row">، وفيه <img src="starter-plants.jpg" alt="A plant in a pot"> و<form> الخاص بك. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.
+landing-page/cta-guide a-picture-beside-the-form logic = الصورة اللطيفة بجانب النموذج تجعل التسجيل يبدو سهلاً.
+landing-page/cta-guide a-picture-beside-the-form try = اجعل الصورة أعرض: غيّر العرض إلى 260px.
+landing-page/cta-guide a-picture-beside-the-form note-1 = صورة من «صوري». alt يصف الصورة لمن لا يستطيع رؤيتها.
+landing-page/cta-guide a-picture-beside-the-form note-2 = يضع الصورة والنموذج بجانب بعضهما.
+landing-page/cta-guide a-picture-beside-the-form note-3 = على الهاتف ينتقل النموذج تحت الصورة.
+landing-page/cta-guide a-picture-beside-the-form note-4 = حجم الصورة.
+landing-page/cta-guide a-picture-beside-the-form note-5 = يملأ هذا الحجم دون أن يمطّ الصورة.
+landing-page/cta-guide a-picture-beside-the-form note-6 = زوايا مدورة.
+landing-page/cta-guide a-picture-beside-the-form step-1 = .signup-row يختار الصندوق حول الصورة والنموذج. فارغ الآن.
+landing-page/cta-guide a-picture-beside-the-form step-2 = display: flex يضعهما بجانب بعضهما.
+landing-page/cta-guide a-picture-beside-the-form step-3 = flex-wrap: wrap ينقل النموذج تحت الصورة على الهاتف.
+landing-page/cta-guide a-picture-beside-the-form step-4 = justify-content وalign-items يضعانهما في المنتصف.
+landing-page/cta-guide a-picture-beside-the-form step-5 = gap: 24px يضع مسافة بينهما.
+landing-page/cta-guide a-picture-beside-the-form step-6 = .signup-row img يختار الصورة.
+landing-page/cta-guide a-picture-beside-the-form step-7 = width: 220px يحدد عرضها، وmax-width: 100% يبقيها داخل الشاشة الصغيرة.
+landing-page/cta-guide a-picture-beside-the-form step-8 = height: 150px يعطيها ارتفاعاً ثابتاً.
+landing-page/cta-guide a-picture-beside-the-form step-9 = object-fit: cover يملأ هذا الحجم دون أن يمطّ الصورة.
+landing-page/cta-guide a-picture-beside-the-form step-10 = border-radius: 12px يدوّر الزوايا.
+# Workspace optional steps (stage_builds.extras) + StageBuildSeeder::EXTRAS
+portfolio/hero-build extras.css.1 = صورتك خلف القسم الرئيسي، مع طبقة داكنة فوقها حتى تبقى الكلمات سهلة القراءة: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-sunset.jpg"); background-size: cover; background-position: center; color: white; }` `.hero p { color: white; }` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك.
+portfolio/about-build extras.html.1 = صورتك بجانب الجملة: ضع الجملة وصورة في صندوق واحد، `<div class="intro"><img src="starter-portrait.jpg" alt="Me, smiling"><p>…</p></div>` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.
+portfolio/about-build extras.css.1 = صورة مدورة بجانب الكلمات: `.intro { display: flex; align-items: center; gap: 16px; }` و`.intro img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; flex-shrink: 0; }`
+portfolio/projects-build extras.html.1 = صورة لكل مشروع: ضع `<img src="starter-desk.jpg" alt="My recipe site on a laptop">` في بداية كل بطاقة. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.
+portfolio/projects-build extras.css.1 = ثلاث صور متناسقة: `.card img { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }` `.grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }` القيمة object-fit: cover تملأ الصندوق دون مطّ الصورة، وعلى الهاتف تأخذ كل بطاقة الصف كله.
+landing-page/hero-build extras.html.1 = صورة بجانب الكلمات: ضع العنوان والجملة والزر داخل `<div class="hero-text">…</div>`، ثم أضف بعده `<img src="starter-plants.jpg" alt="A plant in a pot">`. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.
+landing-page/hero-build extras.css.1 = بجانب بعضهما، وتحت الكلمات على الهاتف: `.hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; }` `.hero-text { flex: 0 1 560px; }` `.hero img { width: 320px; max-width: 100%; border-radius: 12px; max-height: 320px; object-fit: cover; }`
+landing-page/features-build extras.html.1 = صورة صغيرة على كل بطاقة: ضع `<img src="starter-phone.jpg" alt="A phone showing a reminder">` في بداية كل `.feature`. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.
+landing-page/features-build extras.css.1 = الحجم نفسه في كل بطاقة: `.feature img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }`
+landing-page/cta-build extras.html.1 = صورة بجانب النموذج: ضع صورة والنموذج في صندوق واحد، `<div class="signup-row"><img src="starter-plants.jpg" alt="A plant in a pot"><form>…</form></div>` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.
+landing-page/cta-build extras.css.1 = بجانب بعضهما، وفوق بعضهما على الهاتف: `.signup-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; }` `.signup-row img { width: 220px; max-width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }`
+# UI texts
+workspace.extras_title = اختياري: اجعله خاصاً بك
+stages.optional = اختياري
+guide-tags.css-object-fit name = ملاءمة الصورة
+guide-tags.css-object-fit what = يحدد كيف تملأ الصورة صندوقها.
+guide-tags.css-object-fit use = القيمة cover تملأ الصندوق دون مطّ الصورة، وقد يُقص جزء صغير منها.

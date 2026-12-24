@@ -50,7 +50,7 @@ final class LessonUpdater
         foreach ($targets as $target) {
             $stageId = isset($target['lesson']) ? $this->stageId($target['stage']) : null;
 
-            if ($stageId !== null && $this->movesAnOverride($stageId, $target)) {
+            if ($stageId !== null && isset($target['path']) && $this->movesAnOverride($stageId, $target)) {
                 $this->shifted["{$stageId}|{$target['lesson']}"] = true;
             }
         }
@@ -67,7 +67,9 @@ final class LessonUpdater
                 $original[$stageId] ??= $guides[$stageId];
 
                 if (is_array($guides[$stageId])) {
-                    $guides[$stageId] = $this->updateLesson($stageId, $guides[$stageId], $target);
+                    $guides[$stageId] = isset($target['append'])
+                        ? $this->appendLesson($guides[$stageId], $target)
+                        : $this->updateLesson($stageId, $guides[$stageId], $target);
                 }
 
                 continue;
@@ -110,7 +112,7 @@ final class LessonUpdater
                 $targets[$id] = [
                     ...$entry,
                     // An earlier file's new value is now an earlier value too
-                    'accepted' => [...($earlier['accepted'] ?? []), ...($earlier ? [$this->fingerprint($earlier['new'])] : []), ...$entry['old']],
+                    'accepted' => [...($earlier['accepted'] ?? []), ...($earlier ? [$this->fingerprint($earlier['new'])] : []), ...($entry['old'] ?? [])],
                 ];
             }
         }
@@ -146,6 +148,21 @@ final class LessonUpdater
             $target['column'] => is_array($target['new']) ? json_encode($target['new']) : $target['new'],
             'updated_at' => now(),
         ]);
+    }
+
+    /**
+     * A new lesson goes at the end of its guide (tried lessons are kept by position, so nothing before it moves),
+     * once: when a lesson with its key is already there, nothing changes.
+     *
+     * @param  list<array<string, mixed>>  $lessons
+     * @param  array{lesson: string, append: array<string, mixed>}  $target
+     * @return list<array<string, mixed>>
+     */
+    private function appendLesson(array $lessons, array $target): array
+    {
+        $exists = collect($lessons)->contains(fn (mixed $lesson): bool => is_array($lesson) && GuideLessonTexts::key($lesson) === $target['lesson']);
+
+        return $exists ? $lessons : [...$lessons, $target['append']];
     }
 
     /**

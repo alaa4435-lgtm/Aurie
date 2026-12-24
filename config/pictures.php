@@ -24,6 +24,10 @@ return [
     'disk' => 'local',
     'folder' => 'pictures',
 
+    // Ready-made starter photos (in public/, names start with "starter-", JPG or WebP): shown in My pictures
+    // with the starter dot, beside the drawn starter backgrounds in images/starter, never counted
+    'starter_photos_folder' => 'images/starter/photos',
+
     // Uploads per minute per user
     'uploads_per_minute' => 20,
 ];

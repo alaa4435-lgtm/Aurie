@@ -42,6 +42,8 @@ return [
     'verify_failed' => 'لم نتمكن من فحص الكود الآن. حاول مرة أخرى بعد قليل.',
     'checks_title' => 'فحوصات هذا التبويب',
     'no_checks' => 'هذا التبويب ليس له فحوصات. هو اختياري.',
+    // Optional steps under the to-do list (stage_builds.extras): never checked, never counted
+    'extras_title' => 'اختياري: اجعله خاصاً بك',
     'js_error' => 'في كود JavaScript خطأ، لذلك توقّف عن العمل. السطر محدد في الكود.',
     'editor_fallback' => 'لم يتم تحميل محرر الكود، لذلك يظهر مربع نص بسيط بدلاً منه.',
     'tabs_passed' => ':done من :total تبويبات مكتملة',

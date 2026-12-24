@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\GuideExamplePictures;
+use App\Support\PictureRewriter;
 use Database\Factories\StageGuideFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -267,6 +269,9 @@ JS;
             'javascript' => self::previewDocument("{$body}\n<script>\n{$code}\n</script>", '', $this->pageBaseStyle()),
             default => $this->htmlDocument($code),
         };
+
+        // The picture lessons write names from My pictures (src="me.jpg"): the result shows a drawn picture for them
+        $document = PictureRewriter::rewrite($document, GuideExamplePictures::map());
 
         if (! $withStyle || blank($lesson['pointer'] ?? null)) {
             return $document;

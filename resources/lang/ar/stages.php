@@ -33,6 +33,8 @@ return [
     'how_it_works' => 'كيف يعمل',
     'challenge' => 'تحدٍّ',
     'challenge_todo' => 'لم تجرّبه بعد',
+    // An optional lesson (a picture): never counted
+    'optional' => 'اختياري',
     'challenge_done' => 'تم',
     'try_it_yourself' => 'جرّبه بنفسك',
     'run' => 'تشغيل',

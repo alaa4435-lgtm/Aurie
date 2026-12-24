@@ -242,9 +242,10 @@ it('teaches every landing page guide as short lessons in both languages', functi
     }
 })->with([
     'header' => ['header', ['html', 'css', 'css', 'css'], 'class="site-header"'],
-    'hero' => ['hero', ['html', 'css', 'css'], 'class="hero"'],
-    'features' => ['features', ['html', 'css', 'css', 'css'], 'class="features"'],
-    'cta' => ['cta', ['html', 'css', 'css'], 'class="cta"'],
+    // the last css lesson of hero, features and cta is the optional picture lesson
+    'hero' => ['hero', ['html', 'css', 'css', 'css'], 'class="hero"'],
+    'features' => ['features', ['html', 'css', 'css', 'css', 'css'], 'class="features"'],
+    'cta' => ['cta', ['html', 'css', 'css', 'css'], 'class="cta"'],
     'footer' => ['footer', ['html', 'css', 'javascript'], 'id="year"'],
 ]);
 
@@ -279,14 +280,15 @@ it('teaches the remaining portfolio guides as short lessons in both languages', 
         }
     }
 })->with([
-    'about' => ['about', ['html', 'css', 'css'], 'class="skills"'],
-    'projects' => ['projects', ['html', 'css', 'css'], 'class="grid"'],
+    // about and projects end with the optional picture lesson
+    'about' => ['about', ['html', 'css', 'css', 'css'], 'class="skills"'],
+    'projects' => ['projects', ['html', 'css', 'css', 'css'], 'class="grid"'],
     'contact' => ['contact', ['html', 'css', 'css'], '<form>'],
     'footer' => ['footer', ['html', 'css', 'javascript'], 'id="year"'],
 ]);
 
 it('shows the remaining portfolio guides in the guide player', function (string $locale) {
-    foreach (['about' => 3, 'projects' => 3, 'contact' => 3, 'footer' => 3] as $part => $count) {
+    foreach (['about' => 4, 'projects' => 4, 'contact' => 3, 'footer' => 3] as $part => $count) {
         $step = $this->project->stageProgress()->whereHas('stage', fn ($query) => $query->where('slug', "{$part}-guide"))->firstOrFail();
         $step->update(['status' => 'in_progress']);
 
@@ -306,7 +308,7 @@ it('shows every landing page guide in the guide player', function (string $local
     $project = app(ProjectGeneratorService::class)
         ->generate($this->learner, Template::where('slug', 'landing-page')->firstOrFail(), 'My Landing');
 
-    foreach (['header' => 4, 'hero' => 3, 'features' => 4, 'cta' => 3, 'footer' => 3] as $part => $count) {
+    foreach (['header' => 4, 'hero' => 4, 'features' => 5, 'cta' => 4, 'footer' => 3] as $part => $count) {
         $step = $project->stageProgress()->whereHas('stage', fn ($query) => $query->where('slug', "{$part}-guide"))->firstOrFail();
         $step->update(['status' => 'in_progress']);
 
