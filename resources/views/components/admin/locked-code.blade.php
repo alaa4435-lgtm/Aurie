@@ -13,5 +13,5 @@
             {{ __('admin.content.lessons.locked') }}
         </span>
     </div>
-    <pre class="overflow-x-auto px-4 py-3 text-[13px] leading-6 text-[#F3ECE4]"><code class="code-font" data-highlight="{{ $language }}">{{ $code }}</code></pre>
+    <pre dir="ltr" class="overflow-x-auto px-4 py-3 text-[13px] leading-6 text-[#F3ECE4]"><code class="code-font" data-highlight="{{ $language }}">{{ $code }}</code></pre>
 </div>

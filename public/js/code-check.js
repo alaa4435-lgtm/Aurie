@@ -413,15 +413,16 @@
 
     /**
      * In a right-to-left sentence, code like id="title" shows scrambled ("id="title). Each run of
-     * Latin text and symbols is given a left-to-right mark on both sides (U+200E); a full stop or
-     * comma at its end stays outside, in the sentence.
+     * Latin text and symbols is isolated left to right (U+2066 … U+2069, the text form of
+     * dir="ltr" with unicode-bidi: isolate); a full stop, comma or colon at its end stays outside,
+     * in the sentence, while a semicolon is part of the code.
      */
     function isolateCode(text) {
         return text.replace(/[\x21-\x7E](?:[\x20-\x7E]*[\x21-\x7E])?/g, (run) => {
-            const end = /[.,;:!?]+$/.exec(run);
+            const end = /[.,:!?]+$/.exec(run);
             const code = end && end.index > 0 ? run.slice(0, end.index) : run;
 
-            return String.fromCharCode(0x200E) + code + String.fromCharCode(0x200E) + run.slice(code.length);
+            return String.fromCharCode(0x2066) + code + String.fromCharCode(0x2069) + run.slice(code.length);
         });
     }
 
@@ -467,5 +468,5 @@
             + '})();<\/script>';
     }
 
-    window.CodeCheck = { check, checkHtml, checkCss, isBlank, explainJsError, learnerLine, describe, reporterScript };
+    window.CodeCheck = { check, checkHtml, checkCss, isBlank, explainJsError, learnerLine, describe, isolateCode, reporterScript };
 })();

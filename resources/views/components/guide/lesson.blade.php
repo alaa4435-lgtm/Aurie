@@ -88,7 +88,7 @@
                 @endif
                 <div class="flex flex-wrap gap-1.5" dir="ltr">
                     @foreach ($step['new_lines'] as $line)
-                        <code class="max-w-full break-all rounded-md bg-[#2A1630] px-2 py-0.5 font-mono text-[13px] text-[#F6DBC0]">{{ $line }}</code>
+                        <code dir="ltr" class="max-w-full break-all rounded-md bg-[#2A1630] px-2 py-0.5 font-mono text-[13px] text-[#F6DBC0]">{{ $line }}</code>
                     @endforeach
                 </div>
                 <p class="mt-3 text-[17px] leading-7 text-[#2B1730]">{{ \App\Support\GuideText::format($step['text']) }}</p>

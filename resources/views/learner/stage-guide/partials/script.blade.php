@@ -475,7 +475,9 @@
             const calm = kind === 'unchanged' || kind === 'empty' || kind === 'notyet';
             const text = document.createElement('span');
             text.textContent = kind === 'success' ? status.dataset.message
-                : (kind === 'unchanged' ? status.dataset.unchanged : (kind === 'empty' ? status.dataset.empty : message));
+                : (kind === 'unchanged' ? status.dataset.unchanged : (kind === 'empty' ? status.dataset.empty
+                    // a "not yet" goal names code (.hero h1 { }, color): keep it left to right on Arabic pages
+                    : (kind === 'notyet' && document.documentElement.dir === 'rtl' && window.CodeCheck ? CodeCheck.isolateCode(message) : message)));
             status.dataset.kind = kind;
             status.innerHTML = kind === 'success' ? CHECK_ICON : (calm ? INFO_ICON : ALERT_ICON);
             status.append(text);

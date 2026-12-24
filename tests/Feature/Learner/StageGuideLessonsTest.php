@@ -568,7 +568,7 @@ it('keeps code blocks, the editor and the code in the step notes left to right i
         // the new line(s) of a step sit in a left-to-right row of code chips
         ->toContain('<div class="flex flex-wrap gap-1.5" dir="ltr">')
         // "</h1>" inside the arabic sentence is wrapped so it is not flipped
-        ->toContain('<code dir="ltr" class="'.GuideText::CODE_CLASS.'">&lt;/h1&gt;</code>');
+        ->toContain('<code dir="ltr" style="unicode-bidi: isolate" class="'.GuideText::CODE_CLASS.'">&lt;/h1&gt;</code>');
 });
 
 it('ends with the short build checklist, resources and the complete form', function () {
