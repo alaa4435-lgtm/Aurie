@@ -57,7 +57,7 @@ it('stores the stage 0 lessons with every field', function () {
     $guide = introGuide();
 
     expect($guide->hasLessons())->toBeTrue()
-        ->and($guide->lessons)->toHaveCount(7);
+        ->and($guide->lessons)->toHaveCount(8); // 7 lessons and the optional language of the site
 
     foreach ($guide->lessons as $lesson) {
         expect($lesson)->toHaveKeys([
@@ -136,7 +136,7 @@ it('explains every line of every guide lesson step by step, with the part it mak
             $number = $guide->stage->slug.' lesson '.($number + 1);
             expect($lesson['steps'] ?? [])->not->toBeEmpty($number);
 
-            $lineCount = count(preg_split('/\R/', $lesson['code']));
+            $lineCount = count(preg_split('/\R/u', $lesson['code']));
             $taught = collect($lesson['steps'])->pluck('lines')->flatten();
 
             // every line once (blank lines and closing braces included), none out of range
@@ -242,9 +242,10 @@ it('teaches every landing page guide as short lessons in both languages', functi
     }
 })->with([
     'header' => ['header', ['html', 'css', 'css', 'css'], 'class="site-header"'],
-    'hero' => ['hero', ['html', 'css', 'css'], 'class="hero"'],
-    'features' => ['features', ['html', 'css', 'css', 'css'], 'class="features"'],
-    'cta' => ['cta', ['html', 'css', 'css'], 'class="cta"'],
+    // the last css lesson of hero, features and cta is the optional picture lesson
+    'hero' => ['hero', ['html', 'css', 'css', 'css'], 'class="hero"'],
+    'features' => ['features', ['html', 'css', 'css', 'css', 'css'], 'class="features"'],
+    'cta' => ['cta', ['html', 'css', 'css', 'css'], 'class="cta"'],
     'footer' => ['footer', ['html', 'css', 'javascript'], 'id="year"'],
 ]);
 
@@ -279,14 +280,15 @@ it('teaches the remaining portfolio guides as short lessons in both languages', 
         }
     }
 })->with([
-    'about' => ['about', ['html', 'css', 'css'], 'class="skills"'],
-    'projects' => ['projects', ['html', 'css', 'css'], 'class="grid"'],
+    // about and projects end with the optional picture lesson
+    'about' => ['about', ['html', 'css', 'css', 'css'], 'class="skills"'],
+    'projects' => ['projects', ['html', 'css', 'css', 'css'], 'class="grid"'],
     'contact' => ['contact', ['html', 'css', 'css'], '<form>'],
     'footer' => ['footer', ['html', 'css', 'javascript'], 'id="year"'],
 ]);
 
 it('shows the remaining portfolio guides in the guide player', function (string $locale) {
-    foreach (['about' => 3, 'projects' => 3, 'contact' => 3, 'footer' => 3] as $part => $count) {
+    foreach (['about' => 4, 'projects' => 4, 'contact' => 3, 'footer' => 3] as $part => $count) {
         $step = $this->project->stageProgress()->whereHas('stage', fn ($query) => $query->where('slug', "{$part}-guide"))->firstOrFail();
         $step->update(['status' => 'in_progress']);
 
@@ -306,7 +308,7 @@ it('shows every landing page guide in the guide player', function (string $local
     $project = app(ProjectGeneratorService::class)
         ->generate($this->learner, Template::where('slug', 'landing-page')->firstOrFail(), 'My Landing');
 
-    foreach (['header' => 4, 'hero' => 3, 'features' => 4, 'cta' => 3, 'footer' => 3] as $part => $count) {
+    foreach (['header' => 4, 'hero' => 4, 'features' => 5, 'cta' => 4, 'footer' => 3] as $part => $count) {
         $step = $project->stageProgress()->whereHas('stage', fn ($query) => $query->where('slug', "{$part}-guide"))->firstOrFail();
         $step->update(['status' => 'in_progress']);
 
@@ -452,7 +454,7 @@ it('renders the stage 0 lessons with no raw translation keys', function (string 
         ->toContain(__('stages.challenge', [], $locale))
         ->toContain(e(__('stages.lesson_number', ['number' => 7], $locale)));
 
-    expect(lessonSections($html))->toHaveCount(7);
+    expect(lessonSections($html))->toHaveCount(8);
 })->with(['en', 'ar']);
 
 it('shows each lesson in the required order: steps, the full code, then your turn', function () {
@@ -568,7 +570,7 @@ it('keeps code blocks, the editor and the code in the step notes left to right i
         // the new line(s) of a step sit in a left-to-right row of code chips
         ->toContain('<div class="flex flex-wrap gap-1.5" dir="ltr">')
         // "</h1>" inside the arabic sentence is wrapped so it is not flipped
-        ->toContain('<code dir="ltr" class="'.GuideText::CODE_CLASS.'">&lt;/h1&gt;</code>');
+        ->toContain('<code dir="ltr" style="unicode-bidi: isolate" class="'.GuideText::CODE_CLASS.'">&lt;/h1&gt;</code>');
 });
 
 it('ends with the short build checklist, resources and the complete form', function () {

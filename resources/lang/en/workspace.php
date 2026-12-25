@@ -42,6 +42,8 @@ return [
     'verify_failed' => 'We could not check your code right now. Try again in a moment.',
     'checks_title' => 'Checks for this file',
     'no_checks' => 'This file has no checks. It is optional.',
+    // Optional steps under the to-do list (stage_builds.extras): never checked, never counted
+    'extras_title' => 'Optional: make it yours',
     'js_error' => 'Your JavaScript has a mistake, so it stopped running. The line is marked in your code.',
     'editor_fallback' => 'The code editor could not load, so a simple text box is shown instead.',
     'tabs_passed' => ':done of :total files passed',

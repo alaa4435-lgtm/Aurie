@@ -403,7 +403,7 @@ class StageBuildVerifier
         foreach ($selectors as $selector) {
             // [href="#signup"] is an attribute value, not an id
             $selector = preg_replace('/\[[^\]]*\]/', '', $selector) ?? '';
-            preg_match_all('/([.#])([A-Za-z_][\w-]*)/', $selector, $found, PREG_SET_ORDER);
+            preg_match_all('/([.#])([\p{L}_][\p{L}\p{N}_-]*)/u', $selector, $found, PREG_SET_ORDER);
 
             foreach ($found as [, $sign, $name]) {
                 if ($sign === '#') {
@@ -460,12 +460,12 @@ class StageBuildVerifier
         } elseif ($tab === 'css') {
             // Selectors only: the { … } blocks hold values like #FFAA00
             $selectors = preg_replace('/\{[^{}]*\}/', ' ', preg_replace('/\/\*.*?(\*\/|$)/s', '', $source) ?? '') ?? '';
-            preg_match_all('/[.#]([A-Za-z_][\w-]*)/', $selectors, $found);
+            preg_match_all('/[.#]([\p{L}_][\p{L}\p{N}_-]*)/u', $selectors, $found);
             $names = $found[1];
         } elseif ($tab === 'js') {
             preg_match_all('/([\'"`])([^\'"`\n]*)\1/', $source, $found);
             foreach ($found[2] as $value) {
-                preg_match_all('/[A-Za-z_][\w-]*/', $value, $words);
+                preg_match_all('/[\p{L}_][\p{L}\p{N}_-]*/u', $value, $words);
                 array_push($names, ...$words[0]);
             }
         }
@@ -1076,9 +1076,10 @@ class StageBuildVerifier
     private function specificity(string $selector): int
     {
         $plain = preg_replace('/\[[^\]]*\]/', '.attr', $selector) ?? $selector;
-        $ids = preg_match_all('/#[\w-]+/', $plain);
-        $classes = preg_match_all('/\.[\w-]+|:(?!:)[\w-]+/', $plain);
-        $tags = preg_match_all('/(?:^|[\s>+~(])([a-z][\w-]*)/i', $plain);
+        // Names may be Arabic (.بطاقة): letters of any language count, not only A-Z
+        $ids = preg_match_all('/#[\p{L}\p{N}_-]+/u', $plain);
+        $classes = preg_match_all('/\.[\p{L}\p{N}_-]+|:(?!:)[\w-]+/u', $plain);
+        $tags = preg_match_all('/(?:^|[\s>+~(])([a-z][\w-]*)/iu', $plain);
 
         return $ids * 10000 + $classes * 100 + $tags;
     }

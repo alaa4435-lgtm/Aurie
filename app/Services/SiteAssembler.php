@@ -6,7 +6,9 @@ use App\Models\Project;
 use App\Models\Stage;
 use App\Models\StageBuild;
 use App\Models\StageProgress;
+use App\Support\LogoFont;
 use App\Support\PictureRewriter;
+use App\Support\SiteLanguage;
 use Dom\HTMLDocument;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -49,7 +51,7 @@ class SiteAssembler
      */
     public function site(Project $project): string
     {
-        return $this->withPictures($this->join($this->parts($project)->all(), $project->title), $project);
+        return $this->withPictures($this->join($this->parts($project)->all(), $project->title, $this->languageOf($project)), $project);
     }
 
     /**
@@ -58,21 +60,16 @@ class SiteAssembler
     public const PARTS_WITHOUT_PICTURES = ['navbar', 'header', 'footer'];
 
     /**
-     * The deployed website only (never the workspace preview): the learner's .logo is always written in the
-     * Aurie logo font (Pacifico), added at the end of <head> so it wins over the learner's own CSS.
+     * The brand name in the Aurie logo font (LogoFont), at the end of <head>. Every joined page already has it (the
+     * preview and the site alike); this adds it to a page saved before that (an older deployment).
      */
     public function withLogoFont(string $page): string
     {
-        if (str_contains($page, 'data-aurie-logo-font')) {
+        if (str_contains($page, LogoFont::MARKER)) {
             return $page;
         }
 
-        $font = '<link rel="preconnect" href="https://fonts.googleapis.com">'
-            .'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            .'<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">'
-            ."<style data-aurie-logo-font>.logo { font-family: 'Pacifico', cursive !important; }</style>";
-
-        return str_contains($page, '</head>') ? Str::replaceFirst('</head>', $font.'</head>', $page) : $font.$page;
+        return str_contains($page, '</head>') ? Str::replaceFirst('</head>', LogoFont::style().'</head>', $page) : LogoFont::style().$page;
     }
 
     /**
@@ -100,7 +97,7 @@ class SiteAssembler
             ->takeUntil(fn (StageProgress $step): bool => $step->stage_id === $stage->id)
             ->filter(fn (StageProgress $step): bool => $step->isCompleted());
 
-        return $this->withPictures($this->forFrame($this->join([...$this->savedCode($earlier), self::LIVE_PART], $project->title)), $project);
+        return $this->withPictures($this->forFrame($this->join([...$this->savedCode($earlier), self::LIVE_PART], $project->title, $this->languageOf($project))), $project);
     }
 
     /**
@@ -114,9 +111,27 @@ class SiteAssembler
     }
 
     /**
-     * @param  array<int, array{html: string, css: string, js: string}>  $parts
+     * The website's language and direction: what the learner wrote on the <html> tag of their Stage 0 page
+     * (<html lang="ar" dir="rtl">), else the language chosen for the project.
+     *
+     * @return array{lang: string, dir: string}
      */
-    private function join(array $parts, string $title): string
+    public function languageOf(Project $project): array
+    {
+        $stageZero = $this->progress->orderedSteps($project)
+            ->loadMissing('stage.buildSpec')
+            ->first(fn (StageProgress $step): bool => $step->stage->isBuild() && $step->stage->template_id === null && $step->stage->buildSpec !== null);
+        $step = $stageZero?->setRelation('project', $project);
+
+        return ($step ? SiteLanguage::fromPage($step->stage->buildSpec->codeFor($step)['html']) : null)
+            ?? SiteLanguage::attributes($project->site_language);
+    }
+
+    /**
+     * @param  array<int, array{html: string, css: string, js: string}>  $parts
+     * @param  array{lang: string, dir: string}  $language
+     */
+    private function join(array $parts, string $title, array $language): string
     {
         $html = $css = $js = [];
 
@@ -134,12 +149,13 @@ class SiteAssembler
 
         return implode("\n", [
             '<!DOCTYPE html>',
-            '<html>',
+            SiteLanguage::tag($language),
             '<head>',
             '<meta charset="utf-8">',
             '<meta name="viewport" content="width=device-width, initial-scale=1">',
             '<title>'.e($title).'</title>',
             ...$css,
+            LogoFont::style(),
             '</head>',
             '<body>',
             ...array_filter($html, fn (string $part): bool => $part !== ''),

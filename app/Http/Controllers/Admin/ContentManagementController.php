@@ -279,7 +279,7 @@ class ContentManagementController extends Controller
      */
     private function stepCode(array $lesson, int $step): string
     {
-        $code = preg_split('/\R/', (string) $lesson['code']);
+        $code = preg_split('/\R/u', (string) $lesson['code']);
 
         return implode("\n", array_map(fn (int $number): string => $code[$number - 1], $lesson['steps'][$step]['lines']));
     }

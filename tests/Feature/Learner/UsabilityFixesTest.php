@@ -43,12 +43,12 @@ function runCodeCheck(array $calls, string $dir = 'ltr'): array
     return json_decode($result->output(), true);
 }
 
-/** The message a learner reads for a problem, in the page language (left-to-right marks removed). */
+/** The message a learner reads for a problem, in the page language (left-to-right isolates removed). */
 function problemText(array $problem, string $locale = 'en'): string
 {
     [$text] = runCodeCheck([['fn' => 'describe', 'args' => [$problem, trans('code_check', [], $locale)]]], $locale === 'ar' ? 'rtl' : 'ltr');
 
-    return str_replace("\u{200E}", '', $text);
+    return str_replace(["\u{2066}", "\u{2069}"], '', $text);
 }
 
 function usabilityBuild(string $template, string $part): StageBuild

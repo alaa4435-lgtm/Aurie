@@ -487,6 +487,9 @@ function renderChecks(animate = true) {
     const before = state.ticked[state.active] ?? [];
     checksList.replaceChildren();
 
+    // The optional "make it yours" steps of the open file sit under the list (never counted)
+    document.querySelectorAll('[data-extras]').forEach((extras) => extras.classList.toggle('hidden', extras.dataset.extras !== state.active));
+
     if (!checks) {
         return;
     }

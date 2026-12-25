@@ -35,7 +35,7 @@
 
         {{-- Auto: the steps' code, coloured; the lines of the step that changed light up for a moment --}}
         <div @class(['hidden' => $isManual]) data-full-auto>
-            <pre class="relative overflow-x-auto px-4 py-3 text-[13px] leading-6 text-[#F3ECE4]"><span class="pointer-events-none absolute inset-y-0 start-0 min-w-full" aria-hidden="true" data-full-marks></span><code class="code-font relative" data-highlight="{{ $lesson['language'] }}">{{ $lesson['code'] }}</code></pre>
+            <pre dir="ltr" class="relative overflow-x-auto px-4 py-3 text-[13px] leading-6 text-[#F3ECE4]"><span class="pointer-events-none absolute inset-y-0 start-0 min-w-full" aria-hidden="true" data-full-marks></span><code class="code-font relative" data-highlight="{{ $lesson['language'] }}">{{ $lesson['code'] }}</code></pre>
         </div>
 
         {{-- Manual: the same code box as the steps' (a long line scrolls sideways inside it) --}}

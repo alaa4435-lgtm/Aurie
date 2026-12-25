@@ -39,6 +39,8 @@
 - **Look at UI changes**: take screenshots (desktop 1440 + mobile 390, English + Arabic) and report what looks wrong. If the Chrome extension isn't connected, drive the installed Chrome headless through the DevTools protocol (real mobile emulation; plain `--window-size` can't go below ~500px).
 - Every change is tested (Pest) and formatted (`vendor/bin/pint --dirty --format agent`); run `npm run build` after Blade/Tailwind changes on Vite pages.
 - Don't commit unless the owner asks.
+- Never merge or push into `main` unless the owner asks for that merge.
+- Test as a learner on a scratch account (delete it afterwards); never use or change `demo@aurie.test`.
 - `layouts/project` (learner pages) loads **no Alpine and no app.js**: use plain JS there, and toggle visibility with the `hidden` class (the `hidden` attribute loses to `flex`/`grid`).
 - Learner pages use `resources/css/learner.css`; run `npm run build` after changing classes on them.
 - Workspace CSS and JS checks are semantic: `css_selector_matches` / `js_selector_matches` (the selector must match the target element in the learner's HTML), never a fixed selector list.
@@ -49,7 +51,7 @@
 - A guide lesson has 4 to 7 explain rows; each guide has at most one optional (non-blocking) build challenge; a new concept is taught in the lesson that needs it, not in Stage 0.
 - Lessons, hints and to-do messages use CSS colour names (`purple`, `peachpuff`, `gold`), never hex codes (guarded by `ColorNamesTest`).
 - PHP only runs from PowerShell on this machine (not Git Bash).
-- The database is the single source of truth for lessons (the admin edits it); seeders fill fresh installs only. Lesson changes go live through a migration that updates a value only while it still holds the old seeder value (admin edits kept and listed), like `2026_12_24_211010_make_lesson_fixes_live` + `database/migrations/data/lesson-updates/`; never a reseed. Keep the seeders in sync.
+- The database is the single source of truth for lessons (the admin edits it); seeders fill fresh installs only. Every lesson or starter change goes live through a migration that updates a value only while it still holds the old seeder value (admin edits kept and listed), via `App\Support\LessonUpdater` + `database/migrations/data/lesson-updates/`; never a reseed. Keep the seeders in sync; anything new must be admin-editable (starter code: through LessonUpdater migrations until the admin starter editor exists).
 
 <laravel-boost-guidelines>
 === foundation rules ===

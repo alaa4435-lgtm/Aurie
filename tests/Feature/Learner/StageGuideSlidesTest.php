@@ -48,16 +48,17 @@ it('renders a welcome screen, one slide per stage 0 lesson, then the ready to bu
     $slides = guideSlides($html);
     $titles = collect(stageZeroLessons())->pluck('title_en')->all();
 
-    expect($slides)->toHaveCount(8)
-        ->and(array_column($slides, 'index'))->toBe(range(0, 7))
-        ->and(array_column(array_slice($slides, 0, 7), 'title'))->toBe($titles)
-        ->and($slides[7])->toBe(['index' => 7, 'title' => __('stages.guide_page.gate_title'), 'finish' => true])
-        ->and(substr_count($html, 'aria-roledescription="slide"'))->toBe(9)
+    // 7 lessons, the optional language of the site, then the ready to build slide
+    expect($slides)->toHaveCount(9)
+        ->and(array_column($slides, 'index'))->toBe(range(0, 8))
+        ->and(array_column(array_slice($slides, 0, 8), 'title'))->toBe($titles)
+        ->and($slides[8])->toBe(['index' => 8, 'title' => __('stages.guide_page.gate_title'), 'finish' => true])
+        ->and(substr_count($html, 'aria-roledescription="slide"'))->toBe(10)
         // the welcome screen comes first and keeps the blueprint
         ->and(strpos($html, 'data-slide-intro'))->toBeLessThan(strpos($html, 'data-slide="0"'))
         ->and($html)->toContain('data-blueprint');
 
-    foreach (range(1, 7) as $number) {
+    foreach (range(1, 8) as $number) {
         expect(strpos($html, 'id="lesson-'.$number.'"'))->toBeGreaterThan(strpos($html, 'data-slide="'.($number - 1).'"'));
     }
 });
@@ -75,7 +76,7 @@ it('is a focus page: a slim top bar instead of the site header', function () {
 
 it('puts the workspace gate form and the resources on the final slide', function () {
     $html = guidePage();
-    $finish = strpos($html, '<section class="guide-slide" data-slide="7" data-slide-finish');
+    $finish = strpos($html, '<section class="guide-slide" data-slide="8" data-slide-finish');
 
     expect($finish)->not->toBeFalse()
         ->and(strpos($html, 'id="workspace"'))->toBeGreaterThan($finish)
@@ -110,7 +111,7 @@ it('splits every lesson into its steps, the full code, then your turn', function
         ->filter(fn (array $lesson) => filled(StageGuide::lessonText($lesson, 'logic')) || filled(StageGuide::lessonText($lesson, 'try')))
         ->count();
 
-    expect(substr_count($html, 'data-part="learn"'))->toBe(7)
+    expect(substr_count($html, 'data-part="learn"'))->toBe(8)
         ->and(substr_count($html, 'data-part="step"'))->toBe(collect(stageZeroLessons())->sum(fn (array $lesson) => count($lesson['steps'])))
         ->and(substr_count($html, 'data-part="practice"'))->toBe($withPractice)
         // the old extra screens are gone
@@ -239,11 +240,12 @@ it('lists the lessons in a dialog, marking finished lessons', function () {
 
     expect($html)->toContain('<dialog data-lessons-dialog')
         ->toContain('href="#lesson-1" data-rail-item="0" data-goto="0"')
-        ->toContain('href="#workspace" data-goto="7"')
+        ->toContain('href="#workspace" data-goto="8"')
         ->toContain('data-rail-summary')
+        // the optional language lesson is listed but not counted
         ->toContain(__('stages.focus.lessons_done', ['done' => 0, 'total' => 7]))
         ->toContain('rail-dot')
-        ->and(substr_count($html, 'data-visited-label hidden'))->toBe(7);
+        ->and(substr_count($html, 'data-visited-label hidden'))->toBe(8);
 });
 
 it('renders the player in both languages with no raw keys', function (string $locale) {

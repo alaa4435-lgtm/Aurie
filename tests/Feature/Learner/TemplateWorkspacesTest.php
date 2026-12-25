@@ -71,7 +71,7 @@ it('starts from hints only: the starter passes nothing', function (string $templ
     $build = partWorkspace($template, $part);
     $result = verifyPart($build, ['html_code' => $build->starterFor('html'), 'css_code' => $build->starterFor('css'), 'js_code' => $build->starterFor('js')]);
 
-    expect($build->starterFor('css'))->not->toContain('{')
+    expect(learnerHints($build->starterFor('css')))->not->toContain('{')
         ->and(collect($result['tabs'])->flatMap(fn (array $tab) => $tab['checks'])->where('passed', true))->toBeEmpty();
 })->with('template parts');
 

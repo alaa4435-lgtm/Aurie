@@ -19,6 +19,8 @@
     $id = 'lesson-'.$number;
     $title = $text('title');
     $hasPreview = (bool) ($lesson['preview'] ?? true);
+    // An optional lesson (a picture): its challenge is never counted or recorded
+    $isOptional = (bool) ($lesson['optional'] ?? false);
     $isCompare = $hasPreview && (bool) ($lesson['compare'] ?? false);
     $document = $guide->lessonDocument($full);
     // The editor holds only the lesson's own code; the result adds the preview lines when it is drawn
@@ -31,13 +33,15 @@
     // What the challenge asks for (App\Support\GuideTryGoals): Run says "Done" only when the code does it
     $tryGoal = $hasPreview ? \App\Support\GuideTryGoals::for($guide, $lesson) : null;
     $lessonOf = $count ? __('stages.lesson_of', ['current' => $number, 'total' => $count]) : __('stages.lesson_number', ['number' => $number]);
-    $eyebrow = $lessonOf.' · '.$title;
+    // An optional lesson is outside the "Lesson N of M" count
+    $eyebrow = $isOptional ? __('stages.optional').' · '.$title : $lessonOf.' · '.$title;
     $heading = 'focus:outline-none font-serif text-[1.75rem] leading-tight text-[#2B1730] sm:text-[2rem]';
 @endphp
 
 <section id="{{ $id }}" aria-labelledby="{{ $id }}-title" data-lesson
     data-lesson-index="{{ $number - 1 }}"
-    @if ($hasPreview) data-requires-try data-tried="{{ $tried ? '1' : '0' }}" data-try-url="{{ $tryUrl }}" @endif
+    @if ($isOptional) data-optional @endif
+    @if ($hasPreview && ! $isOptional) data-requires-try data-tried="{{ $tried ? '1' : '0' }}" data-try-url="{{ $tryUrl }}" @endif
     @if ($tryGoal) data-try-goal="{{ json_encode($tryGoal, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}" @endif>
 
     {{-- Without steps: learn first (the title, the code, what it shows, what each line does) --}}
@@ -88,7 +92,7 @@
                 @endif
                 <div class="flex flex-wrap gap-1.5" dir="ltr">
                     @foreach ($step['new_lines'] as $line)
-                        <code class="max-w-full break-all rounded-md bg-[#2A1630] px-2 py-0.5 font-mono text-[13px] text-[#F6DBC0]">{{ $line }}</code>
+                        <code dir="ltr" class="max-w-full break-all rounded-md bg-[#2A1630] px-2 py-0.5 font-mono text-[13px] text-[#F6DBC0]">{{ $line }}</code>
                     @endforeach
                 </div>
                 <p class="mt-3 text-[17px] leading-7 text-[#2B1730]">{{ \App\Support\GuideText::format($step['text']) }}</p>
@@ -183,6 +187,9 @@
                                     @if ($hasPageTitle)
                                         <x-guide.browser-tab :srcdoc="$document" class="ms-1 max-w-[55%] self-end" />
                                     @endif
+                                    @if ($isOptional)
+                                        <span class="ms-auto inline-flex shrink-0 items-center self-center rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-[#6E5B70] ring-1 ring-[#ECE4DC]" data-optional-chip>{{ __('stages.optional') }}</span>
+                                    @else
                                     <span data-try-status
                                         @class([
                                             'ms-auto inline-flex shrink-0 items-center self-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
@@ -192,6 +199,7 @@
                                         <span @class(['h-1.5 w-1.5 rounded-full', 'bg-[#502D55]' => $tried, 'bg-[#935073]' => ! $tried]) aria-hidden="true"></span>
                                         <span data-try-status-text data-done-label="{{ __('stages.challenge_done') }}">{{ $tried ? __('stages.challenge_done') : __('stages.challenge_todo') }}</span>
                                     </span>
+                                    @endif
                                 </div>
                                 <div class="relative min-h-0 overflow-hidden bg-white" data-fit-box>
                                     <iframe class="absolute top-0 start-0 h-full w-full bg-white" sandbox="allow-scripts" data-live="data-live"

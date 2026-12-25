@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\GuideExamplePictures;
+use App\Support\PictureRewriter;
 use Database\Factories\StageGuideFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,6 +18,21 @@ class StageGuide extends Model
      * Added to every preview so results look the same in every browser.
      */
     public const PREVIEW_BASE_STYLE = '<style>body{font-family:system-ui,sans-serif;padding:12px}</style>';
+
+    /**
+     * The base of a CSS or JavaScript lesson result in a template guide: the page as the website shows it, with the
+     * starter's body rule (no margin, so a section with a background reaches the edges, and the same font).
+     */
+    /**
+     * What a template guide's CSS or JavaScript result starts from: the "Ready for you" rules of the starter (no white
+     * edge, a clean font, the brand name in the Aurie logo font), so the result looks like the learner's page. The font
+     * comes from the same Google Fonts file the Aurie header uses: the embedded copy (App\Support\LogoFont) would be
+     * repeated in every result of a guide page.
+     */
+    public const PAGE_BASE_STYLE = '<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">'
+        .'<style>body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif}'
+        .'.logo,.brand{font-family:"Pacifico",system-ui,"Segoe UI",Arial,sans-serif;text-decoration:none}'
+        .':where(a.logo,a.brand){color:inherit}</style>';
 
     /**
      * Stands for the learner's code in a preview template (see previewTemplate()).
@@ -167,7 +184,7 @@ JS;
      */
     public function lessonSteps(array $lesson): array
     {
-        $lines = preg_split('/\R/', (string) ($lesson['code'] ?? ''));
+        $lines = preg_split('/\R/u', (string) ($lesson['code'] ?? ''));
         $shown = [];
         $steps = [];
 
@@ -248,10 +265,13 @@ JS;
         $body = (string) ($lesson['preview_html'] ?? '');
 
         $document = match ($lesson['language'] ?? 'html') {
-            'css' => self::previewDocument($body, $withStyle ? "<style>\n{$code}\n</style>" : ''),
-            'javascript' => self::previewDocument("{$body}\n<script>\n{$code}\n</script>"),
+            'css' => self::previewDocument($body, $withStyle ? "<style>\n{$code}\n</style>" : '', $this->pageBaseStyle()),
+            'javascript' => self::previewDocument("{$body}\n<script>\n{$code}\n</script>", '', $this->pageBaseStyle()),
             default => $this->htmlDocument($code),
         };
+
+        // The picture lessons write names from My pictures (src="me.jpg"): the result shows a drawn picture for them
+        $document = PictureRewriter::rewrite($document, GuideExamplePictures::map());
 
         if (! $withStyle || blank($lesson['pointer'] ?? null)) {
             return $document;
@@ -275,10 +295,18 @@ JS;
     /**
      * Wrap a body fragment in a minimal document with the base preview style.
      */
-    public static function previewDocument(string $body, string $head = ''): string
+    public static function previewDocument(string $body, string $head = '', string $base = self::PREVIEW_BASE_STYLE): string
     {
         return "<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n"
-            .self::PREVIEW_BASE_STYLE."\n{$head}\n</head>\n<body>\n{$body}\n</body>\n</html>";
+            .$base."\n{$head}\n</head>\n<body>\n{$body}\n</body>\n</html>";
+    }
+
+    /**
+     * The base style of a CSS or JavaScript lesson result: the website page in a template guide, the framed page in Stage 0.
+     */
+    public function pageBaseStyle(): string
+    {
+        return $this->stage?->template_id === null ? self::PREVIEW_BASE_STYLE : self::PAGE_BASE_STYLE;
     }
 
     /**

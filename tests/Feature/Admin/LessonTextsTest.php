@@ -286,7 +286,7 @@ it('labels the blocks in the order of the learner page and shows each step with 
         ->and(substr_count($panel, 'data-block-code'))->toBe(count($lesson['steps']));
 
     // The step's block: its label, its first line of code, then its text (the code box is a textarea too)
-    $line = trim(preg_split('/\R/', $lesson['code'])[$lesson['steps'][0]['lines'][0] - 1]);
+    $line = trim(preg_split('/\R/u', $lesson['code'])[$lesson['steps'][0]['lines'][0] - 1]);
     $step = Str::after($panel, 'data-text-block="step"');
     expect(strpos($step, 'data-block-label'))->toBeLessThan(strpos($step, e($line)))
         ->and(strpos($step, e($line)))->toBeLessThan(strpos($step, 'name="lesson_texts'));

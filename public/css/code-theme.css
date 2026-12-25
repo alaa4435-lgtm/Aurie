@@ -26,7 +26,7 @@
     --code-dot-html: #935073; /* brand mauve: the dot only means "open, not passed yet" */
     --code-dot-css: #935073;
     --code-dot-js: #935073;
-    --code-font: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --code-font: 'JetBrains Mono', 'Tajawal', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
 .code-font {

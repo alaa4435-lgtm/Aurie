@@ -1,0 +1,913 @@
+[
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/about-guide",
+        "lesson": "your-photo-beside-the-words",
+        "append": {
+            "key": "your-photo-beside-the-words",
+            "title_en": "Your photo beside the words",
+            "title_ar": "صورتك بجانب الكلمات",
+            "intro_en": "Put your sentence and a photo in one box: <div class=\"intro\">, with <img src=\"starter-portrait.jpg\" alt=\"Sara smiling\"> and your <p> inside. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.",
+            "intro_ar": "ضع جملتك وصورة في صندوق واحد: <div class=\"intro\">، وفيه <img src=\"starter-portrait.jpg\" alt=\"Sara smiling\"> و<p> الخاص بك. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.",
+            "tags": [
+                "img",
+                "css-display-flex",
+                "css-object-fit",
+                "css-border-radius"
+            ],
+            "language": "css",
+            "code": ".intro {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n}\n\n.intro img {\n  width: 120px;\n  height: 120px;\n  object-fit: cover;\n  border-radius: 50%;\n  flex-shrink: 0;\n}",
+            "preview": true,
+            "compare": true,
+            "preview_html": "<style>\n#about { padding:40px 20px; }\n.skills { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; }\n.skills li { background:peachpuff; padding:4px 12px; border-radius:999px; }\n</style>\n<section id=\"about\">\n  <h2>About me</h2>\n  <div class=\"intro\">\n    <img src=\"starter-portrait.jpg\" alt=\"Sara smiling\">\n    <p>I am a student who loves design and code.</p>\n  </div>\n  <ul class=\"skills\">\n    <li>HTML</li>\n    <li>CSS</li>\n    <li>JavaScript</li>\n  </ul>\n</section>",
+            "explain_en": [
+                {
+                    "code": "<img src=\"starter-portrait.jpg\" alt=\"Sara smiling\">",
+                    "text": "src is the name of a picture in My pictures. alt describes the picture for people who cannot see it."
+                },
+                {
+                    "code": "display: flex;",
+                    "text": "Puts the photo and the sentence side by side."
+                },
+                {
+                    "code": "gap: 16px;",
+                    "text": "Space between the photo and the words."
+                },
+                {
+                    "code": "width: 120px; height: 120px;",
+                    "text": "The same width and height make a square."
+                },
+                {
+                    "code": "object-fit: cover;",
+                    "text": "Fills the square without stretching the photo."
+                },
+                {
+                    "code": "border-radius: 50%;",
+                    "text": "Turns the square into a circle."
+                },
+                {
+                    "code": "flex-shrink: 0;",
+                    "text": "Keeps the photo round on a narrow screen."
+                }
+            ],
+            "explain_ar": [
+                {
+                    "code": "<img src=\"starter-portrait.jpg\" alt=\"Sara smiling\">",
+                    "text": "src هو اسم صورة في «صوري». alt يصف الصورة لمن لا يستطيع رؤيتها."
+                },
+                {
+                    "code": "display: flex;",
+                    "text": "يضع الصورة والجملة بجانب بعضهما."
+                },
+                {
+                    "code": "gap: 16px;",
+                    "text": "مسافة بين الصورة والكلمات."
+                },
+                {
+                    "code": "width: 120px; height: 120px;",
+                    "text": "العرض والارتفاع المتساويان يصنعان مربعاً."
+                },
+                {
+                    "code": "object-fit: cover;",
+                    "text": "يملأ المربع دون أن يمطّ الصورة."
+                },
+                {
+                    "code": "border-radius: 50%;",
+                    "text": "يحوّل المربع إلى دائرة."
+                },
+                {
+                    "code": "flex-shrink: 0;",
+                    "text": "يبقي الصورة مدورة على الشاشة الضيقة."
+                }
+            ],
+            "logic_en": "A round photo next to your words makes the page feel like yours.",
+            "logic_ar": "الصورة المدورة بجانب كلماتك تجعل الصفحة تشبهك.",
+            "try_en": "Make the photo bigger: change width and height to 160px.",
+            "try_ar": "كبّر الصورة: غيّر العرض والارتفاع إلى 160px.",
+            "optional": true,
+            "steps": [
+                {
+                    "lines": [
+                        1,
+                        5
+                    ],
+                    "mark": ".intro",
+                    "text_en": ".intro picks the box around your photo and your sentence. Empty for now.",
+                    "text_ar": ".intro يختار الصندوق حول صورتك وجملتك. فارغ الآن."
+                },
+                {
+                    "lines": [
+                        2
+                    ],
+                    "mark": ".intro",
+                    "text_en": "display: flex puts the photo and the sentence side by side.",
+                    "text_ar": "display: flex يضع الصورة والجملة بجانب بعضهما."
+                },
+                {
+                    "lines": [
+                        3
+                    ],
+                    "mark": ".intro",
+                    "text_en": "align-items: center lines them up in the middle.",
+                    "text_ar": "align-items: center يحاذيهما في المنتصف."
+                },
+                {
+                    "lines": [
+                        4
+                    ],
+                    "mark": ".intro",
+                    "text_en": "gap: 16px puts space between them.",
+                    "text_ar": "gap: 16px يضع مسافة بينهما."
+                },
+                {
+                    "lines": [
+                        6,
+                        7,
+                        13
+                    ],
+                    "mark": ".intro img",
+                    "text_en": ".intro img picks your photo.",
+                    "text_ar": ".intro img يختار صورتك."
+                },
+                {
+                    "lines": [
+                        8,
+                        9
+                    ],
+                    "mark": ".intro img",
+                    "text_en": "A width and a height of 120px make a square.",
+                    "text_ar": "العرض والارتفاع 120px يصنعان مربعاً."
+                },
+                {
+                    "lines": [
+                        10
+                    ],
+                    "mark": ".intro img",
+                    "text_en": "object-fit: cover fills the square without stretching the photo.",
+                    "text_ar": "object-fit: cover يملأ المربع دون أن يمطّ الصورة."
+                },
+                {
+                    "lines": [
+                        11
+                    ],
+                    "mark": ".intro img",
+                    "text_en": "border-radius: 50% turns the square into a circle.",
+                    "text_ar": "border-radius: 50% يحوّل المربع إلى دائرة."
+                },
+                {
+                    "lines": [
+                        12
+                    ],
+                    "mark": ".intro img",
+                    "text_en": "flex-shrink: 0 keeps the photo round when the screen is narrow.",
+                    "text_ar": "flex-shrink: 0 يبقي الصورة مدورة عندما تكون الشاشة ضيقة."
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/projects-guide",
+        "lesson": "photos-in-your-cards",
+        "append": {
+            "key": "photos-in-your-cards",
+            "title_en": "Photos in your cards",
+            "title_ar": "صور في بطاقاتك",
+            "intro_en": "Put one picture at the top of each card, like <img src=\"starter-desk.jpg\" alt=\"The recipe site on a laptop\">. Then make the three photos the same size, so photos of different shapes still match. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.",
+            "intro_ar": "ضع صورة واحدة أعلى كل بطاقة، مثل <img src=\"starter-desk.jpg\" alt=\"The recipe site on a laptop\">. ثم اجعل الصور الثلاث بالحجم نفسه، حتى تتناسق الصور مهما اختلف شكلها. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.",
+            "tags": [
+                "img",
+                "css-object-fit",
+                "css-border-radius",
+                "css-gap"
+            ],
+            "language": "css",
+            "code": ".card img {\n  display: block;\n  width: 100%;\n  height: 180px;\n  object-fit: cover;\n  border-radius: 8px;\n}\n\n.grid {\n  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));\n  gap: 24px;\n}",
+            "preview": true,
+            "compare": true,
+            "preview_html": "<style>\n#projects { padding:40px 20px; }\n.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:16px; }\n.card { border:1px solid lightgray; border-radius:12px; padding:16px; }\n</style>\n<section id=\"projects\">\n  <h2>Projects</h2>\n  <div class=\"grid\">\n    <article class=\"card\">\n      <img src=\"starter-desk.jpg\" alt=\"The recipe site on a laptop\">\n      <h3>Recipe site</h3>\n      <p>A page for my family's recipes.</p>\n      <a href=\"https://example.com\">View project</a>\n    </article>\n    <article class=\"card\">\n      <img src=\"starter-city.jpg\" alt=\"A notebook with weather notes\">\n      <h3>Weather app</h3>\n      <p>Today's weather in my city.</p>\n      <a href=\"https://example.com\">View project</a>\n    </article>\n    <article class=\"card\">\n      <img src=\"starter-food.jpg\" alt=\"A camera for my photos\">\n      <h3>Photo gallery</h3>\n      <p>My best photos from last summer.</p>\n      <a href=\"https://example.com\">View project</a>\n    </article>\n  </div>\n</section>",
+            "explain_en": [
+                {
+                    "code": "<img src=\"starter-desk.jpg\" alt=\"The recipe site on a laptop\">",
+                    "text": "A picture from My pictures at the top of the card. alt describes the picture for people who cannot see it."
+                },
+                {
+                    "code": "width: 100%;",
+                    "text": "Each photo is as wide as its card."
+                },
+                {
+                    "code": "height: 180px;",
+                    "text": "The three photos get the same height."
+                },
+                {
+                    "code": "object-fit: cover;",
+                    "text": "Each photo fills its box without stretching, so different photos match."
+                },
+                {
+                    "code": "border-radius: 8px;",
+                    "text": "Round corners on each photo."
+                },
+                {
+                    "code": "minmax(240px, 1fr)",
+                    "text": "Cards with a photo are at least 240px wide: on a phone each card takes the whole row."
+                },
+                {
+                    "code": "gap: 24px;",
+                    "text": "Space between the cards."
+                }
+            ],
+            "explain_ar": [
+                {
+                    "code": "<img src=\"starter-desk.jpg\" alt=\"The recipe site on a laptop\">",
+                    "text": "صورة من «صوري» أعلى البطاقة. alt يصف الصورة لمن لا يستطيع رؤيتها."
+                },
+                {
+                    "code": "width: 100%;",
+                    "text": "كل صورة بعرض بطاقتها."
+                },
+                {
+                    "code": "height: 180px;",
+                    "text": "تأخذ الصور الثلاث الارتفاع نفسه."
+                },
+                {
+                    "code": "object-fit: cover;",
+                    "text": "كل صورة تملأ صندوقها دون أن تُمطّ، فتتناسق الصور المختلفة."
+                },
+                {
+                    "code": "border-radius: 8px;",
+                    "text": "زوايا مدورة لكل صورة."
+                },
+                {
+                    "code": "minmax(240px, 1fr)",
+                    "text": "البطاقات التي فيها صورة عرضها 240px على الأقل: على الهاتف تأخذ كل بطاقة الصف كله."
+                },
+                {
+                    "code": "gap: 24px;",
+                    "text": "مسافة بين البطاقات."
+                }
+            ],
+            "logic_en": "Photos of different sizes look messy. One height and object-fit: cover make three equal photos in a row.",
+            "logic_ar": "الصور بأحجام مختلفة تبدو غير مرتبة. الارتفاع الواحد مع object-fit: cover يصنعان ثلاث صور متساوية في صف.",
+            "try_en": "Make the photos taller: change the height to 220px.",
+            "try_ar": "اجعل الصور أطول: غيّر الارتفاع إلى 220px.",
+            "optional": true,
+            "steps": [
+                {
+                    "lines": [
+                        1,
+                        7
+                    ],
+                    "mark": ".card img",
+                    "text_en": ".card img picks the photo in every card. Empty for now.",
+                    "text_ar": ".card img يختار الصورة في كل بطاقة. فارغ الآن."
+                },
+                {
+                    "lines": [
+                        2
+                    ],
+                    "mark": ".card img",
+                    "text_en": "display: block removes the small gap under each photo.",
+                    "text_ar": "display: block يزيل الفراغ الصغير تحت كل صورة."
+                },
+                {
+                    "lines": [
+                        3
+                    ],
+                    "mark": ".card img",
+                    "text_en": "width: 100% makes each photo as wide as its card.",
+                    "text_ar": "width: 100% يجعل كل صورة بعرض بطاقتها."
+                },
+                {
+                    "lines": [
+                        4
+                    ],
+                    "mark": ".card img",
+                    "text_en": "height: 180px gives the three photos the same height.",
+                    "text_ar": "height: 180px يعطي الصور الثلاث الارتفاع نفسه."
+                },
+                {
+                    "lines": [
+                        5
+                    ],
+                    "mark": ".card img",
+                    "text_en": "object-fit: cover fills that box without stretching, so different photos match.",
+                    "text_ar": "object-fit: cover يملأ هذا الصندوق دون مطّ، فتتناسق الصور المختلفة."
+                },
+                {
+                    "lines": [
+                        6
+                    ],
+                    "mark": ".card img",
+                    "text_en": "border-radius: 8px rounds the corners.",
+                    "text_ar": "border-radius: 8px يدوّر الزوايا."
+                },
+                {
+                    "lines": [
+                        8,
+                        9,
+                        10,
+                        12
+                    ],
+                    "mark": ".grid",
+                    "text_en": "minmax(240px, 1fr) makes each card at least 240px wide, so on a phone each card takes the whole row.",
+                    "text_ar": "minmax(240px, 1fr) يجعل عرض كل بطاقة 240px على الأقل، فتأخذ كل بطاقة الصف كله على الهاتف."
+                },
+                {
+                    "lines": [
+                        11
+                    ],
+                    "mark": ".grid",
+                    "text_en": "gap: 24px puts space between the cards.",
+                    "text_ar": "gap: 24px يضع مسافة بين البطاقات."
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/hero-guide",
+        "lesson": "a-picture-beside-the-words",
+        "append": {
+            "key": "a-picture-beside-the-words",
+            "title_en": "A picture beside the words",
+            "title_ar": "صورة بجانب الكلمات",
+            "intro_en": "Put the title, the sentence and the button in <div class=\"hero-text\">, then add <img src=\"starter-plants.jpg\" alt=\"A plant in a pot\"> after it. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.",
+            "intro_ar": "ضع العنوان والجملة والزر داخل <div class=\"hero-text\">، ثم أضف بعده <img src=\"starter-plants.jpg\" alt=\"A plant in a pot\">. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.",
+            "tags": [
+                "img",
+                "css-display-flex",
+                "css-flex-wrap",
+                "css-max-width"
+            ],
+            "language": "css",
+            "code": ".hero {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: center;\n  gap: 32px;\n}\n\n.hero-text {\n  flex: 0 1 560px;\n}\n\n.hero img {\n  width: 320px;\n  max-width: 100%;\n  border-radius: 12px;\n  max-height: 320px;\n  object-fit: cover;\n}",
+            "preview": true,
+            "compare": true,
+            "preview_html": "<style>\n.hero { background:ivory; padding:48px 20px; text-align:center; }\n.hero h1 { font-size:36px; margin:0 0 12px; }\n.button { background:purple; color:white; padding:10px 20px; border-radius:8px; text-decoration:none; }\n</style>\n<section class=\"hero\">\n  <div class=\"hero-text\">\n    <h1>Water your plants on time, every time</h1>\n    <p>Bloom reminds you when each plant needs care.</p>\n    <a href=\"#signup\" class=\"button\">Get started</a>\n  </div>\n  <img src=\"starter-plants.jpg\" alt=\"A plant in a pot\">\n</section>",
+            "explain_en": [
+                {
+                    "code": "<img src=\"starter-plants.jpg\" alt=\"A plant in a pot\">",
+                    "text": "src is the name of a picture in My pictures. alt describes the picture for people who cannot see it."
+                },
+                {
+                    "code": "display: flex;",
+                    "text": "Puts the words and the picture side by side."
+                },
+                {
+                    "code": "flex-wrap: wrap;",
+                    "text": "On a phone the picture moves under the words."
+                },
+                {
+                    "code": "flex: 0 1 560px;",
+                    "text": "The words are up to 560px wide, and narrower on a small screen."
+                },
+                {
+                    "code": "width: 320px;",
+                    "text": "The width of the picture."
+                },
+                {
+                    "code": "max-width: 100%;",
+                    "text": "Never wider than the screen."
+                },
+                {
+                    "code": "max-height: 320px;",
+                    "text": "A tall photo stays at most 320px high; object-fit: cover crops it neatly."
+                }
+            ],
+            "explain_ar": [
+                {
+                    "code": "<img src=\"starter-plants.jpg\" alt=\"A plant in a pot\">",
+                    "text": "src هو اسم صورة في «صوري». alt يصف الصورة لمن لا يستطيع رؤيتها."
+                },
+                {
+                    "code": "display: flex;",
+                    "text": "يضع الكلمات والصورة بجانب بعضهما."
+                },
+                {
+                    "code": "flex-wrap: wrap;",
+                    "text": "على الهاتف تنتقل الصورة تحت الكلمات."
+                },
+                {
+                    "code": "flex: 0 1 560px;",
+                    "text": "عرض الكلمات حتى 560px، وأضيق على الشاشة الصغيرة."
+                },
+                {
+                    "code": "width: 320px;",
+                    "text": "عرض الصورة."
+                },
+                {
+                    "code": "max-width: 100%;",
+                    "text": "لا تصبح أعرض من الشاشة أبداً."
+                },
+                {
+                    "code": "max-height: 320px;",
+                    "text": "الصورة الطويلة لا يزيد ارتفاعها عن 320px، وobject-fit: cover يقصها بشكل مرتب."
+                }
+            ],
+            "logic_en": "A picture shows what the product is about before anyone reads.",
+            "logic_ar": "الصورة توضح فكرة المنتج قبل أن يقرأ أحد.",
+            "try_en": "Put more space between the words and the picture: change the gap to 48px.",
+            "try_ar": "ضع مسافة أكبر بين الكلمات والصورة: غيّر gap إلى 48px.",
+            "optional": true,
+            "steps": [
+                {
+                    "lines": [
+                        1,
+                        7
+                    ],
+                    "mark": ".hero",
+                    "text_en": ".hero picks the whole section. Empty for now.",
+                    "text_ar": ".hero يختار القسم كله. فارغ الآن."
+                },
+                {
+                    "lines": [
+                        2
+                    ],
+                    "mark": ".hero",
+                    "text_en": "display: flex puts the words and the picture side by side.",
+                    "text_ar": "display: flex يضع الكلمات والصورة بجانب بعضهما."
+                },
+                {
+                    "lines": [
+                        3
+                    ],
+                    "mark": ".hero",
+                    "text_en": "flex-wrap: wrap moves the picture under the words on a phone.",
+                    "text_ar": "flex-wrap: wrap ينقل الصورة تحت الكلمات على الهاتف."
+                },
+                {
+                    "lines": [
+                        4,
+                        5
+                    ],
+                    "mark": ".hero",
+                    "text_en": "align-items and justify-content put them in the middle.",
+                    "text_ar": "align-items وjustify-content يضعانهما في المنتصف."
+                },
+                {
+                    "lines": [
+                        6
+                    ],
+                    "mark": ".hero",
+                    "text_en": "gap: 32px puts space between them.",
+                    "text_ar": "gap: 32px يضع مسافة بينهما."
+                },
+                {
+                    "lines": [
+                        8,
+                        9,
+                        10,
+                        11
+                    ],
+                    "mark": ".hero-text",
+                    "text_en": "flex: 0 1 560px makes the words up to 560px wide, so the words and the picture stay together in the middle.",
+                    "text_ar": "flex: 0 1 560px يجعل عرض الكلمات حتى 560px، فتبقى الكلمات والصورة معاً في الوسط."
+                },
+                {
+                    "lines": [
+                        12,
+                        13,
+                        19
+                    ],
+                    "mark": ".hero img",
+                    "text_en": ".hero img picks the picture.",
+                    "text_ar": ".hero img يختار الصورة."
+                },
+                {
+                    "lines": [
+                        14,
+                        15
+                    ],
+                    "mark": ".hero img",
+                    "text_en": "width: 320px sets its width, and max-width: 100% keeps it inside a small screen.",
+                    "text_ar": "width: 320px يحدد عرضها، وmax-width: 100% يبقيها داخل الشاشة الصغيرة."
+                },
+                {
+                    "lines": [
+                        16
+                    ],
+                    "mark": ".hero img",
+                    "text_en": "border-radius: 12px rounds the corners.",
+                    "text_ar": "border-radius: 12px يدوّر الزوايا."
+                },
+                {
+                    "lines": [
+                        17,
+                        18
+                    ],
+                    "mark": ".hero img",
+                    "text_en": "max-height: 320px and object-fit: cover keep a tall photo from filling a phone screen.",
+                    "text_ar": "max-height: 320px وobject-fit: cover يمنعان الصورة الطويلة من ملء شاشة الهاتف."
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "a-picture-on-each-card",
+        "append": {
+            "key": "a-picture-on-each-card",
+            "title_en": "A picture on each card",
+            "title_ar": "صورة على كل بطاقة",
+            "intro_en": "Put a small picture first in each card, like <img src=\"starter-phone.jpg\" alt=\"A laptop showing a reminder\">, then give the three pictures the same size. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.",
+            "intro_ar": "ضع صورة صغيرة في بداية كل بطاقة، مثل <img src=\"starter-phone.jpg\" alt=\"A laptop showing a reminder\">، ثم أعطِ الصور الثلاث الحجم نفسه. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.",
+            "tags": [
+                "img",
+                "css-object-fit",
+                "css-border-radius"
+            ],
+            "language": "css",
+            "code": ".feature img {\n  display: block;\n  width: 100%;\n  height: 120px;\n  object-fit: cover;\n  border-radius: 8px;\n}",
+            "preview": true,
+            "compare": true,
+            "preview_html": "<style>\n.features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n.features h2 { grid-column:1 / -1; }\n#features { padding:40px 20px; }\n.feature { background:ivory; padding:16px; border-radius:12px; }\n.feature h3 { margin:0 0 8px; }\n@media (max-width: 600px) { .features { grid-template-columns: 1fr; } }\n</style>\n<section id=\"features\" class=\"features\">\n  <h2>Features</h2>\n  <div class=\"feature\">\n    <img src=\"starter-phone.jpg\" alt=\"A laptop showing a reminder\">\n    <h3>Reminders</h3>\n    <p>Get a message when a plant is thirsty.</p>\n  </div>\n  <div class=\"feature\">\n    <img src=\"starter-desk.jpg\" alt=\"A notebook of plant tips\">\n    <h3>Plant library</h3>\n    <p>Care tips for 500 plants.</p>\n  </div>\n  <div class=\"feature\">\n    <img src=\"starter-team.jpg\" alt=\"A plant at home\">\n    <h3>Shared homes</h3>\n    <p>Split the watering with your family.</p>\n  </div>\n</section>",
+            "explain_en": [
+                {
+                    "code": "<img src=\"starter-phone.jpg\" alt=\"A laptop showing a reminder\">",
+                    "text": "A picture from My pictures, first in the card. alt describes the picture for people who cannot see it."
+                },
+                {
+                    "code": "width: 100%;",
+                    "text": "As wide as the card."
+                },
+                {
+                    "code": "height: 120px;",
+                    "text": "A small picture: the same height on every card."
+                },
+                {
+                    "code": "object-fit: cover;",
+                    "text": "Fills the box without stretching the picture."
+                },
+                {
+                    "code": "border-radius: 8px;",
+                    "text": "Round corners, like the card."
+                }
+            ],
+            "explain_ar": [
+                {
+                    "code": "<img src=\"starter-phone.jpg\" alt=\"A laptop showing a reminder\">",
+                    "text": "صورة من «صوري» في بداية البطاقة. alt يصف الصورة لمن لا يستطيع رؤيتها."
+                },
+                {
+                    "code": "width: 100%;",
+                    "text": "بعرض البطاقة."
+                },
+                {
+                    "code": "height: 120px;",
+                    "text": "صورة صغيرة: الارتفاع نفسه في كل بطاقة."
+                },
+                {
+                    "code": "object-fit: cover;",
+                    "text": "يملأ الصندوق دون أن يمطّ الصورة."
+                },
+                {
+                    "code": "border-radius: 8px;",
+                    "text": "زوايا مدورة، مثل البطاقة."
+                }
+            ],
+            "logic_en": "A small picture helps visitors see each reason at a glance.",
+            "logic_ar": "الصورة الصغيرة تساعد الزائر على فهم كل سبب بنظرة.",
+            "try_en": "Make the pictures taller: change the height to 160px.",
+            "try_ar": "اجعل الصور أطول: غيّر الارتفاع إلى 160px.",
+            "optional": true,
+            "steps": [
+                {
+                    "lines": [
+                        1,
+                        7
+                    ],
+                    "mark": ".feature img",
+                    "text_en": ".feature img picks the picture in every card. Empty for now.",
+                    "text_ar": ".feature img يختار الصورة في كل بطاقة. فارغ الآن."
+                },
+                {
+                    "lines": [
+                        2,
+                        3
+                    ],
+                    "mark": ".feature img",
+                    "text_en": "display: block and width: 100% make it as wide as the card.",
+                    "text_ar": "display: block وwidth: 100% يجعلانها بعرض البطاقة."
+                },
+                {
+                    "lines": [
+                        4
+                    ],
+                    "mark": ".feature img",
+                    "text_en": "height: 120px keeps it small, and the same on every card.",
+                    "text_ar": "height: 120px يبقيها صغيرة، وبالحجم نفسه في كل بطاقة."
+                },
+                {
+                    "lines": [
+                        5
+                    ],
+                    "mark": ".feature img",
+                    "text_en": "object-fit: cover fills the box without stretching the picture.",
+                    "text_ar": "object-fit: cover يملأ الصندوق دون أن يمطّ الصورة."
+                },
+                {
+                    "lines": [
+                        6
+                    ],
+                    "mark": ".feature img",
+                    "text_en": "border-radius: 8px rounds the corners, like the card.",
+                    "text_ar": "border-radius: 8px يدوّر الزوايا، مثل البطاقة."
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/cta-guide",
+        "lesson": "a-picture-beside-the-form",
+        "append": {
+            "key": "a-picture-beside-the-form",
+            "title_en": "A picture beside the form",
+            "title_ar": "صورة بجانب النموذج",
+            "intro_en": "Put a picture and the form in one box: <div class=\"signup-row\">, with <img src=\"starter-plants.jpg\" alt=\"A plant in a pot\"> and your <form> inside. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.",
+            "intro_ar": "ضع صورة والنموذج في صندوق واحد: <div class=\"signup-row\">، وفيه <img src=\"starter-plants.jpg\" alt=\"A plant in a pot\"> و<form> الخاص بك. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.",
+            "tags": [
+                "img",
+                "css-display-flex",
+                "css-flex-wrap",
+                "css-object-fit"
+            ],
+            "language": "css",
+            "code": ".signup-row {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: center;\n  align-items: center;\n  gap: 24px;\n}\n\n.signup-row img {\n  width: 220px;\n  max-width: 100%;\n  height: 150px;\n  object-fit: cover;\n  border-radius: 12px;\n}",
+            "preview": true,
+            "compare": true,
+            "preview_html": "<style>\n.cta { background:purple; color:white; text-align:center; padding:40px 20px; }\n.cta form { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }\n</style>\n<section id=\"signup\" class=\"cta\">\n  <h2>Start caring for your plants today</h2>\n  <div class=\"signup-row\">\n    <img src=\"starter-plants.jpg\" alt=\"A plant in a pot\">\n    <form>\n      <label for=\"email\">Email</label>\n      <input id=\"email\" type=\"email\" required>\n      <button type=\"submit\">Create my account</button>\n    </form>\n  </div>\n</section>",
+            "explain_en": [
+                {
+                    "code": "<img src=\"starter-plants.jpg\" alt=\"A plant in a pot\">",
+                    "text": "A picture from My pictures. alt describes the picture for people who cannot see it."
+                },
+                {
+                    "code": "display: flex;",
+                    "text": "Puts the picture and the form side by side."
+                },
+                {
+                    "code": "flex-wrap: wrap;",
+                    "text": "On a phone the form moves under the picture."
+                },
+                {
+                    "code": "width: 220px; height: 150px;",
+                    "text": "The size of the picture."
+                },
+                {
+                    "code": "object-fit: cover;",
+                    "text": "Fills that size without stretching the picture."
+                },
+                {
+                    "code": "border-radius: 12px;",
+                    "text": "Round corners."
+                }
+            ],
+            "explain_ar": [
+                {
+                    "code": "<img src=\"starter-plants.jpg\" alt=\"A plant in a pot\">",
+                    "text": "صورة من «صوري». alt يصف الصورة لمن لا يستطيع رؤيتها."
+                },
+                {
+                    "code": "display: flex;",
+                    "text": "يضع الصورة والنموذج بجانب بعضهما."
+                },
+                {
+                    "code": "flex-wrap: wrap;",
+                    "text": "على الهاتف ينتقل النموذج تحت الصورة."
+                },
+                {
+                    "code": "width: 220px; height: 150px;",
+                    "text": "حجم الصورة."
+                },
+                {
+                    "code": "object-fit: cover;",
+                    "text": "يملأ هذا الحجم دون أن يمطّ الصورة."
+                },
+                {
+                    "code": "border-radius: 12px;",
+                    "text": "زوايا مدورة."
+                }
+            ],
+            "logic_en": "A friendly picture next to the form makes signing up feel easy.",
+            "logic_ar": "الصورة اللطيفة بجانب النموذج تجعل التسجيل يبدو سهلاً.",
+            "try_en": "Make the picture wider: change the width to 260px.",
+            "try_ar": "اجعل الصورة أعرض: غيّر العرض إلى 260px.",
+            "optional": true,
+            "steps": [
+                {
+                    "lines": [
+                        1,
+                        7
+                    ],
+                    "mark": ".signup-row",
+                    "text_en": ".signup-row picks the box around the picture and the form. Empty for now.",
+                    "text_ar": ".signup-row يختار الصندوق حول الصورة والنموذج. فارغ الآن."
+                },
+                {
+                    "lines": [
+                        2
+                    ],
+                    "mark": ".signup-row",
+                    "text_en": "display: flex puts them side by side.",
+                    "text_ar": "display: flex يضعهما بجانب بعضهما."
+                },
+                {
+                    "lines": [
+                        3
+                    ],
+                    "mark": ".signup-row",
+                    "text_en": "flex-wrap: wrap moves the form under the picture on a phone.",
+                    "text_ar": "flex-wrap: wrap ينقل النموذج تحت الصورة على الهاتف."
+                },
+                {
+                    "lines": [
+                        4,
+                        5
+                    ],
+                    "mark": ".signup-row",
+                    "text_en": "justify-content and align-items put them in the middle.",
+                    "text_ar": "justify-content وalign-items يضعانهما في المنتصف."
+                },
+                {
+                    "lines": [
+                        6
+                    ],
+                    "mark": ".signup-row",
+                    "text_en": "gap: 24px puts space between them.",
+                    "text_ar": "gap: 24px يضع مسافة بينهما."
+                },
+                {
+                    "lines": [
+                        8,
+                        9,
+                        15
+                    ],
+                    "mark": ".signup-row img",
+                    "text_en": ".signup-row img picks the picture.",
+                    "text_ar": ".signup-row img يختار الصورة."
+                },
+                {
+                    "lines": [
+                        10,
+                        11
+                    ],
+                    "mark": ".signup-row img",
+                    "text_en": "width: 220px sets its width, and max-width: 100% keeps it inside a small screen.",
+                    "text_ar": "width: 220px يحدد عرضها، وmax-width: 100% يبقيها داخل الشاشة الصغيرة."
+                },
+                {
+                    "lines": [
+                        12
+                    ],
+                    "mark": ".signup-row img",
+                    "text_en": "height: 150px gives it a fixed height.",
+                    "text_ar": "height: 150px يعطيها ارتفاعاً ثابتاً."
+                },
+                {
+                    "lines": [
+                        13
+                    ],
+                    "mark": ".signup-row img",
+                    "text_en": "object-fit: cover fills that size without stretching the picture.",
+                    "text_ar": "object-fit: cover يملأ هذا الحجم دون أن يمطّ الصورة."
+                },
+                {
+                    "lines": [
+                        14
+                    ],
+                    "mark": ".signup-row img",
+                    "text_en": "border-radius: 12px rounds the corners.",
+                    "text_ar": "border-radius: 12px يدوّر الزوايا."
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/hero-build",
+        "column": "extras",
+        "old": [
+            "2be88ca4242c76e8253ac62474851065032d6833"
+        ],
+        "new": {
+            "css": [
+                {
+                    "en": "Your own picture behind the hero, with a dark layer on top so the words stay easy to read: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(\"starter-sunset.jpg\"); background-size: cover; background-position: center; color: white; }` `.hero p { color: white; }` Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture.",
+                    "ar": "صورتك خلف القسم الرئيسي، مع طبقة داكنة فوقها حتى تبقى الكلمات سهلة القراءة: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(\"starter-sunset.jpg\"); background-size: cover; background-position: center; color: white; }` `.hero p { color: white; }` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك."
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/about-build",
+        "column": "extras",
+        "old": [
+            "2be88ca4242c76e8253ac62474851065032d6833"
+        ],
+        "new": {
+            "html": [
+                {
+                    "en": "Your photo beside the sentence: put the sentence and a picture in one box, `<div class=\"intro\"><img src=\"starter-portrait.jpg\" alt=\"Me, smiling\"><p>…</p></div>` Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.",
+                    "ar": "صورتك بجانب الجملة: ضع الجملة وصورة في صندوق واحد، `<div class=\"intro\"><img src=\"starter-portrait.jpg\" alt=\"Me, smiling\"><p>…</p></div>` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها."
+                }
+            ],
+            "css": [
+                {
+                    "en": "A round photo beside the words: `.intro { display: flex; align-items: center; gap: 16px; }` and `.intro img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; flex-shrink: 0; }`",
+                    "ar": "صورة مدورة بجانب الكلمات: `.intro { display: flex; align-items: center; gap: 16px; }` و`.intro img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; flex-shrink: 0; }`"
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/projects-build",
+        "column": "extras",
+        "old": [
+            "2be88ca4242c76e8253ac62474851065032d6833"
+        ],
+        "new": {
+            "html": [
+                {
+                    "en": "A photo for each project: put `<img src=\"starter-desk.jpg\" alt=\"My recipe site on a laptop\">` first in each card. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.",
+                    "ar": "صورة لكل مشروع: ضع `<img src=\"starter-desk.jpg\" alt=\"My recipe site on a laptop\">` في بداية كل بطاقة. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها."
+                }
+            ],
+            "css": [
+                {
+                    "en": "Three photos that match: `.card img { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }` `.grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }` object-fit: cover fills the box without stretching the photo, and on a phone each card takes the whole row.",
+                    "ar": "ثلاث صور متناسقة: `.card img { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }` `.grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }` القيمة object-fit: cover تملأ الصندوق دون مطّ الصورة، وعلى الهاتف تأخذ كل بطاقة الصف كله."
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_builds",
+        "stage": "landing-page/hero-build",
+        "column": "extras",
+        "old": [
+            "2be88ca4242c76e8253ac62474851065032d6833"
+        ],
+        "new": {
+            "html": [
+                {
+                    "en": "A picture beside the words: put the title, the sentence and the button in `<div class=\"hero-text\">…</div>`, then add `<img src=\"starter-plants.jpg\" alt=\"A plant in a pot\">` after it. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.",
+                    "ar": "صورة بجانب الكلمات: ضع العنوان والجملة والزر داخل `<div class=\"hero-text\">…</div>`، ثم أضف بعده `<img src=\"starter-plants.jpg\" alt=\"A plant in a pot\">`. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها."
+                }
+            ],
+            "css": [
+                {
+                    "en": "Side by side, and under the words on a phone: `.hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; }` `.hero-text { flex: 0 1 560px; }` `.hero img { width: 320px; max-width: 100%; border-radius: 12px; max-height: 320px; object-fit: cover; }`",
+                    "ar": "بجانب بعضهما، وتحت الكلمات على الهاتف: `.hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; }` `.hero-text { flex: 0 1 560px; }` `.hero img { width: 320px; max-width: 100%; border-radius: 12px; max-height: 320px; object-fit: cover; }`"
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_builds",
+        "stage": "landing-page/features-build",
+        "column": "extras",
+        "old": [
+            "2be88ca4242c76e8253ac62474851065032d6833"
+        ],
+        "new": {
+            "html": [
+                {
+                    "en": "A small picture on each card: put `<img src=\"starter-phone.jpg\" alt=\"A phone showing a reminder\">` first in each `.feature`. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.",
+                    "ar": "صورة صغيرة على كل بطاقة: ضع `<img src=\"starter-phone.jpg\" alt=\"A phone showing a reminder\">` في بداية كل `.feature`. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها."
+                }
+            ],
+            "css": [
+                {
+                    "en": "The same size on every card: `.feature img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }`",
+                    "ar": "الحجم نفسه في كل بطاقة: `.feature img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }`"
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_builds",
+        "stage": "landing-page/cta-build",
+        "column": "extras",
+        "old": [
+            "2be88ca4242c76e8253ac62474851065032d6833"
+        ],
+        "new": {
+            "html": [
+                {
+                    "en": "A picture beside the form: put a picture and the form in one box, `<div class=\"signup-row\"><img src=\"starter-plants.jpg\" alt=\"A plant in a pot\"><form>…</form></div>` Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.",
+                    "ar": "صورة بجانب النموذج: ضع صورة والنموذج في صندوق واحد، `<div class=\"signup-row\"><img src=\"starter-plants.jpg\" alt=\"A plant in a pot\"><form>…</form></div>` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها."
+                }
+            ],
+            "css": [
+                {
+                    "en": "Side by side, and stacked on a phone: `.signup-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; }` `.signup-row img { width: 220px; max-width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }`",
+                    "ar": "بجانب بعضهما، وفوق بعضهما على الهاتف: `.signup-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; }` `.signup-row img { width: 220px; max-width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }`"
+                }
+            ]
+        }
+    }
+]

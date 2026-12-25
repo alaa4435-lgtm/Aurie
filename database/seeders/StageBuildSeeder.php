@@ -43,6 +43,82 @@ class StageBuildSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Optional "make it yours" steps (stage_builds.extras): a picture from My pictures. Shown under the to-do list,
+     * never checked and never counted. Navbar, Header and Footers take no pictures (SiteAssembler::PARTS_WITHOUT_PICTURES).
+     */
+    private const EXTRAS = [
+        // Stage 0: the language of the website (PART G). The site follows the <html> tag of this page
+        'shared' => [
+            'intro-web-dev' => [
+                'html' => [[
+                    'en' => 'The language of your website: `<html lang="ar" dir="rtl">` for an Arabic website that reads from right to left, or `<html lang="en">` for English. Your whole website follows the `<html>` tag of this page. One language per website.',
+                    'ar' => 'لغة موقعك: `<html lang="ar" dir="rtl">` لموقع عربي يُقرأ من اليمين إلى اليسار، أو `<html lang="en">` للإنجليزية. يتبع موقعك كله وسم `<html>` في هذه الصفحة. لكل موقع لغة واحدة.',
+                ]],
+            ],
+        ],
+        'portfolio' => [
+            'hero' => [
+                'css' => [[
+                    'en' => 'Your own picture behind the hero, with a dark layer on top so the words stay easy to read: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-sunset.jpg"); background-size: cover; background-position: center; color: white; }` `.hero p { color: white; }` Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture.',
+                    'ar' => 'صورتك خلف القسم الرئيسي، مع طبقة داكنة فوقها حتى تبقى الكلمات سهلة القراءة: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url("starter-sunset.jpg"); background-size: cover; background-position: center; color: white; }` `.hero p { color: white; }` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك.',
+                ]],
+            ],
+            'about' => [
+                'html' => [[
+                    'en' => 'Your photo beside the sentence: put the sentence and a picture in one box, `<div class="intro"><img src="starter-portrait.jpg" alt="Me, smiling"><p>…</p></div>` Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورتك بجانب الجملة: ضع الجملة وصورة في صندوق واحد، `<div class="intro"><img src="starter-portrait.jpg" alt="Me, smiling"><p>…</p></div>` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'A round photo beside the words: `.intro { display: flex; align-items: center; gap: 16px; }` and `.intro img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; flex-shrink: 0; }`',
+                    'ar' => 'صورة مدورة بجانب الكلمات: `.intro { display: flex; align-items: center; gap: 16px; }` و`.intro img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; flex-shrink: 0; }`',
+                ]],
+            ],
+            'projects' => [
+                'html' => [[
+                    'en' => 'A photo for each project: put `<img src="starter-desk.jpg" alt="My recipe site on a laptop">` first in each card. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورة لكل مشروع: ضع `<img src="starter-desk.jpg" alt="My recipe site on a laptop">` في بداية كل بطاقة. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'Three photos that match: `.card img { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }` `.grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }` object-fit: cover fills the box without stretching the photo, and on a phone each card takes the whole row.',
+                    'ar' => 'ثلاث صور متناسقة: `.card img { display: block; width: 100%; height: 180px; object-fit: cover; border-radius: 8px; }` `.grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }` القيمة object-fit: cover تملأ الصندوق دون مطّ الصورة، وعلى الهاتف تأخذ كل بطاقة الصف كله.',
+                ]],
+            ],
+        ],
+        'landing-page' => [
+            'hero' => [
+                'html' => [[
+                    'en' => 'A picture beside the words: put the title, the sentence and the button in `<div class="hero-text">…</div>`, then add `<img src="starter-plants.jpg" alt="A plant in a pot">` after it. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورة بجانب الكلمات: ضع العنوان والجملة والزر داخل `<div class="hero-text">…</div>`، ثم أضف بعده `<img src="starter-plants.jpg" alt="A plant in a pot">`. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'Side by side, and under the words on a phone: `.hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; }` `.hero-text { flex: 0 1 560px; }` `.hero img { width: 320px; max-width: 100%; border-radius: 12px; max-height: 320px; object-fit: cover; }`',
+                    'ar' => 'بجانب بعضهما، وتحت الكلمات على الهاتف: `.hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 32px; }` `.hero-text { flex: 0 1 560px; }` `.hero img { width: 320px; max-width: 100%; border-radius: 12px; max-height: 320px; object-fit: cover; }`',
+                ]],
+            ],
+            'features' => [
+                'html' => [[
+                    'en' => 'A small picture on each card: put `<img src="starter-phone.jpg" alt="A phone showing a reminder">` first in each `.feature`. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورة صغيرة على كل بطاقة: ضع `<img src="starter-phone.jpg" alt="A phone showing a reminder">` في بداية كل `.feature`. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'The same size on every card: `.feature img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }`',
+                    'ar' => 'الحجم نفسه في كل بطاقة: `.feature img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 8px; }`',
+                ]],
+            ],
+            'cta' => [
+                'html' => [[
+                    'en' => 'A picture beside the form: put a picture and the form in one box, `<div class="signup-row"><img src="starter-plants.jpg" alt="A plant in a pot"><form>…</form></div>` Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                    'ar' => 'صورة بجانب النموذج: ضع صورة والنموذج في صندوق واحد، `<div class="signup-row"><img src="starter-plants.jpg" alt="A plant in a pot"><form>…</form></div>` انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
+                ]],
+                'css' => [[
+                    'en' => 'Side by side, and stacked on a phone: `.signup-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; }` `.signup-row img { width: 220px; max-width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }`',
+                    'ar' => 'بجانب بعضهما، وفوق بعضهما على الهاتف: `.signup-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 24px; }` `.signup-row img { width: 220px; max-width: 100%; height: 150px; object-fit: cover; border-radius: 12px; }`',
+                ]],
+            ],
+        ],
+    ];
+
     public function run(): void
     {
         $this->refuseLiveReseed(StageBuild::query()->whereHas('stage', fn ($query) => $query->whereNull('template_id')->where('slug', 'intro-web-dev-build'))->exists());
@@ -53,7 +129,7 @@ class StageBuildSeeder extends Seeder
             return;
         }
 
-        StageBuild::updateOrCreate(['stage_id' => $stage->id], $this->stageZero());
+        StageBuild::updateOrCreate(['stage_id' => $stage->id], [...$this->stageZero(), 'extras' => self::EXTRAS['shared']['intro-web-dev']]);
 
         foreach (self::PARTS as $templateSlug => $parts) {
             $templateId = Template::where('slug', $templateSlug)->value('id');
@@ -62,7 +138,7 @@ class StageBuildSeeder extends Seeder
                 $build = Stage::where('slug', "{$part}-build")->where('template_id', $templateId)->first();
 
                 if ($build !== null) {
-                    StageBuild::updateOrCreate(['stage_id' => $build->id], $this->{$method}());
+                    StageBuild::updateOrCreate(['stage_id' => $build->id], [...$this->{$method}(), 'extras' => self::EXTRAS[$templateSlug][$part] ?? null]);
                 }
             }
         }
@@ -175,6 +251,12 @@ class StageBuildSeeder extends Seeder
                 <!-- 3. A list (<ul>) of links to #about, #projects and #contact -->
                 HTML,
             'starter_css' => <<<'CSS'
+                /* Ready for you: no white edge around the page, and a clean font */
+                body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+
+                /* Ready for you: your name in the Aurie logo font */
+                .logo { font-family: "Pacifico", system-ui, "Segoe UI", Arial, sans-serif; text-decoration: none; }
+
                 /* 1. The logo and the links on one row */
 
                 /* 2. The links without bullets */
@@ -239,7 +321,7 @@ class StageBuildSeeder extends Seeder
                         'type' => 'all_of',
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => ['background', 'background-color'], 'color_only' => true],
-                            ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
+                            ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end']],
                         ],
                         'message_en' => 'Give the bar a background color and some space inside, for example `nav { background: black; padding: 16px 32px; }`',
                         'message_ar' => 'أعطِ الشريط لون خلفية ومسافة داخلية، مثلاً `nav { background: black; padding: 16px 32px; }`',
@@ -335,7 +417,7 @@ class StageBuildSeeder extends Seeder
                         'type' => 'all_of',
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'text-align', 'value' => 'center'],
-                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
+                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end']],
                         ],
                         'message_en' => 'Put the hero text in the middle and add space inside: `.hero { text-align: center; padding: 40px 20px; }`',
                         'message_ar' => 'ضع نص القسم الرئيسي في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 40px 20px; }`',
@@ -360,7 +442,7 @@ class StageBuildSeeder extends Seeder
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => self::ANY_BACKGROUND],
                             ['type' => 'readable_text', 'target' => '.hero .btn'],
-                            ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
+                            ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end']],
                         ],
                         'message_en' => 'Make the link look like a button with a background color or picture, readable text and space inside, for example `.btn { background: purple; color: white; padding: 12px 28px; }`',
                         'message_ar' => 'اجعل الرابط يبدو مثل زر له لون خلفية أو صورة، ونص سهل القراءة، ومسافة داخلية، مثلاً `.btn { background: purple; color: white; padding: 12px 28px; }`',
@@ -383,7 +465,7 @@ class StageBuildSeeder extends Seeder
      */
     private function portfolioAbout(): array
     {
-        $padding = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right'];
+        $padding = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end'];
 
         return [
             'instructions_en' => [
@@ -494,7 +576,7 @@ class StageBuildSeeder extends Seeder
 
     private const DARK_LAYER_AR = ' مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة.';
 
-    private const PADDING = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right'];
+    private const PADDING = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end'];
 
     /**
      * The same shape for every template part after Stage 0: a fragment with hints-only starter code.
@@ -885,6 +967,12 @@ class StageBuildSeeder extends Seeder
                 <!-- 4. A sign-up link with class="button" to #signup -->
                 HTML,
             <<<'CSS'
+                /* Ready for you: no white edge around the page, and a clean font */
+                body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; }
+
+                /* Ready for you: the product name in the Aurie logo font, not blue and not underlined */
+                .brand { font-family: "Pacifico", system-ui, "Segoe UI", Arial, sans-serif; color: inherit; text-decoration: none; }
+
                 /* 1. The name and the links in one row */
 
                 /* 2. The sign-up button: a background and space inside */
@@ -1057,7 +1145,7 @@ class StageBuildSeeder extends Seeder
                         'type' => 'all_of',
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['max-width', 'width', 'max-inline-size']],
-                            ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['margin', 'margin-inline', 'margin-left', 'margin-right']],
+                            ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['margin', 'margin-inline', 'margin-left', 'margin-right', 'margin-inline-start', 'margin-inline-end']],
                         ],
                         'message_en' => 'Keep the sentence narrow and in the middle: `.hero p { max-width: 280px; margin: 0 auto 24px; }`',
                         'message_ar' => 'اجعل الجملة ضيقة وفي الوسط: `.hero p { max-width: 280px; margin: 0 auto 24px; }`',

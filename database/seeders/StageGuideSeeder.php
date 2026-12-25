@@ -53,7 +53,8 @@ HTML;
 </section>
 HTML;
 
-    private const ABOUT_CSS = '.skills { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; }
+    private const ABOUT_CSS = '#about { padding:40px 20px; }
+.skills { display:flex; flex-wrap:wrap; gap:8px; list-style:none; padding:0; }
 ';
 
     private const PROJECTS_HTML = <<<'HTML'
@@ -79,7 +80,8 @@ HTML;
 </section>
 HTML;
 
-    private const PROJECTS_GRID_CSS = '.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:16px; }
+    private const PROJECTS_GRID_CSS = '#projects { padding:40px 20px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:16px; }
 ';
 
     private const CONTACT_HTML = <<<'HTML'
@@ -100,7 +102,8 @@ HTML;
 </section>
 HTML;
 
-    private const CONTACT_FORM_CSS = 'form { display:grid; gap:8px; max-width:320px; }
+    private const CONTACT_FORM_CSS = '#contact { padding:40px 20px; }
+form { display:grid; gap:8px; max-width:320px; }
 input, textarea { padding:8px; border:1px solid lightgray; border-radius:8px; font:inherit; }
 ';
 
@@ -159,7 +162,7 @@ HTML;
 </section>
 HTML;
 
-    private const FEATURES_GRID_CSS = ".features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n.features h2 { grid-column:1 / -1; }\n";
+    private const FEATURES_GRID_CSS = ".features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }\n.features h2 { grid-column:1 / -1; }\n#features { padding:40px 20px; }\n";
 
     private const FEATURES_CARD_CSS = ".feature { background:ivory; padding:16px; border-radius:12px; }\n.feature h3 { margin:0 0 8px; }\n";
 
@@ -174,7 +177,7 @@ HTML;
 </section>
 HTML;
 
-    private const CTA_BOX_CSS = ".cta { background:purple; color:white; text-align:center; padding:40px 20px; border-radius:12px; }\n.cta form { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }\n";
+    private const CTA_BOX_CSS = ".cta { background:purple; color:white; text-align:center; padding:40px 20px; }\n.cta form { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; }\n";
 
     private const LANDING_FOOTER_HTML = <<<'HTML'
 <footer class="site-footer">
@@ -495,6 +498,38 @@ HTML;
                             [[5], null, '<link rel="icon" href="icon.png"> adds the picture. Look at the tab: your icon is there.', '<link rel="icon" href="icon.png"> يضيف الصورة. انظر إلى التبويب: أيقونتك هناك.'],
                         ],
                     ),
+
+                    // 8 (optional, PART G): the language of the website
+                    $this->lesson(
+                        key: 'the-language-of-your-site',
+                        title: ['The language of your site', 'لغة موقعك'],
+                        intro: [
+                            'Tell the browser which language your page is in, on the <html> tag. lang="ar" dir="rtl" makes an Arabic page that reads from right to left. lang="en" makes an English page. Your whole website follows the <html> tag of this page, and each website uses one language. Skip this lesson to keep the language you chose for your project.',
+                            'أخبر المتصفح بلغة صفحتك في وسم <html>. يجعل lang="ar" dir="rtl" الصفحة عربية تُقرأ من اليمين إلى اليسار. ويجعل lang="en" الصفحة إنجليزية. يتبع موقعك كله وسم <html> في هذه الصفحة، ولكل موقع لغة واحدة. تخطَّ هذا الدرس لتبقى على اللغة التي اخترتها لمشروعك.',
+                        ],
+                        tags: ['html'],
+                        language: 'html',
+                        code: "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n  <head>\n    <title>صفحتي الأولى</title>\n  </head>\n  <body>\n    <h1>مرحباً!</h1>\n    <p>هذه صفحتي.</p>\n  </body>\n</html>",
+                        explain: [
+                            ['lang="ar"', 'The page is in Arabic. Browsers, search engines and screen readers use it.', 'الصفحة باللغة العربية. تستخدمه المتصفحات ومحركات البحث وقارئات الشاشة.'],
+                            ['dir="rtl"', 'Right to left: the text and the layout start on the right.', 'من اليمين إلى اليسار: يبدأ النص والتخطيط من اليمين.'],
+                            ['lang="en"', 'An English page. It reads from left to right, so it needs no dir.', 'صفحة إنجليزية. تُقرأ من اليسار إلى اليمين، فلا تحتاج إلى dir.'],
+                            ['one language', 'Your whole website follows this tag. Write all its text in that language.', 'يتبع موقعك كله هذا الوسم. اكتب كل نصوصه بتلك اللغة.'],
+                        ],
+                        logic: [
+                            'With dir="rtl" the browser starts each line on the right, puts the first item of a row on the right and mirrors the layout. Your CSS stays the same.',
+                            'مع dir="rtl" يبدأ المتصفح كل سطر من اليمين، ويضع أول عنصر في الصف على اليمين، ويعكس التخطيط. ويبقى كود CSS كما هو.',
+                        ],
+                        try: [
+                            'Change dir="rtl" to dir="ltr" and watch the text move to the left. Then put it back if your website is in Arabic.',
+                            'غيّر dir="rtl" إلى dir="ltr" وانظر كيف ينتقل النص إلى اليسار. ثم أرجعه إذا كان موقعك بالعربية.',
+                        ],
+                        steps: [
+                            [[1, 3, 4, 5, 6, 7, 8, 9, 10], null, 'The page skeleton you know, with Arabic words in it.', 'هيكل الصفحة الذي تعرفه، وفيه كلمات عربية.'],
+                            [[2], null, 'lang="ar" says the page is in Arabic, and dir="rtl" makes it read from right to left: the heading moves to the right.', 'يقول lang="ar" إن الصفحة عربية، ويجعلها dir="rtl" تُقرأ من اليمين إلى اليسار: ينتقل العنوان إلى اليمين.'],
+                        ],
+                        optional: true,
+                    ),
                 ],
                 'estimated_minutes' => 30,
             ],
@@ -511,6 +546,23 @@ HTML;
      * @return array<string, array<string, array{guide: array<string, mixed>, resources: list<array<string, string>>}>>
      */
     private function templateGuides(): array
+    {
+        $guides = $this->lessonGuides();
+
+        // The optional picture lessons come last, so no lesson before them moves (tried lessons are kept by position)
+        foreach ($this->pictureLessons() as $template => $parts) {
+            foreach ($parts as $part => $lesson) {
+                $guides[$template][$part]['guide']['lessons'][] = $lesson;
+            }
+        }
+
+        return $guides;
+    }
+
+    /**
+     * @return array<string, array<string, array<string, mixed>>>
+     */
+    private function lessonGuides(): array
     {
         return [
             'portfolio' => [
@@ -578,8 +630,8 @@ CODE,
                             key: 'one-row-with-flexbox',
                             title: ['One row with Flexbox', 'صف واحد بـ Flexbox'],
                             intro: [
-                                'display: flex puts the logo and the links side by side.',
-                                'display: flex يضع الشعار والروابط بجانب بعضها.',
+                                'display: flex puts the logo and the links side by side. Your style.css already starts with body { margin: 0 }, so the white edge the browser adds is gone and the bar reaches both sides. Your name (class="logo") is already in the Aurie logo font.',
+                                'display: flex يضع الشعار والروابط بجانب بعضها. يبدأ الملف style.css بالقاعدة body { margin: 0 }، فتختفي الحافة البيضاء التي يضيفها المتصفح ويصل الشريط إلى الجانبين. اسمك (class="logo") مكتوب مسبقاً بخط شعار Aurie.',
                             ],
                             tags: ['css-display-flex', 'css-justify-content', 'css-gap', 'css-list-style'],
                             language: 'css',
@@ -993,12 +1045,17 @@ CODE,
   list-style: none;
   padding: 0;
 }
+
+#about {
+  padding: 40px 20px;
+}
 CODE,
                             explain: [
                                 ['display: flex;', 'The skills in one row.', 'المهارات في صف واحد.'],
                                 ['flex-wrap: wrap;', 'No room? The next skill goes to a new line.', 'لا توجد مساحة؟ تنتقل المهارة التالية إلى سطر جديد.'],
                                 ['list-style: none;', 'Removes the bullets.', 'يزيل النقاط.'],
                                 ['padding: 0;', 'Removes the space a list has on its start side.', 'يزيل المسافة التي تكون في بداية القائمة.'],
+                                ['#about { padding: 40px 20px; }', 'Space inside the section, so the text stays off the edges of the page.', 'مسافة داخل القسم، حتى يبتعد النص عن حواف الصفحة.'],
                             ],
                             logic: [
                                 'A list is still a list for screen readers, even when it looks like a row.',
@@ -1016,6 +1073,7 @@ CODE,
                                 [[4], '.skills', 'gap: 8px puts space between the skills.', 'gap: 8px يضع مسافة بين المهارات.'],
                                 [[5], '.skills', 'list-style: none removes the bullets.', 'list-style: none يزيل النقاط.'],
                                 [[6], '.skills', 'padding: 0 removes the space a list has by itself on the side.', 'padding: 0 يزيل المسافة التي تأخذها القائمة تلقائياً على الجانب.'],
+                                [[8, 9, 10, 11], '#about', 'padding: 40px 20px puts space inside the section, so the text stays off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النص عن حواف الصفحة.'],
                             ],
                         ),
 
@@ -1135,12 +1193,17 @@ CODE,
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 16px;
 }
+
+#projects {
+  padding: 40px 20px;
+}
 CODE,
                             explain: [
                                 ['display: grid;', 'The cards go into a grid.', 'توضع البطاقات في شبكة.'],
                                 ['minmax(160px, 1fr)', 'A column is at least 160px wide, and shares the rest equally.', 'عرض العمود 160px على الأقل، ويتقاسم المساحة الباقية بالتساوي.'],
                                 ['repeat(auto-fit, …)', 'As many of those columns as fit in the row.', 'عدد الأعمدة الذي يتسع له الصف.'],
                                 ['gap: 16px;', 'Space between the cards.', 'مسافة بين البطاقات.'],
+                                ['#projects { padding: 40px 20px; }', 'Space inside the section, so the cards stay off the edges of the page.', 'مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.'],
                             ],
                             logic: [
                                 'No media query needed: the grid counts the columns for you.',
@@ -1156,6 +1219,7 @@ CODE,
                                 [[1, 2, 5], '.grid', 'display: grid turns the box into a grid. With no columns yet, the cards stay one under the other.', 'display: grid يحوّل الصندوق إلى شبكة. ولأنه لا توجد أعمدة بعد، تبقى البطاقات واحدة تحت الأخرى.'],
                                 [[3], '.grid', 'This line makes as many columns as fit, each at least 160px wide. Wide screen: more columns.', 'هذا السطر يصنع أكبر عدد من الأعمدة يتسع له المكان، وعرض كل عمود 160px على الأقل. شاشة أعرض: أعمدة أكثر.'],
                                 [[4], '.grid', 'gap: 16px puts space between the cards.', 'gap: 16px يضع مسافة بين البطاقات.'],
+                                [[6, 7, 8, 9], '#projects', 'padding: 40px 20px puts space inside the section, so the cards stay off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.'],
                             ],
                         ),
 
@@ -1290,12 +1354,17 @@ textarea {
   border-radius: 8px;
   font: inherit;
 }
+
+#contact {
+  padding: 40px 20px;
+}
 CODE,
                             explain: [
                                 ['display: grid; gap: 8px;', 'One field under the other, 8px apart.', 'حقل تحت الآخر، وبينهما 8px.'],
                                 ['max-width: 320px;', 'The form is never wider than 320px.', 'لا يصبح النموذج أعرض من 320px.'],
                                 ['input, textarea', 'A comma gives both the same style.', 'الفاصلة تعطي الاثنين التنسيق نفسه.'],
                                 ['font: inherit;', 'The fields use the same font as the page.', 'تستخدم الحقول خط الصفحة نفسه.'],
+                                ['#contact { padding: 40px 20px; }', 'Space inside the section, so the form stays off the edges of the page.', 'مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.'],
                             ],
                             logic: [
                                 'Fields of the same width, one under the other, are the easiest to fill in.',
@@ -1316,6 +1385,7 @@ CODE,
                                 [[10], 'input, textarea', 'border: 1px solid lightgray draws a thin grey line around them.', 'border: 1px solid lightgray يرسم خطاً رمادياً رفيعاً حولها.'],
                                 [[11], 'input, textarea', 'border-radius: 8px rounds the corners.', 'border-radius: 8px يجعل الزوايا مدورة.'],
                                 [[12], 'input, textarea', 'font: inherit uses the page font inside the boxes too.', 'font: inherit يستخدم خط الصفحة داخل الصناديق أيضاً.'],
+                                [[14, 15, 16, 17], '#contact', 'padding: 40px 20px puts space inside the section, so the form stays off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.'],
                             ],
                         ),
 
@@ -1583,8 +1653,8 @@ CODE,
                             key: 'one-row',
                             title: ['One row', 'صف واحد'],
                             intro: [
-                                'Flexbox puts the name at one end and the links at the other.',
-                                'Flexbox يضع الاسم في طرف والروابط في الطرف الآخر.',
+                                'Flexbox puts the name at one end and the links at the other. Your style.css already starts with body { margin: 0 }, so the white edge the browser adds is gone and the header reaches both sides. The product name (class="brand") is already in the Aurie logo font.',
+                                'Flexbox يضع الاسم في طرف والروابط في الطرف الآخر. يبدأ الملف style.css بالقاعدة body { margin: 0 }، فتختفي الحافة البيضاء التي يضيفها المتصفح ويصل رأس الصفحة إلى الجانبين. اسم المنتج (class="brand") مكتوب مسبقاً بخط شعار Aurie.',
                             ],
                             tags: ['css-display-flex', 'css-justify-content', 'css-align-items', 'css-gap'],
                             language: 'css',
@@ -1937,6 +2007,10 @@ CODE,
 .features h2 {
   grid-column: 1 / -1;
 }
+
+#features {
+  padding: 40px 20px;
+}
 CODE,
                             explain: [
                                 ['display: grid;', 'The children go into a grid.', 'الأبناء يدخلون في شبكة.'],
@@ -1944,6 +2018,7 @@ CODE,
                                 ['gap: 16px;', 'Space between the cards.', 'مسافة بين البطاقات.'],
                                 // English in both languages until the owner adds the Arabic (arabic_strings.txt)
                                 ['grid-column: 1 / -1;', 'The title takes a whole row, above the cards.', 'The title takes a whole row, above the cards.'],
+                                ['#features { padding: 40px 20px; }', 'Space inside the section, so the cards stay off the edges of the page.', 'مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.'],
                             ],
                             logic: [
                                 'Like flex, grid is written on the parent. The cards move by themselves.',
@@ -1960,6 +2035,7 @@ CODE,
                                 [[3], '.features', 'repeat(3, 1fr) makes three equal columns, so the reasons sit side by side.', 'repeat(3, 1fr) يصنع ثلاثة أعمدة متساوية، فتصبح الأسباب جنباً إلى جنب.'],
                                 [[4], '.features', 'gap: 16px puts space between them.', 'gap: 16px يضع مسافة بينها.'],
                                 [[6, 7, 8, 9], '.features h2', 'The title is inside the grid too, so it took the place of a card. grid-column: 1 / -1 gives it a whole row: from the first line of the grid to the last.', 'The title is inside the grid too, so it took the place of a card. grid-column: 1 / -1 gives it a whole row: from the first line of the grid to the last.'],
+                                [[10, 11, 12, 13], '#features', 'padding: 40px 20px puts space inside the section, so the cards stay off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى تبتعد البطاقات عن حواف الصفحة.'],
                             ],
                         ),
 
@@ -2044,7 +2120,7 @@ CODE,
                                 'Change 600px to 2000px: no screen here is that wide, so you see one column.',
                                 'غيّر 600px إلى 2000px: لا توجد شاشة هنا بهذا العرض، فسترى عموداً واحداً.',
                             ],
-                            previewHtml: "<style>\n.features { display:grid; gap:16px; }\n.features h2 { grid-column:1 / -1; }\n".self::FEATURES_CARD_CSS."</style>\n".self::FEATURES_HTML,
+                            previewHtml: "<style>\n.features { display:grid; gap:16px; }\n.features h2 { grid-column:1 / -1; }\n#features { padding:40px 20px; }\n".self::FEATURES_CARD_CSS."</style>\n".self::FEATURES_HTML,
                             steps: [
                                 [[1, 3], '.features', '.features picks the section. Empty for now.', '.features يختار القسم. فارغ الآن.'],
                                 [[2], '.features', 'grid-template-columns: 1fr makes one column: the size for phones.', 'grid-template-columns: 1fr يصنع عموداً واحداً: الحجم المناسب للهاتف.'],
@@ -2128,7 +2204,6 @@ CODE,
   color: white;
   text-align: center;
   padding: 40px 20px;
-  border-radius: 12px;
 }
 
 .cta form {
@@ -2156,17 +2231,16 @@ CODE,
                             compare: true,
                             previewHtml: self::CTA_HTML,
                             steps: [
-                                [[1, 7], '.cta', '.cta picks the section. Empty for now.', '.cta يختار القسم. فارغ الآن.'],
+                                [[1, 6], '.cta', '.cta picks the section. Empty for now.', '.cta يختار القسم. فارغ الآن.'],
                                 [[2], '.cta', 'background: purple makes it purple, so it stands out.', 'background: purple يجعله بنفسجياً، فيظهر بوضوح.'],
                                 [[3], '.cta', 'color: white makes the text readable.', 'color: white يجعل النص مقروءاً.'],
                                 [[4], '.cta', 'text-align: center puts the text in the middle.', 'text-align: center يضع النص في الوسط.'],
                                 [[5], '.cta', 'padding: 40px 20px adds space inside.', 'padding: 40px 20px يضيف مسافة داخلية.'],
-                                [[6], '.cta', 'border-radius: 12px rounds the corners.', 'border-radius: 12px يجعل الزوايا مدورة.'],
-                                [[8, 9, 10, 15], '.cta form', 'display: flex puts the label, the box and the button in one row.', 'display: flex يضع العنوان والصندوق والزر في صف واحد.'],
-                                [[11], '.cta form', 'flex-wrap: wrap moves them to a new line when the row is full.', 'flex-wrap: wrap ينقلها إلى سطر جديد عندما يمتلئ الصف.'],
-                                [[12], '.cta form', 'justify-content: center puts the row in the middle.', 'justify-content: center يضع الصف في الوسط.'],
-                                [[13], '.cta form', 'align-items: center lines them up in the middle.', 'align-items: center يحاذيها في المنتصف.'],
-                                [[14], '.cta form', 'gap: 8px puts space between them.', 'gap: 8px يضع مسافة بينها.'],
+                                [[7, 8, 9, 14], '.cta form', 'display: flex puts the label, the box and the button in one row.', 'display: flex يضع العنوان والصندوق والزر في صف واحد.'],
+                                [[10], '.cta form', 'flex-wrap: wrap moves them to a new line when the row is full.', 'flex-wrap: wrap ينقلها إلى سطر جديد عندما يمتلئ الصف.'],
+                                [[11], '.cta form', 'justify-content: center puts the row in the middle.', 'justify-content: center يضع الصف في الوسط.'],
+                                [[12], '.cta form', 'align-items: center lines them up in the middle.', 'align-items: center يحاذيها في المنتصف.'],
+                                [[13], '.cta form', 'gap: 8px puts space between them.', 'gap: 8px يضع مسافة بينها.'],
                             ],
                         ),
 
@@ -2424,6 +2498,377 @@ CODE,
     }
 
     /**
+     * The optional picture lessons, by template and part: they come last in their guide, never count towards
+     * progress, and use names from My pictures (src="me.jpg"); the result shows a drawn picture for each name
+     * (App\Support\GuideExamplePictures). A learner who skips them still gets a finished site with colours only.
+     *
+     * @return array<string, array<string, array<string, mixed>>>
+     */
+    private function pictureLessons(): array
+    {
+        $alt = ['alt describes the picture for people who cannot see it.', 'alt يصف الصورة لمن لا يستطيع رؤيتها.'];
+
+        return [
+            'portfolio' => [
+                'about' => $this->lesson(
+                    key: 'your-photo-beside-the-words',
+                    title: ['Your photo beside the words', 'صورتك بجانب الكلمات'],
+                    intro: [
+                        'Put your sentence and a photo in one box: <div class="intro">, with <img src="starter-portrait.jpg" alt="Sara smiling"> and your <p> inside. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.',
+                        'ضع جملتك وصورة في صندوق واحد: <div class="intro">، وفيه <img src="starter-portrait.jpg" alt="Sara smiling"> و<p> الخاص بك. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.',
+                    ],
+                    tags: ['img', 'css-display-flex', 'css-object-fit', 'css-border-radius'],
+                    language: 'css',
+                    code: <<<'CODE'
+.intro {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.intro img {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+CODE,
+                    explain: [
+                        ['<img src="starter-portrait.jpg" alt="Sara smiling">', 'src is the name of a picture in My pictures. '.$alt[0], 'src هو اسم صورة في «صوري». '.$alt[1]],
+                        ['display: flex;', 'Puts the photo and the sentence side by side.', 'يضع الصورة والجملة بجانب بعضهما.'],
+                        ['gap: 16px;', 'Space between the photo and the words.', 'مسافة بين الصورة والكلمات.'],
+                        ['width: 120px; height: 120px;', 'The same width and height make a square.', 'العرض والارتفاع المتساويان يصنعان مربعاً.'],
+                        ['object-fit: cover;', 'Fills the square without stretching the photo.', 'يملأ المربع دون أن يمطّ الصورة.'],
+                        ['border-radius: 50%;', 'Turns the square into a circle.', 'يحوّل المربع إلى دائرة.'],
+                        ['flex-shrink: 0;', 'Keeps the photo round on a narrow screen.', 'يبقي الصورة مدورة على الشاشة الضيقة.'],
+                    ],
+                    logic: [
+                        'A round photo next to your words makes the page feel like yours.',
+                        'الصورة المدورة بجانب كلماتك تجعل الصفحة تشبهك.',
+                    ],
+                    try: [
+                        'Make the photo bigger: change width and height to 160px.',
+                        'كبّر الصورة: غيّر العرض والارتفاع إلى 160px.',
+                    ],
+                    compare: true,
+                    previewHtml: "<style>\n".self::ABOUT_CSS.".skills li { background:peachpuff; padding:4px 12px; border-radius:999px; }\n</style>\n".<<<'HTML'
+<section id="about">
+  <h2>About me</h2>
+  <div class="intro">
+    <img src="starter-portrait.jpg" alt="Sara smiling">
+    <p>I am a student who loves design and code.</p>
+  </div>
+  <ul class="skills">
+    <li>HTML</li>
+    <li>CSS</li>
+    <li>JavaScript</li>
+  </ul>
+</section>
+HTML,
+                    steps: [
+                        [[1, 5], '.intro', '.intro picks the box around your photo and your sentence. Empty for now.', '.intro يختار الصندوق حول صورتك وجملتك. فارغ الآن.'],
+                        [[2], '.intro', 'display: flex puts the photo and the sentence side by side.', 'display: flex يضع الصورة والجملة بجانب بعضهما.'],
+                        [[3], '.intro', 'align-items: center lines them up in the middle.', 'align-items: center يحاذيهما في المنتصف.'],
+                        [[4], '.intro', 'gap: 16px puts space between them.', 'gap: 16px يضع مسافة بينهما.'],
+                        [[6, 7, 13], '.intro img', '.intro img picks your photo.', '.intro img يختار صورتك.'],
+                        [[8, 9], '.intro img', 'A width and a height of 120px make a square.', 'العرض والارتفاع 120px يصنعان مربعاً.'],
+                        [[10], '.intro img', 'object-fit: cover fills the square without stretching the photo.', 'object-fit: cover يملأ المربع دون أن يمطّ الصورة.'],
+                        [[11], '.intro img', 'border-radius: 50% turns the square into a circle.', 'border-radius: 50% يحوّل المربع إلى دائرة.'],
+                        [[12], '.intro img', 'flex-shrink: 0 keeps the photo round when the screen is narrow.', 'flex-shrink: 0 يبقي الصورة مدورة عندما تكون الشاشة ضيقة.'],
+                    ],
+                    optional: true,
+                ),
+                'projects' => $this->lesson(
+                    key: 'photos-in-your-cards',
+                    title: ['Photos in your cards', 'صور في بطاقاتك'],
+                    intro: [
+                        'Put one picture at the top of each card, like <img src="starter-desk.jpg" alt="The recipe site on a laptop">. Then make the three photos the same size, so photos of different shapes still match. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.',
+                        'ضع صورة واحدة أعلى كل بطاقة، مثل <img src="starter-desk.jpg" alt="The recipe site on a laptop">. ثم اجعل الصور الثلاث بالحجم نفسه، حتى تتناسق الصور مهما اختلف شكلها. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.',
+                    ],
+                    tags: ['img', 'css-object-fit', 'css-border-radius', 'css-gap'],
+                    language: 'css',
+                    code: <<<'CODE'
+.card img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+CODE,
+                    explain: [
+                        ['<img src="starter-desk.jpg" alt="The recipe site on a laptop">', 'A picture from My pictures at the top of the card. '.$alt[0], 'صورة من «صوري» أعلى البطاقة. '.$alt[1]],
+                        ['width: 100%;', 'Each photo is as wide as its card.', 'كل صورة بعرض بطاقتها.'],
+                        ['height: 180px;', 'The three photos get the same height.', 'تأخذ الصور الثلاث الارتفاع نفسه.'],
+                        ['object-fit: cover;', 'Each photo fills its box without stretching, so different photos match.', 'كل صورة تملأ صندوقها دون أن تُمطّ، فتتناسق الصور المختلفة.'],
+                        ['border-radius: 8px;', 'Round corners on each photo.', 'زوايا مدورة لكل صورة.'],
+                        ['minmax(240px, 1fr)', 'Cards with a photo are at least 240px wide: on a phone each card takes the whole row.', 'البطاقات التي فيها صورة عرضها 240px على الأقل: على الهاتف تأخذ كل بطاقة الصف كله.'],
+                        ['gap: 24px;', 'Space between the cards.', 'مسافة بين البطاقات.'],
+                    ],
+                    logic: [
+                        'Photos of different sizes look messy. One height and object-fit: cover make three equal photos in a row.',
+                        'الصور بأحجام مختلفة تبدو غير مرتبة. الارتفاع الواحد مع object-fit: cover يصنعان ثلاث صور متساوية في صف.',
+                    ],
+                    try: [
+                        'Make the photos taller: change the height to 220px.',
+                        'اجعل الصور أطول: غيّر الارتفاع إلى 220px.',
+                    ],
+                    compare: true,
+                    previewHtml: "<style>\n".self::PROJECTS_GRID_CSS.".card { border:1px solid lightgray; border-radius:12px; padding:16px; }\n</style>\n".<<<'HTML'
+<section id="projects">
+  <h2>Projects</h2>
+  <div class="grid">
+    <article class="card">
+      <img src="starter-desk.jpg" alt="The recipe site on a laptop">
+      <h3>Recipe site</h3>
+      <p>A page for my family's recipes.</p>
+      <a href="https://example.com">View project</a>
+    </article>
+    <article class="card">
+      <img src="starter-city.jpg" alt="A notebook with weather notes">
+      <h3>Weather app</h3>
+      <p>Today's weather in my city.</p>
+      <a href="https://example.com">View project</a>
+    </article>
+    <article class="card">
+      <img src="starter-food.jpg" alt="A camera for my photos">
+      <h3>Photo gallery</h3>
+      <p>My best photos from last summer.</p>
+      <a href="https://example.com">View project</a>
+    </article>
+  </div>
+</section>
+HTML,
+                    steps: [
+                        [[1, 7], '.card img', '.card img picks the photo in every card. Empty for now.', '.card img يختار الصورة في كل بطاقة. فارغ الآن.'],
+                        [[2], '.card img', 'display: block removes the small gap under each photo.', 'display: block يزيل الفراغ الصغير تحت كل صورة.'],
+                        [[3], '.card img', 'width: 100% makes each photo as wide as its card.', 'width: 100% يجعل كل صورة بعرض بطاقتها.'],
+                        [[4], '.card img', 'height: 180px gives the three photos the same height.', 'height: 180px يعطي الصور الثلاث الارتفاع نفسه.'],
+                        [[5], '.card img', 'object-fit: cover fills that box without stretching, so different photos match.', 'object-fit: cover يملأ هذا الصندوق دون مطّ، فتتناسق الصور المختلفة.'],
+                        [[6], '.card img', 'border-radius: 8px rounds the corners.', 'border-radius: 8px يدوّر الزوايا.'],
+                        [[8, 9, 10, 12], '.grid', 'minmax(240px, 1fr) makes each card at least 240px wide, so on a phone each card takes the whole row.', 'minmax(240px, 1fr) يجعل عرض كل بطاقة 240px على الأقل، فتأخذ كل بطاقة الصف كله على الهاتف.'],
+                        [[11], '.grid', 'gap: 24px puts space between the cards.', 'gap: 24px يضع مسافة بين البطاقات.'],
+                    ],
+                    optional: true,
+                ),
+            ],
+            'landing-page' => [
+                'hero' => $this->lesson(
+                    key: 'a-picture-beside-the-words',
+                    title: ['A picture beside the words', 'صورة بجانب الكلمات'],
+                    intro: [
+                        'Put the title, the sentence and the button in <div class="hero-text">, then add <img src="starter-plants.jpg" alt="A plant in a pot"> after it. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.',
+                        'ضع العنوان والجملة والزر داخل <div class="hero-text">، ثم أضف بعده <img src="starter-plants.jpg" alt="A plant in a pot">. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.',
+                    ],
+                    tags: ['img', 'css-display-flex', 'css-flex-wrap', 'css-max-width'],
+                    language: 'css',
+                    code: <<<'CODE'
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.hero-text {
+  flex: 0 1 560px;
+}
+
+.hero img {
+  width: 320px;
+  max-width: 100%;
+  border-radius: 12px;
+  max-height: 320px;
+  object-fit: cover;
+}
+CODE,
+                    explain: [
+                        ['<img src="starter-plants.jpg" alt="A plant in a pot">', 'src is the name of a picture in My pictures. '.$alt[0], 'src هو اسم صورة في «صوري». '.$alt[1]],
+                        ['display: flex;', 'Puts the words and the picture side by side.', 'يضع الكلمات والصورة بجانب بعضهما.'],
+                        ['flex-wrap: wrap;', 'On a phone the picture moves under the words.', 'على الهاتف تنتقل الصورة تحت الكلمات.'],
+                        ['flex: 0 1 560px;', 'The words are up to 560px wide, and narrower on a small screen.', 'عرض الكلمات حتى 560px، وأضيق على الشاشة الصغيرة.'],
+                        ['width: 320px;', 'The width of the picture.', 'عرض الصورة.'],
+                        ['max-width: 100%;', 'Never wider than the screen.', 'لا تصبح أعرض من الشاشة أبداً.'],
+                        ['max-height: 320px;', 'A tall photo stays at most 320px high; object-fit: cover crops it neatly.', 'الصورة الطويلة لا يزيد ارتفاعها عن 320px، وobject-fit: cover يقصها بشكل مرتب.'],
+                    ],
+                    logic: [
+                        'A picture shows what the product is about before anyone reads.',
+                        'الصورة توضح فكرة المنتج قبل أن يقرأ أحد.',
+                    ],
+                    try: [
+                        'Put more space between the words and the picture: change the gap to 48px.',
+                        'ضع مسافة أكبر بين الكلمات والصورة: غيّر gap إلى 48px.',
+                    ],
+                    compare: true,
+                    previewHtml: "<style>\n".self::LANDING_HERO_CSS.self::LANDING_BUTTON_CSS."</style>\n".<<<'HTML'
+<section class="hero">
+  <div class="hero-text">
+    <h1>Water your plants on time, every time</h1>
+    <p>Bloom reminds you when each plant needs care.</p>
+    <a href="#signup" class="button">Get started</a>
+  </div>
+  <img src="starter-plants.jpg" alt="A plant in a pot">
+</section>
+HTML,
+                    steps: [
+                        [[1, 7], '.hero', '.hero picks the whole section. Empty for now.', '.hero يختار القسم كله. فارغ الآن.'],
+                        [[2], '.hero', 'display: flex puts the words and the picture side by side.', 'display: flex يضع الكلمات والصورة بجانب بعضهما.'],
+                        [[3], '.hero', 'flex-wrap: wrap moves the picture under the words on a phone.', 'flex-wrap: wrap ينقل الصورة تحت الكلمات على الهاتف.'],
+                        [[4, 5], '.hero', 'align-items and justify-content put them in the middle.', 'align-items وjustify-content يضعانهما في المنتصف.'],
+                        [[6], '.hero', 'gap: 32px puts space between them.', 'gap: 32px يضع مسافة بينهما.'],
+                        [[8, 9, 10, 11], '.hero-text', 'flex: 0 1 560px makes the words up to 560px wide, so the words and the picture stay together in the middle.', 'flex: 0 1 560px يجعل عرض الكلمات حتى 560px، فتبقى الكلمات والصورة معاً في الوسط.'],
+                        [[12, 13, 19], '.hero img', '.hero img picks the picture.', '.hero img يختار الصورة.'],
+                        [[14, 15], '.hero img', 'width: 320px sets its width, and max-width: 100% keeps it inside a small screen.', 'width: 320px يحدد عرضها، وmax-width: 100% يبقيها داخل الشاشة الصغيرة.'],
+                        [[16], '.hero img', 'border-radius: 12px rounds the corners.', 'border-radius: 12px يدوّر الزوايا.'],
+                        [[17, 18], '.hero img', 'max-height: 320px and object-fit: cover keep a tall photo from filling a phone screen.', 'max-height: 320px وobject-fit: cover يمنعان الصورة الطويلة من ملء شاشة الهاتف.'],
+                    ],
+                    optional: true,
+                ),
+                'features' => $this->lesson(
+                    key: 'a-picture-on-each-card',
+                    title: ['A picture on each card', 'صورة على كل بطاقة'],
+                    intro: [
+                        'Put a small picture first in each card, like <img src="starter-phone.jpg" alt="A laptop showing a reminder">, then give the three pictures the same size. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.',
+                        'ضع صورة صغيرة في بداية كل بطاقة، مثل <img src="starter-phone.jpg" alt="A laptop showing a reminder">، ثم أعطِ الصور الثلاث الحجم نفسه. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.',
+                    ],
+                    tags: ['img', 'css-object-fit', 'css-border-radius'],
+                    language: 'css',
+                    code: <<<'CODE'
+.feature img {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+CODE,
+                    explain: [
+                        ['<img src="starter-phone.jpg" alt="A laptop showing a reminder">', 'A picture from My pictures, first in the card. '.$alt[0], 'صورة من «صوري» في بداية البطاقة. '.$alt[1]],
+                        ['width: 100%;', 'As wide as the card.', 'بعرض البطاقة.'],
+                        ['height: 120px;', 'A small picture: the same height on every card.', 'صورة صغيرة: الارتفاع نفسه في كل بطاقة.'],
+                        ['object-fit: cover;', 'Fills the box without stretching the picture.', 'يملأ الصندوق دون أن يمطّ الصورة.'],
+                        ['border-radius: 8px;', 'Round corners, like the card.', 'زوايا مدورة، مثل البطاقة.'],
+                    ],
+                    logic: [
+                        'A small picture helps visitors see each reason at a glance.',
+                        'الصورة الصغيرة تساعد الزائر على فهم كل سبب بنظرة.',
+                    ],
+                    try: [
+                        'Make the pictures taller: change the height to 160px.',
+                        'اجعل الصور أطول: غيّر الارتفاع إلى 160px.',
+                    ],
+                    compare: true,
+                    previewHtml: "<style>\n".self::FEATURES_GRID_CSS.self::FEATURES_CARD_CSS."@media (max-width: 600px) { .features { grid-template-columns: 1fr; } }\n</style>\n".<<<'HTML'
+<section id="features" class="features">
+  <h2>Features</h2>
+  <div class="feature">
+    <img src="starter-phone.jpg" alt="A laptop showing a reminder">
+    <h3>Reminders</h3>
+    <p>Get a message when a plant is thirsty.</p>
+  </div>
+  <div class="feature">
+    <img src="starter-desk.jpg" alt="A notebook of plant tips">
+    <h3>Plant library</h3>
+    <p>Care tips for 500 plants.</p>
+  </div>
+  <div class="feature">
+    <img src="starter-team.jpg" alt="A plant at home">
+    <h3>Shared homes</h3>
+    <p>Split the watering with your family.</p>
+  </div>
+</section>
+HTML,
+                    steps: [
+                        [[1, 7], '.feature img', '.feature img picks the picture in every card. Empty for now.', '.feature img يختار الصورة في كل بطاقة. فارغ الآن.'],
+                        [[2, 3], '.feature img', 'display: block and width: 100% make it as wide as the card.', 'display: block وwidth: 100% يجعلانها بعرض البطاقة.'],
+                        [[4], '.feature img', 'height: 120px keeps it small, and the same on every card.', 'height: 120px يبقيها صغيرة، وبالحجم نفسه في كل بطاقة.'],
+                        [[5], '.feature img', 'object-fit: cover fills the box without stretching the picture.', 'object-fit: cover يملأ الصندوق دون أن يمطّ الصورة.'],
+                        [[6], '.feature img', 'border-radius: 8px rounds the corners, like the card.', 'border-radius: 8px يدوّر الزوايا، مثل البطاقة.'],
+                    ],
+                    optional: true,
+                ),
+                'cta' => $this->lesson(
+                    key: 'a-picture-beside-the-form',
+                    title: ['A picture beside the form', 'صورة بجانب النموذج'],
+                    intro: [
+                        'Put a picture and the form in one box: <div class="signup-row">, with <img src="starter-plants.jpg" alt="A plant in a pot"> and your <form> inside. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.',
+                        'ضع صورة والنموذج في صندوق واحد: <div class="signup-row">، وفيه <img src="starter-plants.jpg" alt="A plant in a pot"> و<form> الخاص بك. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.',
+                    ],
+                    tags: ['img', 'css-display-flex', 'css-flex-wrap', 'css-object-fit'],
+                    language: 'css',
+                    code: <<<'CODE'
+.signup-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+}
+
+.signup-row img {
+  width: 220px;
+  max-width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+CODE,
+                    explain: [
+                        ['<img src="starter-plants.jpg" alt="A plant in a pot">', 'A picture from My pictures. '.$alt[0], 'صورة من «صوري». '.$alt[1]],
+                        ['display: flex;', 'Puts the picture and the form side by side.', 'يضع الصورة والنموذج بجانب بعضهما.'],
+                        ['flex-wrap: wrap;', 'On a phone the form moves under the picture.', 'على الهاتف ينتقل النموذج تحت الصورة.'],
+                        ['width: 220px; height: 150px;', 'The size of the picture.', 'حجم الصورة.'],
+                        ['object-fit: cover;', 'Fills that size without stretching the picture.', 'يملأ هذا الحجم دون أن يمطّ الصورة.'],
+                        ['border-radius: 12px;', 'Round corners.', 'زوايا مدورة.'],
+                    ],
+                    logic: [
+                        'A friendly picture next to the form makes signing up feel easy.',
+                        'الصورة اللطيفة بجانب النموذج تجعل التسجيل يبدو سهلاً.',
+                    ],
+                    try: [
+                        'Make the picture wider: change the width to 260px.',
+                        'اجعل الصورة أعرض: غيّر العرض إلى 260px.',
+                    ],
+                    compare: true,
+                    previewHtml: "<style>\n".self::CTA_BOX_CSS."</style>\n".<<<'HTML'
+<section id="signup" class="cta">
+  <h2>Start caring for your plants today</h2>
+  <div class="signup-row">
+    <img src="starter-plants.jpg" alt="A plant in a pot">
+    <form>
+      <label for="email">Email</label>
+      <input id="email" type="email" required>
+      <button type="submit">Create my account</button>
+    </form>
+  </div>
+</section>
+HTML,
+                    steps: [
+                        [[1, 7], '.signup-row', '.signup-row picks the box around the picture and the form. Empty for now.', '.signup-row يختار الصندوق حول الصورة والنموذج. فارغ الآن.'],
+                        [[2], '.signup-row', 'display: flex puts them side by side.', 'display: flex يضعهما بجانب بعضهما.'],
+                        [[3], '.signup-row', 'flex-wrap: wrap moves the form under the picture on a phone.', 'flex-wrap: wrap ينقل النموذج تحت الصورة على الهاتف.'],
+                        [[4, 5], '.signup-row', 'justify-content and align-items put them in the middle.', 'justify-content وalign-items يضعانهما في المنتصف.'],
+                        [[6], '.signup-row', 'gap: 24px puts space between them.', 'gap: 24px يضع مسافة بينهما.'],
+                        [[8, 9, 15], '.signup-row img', '.signup-row img picks the picture.', '.signup-row img يختار الصورة.'],
+                        [[10, 11], '.signup-row img', 'width: 220px sets its width, and max-width: 100% keeps it inside a small screen.', 'width: 220px يحدد عرضها، وmax-width: 100% يبقيها داخل الشاشة الصغيرة.'],
+                        [[12], '.signup-row img', 'height: 150px gives it a fixed height.', 'height: 150px يعطيها ارتفاعاً ثابتاً.'],
+                        [[13], '.signup-row img', 'object-fit: cover fills that size without stretching the picture.', 'object-fit: cover يملأ هذا الحجم دون أن يمطّ الصورة.'],
+                        [[14], '.signup-row img', 'border-radius: 12px rounds the corners.', 'border-radius: 12px يدوّر الزوايا.'],
+                    ],
+                    optional: true,
+                ),
+            ],
+        ];
+    }
+
+    /**
      * A guide taught as mini-lessons (the focus player), like Stage 0.
      *
      * @param  array{0: string, 1: string}  $objective  [en, ar]
@@ -2494,6 +2939,7 @@ CODE,
         ?string $previewHtml = null,
         array $steps = [],
         ?string $pointer = null,
+        bool $optional = false,
     ): array {
         $lesson = [
             'key' => $key,
@@ -2514,6 +2960,11 @@ CODE,
             'try_en' => $try[0],
             'try_ar' => $try[1],
         ];
+
+        // Optional (a picture lesson): never counted in the guide's progress, its "Your turn" is never recorded
+        if ($optional) {
+            $lesson['optional'] = true;
+        }
 
         // A drawn mouse pointer moves over these elements in the result and shows their :hover style
         if ($pointer !== null) {

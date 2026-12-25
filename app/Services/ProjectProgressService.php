@@ -69,7 +69,8 @@ class ProjectProgressService
     {
         $lessons = $progress->stage->isGuide() ? ($progress->stage->guide?->lessons ?? []) : [];
 
-        return array_keys(array_filter($lessons, fn (array $lesson): bool => (bool) ($lesson['preview'] ?? true)));
+        // An optional lesson (a picture) never counts: skipping it changes nothing
+        return array_keys(array_filter($lessons, fn (array $lesson): bool => (bool) ($lesson['preview'] ?? true) && ! ($lesson['optional'] ?? false)));
     }
 
     /**

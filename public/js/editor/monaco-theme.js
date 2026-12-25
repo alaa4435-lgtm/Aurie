@@ -73,7 +73,8 @@ export function defineAurieTheme(monaco) {
 /** Quiet editor: no minimap, rulers, lightbulbs, folding or sticky headers; roomy lines. */
 export const CALM_OPTIONS = {
     theme: THEME,
-    fontFamily: "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace",
+    // Arabic letters (not in JetBrains Mono) are drawn in Tajawal, the Arabic font the learner pages already load
+    fontFamily: "'JetBrains Mono', 'Tajawal', ui-monospace, Menlo, Consolas, monospace",
     fontLigatures: false,
     fontSize: 15,
     lineHeight: 26,
@@ -86,6 +87,12 @@ export const CALM_OPTIONS = {
     formatOnType: false,
     formatOnPaste: false,
     wordWrap: 'on',
+    // Arabic letters are not as wide as the code font: measure lines in the page instead of counting characters,
+    // so long Arabic lines wrap at the right place and the cursor sits on the letter it belongs to
+    wrappingStrategy: 'advanced',
+    disableMonospaceOptimizations: true,
+    // Arabic letters are normal text here: never boxed as "ambiguous" or "unusual" characters
+    unicodeHighlight: { ambiguousCharacters: true, invisibleCharacters: true, nonBasicASCII: false, allowedLocales: { _os: true, _vscode: true, ar: true } },
     automaticLayout: true,
     scrollBeyondLastLine: false,
     minimap: { enabled: false },
@@ -115,14 +122,15 @@ export const CALM_OPTIONS = {
     parameterHints: { enabled: false },
 };
 
-/** Monaco measures the font once: wait for JetBrains Mono so the cursor lines up. */
+/** Monaco measures the fonts once: wait for JetBrains Mono (and Tajawal for Arabic) so the cursor lines up. */
 export function fontReady() {
     if (!document.fonts?.load) {
         return Promise.resolve();
     }
 
     return Promise.race([
-        document.fonts.load("15px 'JetBrains Mono'"),
+        // Tajawal only loads when a page asks for Arabic letters: ask now, so Arabic in the code is measured right
+        Promise.all([document.fonts.load("15px 'JetBrains Mono'"), document.fonts.load("15px 'Tajawal'", 'ب')]),
         new Promise((resolve) => setTimeout(resolve, 2000)),
     ]).catch(() => {});
 }

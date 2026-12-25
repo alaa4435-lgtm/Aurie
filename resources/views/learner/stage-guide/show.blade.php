@@ -7,6 +7,8 @@
     $hasLessons = $guide?->hasLessons() ?? false;
     $lessons = $hasLessons ? $guide->lessons : [];
     $examples = $guide?->examples ?? [];
+    // Optional lessons sit at the end and stay outside the count
+    $countedLessons = count(array_filter($lessons, fn (array $lesson) => ! ($lesson['optional'] ?? false)));
     $lessonTitles = array_map(fn (array $lesson) => \App\Models\StageGuide::lessonText($lesson, 'title'), $lessons);
     $stageLabel = $part && ! $part['is_intro']
         ? __('stages.guide_page.part_of', ['number' => $part['number'], 'total' => $partCount])
@@ -142,7 +144,7 @@
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
-            <p class="mt-1 text-sm text-[#6E5B70]" data-rail-summary data-template="{{ __('stages.focus.lessons_done', ['done' => '__DONE__', 'total' => count($lessons)]) }}">{{ __('stages.focus.lessons_done', ['done' => 0, 'total' => count($lessons)]) }}</p>
+            <p class="mt-1 text-sm text-[#6E5B70]" data-rail-summary data-template="{{ __('stages.focus.lessons_done', ['done' => '__DONE__', 'total' => $countedLessons]) }}">{{ __('stages.focus.lessons_done', ['done' => 0, 'total' => $countedLessons]) }}</p>
 
             <ol class="mt-4 space-y-1">
                 @foreach ($lessons as $index => $lesson)
@@ -150,8 +152,8 @@
                     <li>
                         <a href="#lesson-{{ $index + 1 }}" data-rail-item="{{ $index }}" data-goto="{{ $index }}"
                             class="rail-link flex min-h-[48px] items-center gap-3 rounded-xl px-3 py-2 text-[15px] leading-snug text-[#2B1730] transition-colors hover:bg-[#F8F4E9] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
-                            <span class="rail-dot flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#ECE4DC] bg-white text-xs font-semibold tabular-nums text-[#6E5B70]">{{ $index + 1 }}</span>
-                            <span class="flex-1">{{ $lessonTitles[$index] }}</span>
+                            <span class="rail-dot flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#ECE4DC] bg-white text-xs font-semibold tabular-nums text-[#6E5B70]">{{ ($lesson['optional'] ?? false) ? '' : $index + 1 }}</span>
+                            <span class="flex-1">{{ $lessonTitles[$index] }}@if ($lesson['optional'] ?? false)<span class="ms-1.5 text-xs font-medium text-[#6E5B70]">({{ __('stages.optional') }})</span>@endif</span>
                             <span class="sr-only" data-visited-label hidden>({{ __('stages.visited') }})</span>
                             @if ($needsTry)
                                 <svg data-rail-tick @class(['h-5 w-5 shrink-0 text-[#935073]', 'hidden' => ! in_array($index, $tried, true)]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="{{ __('stages.challenge_done') }}"><polyline points="20 6 9 17 4 12"/></svg>
@@ -197,7 +199,7 @@
                         </p>
                         <p class="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-[#F8F4E9]">
                             <svg class="h-4 w-4 shrink-0 text-[#F6DBC0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                            {{ __('stages.focus.start_text', ['lessons' => trans_choice('stages.guide_page.lesson_count', count($lessons)), 'minutes' => $guide->estimated_minutes]) }}
+                            {{ __('stages.focus.start_text', ['lessons' => trans_choice('stages.guide_page.lesson_count', $countedLessons), 'minutes' => $guide->estimated_minutes]) }}
                         </p>
                     </div>
                     <div class="flex justify-center lg:justify-end">
@@ -210,9 +212,9 @@
             </section>
 
             @foreach ($lessons as $index => $lesson)
-                <section class="guide-slide" data-slide="{{ $index }}" data-title="{{ $lessonTitles[$index] }}"
-                    aria-roledescription="slide" aria-label="{{ __('stages.lesson_of', ['current' => $index + 1, 'total' => count($lessons)]) }}">
-                    <x-guide.lesson :lesson="$lesson" :number="$index + 1" :count="count($lessons)" :guide="$guide"
+                <section class="guide-slide" data-slide="{{ $index }}" data-title="{{ $lessonTitles[$index] }}" @if ($lesson['optional'] ?? false) data-optional-slide @endif
+                    aria-roledescription="slide" aria-label="{{ ($lesson['optional'] ?? false) ? __('stages.optional').' · '.$lessonTitles[$index] : __('stages.lesson_of', ['current' => $index + 1, 'total' => $countedLessons]) }}">
+                    <x-guide.lesson :lesson="$lesson" :number="$index + 1" :count="$countedLessons" :guide="$guide"
                         :tried="in_array($index, $tried, true)" :try-url="$tryUrl" />
                 </section>
             @endforeach

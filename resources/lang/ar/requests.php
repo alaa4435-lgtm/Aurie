@@ -8,6 +8,7 @@ return [
         'title.required' => 'اكتب اسماً للمشروع.',
         'title.string' => 'اسم المشروع يجب أن يكون نصاً.',
         'title.max' => 'اسم المشروع يجب ألا يتجاوز 255 حرفاً.',
+        'site_language.in' => 'اختر الإنجليزية أو العربية للموقع.',
     ],
     'contact_message' => [
         'first_name.required' => 'أدخل اسمك الأول.',

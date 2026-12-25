@@ -15,15 +15,16 @@ class ProjectGeneratorService
 {
     public function __construct(private ActivityLogService $activityLog) {}
 
-    public function generate(User $user, Template $template, string $title): Project
+    public function generate(User $user, Template $template, string $title, string $siteLanguage = 'en'): Project
     {
-        return DB::transaction(function () use ($user, $template, $title) {
+        return DB::transaction(function () use ($user, $template, $title, $siteLanguage) {
             $stages = $template->projectStages();
 
             $project = Project::create([
                 'user_id' => $user->id,
                 'template_id' => $template->id,
                 'title' => $title,
+                'site_language' => $siteLanguage,
                 'status' => 'in_progress',
                 'current_stage_id' => $stages->first()?->id,
             ]);

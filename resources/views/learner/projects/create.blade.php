@@ -98,6 +98,22 @@
             @error('template_id') <p class="mt-1.5 text-sm text-[#B91C1C]" role="alert">{{ $message }}</p> @enderror
         </div>
 
+        {{-- Optional: the language the website is written in (one language per site). English unless the learner picks Arabic --}}
+        <fieldset>
+            <legend class="mb-1.5 block text-sm font-semibold text-[#2B1730]">{{ __('project.site_language_label') }}</legend>
+            <div class="grid grid-cols-2 gap-2">
+                @foreach (\App\Support\SiteLanguage::ALL as $language)
+                    <label class="cursor-pointer">
+                        <input type="radio" name="site_language" value="{{ $language }}" class="peer sr-only"
+                               @checked(old('site_language', \App\Support\SiteLanguage::ENGLISH) === $language)>
+                        <span class="flex min-h-[44px] items-center justify-center rounded-lg border border-[#9C8A9E] bg-white px-3 text-sm font-medium text-[#502D55] transition-colors hover:border-[#502D55] hover:bg-[#F8F4E9] peer-checked:border-[#502D55] peer-checked:bg-[#502D55] peer-checked:font-semibold peer-checked:text-[#F8F4E9] peer-checked:hover:bg-[#3D2143] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#935073]">{{ __('project.site_language_'.$language) }}</span>
+                    </label>
+                @endforeach
+            </div>
+            <p class="mt-1.5 text-xs text-[#6E5B70]">{{ __('project.site_language_hint') }}</p>
+            @error('site_language') <p class="mt-1.5 text-sm text-[#B91C1C]" role="alert">{{ $message }}</p> @enderror
+        </fieldset>
+
         <div class="flex justify-end gap-3 pt-2">
             <button type="button" id="cancel-btn" class="min-h-[44px] rounded-xl px-5 text-sm font-medium text-[#6E5B70] hover:bg-[#F8F4E9] hover:text-[#502D55]">
                 {{ __('project.cancel') }}
