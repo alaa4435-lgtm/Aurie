@@ -8012,3 +8012,8 @@ ai.short.throttled = انتظر بضع ثوانٍ
 ai.short.done = اكتملت المرحلة. اضغط «إكمال».
 ai.short.explainTooltip = اكتب بعض الكود أولًا
 ai.short.selectionTooLong = حدّد جزءًا أقصر
+
+# Rewritten Arabic applied (2026-12-25). Older drafts above that name the same texts are out of date.
+# These two join your new wording with the current text of the lesson, please check them:
+landing hero-guide concepts_ar.2 = يمكن إعادة استخدام السمة class: زر القسم الرئيسي يستخدم .button مرة أخرى.
+landing cta-guide lessons.2.try_ar = اختر لوناً آخر للزر عند مرور الفأرة (hover)، مثل gold أو pink.

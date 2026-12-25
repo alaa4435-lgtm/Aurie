@@ -136,6 +136,61 @@ it('does nothing on a fresh install: the seeders already wrote the new values', 
         ->and([StageGuide::all()->toArray(), StageBuild::all()->toArray()])->toBe($before);
 });
 
+/**
+ * The owner's rewritten Arabic (2026-12-25) on an install that still has the earlier texts.
+ */
+function rewrittenArabicUpdate(): object
+{
+    return require database_path('migrations/2026_12_25_150000_make_rewritten_arabic_live.php');
+}
+
+function makeArabicOld(Stage $guideStage): void
+{
+    $lessons = $guideStage->guide->lessons;
+    $button = collect($lessons)->search(fn (array $lesson): bool => GuideLessonTexts::key($lesson) === 'make-a-button');
+    $lessons[$button]['explain_ar'][3]['text'] = 'لون آخر تحت الفأرة.';
+    $lessons[$button]['logic_ar'] = 'لون hover يخبر الزائر أن الزر قابل للضغط.';
+    $guideStage->guide->update(['lessons' => $lessons]);
+}
+
+it('makes the rewritten arabic live where the earlier text still stands, once', function () {
+    makeArabicOld($this->heroGuide);
+
+    ob_start();
+    rewrittenArabicUpdate()->up();
+    $output = ob_get_clean();
+    $lesson = heroLesson($this->heroGuide, 'make-a-button');
+
+    expect($output)->toBe('')
+        ->and($lesson['explain_ar'][3]['text'])->toBe('لون آخر عند مرور الفأرة.')
+        ->and($lesson['logic_ar'])->toBe('لون حالة hover يخبر الزائر أن الزر قابل للضغط.');
+
+    $before = [StageGuide::all()->toArray(), StageBuild::all()->toArray()];
+    ob_start();
+    rewrittenArabicUpdate()->up();
+
+    expect(ob_get_clean())->toBe('')
+        ->and([StageGuide::all()->toArray(), StageBuild::all()->toArray()])->toBe($before);
+});
+
+it('keeps arabic the admin wrote and lists it', function () {
+    makeArabicOld($this->heroGuide);
+    $lessons = $this->heroGuide->guide->fresh()->lessons;
+    $button = collect($lessons)->search(fn (array $lesson): bool => GuideLessonTexts::key($lesson) === 'make-a-button');
+    $lessons[$button]['logic_ar'] = 'نص كتبه المشرف.';
+    $this->heroGuide->guide->update(['lessons' => $lessons]);
+
+    ob_start();
+    rewrittenArabicUpdate()->up();
+    $output = ob_get_clean();
+    $lesson = heroLesson($this->heroGuide, 'make-a-button');
+
+    expect($output)->toContain('portfolio/hero-guide lesson make-a-button logic_ar')
+        ->and(substr_count($output, 'Kept'))->toBe(1)
+        ->and($lesson['logic_ar'])->toBe('نص كتبه المشرف.')
+        ->and($lesson['explain_ar'][3]['text'])->toBe('لون آخر عند مرور الفأرة.');
+});
+
 // ───────────────────────── The seeders ─────────────────────────
 
 it('refuses to seed the lessons again on a database that has them', function (string $seeder) {

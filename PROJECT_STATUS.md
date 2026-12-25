@@ -536,3 +536,8 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - To-do sheet: in the page flow above the bar (`position: static`, max 45dvh), so the editor shrinks and is never covered; a dim (`[data-todo-dim]`) closes it on click, not on pointerdown, so the tap never reaches the code.
 - Toast: one line; `ai.short` holds the short versions, screen readers still get the long ones.
 - Top bar: back, stage name, Save chip, language. The Guide button is hidden on phones; the lesson opens from the roadmap.
+
+## Rewritten Arabic (2026-12-25)
+- The owner's rewritten interface texts are in `resources/lang/ar`; `tests/Feature/RewrittenArabicTest.php` guards them (both languages, placeholders, six removed words).
+- Lesson texts: `2026_12_25_150000_make_rewritten_arabic_live` + `lesson-updates/rewritten-arabic.json` (24 texts); the seeders match.
+- "القسم الرئيسي" stays the name of the hero section (UsabilityBatchTwoTest C13); `project.stage_done.*` no longer exists.
