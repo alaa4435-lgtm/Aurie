@@ -5,7 +5,7 @@ return [
     'title' => 'User Guide',
     'lead' => 'How to use Aurie, step by step: from your first account to a published website.',
     'footer_link' => 'Guide',
-    'help_link' => 'Help: User Guide',
+    'help_link' => 'Help',
     'video_title' => 'Watch Aurie in action',
     'video_text' => 'A short tour of the platform, from choosing a project to publishing it.',
     'video_fallback' => 'Your browser cannot play this video.',
@@ -14,10 +14,28 @@ return [
     'zoom_label' => 'Open the picture larger',
     'zoom_close' => 'Close',
 
+    // The help sheet behind the "?" icon. It shows the sections and questions below, grouped by their 'topic';
+    // a section's 'question' is its title there.
+    'help' => [
+        'title' => 'How Aurie works',
+        'subtitle' => 'What learners ask us most.',
+        'topics_label' => 'Topics',
+        'topics' => [
+            'all' => 'All',
+            'start' => 'Start',
+            'build' => 'Build',
+            'publish' => 'Publish',
+            'account' => 'Account',
+        ],
+        'open_guide' => 'Open the full guide',
+    ],
+
     'sections' => [
         [
             'toc' => 'Account and login',
             'heading' => '1. Creating an account and logging in',
+            'topic' => 'account',
+            'question' => 'How do I create an account and log in?',
             'intro' => 'You need a free account to save your projects and your progress.',
             'steps' => [
                 'On the home page, press "Get Started". You can also open "Sign Up" from the login page.',
@@ -33,6 +51,8 @@ return [
         [
             'toc' => 'Starting a project',
             'heading' => '2. Choosing a template and starting a project',
+            'topic' => 'start',
+            'question' => 'How do I start a project?',
             'intro' => 'A project is one website that you build from the start to the end.',
             'steps' => [
                 'From your dashboard or from "My Projects", press "New project".',
@@ -47,6 +67,8 @@ return [
         [
             'toc' => 'Reading a lesson',
             'heading' => '3. Stages and lessons: how to read a lesson',
+            'topic' => 'start',
+            'question' => 'How do I read a lesson?',
             'intro' => 'Every stage starts with a short guide: one small idea per screen.',
             'steps' => [
                 'On the roadmap, press "Enter Stage Guide" on your current stage, then press "Start".',
@@ -61,6 +83,8 @@ return [
         [
             'toc' => 'The workspace',
             'heading' => '4. The workspace: writing code, preview, running the checks',
+            'topic' => 'build',
+            'question' => 'How do I write and check my code?',
             'intro' => 'In the workspace you write the real code of this part of your website.',
             'steps' => [
                 'Your code files are index.html, then style.css, then script.js. Each file opens once the file before it passes.',
@@ -76,6 +100,8 @@ return [
         [
             'toc' => 'The AI mentor',
             'heading' => '5. The AI mentor: Explain, Hint, Check',
+            'topic' => 'build',
+            'question' => 'How can the AI mentor help me?',
             'intro' => 'The AI mentor in the bottom bar helps you understand. It never writes the code for you.',
             'steps' => [
                 'Explain: select a part of your code in the editor, then press "Explain". The mentor tells you what that code does.',
@@ -90,6 +116,8 @@ return [
         [
             'toc' => 'Your certificate',
             'heading' => '6. Completing a stage and getting the certificate',
+            'topic' => 'build',
+            'question' => 'How do I get my certificate?',
             'intro' => 'Each stage you finish gives you a certificate.',
             'steps' => [
                 'When every file passes its checks, press "Complete".',
@@ -103,6 +131,8 @@ return [
         [
             'toc' => 'Publishing',
             'heading' => '7. Publishing your project',
+            'topic' => 'publish',
+            'question' => 'How do I publish my website?',
             'intro' => 'When the last stage is done, all the parts come together as one website.',
             'steps' => [
                 'Complete the last stage. The "Your website is ready" page opens.',
@@ -116,6 +146,8 @@ return [
         [
             'toc' => 'Profile and settings',
             'heading' => '8. Profile and settings',
+            'topic' => 'account',
+            'question' => 'How do I change my profile?',
             'intro' => 'Your profile page shows what you have learned and built.',
             'steps' => [
                 'Press your picture at the top of the page, then "Profile". You see your stats, your learning activity, and the tabs Overview, Certificates, Projects and Sites.',
@@ -130,12 +162,12 @@ return [
             'toc' => 'FAQ',
             'heading' => '9. Frequently asked questions',
             'faq' => [
-                ['q' => 'Do I need to install anything?', 'a' => 'No. Everything happens in your browser: the lessons, the code editor and the preview.'],
-                ['q' => 'I did not get the confirmation email.', 'a' => 'Look in your spam folder first. Then, on the "Verify Email" page, press "Resend Verification Email".'],
-                ['q' => 'My page looks right, but a check does not pass.', 'a' => 'The checks look for the exact items in "Your to-do list". Open the list, read the item that is not ticked, and press "Hint" if you are stuck.'],
-                ['q' => 'I used all my questions to the mentor.', 'a' => 'They come back at midnight. Until then you can still write code, press "Check my work" and complete the stage.'],
-                ['q' => 'Can I start again?', 'a' => 'Yes. "Start this file again" puts the starter code back in one file, and "New project" starts a new website. You can have more than one project.'],
-                ['q' => 'Who can see my website and my profile?', 'a' => 'Your website can be opened by anyone with its link after you deploy it. Your profile is private until you make it public.'],
+                ['topic' => 'start', 'q' => 'Do I need to install anything?', 'a' => 'No. Everything happens in your browser: the lessons, the code editor and the preview.'],
+                ['topic' => 'account', 'q' => 'I did not get the confirmation email.', 'a' => 'Look in your spam folder first. Then, on the "Verify Email" page, press "Resend Verification Email".'],
+                ['topic' => 'build', 'q' => 'My page looks right, but a check does not pass.', 'a' => 'The checks look for the exact items in "Your to-do list". Open the list, read the item that is not ticked, and press "Hint" if you are stuck.'],
+                ['topic' => 'build', 'q' => 'I used all my questions to the mentor.', 'a' => 'They come back at midnight. Until then you can still write code, press "Check my work" and complete the stage.'],
+                ['topic' => 'build', 'q' => 'Can I start again?', 'a' => 'Yes. "Start this file again" puts the starter code back in one file, and "New project" starts a new website. You can have more than one project.'],
+                ['topic' => 'publish', 'q' => 'Who can see my website and my profile?', 'a' => 'Your website can be opened by anyone with its link after you deploy it. Your profile is private until you make it public.'],
             ],
         ],
     ],

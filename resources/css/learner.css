@@ -17,3 +17,347 @@ html:has(footer[data-site-footer]) {
         background-color: #fff;
     }
 }
+
+
+/* ───── Help sheet behind the "?" icon (legal/help-sheet, public/js/help-sheet.js) ─────
+   The light mauve tints belong to this sheet only. */
+.help-sheet {
+    --help-tint: #FAF5FC;
+    --help-line: #E3D3EA;
+    --help-ring: #E3CDEE;
+    --help-plum: #502D55;
+    --help-mauve: #935073;
+    --help-ivory: #F8F4E9;
+    --help-ink: #2B1730;
+    --help-muted: #6E5B70;
+
+    position: fixed;
+    inset-block: auto 0;
+    inset-inline: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: 85vh;
+    max-block-size: 85dvh;
+    overflow: hidden;
+    border-start-start-radius: 20px;
+    border-start-end-radius: 20px;
+    background: var(--help-tint);
+    color: var(--help-ink);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    text-align: start;
+}
+
+/* Only while open: a closed <dialog> has to stay display: none */
+.help-sheet[open] {
+    display: flex;
+    animation: help-sheet-up 0.22s ease-out;
+}
+
+.help-sheet::backdrop {
+    background: rgb(42 22 48 / 0.55);
+    animation: help-sheet-fade 0.18s ease-out;
+}
+
+@keyframes help-sheet-up {
+    from { transform: translateY(48px); opacity: 0; }
+}
+
+@keyframes help-sheet-fade {
+    from { opacity: 0; }
+}
+
+html.help-open {
+    overflow: hidden;
+}
+
+html.help-keeps-gutter {
+    scrollbar-gutter: stable;
+}
+
+.help-sheet :is(button, a):focus-visible {
+    outline: 2px solid var(--help-mauve);
+    outline-offset: 2px;
+}
+
+.help-sheet__panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.help-sheet__head {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 28px 20px 14px;
+    border-block-end: 1px solid var(--help-line);
+    touch-action: none; /* dragging it down closes the sheet */
+}
+
+.help-sheet__grabber {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline: 0;
+    margin-inline: auto;
+    inline-size: 40px;
+    block-size: 4px;
+    border-radius: 2px;
+    background: var(--help-line);
+}
+
+.help-sheet__heading {
+    min-inline-size: 0;
+}
+
+.help-sheet__title {
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 1.625rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--help-ink);
+}
+
+html[lang="ar"] .help-sheet__title {
+    font-family: 'Tajawal', system-ui, sans-serif;
+}
+
+.help-sheet__subtitle {
+    margin-block-start: 2px;
+    font-size: 0.875rem;
+    color: var(--help-muted);
+}
+
+.help-sheet__close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-block-start: -6px;
+    margin-inline-end: -10px;
+    border-radius: 8px;
+    color: var(--help-plum);
+    transition: background-color 0.15s;
+}
+
+.help-sheet__close:hover {
+    background: var(--help-line);
+}
+
+.help-sheet__close svg {
+    inline-size: 20px;
+    block-size: 20px;
+}
+
+.help-sheet__body {
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 20px calc(env(safe-area-inset-bottom) + 20px);
+}
+
+.help-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.help-chip {
+    min-block-size: 40px;
+    padding-inline: 10px;
+    border: 1px solid var(--help-line);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--help-plum);
+    transition: border-color 0.15s, color 0.15s;
+}
+
+.help-chip:hover {
+    border-color: var(--help-mauve);
+    color: var(--help-mauve);
+}
+
+.help-chip[aria-pressed="true"] {
+    border-color: var(--help-plum);
+    background: var(--help-plum);
+    color: var(--help-ivory);
+}
+
+.help-items {
+    margin-block-start: 8px;
+}
+
+.help-item {
+    border-block-end: 1px solid var(--help-line);
+}
+
+.help-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    inline-size: 100%;
+    min-block-size: 52px;
+    padding-block: 12px;
+    font-weight: 600;
+    text-align: start;
+    color: var(--help-ink);
+    transition: color 0.15s;
+}
+
+.help-question:hover {
+    color: var(--help-mauve);
+}
+
+.help-question svg {
+    flex-shrink: 0;
+    inline-size: 18px;
+    block-size: 18px;
+    color: var(--help-plum);
+    transition: transform 0.2s;
+}
+
+.help-question[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+}
+
+.help-answer {
+    padding-block: 2px 18px;
+}
+
+.help-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.help-step + .help-step {
+    margin-block-start: 12px;
+}
+
+.help-step__number {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: 50%;
+    background: var(--help-plum);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--help-ivory);
+}
+
+.help-step__text {
+    flex: 1;
+    min-inline-size: 0;
+}
+
+.help-code {
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    font-size: 0.875em;
+    color: var(--help-plum);
+    unicode-bidi: isolate;
+}
+
+.help-shot {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    margin-block-start: 10px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 0 0 1px var(--help-line);
+    cursor: zoom-in;
+}
+
+.help-shot img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+/* The button the step talks about: a plum line with a light mauve halo */
+.help-shot__ring {
+    position: absolute;
+    box-sizing: content-box;
+    margin: -3px;
+    padding: 1px;
+    border: 2px solid var(--help-plum);
+    border-radius: 6px;
+    box-shadow: 0 0 0 3px var(--help-ring);
+    pointer-events: none;
+}
+
+.help-sheet__guide {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    margin-block-start: 8px;
+    font-weight: 500;
+    color: var(--help-plum);
+    transition: color 0.15s;
+}
+
+.help-sheet__guide:hover {
+    color: var(--help-mauve);
+}
+
+@media (min-width: 640px) {
+    .help-sheet {
+        inset-block: 0;
+        margin: auto;
+        inline-size: calc(100% - 48px);
+        max-inline-size: 520px;
+        block-size: fit-content;
+        max-block-size: 80vh;
+        border-radius: 16px;
+    }
+
+    .help-sheet__head {
+        padding: 22px 24px 14px;
+        touch-action: auto;
+    }
+
+    .help-sheet__grabber {
+        display: none;
+    }
+
+    .help-chips {
+        gap: 8px;
+    }
+
+    .help-chip {
+        padding-inline: 13px;
+    }
+
+    .help-sheet__body {
+        padding: 16px 24px 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .help-sheet[open],
+    .help-sheet::backdrop {
+        animation: none;
+    }
+
+    .help-question svg {
+        transition: none;
+    }
+}

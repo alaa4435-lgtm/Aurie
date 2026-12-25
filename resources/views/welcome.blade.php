@@ -29,7 +29,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:wght@500&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
     @vite('resources/css/learner.css')
     <script src="{{ asset('js/site-ui.js') }}" defer></script>
@@ -341,6 +341,8 @@
 
         <x-slot:end>
             <x-layout.language-switcher class="hidden md:flex" />
+
+            <x-layout.help-link />
 
             @guest
                 <div class="hidden md:flex items-center gap-3">

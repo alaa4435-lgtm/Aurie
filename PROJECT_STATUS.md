@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-25_
 
 ## Overview
 Bilingual (en/ar) learning platform where learners build web projects (portfolio, landing page) from templates, stage by stage. Laravel 12 / PHP 8.5 (Herd php85), Breeze (Blade + Tailwind), Pest, served by Herd.
@@ -494,3 +494,11 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - RTL audit: lesson CSS uses no physical sides (no `margin-left` etc.), so nothing needed fixing; flex, grid, gallery and navbar mirror by themselves.
 - Monaco: font `'JetBrains Mono', 'Tajawal'`, `wrappingStrategy: 'advanced'`, `disableMonospaceOptimizations`, `unicodeHighlight.allowedLocales.ar` (Arabic letters get no box; lookalikes such as Cyrillic «а» still do). Limits: the editor is always left-to-right; a mixed line is laid out by the browser's bidi algorithm, so arrow keys move in logical order: inside an Arabic word ArrowLeft moves the cursor to the right (measured). Monaco has no right-to-left editor option. Phone typing was checked with emulated IME input, not a real phone.
 - Verified with `scratch-part-g@example.test` (deleted afterwards): Arabic portfolio through Projects, all checks pass, RTL at 1440 and 390, no strip or sideways scroll; typing, selection, copy/paste, undo, IME and phone typing in Monaco; screenshots in `storage/app/learner-test/part-g/`.
+
+## Help sheet, PART H (2026-12-25)
+- The "?" (`x-layout.help-link`, in `layouts/project` and the welcome top bar, all widths) opens a help sheet: bottom sheet on phones, centred 520px / 80vh dialog from 640px. It stays a link to `/guide` for a new tab, no JavaScript or a failed request.
+- Loading: `GET /help-sheet` (`legal/help-sheet.blade.php`, a fragment) is fetched by `public/js/help-sheet.js` on the first open only, then kept. The request sends `X-Requested-With` so it never becomes the session's previous page.
+- Text comes from `guide.php`: each section has `topic` + `question` (its title in the sheet), each FAQ item has `topic`; `guide.help.*` holds the sheet's own labels. `App\Support\HelpSheet` groups them (start, build, publish, account), isolates file names and shortcuts left-to-right, and holds each screenshot's step and ring box in picture pixels per language: **retaking a guide screenshot means checking its ring there**.
+- Topics: Start = project, lesson, install; Build = workspace, mentor, certificate, failing check, mentor questions used, start again; Publish = publishing, who can see; Account = sign-up, profile, confirmation email.
+- Lightbox markup is `x-guide.lightbox`, shared with `/guide` (which keeps its own inline script). Styles and the three sheet-only tints: `.help-sheet` in `learner.css`. Tests: `HelpSheetTest`.
+- Checked with `scratch-part-h@example.test` (deleted afterwards); screenshots in `storage/app/learner-test/part-h/`.
