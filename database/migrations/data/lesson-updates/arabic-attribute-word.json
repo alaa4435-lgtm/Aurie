@@ -18,5 +18,15 @@
             "3f992d3c8705a8c9fb8a67fa4c4383fc06e0b3ed"
         ],
         "new": "الأقسام التي تحمل هذه المعرّفات ستأتي في المراحل القادمة، لذلك لا تعمل الروابط الآن. وهذا طبيعي."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "three-fields-and-a-button",
+        "path": "explain_ar.3.text",
+        "old": [
+            "294c7ec91236bfe163421a3538c15b4d32b70fb5"
+        ],
+        "new": "هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً."
     }
 ]
