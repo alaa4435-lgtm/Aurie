@@ -182,5 +182,5 @@ test('the why aurie section shows the contrast and a proof for each reason', fun
         ->assertSeeInOrder($expected);
 })->with([
     'english' => ['en', ['Why Aurie', 'Why Choose Aurie', 'Watching endless tutorial videos', 'Building a real website, stage by stage', 'Starts at Stage 0', 'English', 'العربية', 'Hello, I wrote this!']],
-    'arabic' => ['ar', ['لماذا Aurie', 'لماذا تختار Aurie', 'مشاهدة دروس فيديو لا تنتهي', 'بناء موقع حقيقي، مرحلةً بعد مرحلة', 'تبدأ من المرحلة 0', 'English', 'العربية', 'مرحبًا، أنا كتبت هذا!']],
+    'arabic' => ['ar', ['لماذا Aurie', 'لماذا تختار Aurie', 'مشاهدة دروس فيديو لا تنتهي', 'بناء موقع حقيقي، مرحلةً بعد مرحلة', 'تبدأ من المرحلة 0', 'English', 'العربية', 'مرحبًا، كتبت هذا بنفسي']],
 ]);

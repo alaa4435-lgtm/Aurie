@@ -33,7 +33,7 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
-        // الصورة تُعالج لحالها، والباقي يُعبّأ كالمعتاد
+        // الصورة تُعالج وحدها، والباقي يُعبّأ كالمعتاد
         $user->fill($request->safe()->except(['avatar', 'remove_avatar', 'cover', 'remove_cover']));
 
         if ($user->isDirty('email')) {

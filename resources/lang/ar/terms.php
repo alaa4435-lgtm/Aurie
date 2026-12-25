@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'terms_title' => 'شروط الخدمة',
+    'terms_title' => 'شروط الاستخدام',
     'back_to_register' => 'العودة إلى التسجيل',
     'last_updated' => 'آخر تحديث',
     'on_this_page' => 'في هذه الصفحة',

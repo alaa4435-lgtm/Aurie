@@ -1,0 +1,300 @@
+[
+    {
+        "table": "stage_guides",
+        "stage": "shared/intro-web-dev-guide",
+        "lesson": "links-and-attributes",
+        "path": "explain_ar.1.text",
+        "old": [
+            "104d8711ddb92f277788c26d05700d09f4b3f03a"
+        ],
+        "new": "سمة (Attribute): معلومة إضافية تُكتب داخل وسم البداية. هذه الخاصية تحدد إلى أين ينقلك الرابط."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/navbar-guide",
+        "lesson": "one-row-with-flexbox",
+        "path": "logic_ar",
+        "old": [
+            "b8890db634aa1b0adb3b05555e85a7d0540fedd8"
+        ],
+        "new": "استخدمنا flex مرتين: وسم nav صف (الشعار + القائمة)، والقائمة صف (الروابط)."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/navbar-guide",
+        "lesson": "react-to-the-mouse",
+        "path": "explain_ar.1.text",
+        "old": [
+            "83bfe7b77d5939c61c619e7eed44c1495aafe460"
+        ],
+        "new": "لونه أثناء مرور الفأرة (hover)."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/hero-guide",
+        "lesson": "make-a-button",
+        "path": "explain_ar.3.text",
+        "old": [
+            "0ae80d43693bc96a1c18be5aca431b20901f8bbf"
+        ],
+        "new": "لون آخر عند مرور الفأرة."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/hero-guide",
+        "lesson": "make-a-button",
+        "path": "logic_ar",
+        "old": [
+            "4d412a6a79cb41956a3e1fb7911f5bbfab707149"
+        ],
+        "new": "لون حالة hover يخبر الزائر أن الزر قابل للضغط."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "where-am-i-typing",
+        "path": "explain_ar.3.text",
+        "old": [
+            "477d0f136f5ccbf51689b3bb7323ed3fd5959673"
+        ],
+        "new": "لون أغمق عند مرور الفأرة."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "this-year-every-year",
+        "path": "explain_ar.0.text",
+        "old": [
+            "14c4555ea54470a77ccb26c7ad76f6e798e17c52"
+        ],
+        "new": "يجد وسم span الذي له id=\"year\"."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/footer-guide",
+        "lesson": "this-year-every-year",
+        "path": "explain_ar.3.text",
+        "old": [
+            "7b6e40cba50d762f9afcc67d2f29e35e13a2cfc7"
+        ],
+        "new": "يضع هذه السنة داخل وسم span."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/header-guide",
+        "lesson": "one-row",
+        "path": "logic_ar",
+        "old": [
+            "99e1a567552c846f222ad153c1cdadb05d4118be"
+        ],
+        "new": "استخدمنا flex مرتين: رأس الصفحة صف (الاسم + وسم nav)، ووسم nav صف (الروابط)."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/header-guide",
+        "lesson": "the-button-that-stands-out",
+        "path": "explain_ar.3.text",
+        "old": [
+            "0ae80d43693bc96a1c18be5aca431b20901f8bbf"
+        ],
+        "new": "لون آخر عند مرور الفأرة."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/hero-guide",
+        "column": "concepts_ar",
+        "old": [
+            "ec2fd30aa39cce9345b38da08e4f9d1e84752286"
+        ],
+        "new": [
+            "العنوان <h1> يذكر الفائدة الرئيسية، وليس اسم المنتج.",
+            "فقرة قصيرة تضيف التفاصيل تحته.",
+            "يمكن إعادة استخدام السمة class: زر القسم الرئيسي يستخدم .button مرة أخرى.",
+            "max-width يجعل الأسطر قصيرة وسهلة القراءة."
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/hero-guide",
+        "lesson": "benefit-detail-button",
+        "path": "explain_ar.3.text",
+        "old": [
+            "8328eb67d9280a06db17eace1daad5580894614a"
+        ],
+        "new": "السمة class نفسها التي يستخدمها زر رأس الصفحة."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "column": "concepts_ar",
+        "old": [
+            "5d7f7d40497760378651af5a098f5738eb56bfd7"
+        ],
+        "new": [
+            "كل ميزة عنوان صغير (<h3>) وجملة واحدة.",
+            "CSS Grid يضع البطاقات في أعمدة متساوية.",
+            "قاعدة حجم الشاشة (media query) تعطي الهاتف عمودًا واحدًا والشاشات العريضة ثلاثة أعمدة."
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "three-reasons",
+        "path": "explain_ar.2.text",
+        "old": [
+            "88af01f4861b58a09b685e7d5c84a065298233ef"
+        ],
+        "new": "بطاقة واحدة. والبطاقات الثلاث لها السمة class نفسها."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "side-by-side",
+        "path": "logic_ar",
+        "old": [
+            "a741e2b5773d30c4f766bc1f9328cd26ea3fa885"
+        ],
+        "new": "مثل flex، يُكتب Grid على العنصر الأب، والبطاقات تترتب تلقائياً."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "look-like-cards",
+        "path": "explain_ar.0.text",
+        "old": [
+            "2d7ff3c4ce9d95612e00882d97aec5133e24cf7b"
+        ],
+        "new": "البطاقات الثلاث دفعة واحدة، عن طريق السمة class."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/features-guide",
+        "lesson": "phones-get-one-column",
+        "path": "intro_ar",
+        "old": [
+            "aabf0182392a8a4c098246bfcd9e786f05fe8206"
+        ],
+        "new": "ثلاثة أعمدة ضيقة جدًا على الهاتف. قاعدة حجم الشاشة (media query) تضيفها على الشاشات العريضة فقط."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/cta-guide",
+        "lesson": "ready-to-press",
+        "path": "intro_ar",
+        "old": [
+            "1cf3dc75c8e8735edbfe79dabd204defa01c0eaa"
+        ],
+        "new": "يتغير لون الزر عند مرور الفأرة وعندما تصل إليه لوحة المفاتيح."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/cta-guide",
+        "lesson": "ready-to-press",
+        "path": "explain_ar.2.text",
+        "old": [
+            "47f6ec5264441b7e59d6f8c0940195bf1a229212"
+        ],
+        "new": "عند مرور الفأرة."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/cta-guide",
+        "lesson": "ready-to-press",
+        "path": "try_ar",
+        "old": [
+            "0fe85114af371a67c6e7af4c58f0c8ca3075973b"
+        ],
+        "new": "اختر لوناً آخر للزر عند مرور الفأرة (hover)، مثل gold أو pink."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/cta-guide",
+        "lesson": "ready-to-press",
+        "path": "steps.8.text_ar",
+        "old": [
+            "8790946fd646e1abcc7f663c729ea2bfab083682"
+        ],
+        "new": ":hover و :focus يختاران الزر عند مرور الفأرة أو عند الوصول إليه بلوحة المفاتيح. فارغ الآن."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/footer-guide",
+        "lesson": "this-year-every-year",
+        "path": "explain_ar.0.text",
+        "old": [
+            "14c4555ea54470a77ccb26c7ad76f6e798e17c52"
+        ],
+        "new": "يجد وسم span الذي له id=\"year\"."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/footer-guide",
+        "lesson": "this-year-every-year",
+        "path": "explain_ar.3.text",
+        "old": [
+            "7b6e40cba50d762f9afcc67d2f29e35e13a2cfc7"
+        ],
+        "new": "يضع هذه السنة داخل وسم span."
+    },
+    {
+        "table": "stage_builds",
+        "stage": "shared/intro-web-dev-build",
+        "column": "checks",
+        "old": [
+            "20e21341fb4052f3973440941defb2eb83e66b13"
+        ],
+        "new": {
+            "html": [
+                {
+                    "type": "title_not_empty",
+                    "message_en": "Write a name for your page inside <title>.",
+                    "message_ar": "اكتب اسماً لصفحتك داخل <title>."
+                },
+                {
+                    "type": "element_count",
+                    "selector": "h1",
+                    "min": 1,
+                    "max": 1,
+                    "message_en": "Your page needs exactly one <h1>.",
+                    "message_ar": "صفحتك تحتاج عنواناً <h1> واحداً بالضبط."
+                },
+                {
+                    "type": "element_text_not_empty",
+                    "selector": "h1",
+                    "message_en": "Write some text inside your <h1>.",
+                    "message_ar": "اكتب نصاً داخل <h1>."
+                },
+                {
+                    "type": "element_count",
+                    "selector": "p",
+                    "min": 1,
+                    "message_en": "Add at least one <p> paragraph.",
+                    "message_ar": "أضف فقرة <p> واحدة على الأقل."
+                }
+            ],
+            "css": [
+                {
+                    "type": "css_selector_matches",
+                    "target": "h1",
+                    "property": "color",
+                    "message_en": "Add a rule for h1 that sets a color, like `h1 { color: red; }`",
+                    "message_ar": "أضف قاعدة للـ h1 تحدد لوناً، مثل `h1 { color: red; }`"
+                }
+            ],
+            "js": [
+                {
+                    "type": "js_selector_matches",
+                    "target": "h1",
+                    "message_en": "Find your h1 and save it under a name (this is called a variable), for example `const heading = document.querySelector('h1');`",
+                    "message_ar": "اعثر على العنوان h1 واحفظه باسم (يسمى هذا متغيراً)، مثلاً `const heading = document.querySelector('h1');`"
+                },
+                {
+                    "type": "js_pattern",
+                    "pattern": "\\.\\s*(textContent|innerText|innerHTML)\\s*=(?!=)",
+                    "message_en": "Change its text, for example `heading.textContent = 'Hi!';`",
+                    "message_ar": "غيّر نصه، مثلاً `heading.textContent = 'Hi!';`"
+                }
+            ]
+        }
+    }
+]

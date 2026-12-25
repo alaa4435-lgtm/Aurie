@@ -177,7 +177,7 @@ class GuideTags
                 'what_en' => 'A name you give to elements so CSS can style them.',
                 'what_ar' => 'اسم تعطيه للعناصر لكي ينسّقها CSS.',
                 'use_en' => 'Many elements can share the same class.',
-                'use_ar' => 'يمكن لعناصر كثيرة أن تشترك في الـ class نفسه.',
+                'use_ar' => 'يمكن لعناصر كثيرة أن تشترك في السمة class نفسها.',
                 'sample' => '<style>.big{font-size:24px;color:#935073}</style><p class="big">Styled by its class</p>',
             ],
             'id' => [

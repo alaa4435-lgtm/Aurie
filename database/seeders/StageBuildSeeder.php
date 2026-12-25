@@ -241,7 +241,7 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'js_selector_matches', 'target' => 'h1',
                         'message_en' => "Find your h1 and save it under a name (this is called a variable), for example `const heading = document.querySelector('h1');`",
-                        'message_ar' => "اعثر على الـ h1 واحفظه باسم (يسمى هذا متغيراً)، مثلاً `const heading = document.querySelector('h1');`",
+                        'message_ar' => "اعثر على العنوان h1 واحفظه باسم (يسمى هذا متغيراً)، مثلاً `const heading = document.querySelector('h1');`",
                     ],
                     [
                         'type' => 'js_pattern', 'pattern' => '\.\s*(textContent|innerText|innerHTML)\s*=(?!=)',

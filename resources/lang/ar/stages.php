@@ -14,10 +14,10 @@ return [
     'completed' => 'مكتملة',
     'stage_0' => 'مقدمة في تطوير الويب',
     'continue_to_workspace' => 'اذهب لمساحة العمل',
-    'stage_completed' => 'كملت المرحلة!',
+    'stage_completed' => 'اكتملت المرحلة',
     'next_stage' => 'المرحلة القادمه',
-    'congratulations' => 'مبروك!',
-    'all_stages_done' => 'كملت كل المراحل!',
+    'congratulations' => 'مبروك',
+    'all_stages_done' => 'اكتملت كل المراحل',
 
     // دروس الدليل
     'lesson_number' => 'الدرس :number',
@@ -72,7 +72,7 @@ return [
         'practice' => 'دورك',
         'full_code' => 'الكود كاملاً',
     ],
-    'full_code_lead' => 'كل الخطوات معاً: الكود الذي بنيته للتو، وما يعرضه المتصفح.',
+    'full_code_lead' => 'كل الخطوات معًا: الكود الذي بنيته للتو وما يعرضه المتصفح.',
     'untitled_page' => 'صفحة بلا عنوان',
 
     // مشغّل التركيز: فكرة واحدة في كل شاشة، وزر كبير واحد في الأسفل
@@ -87,8 +87,8 @@ return [
         'next_lesson' => 'الدرس التالي',
         'lessons_done' => 'أنهيت :done من :total دروس',
         'close_menu' => 'إغلاق قائمة الدروس',
-        'try_success' => 'رائع! لقد غيّرت الصفحة.',
-        'need_hint' => 'تحتاج تلميحاً؟',
+        'try_success' => 'رائع، لقد غيّرت الصفحة.',
+        'need_hint' => 'هل تحتاج إلى تلميح؟',
         'more_resources' => 'هل تريد أن تتعلّم المزيد؟',
         'start_text' => ':lessons، في حوالي :minutes دقيقة. فكرة صغيرة واحدة في كل شاشة.',
     ],
