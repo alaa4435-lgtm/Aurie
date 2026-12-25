@@ -3,6 +3,7 @@
 use App\Models\GuideLessonStructure;
 use App\Models\Stage;
 use App\Models\StageBuild;
+use App\Models\StageGuide;
 use App\Models\Template;
 use App\Models\User;
 use App\Services\PictureService;
@@ -310,10 +311,38 @@ describe('starter photos', function () {
         expect(app(PictureService::class)->picturesOf($learner))->toHaveCount(0);
     });
 
-    it('keeps the real folder free of placeholder photos', function () {
-        $real = collect(File::files(public_path('images/starter/photos')))->map->getFilename()->all();
+    it('ships the 8 starter photos the lessons name: JPG, under 250 KB, no EXIF, each listed in LICENSES.md', function () {
+        $folder = public_path('images/starter/photos');
+        $names = ['starter-city.jpg', 'starter-desk.jpg', 'starter-food.jpg', 'starter-phone.jpg', 'starter-plants.jpg', 'starter-portrait.jpg', 'starter-sunset.jpg', 'starter-team.jpg'];
+        $real = collect(File::files($folder))->map->getFilename()->reject(fn (string $name) => $name === 'LICENSES.md')->sort()->values()->all();
+        $licences = File::get($folder.'/LICENSES.md');
+        config(['pictures.starter_photos_folder' => 'images/starter/photos']); // this block points it at a test folder
 
-        expect($real)->toBe([]);
+        expect($real)->toBe($names)
+            ->and(File::exists($folder.'/.gitkeep'))->toBeTrue()
+            ->and(array_keys(app(PictureService::class)->starters()))->toContain(...$names);
+
+        foreach ($names as $name) {
+            $file = $folder.'/'.$name;
+            [$width, $height, $type] = getimagesize($file);
+
+            expect($type)->toBe(IMAGETYPE_JPEG, $name)
+                ->and(filesize($file))->toBeLessThan(250 * 1024)
+                ->and(str_contains(File::get($file), "Exif\0\0"))->toBeFalse($name.' has EXIF')
+                ->and($licences)->toMatch('/^'.preg_quote($name, '/').' = \S/m');
+
+            // the portrait is square (800), the others are 3:2 landscape
+            $name === 'starter-portrait.jpg'
+                ? expect([$width, $height])->toBe([800, 800])
+                : expect(abs($width / $height - 1.5))->toBeLessThan(0.02, $name);
+        }
+
+        // every starter photo a lesson or an optional step names is one of them
+        $used = collect([...StageGuide::all()->pluck('lessons')->flatten()->all(), ...StageBuild::all()->pluck('extras')->flatten()->all()])
+            ->filter(fn ($value) => is_string($value))
+            ->flatMap(fn (string $text) => preg_match_all('/starter-[a-z]+\.jpg/', $text, $found) ? $found[0] : [])
+            ->unique()->sort()->values()->all();
+        expect($names)->toContain(...$used);
     });
 });
 

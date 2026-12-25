@@ -29,6 +29,7 @@ Phases 5, 6 (AI mentor), 7 (publishing), 8 (admin area) and 9 (testing, speed, l
 - Tests: `tests/Feature/Learner/AvatarAndDashboardTest.php`, `ProfileTest.php`.
 
 ## Remaining / next
+- **Replace starter photos with licensed ones before deployment** (the current files in `public/images/starter/photos/` are demo only; sources in `LICENSES.md`).
 - Commit the avatar/profile/dashboard work (still uncommitted).
 - 2026-12-05: **Portfolio Navbar workspace** seeded (`StageBuildSeeder::portfolioNavbar()`): fragment mode, tabs html+css, starter = hint comments only, so the learner builds their own nav. Checks accept their own name/words/colours: `css_rule_sets` now takes a list of selectors and/or properties and an optional exact `value`. Fragment HTML is parsed inside `<body>` by the verifier; the preview page-title badge is hidden in fragment mode. Test: `tests/Feature/Learner/NavbarWorkspaceTest.php` (`navbarPassingCode()` in Pest.php).
 - 2026-12-11: **Portfolio Hero workspace** seeded (`StageBuildSeeder::portfolioHero()`), same pattern as the Navbar: fragment, html+css, hints-only starter. html (4 items) = one `section.hero`, name in `.hero h1`, sentence in `.hero p`, `a.btn` with words linking to `#projects` (all_of). css (5 items, all `css_selector_matches`) = `.hero` text-align center + padding, `.hero h1` font-size, `.hero` background/-color/-image, `.btn` background + padding, `.btn:hover` colour/background. Test: `tests/Feature/Learner/HeroWorkspaceTest.php` (`heroPassingCode()` in Pest.php; `finishStep` fills it). Dev DB re-seeded.
