@@ -502,3 +502,14 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - Topics: Start = project, lesson, install; Build = workspace, mentor, certificate, failing check, mentor questions used, start again; Publish = publishing, who can see; Account = sign-up, profile, confirmation email.
 - Lightbox markup is `x-guide.lightbox`, shared with `/guide` (which keeps its own inline script). Styles and the three sheet-only tints: `.help-sheet` in `learner.css`. Tests: `HelpSheetTest`.
 - Checked with `scratch-part-h@example.test` (deleted afterwards); screenshots in `storage/app/learner-test/part-h/`.
+
+
+## Workspace editor in the admin, PART I (2026-12-25)
+- The stage editor (`admin/content/stages/{stage}`) has a "Workspace" tab for the paired build step's `stage_builds` row, inside the same form ("Save all", Ctrl+S, unsaved counter). Step n = file n (its instruction line + its to-do labels), then the optional steps, then the starter files. Stage 0's 4th line has no file and no checks.
+- To-do labels live in `stage_builds.checks.<file>[i].message_en / message_ar`. The check rules are read only (never sent): `App\Support\WorkspaceChecks` puts them into words and derives the tag, class, id and link names they look for.
+- `App\Support\WorkspaceSections` = the sections and "is it still the original"; `App\Services\WorkspaceContentService` saves (only changed columns, row locked, one `workspace_updated` activity row with the stage and changed fields).
+- "Restore original" marks a section and the server puts back `StageBuildSeeder::original($stage)` on save; for a file its whole check list, rules too. A test keeps the seeder equal to the latest lesson-updates data.
+- Limits: texts 2,000 characters, starter files 100 KB in bytes (columns are now MEDIUMTEXT). An instruction keeps its file name (the learner's workspace finds the line by it).
+- `LessonUpdater` compares whole columns: one edited to-do label keeps that stage's whole `checks` column, so later check fixes are skipped and listed there until it is restored.
+- A learner's saved code is never touched; a file they have not saved yet still shows the current starter (`StageBuild::codeFor`).
+- Tests: `Admin/WorkspaceEditorTest`. Screenshots in `storage/app/learner-test/part-i/`.

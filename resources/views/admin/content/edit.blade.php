@@ -25,13 +25,14 @@
         [data-stage-editor][data-section="objective"] [data-panel]:not([data-panel="objective"]),
         [data-stage-editor][data-section="requirements"] [data-panel]:not([data-panel="requirements"]),
         [data-stage-editor][data-section="lessons"] [data-panel]:not([data-panel="lessons"]),
+        [data-stage-editor][data-section="workspace"] [data-panel]:not([data-panel="workspace"]),
         [data-stage-editor][data-section="resources"] [data-panel]:not([data-panel="resources"]) { display: none; }
         /* A focused field never hides behind the site header and the editor header */
         html { scroll-padding-top: 13rem; }
         /* No browser focus box after a click; keyboard focus keeps its ring */
         [data-stage-editor] :focus:not(:focus-visible) { outline: none; }
         [data-stage-editor] :is(input, textarea, select):focus-visible { outline: 2px solid #502D55; outline-offset: 2px; box-shadow: none; }
-        [data-stage-editor] [data-step-code]:focus-visible { outline: 2px solid #F6DBC0; outline-offset: -2px; }
+        [data-stage-editor] :is([data-step-code], [data-starter-editor]):focus-visible { outline: 2px solid #F6DBC0; outline-offset: -2px; }
     </style>
 
     <form method="POST" action="{{ route('admin.content.guide.update', $stage) }}" autocomplete="off" novalidate
@@ -86,7 +87,7 @@
                 <div class="-mb-px -ms-2 min-w-0 overflow-x-auto px-1 pt-1 [scrollbar-width:none] lg:overflow-visible">
                     <div role="tablist" aria-label="{{ __('admin.content.sections') }}" class="flex gap-[10px]" data-section-tabs>
                         @foreach (__('admin.content.tabs') as $section => $label)
-                            @continue($section === 'lessons' && $lessons === [])
+                            @continue(($section === 'lessons' && $lessons === []) || ($section === 'workspace' && $workspace === []))
                             <button type="button" role="tab" id="tab-{{ $section }}" aria-controls="panel-{{ $section }}" aria-selected="false" data-set-section="{{ $section }}"
                                     class="group relative inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap px-1 text-sm font-medium text-[#6E5B70] transition-colors hover:text-[#502D55] aria-selected:font-semibold aria-selected:text-[#502D55] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:content-[''] aria-selected:after:bg-[#502D55] {{ $focusRing }}">
                                 {{ $label }}
@@ -155,6 +156,13 @@
             </div>
         @endif
 
+        {{-- Workspace: the texts and starter code of the build step that follows this guide --}}
+        @if ($workspace !== [])
+            <div role="tabpanel" id="panel-workspace" aria-labelledby="tab-workspace" data-panel="workspace" class="mt-4 overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
+                @include('admin.content.partials.workspace')
+            </div>
+        @endif
+
         {{-- Resources --}}
         <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" data-panel="resources" class="mt-4 overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
             @error('resources')
@@ -197,7 +205,8 @@
 @endsection
 
 @push('scripts')
-    {{-- The lessons' locked code in the learner's colours --}}
+    {{-- The code boxes in the learner's font and colours --}}
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/code-theme.css') }}?v={{ filemtime(public_path('css/code-theme.css')) }}">
     <script type="module" src="{{ asset('js/guide/code-colors.js') }}"></script>
     <script src="{{ asset('js/admin/stage-editor.js') }}?v={{ filemtime(public_path('js/admin/stage-editor.js')) }}"></script>

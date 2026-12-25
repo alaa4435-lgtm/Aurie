@@ -129,19 +129,44 @@ class StageBuildSeeder extends Seeder
             return;
         }
 
-        StageBuild::updateOrCreate(['stage_id' => $stage->id], [...$this->stageZero(), 'extras' => self::EXTRAS['shared']['intro-web-dev']]);
+        StageBuild::updateOrCreate(['stage_id' => $stage->id], $this->attributes(null, 'intro-web-dev'));
 
         foreach (self::PARTS as $templateSlug => $parts) {
             $templateId = Template::where('slug', $templateSlug)->value('id');
 
-            foreach ($parts as $part => $method) {
+            foreach (array_keys($parts) as $part) {
                 $build = Stage::where('slug', "{$part}-build")->where('template_id', $templateId)->first();
 
                 if ($build !== null) {
-                    StageBuild::updateOrCreate(['stage_id' => $build->id], [...$this->{$method}(), 'extras' => self::EXTRAS[$templateSlug][$part] ?? null]);
+                    StageBuild::updateOrCreate(['stage_id' => $build->id], $this->attributes($templateSlug, $part));
                 }
             }
         }
+    }
+
+    /**
+     * The original workspace of a build step ("Restore original" in the admin); null when this seeder does not write it.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function original(Stage $stage): ?array
+    {
+        return $stage->isBuild() ? (new self)->attributes($stage->template?->slug, $stage->partSlug()) : null;
+    }
+
+    /**
+     * @param  string|null  $templateSlug  null: Stage 0, shared by every template
+     * @return array<string, mixed>|null
+     */
+    private function attributes(?string $templateSlug, string $part): ?array
+    {
+        if ($templateSlug === null) {
+            return $part === 'intro-web-dev' ? [...$this->stageZero(), 'extras' => self::EXTRAS['shared'][$part]] : null;
+        }
+
+        $method = self::PARTS[$templateSlug][$part] ?? null;
+
+        return $method === null ? null : [...$this->{$method}(), 'extras' => self::EXTRAS[$templateSlug][$part] ?? null];
     }
 
     /**

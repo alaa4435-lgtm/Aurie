@@ -105,6 +105,49 @@
         remember('sessionStorage', LESSON_KEY, button.dataset.showLesson);
     }));
 
+    /* ---------- Workspace tab: one step, or the starter files, at a time ---------- */
+
+    const WORKSPACE_KEY = 'admin.editor.workspace.' + form.dataset.stageEditor;
+    const workspaceButtons = [...form.querySelectorAll('[data-show-workspace]')];
+
+    function showWorkspace(key) {
+        const button = workspaceButtons.find((item) => item.dataset.showWorkspace === key) ?? workspaceButtons[0];
+
+        if (!button) {
+            return;
+        }
+
+        workspaceButtons.forEach((item) => item.setAttribute('aria-current', String(item === button)));
+        form.querySelectorAll('[data-workspace-panel]').forEach((panel) => {
+            showFlex(panel, panel.dataset.workspacePanel === button.dataset.showWorkspace);
+        });
+        fitTextareas();
+    }
+
+    workspaceButtons.forEach((button) => button.addEventListener('click', () => {
+        showWorkspace(button.dataset.showWorkspace);
+        remember('sessionStorage', WORKSPACE_KEY, button.dataset.showWorkspace);
+    }));
+
+    /* "Restore original": the boxes are switched off (not sent), the section's name is sent instead */
+    function restoreSection(box, isRestoring) {
+        showFlex(box.querySelector('[data-restore-note]'), isRestoring);
+        showFlex(box.querySelector('[data-restore-body]'), !isRestoring);
+        box.querySelector('[data-restore-input]').disabled = !isRestoring;
+        box.querySelectorAll('[data-restore-body] textarea').forEach((area) => { area.disabled = isRestoring; });
+        fitTextareas();
+        refresh();
+        box.querySelector(isRestoring ? '[data-undo-section]' : '[data-restore-section]').focus();
+    }
+
+    form.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-restore-section], [data-undo-section]');
+
+        if (button) {
+            restoreSection(button.closest('[data-restore-box]'), button.matches('[data-restore-section]'));
+        }
+    });
+
     /* "Edited" and "Reset to default" follow the box: shown while its text is not the seeder's */
     function markEdited(area) {
         const block = area.closest('[data-text-block]');
@@ -455,6 +498,13 @@
             markEdited(event.target);
         }
 
+        /* The English text above an Arabic workspace box follows the English box */
+        const workspaceReference = event.target.id && form.querySelector(`[data-workspace-reference="${event.target.id}"]`);
+
+        if (workspaceReference) {
+            workspaceReference.textContent = event.target.value;
+        }
+
         /* A lesson's code or steps changed (lesson-steps.js) */
         if (event.target.matches('[data-steps-input], [data-code-input]')) {
             markLesson(event.target.closest('[data-lesson-panel]'));
@@ -500,6 +550,7 @@
     showLanguage(recall('localStorage', LANGUAGE_KEY) ?? form.dataset.lang);
     showSection(recall('sessionStorage', SECTION_KEY) ?? 'objective');
     showLesson(recall('sessionStorage', LESSON_KEY));
+    showWorkspace(recall('sessionStorage', WORKSPACE_KEY));
     refresh();
 
     /* After a failed save: go to the section and language of the first error */
@@ -510,6 +561,10 @@
 
         if (firstError.closest('[data-lesson-panel]')) {
             showLesson(firstError.closest('[data-lesson-panel]').dataset.lessonPanel);
+        }
+
+        if (firstError.closest('[data-workspace-panel]')) {
+            showWorkspace(firstError.closest('[data-workspace-panel]').dataset.workspacePanel);
         }
 
         if (firstError.lang) {

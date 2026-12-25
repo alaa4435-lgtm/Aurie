@@ -112,7 +112,7 @@ final class LessonUpdater
                 $targets[$id] = [
                     ...$entry,
                     // An earlier file's new value is now an earlier value too
-                    'accepted' => [...($earlier['accepted'] ?? []), ...($earlier ? [$this->fingerprint($earlier['new'])] : []), ...($entry['old'] ?? [])],
+                    'accepted' => [...($earlier['accepted'] ?? []), ...($earlier ? [self::fingerprint($earlier['new'])] : []), ...($entry['old'] ?? [])],
                 ];
             }
         }
@@ -134,11 +134,11 @@ final class LessonUpdater
         $stored = $row->{$target['column']};
         $current = is_array($target['new']) ? json_decode((string) $stored, true) : $stored;
 
-        if ($this->fingerprint($current) === $this->fingerprint($target['new'])) {
+        if (self::fingerprint($current) === self::fingerprint($target['new'])) {
             return;
         }
 
-        if (! in_array($this->fingerprint($current), $target['accepted'], true)) {
+        if (! in_array(self::fingerprint($current), $target['accepted'], true)) {
             $this->skipped[] = "{$target['stage']} {$target['column']}";
 
             return;
@@ -188,7 +188,7 @@ final class LessonUpdater
 
         $lesson = $lessons[$index];
         $current = data_get($lesson, $target['path']);
-        $isDone = $this->fingerprint($current) === $this->fingerprint($target['new']);
+        $isDone = self::fingerprint($current) === self::fingerprint($target['new']);
         $text = $this->textOf($lesson, $target['path']);
         $override = $text === null ? null : GuideTextOverride::query()
             ->where(['stage_id' => $stageId, 'lesson_key' => $target['lesson'], 'block_key' => $text[0], 'field' => $text[1], 'locale' => $text[2]])
@@ -197,7 +197,7 @@ final class LessonUpdater
             && GuideLessonTexts::normalize($override->text) === GuideLessonTexts::normalize($target['new']);
 
         if (! $isDone) {
-            if (! in_array($this->fingerprint($current), $target['accepted'], true) || ($override !== null && ! $isOverrideTheNewText) || $this->isAdminCode($stageId, $target)) {
+            if (! in_array(self::fingerprint($current), $target['accepted'], true) || ($override !== null && ! $isOverrideTheNewText) || $this->isAdminCode($stageId, $target)) {
                 $this->skipped[] = "{$target['stage']} lesson {$target['lesson']} {$target['path']}";
 
                 return $lessons;
@@ -241,7 +241,7 @@ final class LessonUpdater
         $new = array_values($target['new']);
 
         $first = 0;
-        while ($first < min(count($current), count($new)) && $this->fingerprint($current[$first]) === $this->fingerprint($new[$first])) {
+        while ($first < min(count($current), count($new)) && self::fingerprint($current[$first]) === self::fingerprint($new[$first])) {
             $first++;
         }
 
@@ -308,12 +308,12 @@ final class LessonUpdater
     /**
      * The same fingerprint as the data files: JSON with keys sorted and Windows line endings made plain.
      */
-    private function fingerprint(mixed $value): string
+    public static function fingerprint(mixed $value): string
     {
-        return sha1(json_encode($this->canonical($value), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        return sha1(json_encode(self::canonical($value), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
-    private function canonical(mixed $value): mixed
+    private static function canonical(mixed $value): mixed
     {
         if (is_string($value)) {
             return str_replace("\r\n", "\n", $value);
@@ -327,6 +327,6 @@ final class LessonUpdater
             ksort($value);
         }
 
-        return array_map($this->canonical(...), $value);
+        return array_map(self::canonical(...), $value);
     }
 }

@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\SaveStageCodeRequest;
 use App\Models\GuideLessonStructure;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
+use App\Support\WorkspaceSections;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
@@ -19,6 +21,8 @@ use Illuminate\Validation\Validator;
  * its full code written by hand as lesson_code[lesson key] (empty = built from the steps).
  * Both are kept beside the guide: the lessons in the guide's own row are never changed here.
  * A resource is deleted only when its id is in "deleted_resources"; without "resources" they all stay as they are.
+ * The workspace of the paired build step comes in as workspace[instructions|checks|extras|starter] (texts and starter
+ * code, never a check rule) and workspace[restore][] = the sections to put back (App\Support\WorkspaceSections).
  * Examples and illustrations are not part of this form.
  */
 class UpdateStageGuideRequest extends FormRequest
@@ -94,6 +98,17 @@ class UpdateStageGuideRequest extends FormRequest
         $rules['lesson_code.*'] = ['nullable', 'string', 'max:'.GuideLessonSteps::MAX_MANUAL_CODE_LENGTH];
         $rules['lesson_preview'] = ['sometimes', 'array'];
         $rules['lesson_preview.*'] = ['nullable', 'string', 'max:'.GuideLessonSteps::MAX_MANUAL_CODE_LENGTH];
+        $rules['workspace'] = ['sometimes', 'array:instructions,checks,extras,starter,restore'];
+
+        foreach (['instructions' => '*.*', 'checks' => '*.*.*', 'extras' => '*.*.*'] as $part => $texts) {
+            $rules["workspace.{$part}"] = ['sometimes', 'array'];
+            $rules["workspace.{$part}.{$texts}"] = ['required', 'string', 'max:2000'];
+        }
+
+        $rules['workspace.starter'] = ['sometimes', 'array:html,css,js'];
+        $rules['workspace.starter.*'] = ['nullable', 'string'];
+        $rules['workspace.restore'] = ['sometimes', 'array'];
+        $rules['workspace.restore.*'] = ['string'];
         $rules['deleted_resources'] = ['sometimes', 'array'];
         $rules['deleted_resources.*'] = ['integer'];
 
@@ -169,7 +184,35 @@ class UpdateStageGuideRequest extends FormRequest
 
                 $this->lessonSteps[$key] = $structure;
             }
-        }];
+        }, $this->checkWorkspace(...)];
+    }
+
+    /**
+     * Starter code: at most 100 KB a file, in bytes. An instruction that names its file keeps the name: the learner's
+     * workspace finds the open file's line by it.
+     */
+    private function checkWorkspace(Validator $validator): void
+    {
+        foreach ((array) $this->input('workspace.starter', []) as $file => $code) {
+            if (is_string($code) && strlen(WorkspaceSections::text($code)) > SaveStageCodeRequest::MAX_KILOBYTES * 1024) {
+                $validator->errors()->add("workspace.starter.{$file}", __('workspace.code_too_large', ['size' => SaveStageCodeRequest::MAX_KILOBYTES]));
+            }
+        }
+
+        $build = $this->route('stage')->build?->buildSpec;
+
+        foreach ($build?->visibleTabs() ?? [] as $line => $file) {
+            $name = __('workspace.focus.files')[$file];
+
+            foreach (GuideLessonTexts::LOCALES as $locale) {
+                $field = "workspace.instructions.{$locale}.{$line}";
+                $text = $this->input($field);
+
+                if (is_string($text) && $text !== '' && ! str_contains($text, $name) && str_contains($build->instructions($locale)[$line] ?? '', $name)) {
+                    $validator->errors()->add($field, __('admin.workspace.keep_file_name', ['file' => $name]));
+                }
+            }
+        }
     }
 
     /**
@@ -202,6 +245,10 @@ class UpdateStageGuideRequest extends FormRequest
         return [
             'resources.*.id.exists' => __('admin.content.resource_gone'),
             'lesson_texts.*.*.*.*.required' => __('admin.content.lessons.required'),
+            ...collect(['instructions.*.*', 'checks.*.*.*', 'extras.*.*.*'])->flatMap(fn (string $field): array => [
+                "workspace.{$field}.required" => __('admin.content.lessons.required'),
+                "workspace.{$field}.max" => __('admin.content.lessons.too_long', ['max' => 2000]),
+            ])->all(),
             'lesson_texts.*.*.*.*.max' => __('admin.content.lessons.too_long', ['max' => 2000]),
         ];
     }
@@ -254,6 +301,16 @@ class UpdateStageGuideRequest extends FormRequest
     public function lessonPreviews(): array
     {
         return array_map(fn (?string $html): string => (string) $html, array_filter((array) $this->validated('lesson_preview', []), fn (mixed $html): bool => is_string($html) || $html === null));
+    }
+
+    /**
+     * The workspace fields as sent; null when the form has none.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function workspace(): ?array
+    {
+        return $this->has('workspace') ? $this->validated('workspace') : null;
     }
 
     /**

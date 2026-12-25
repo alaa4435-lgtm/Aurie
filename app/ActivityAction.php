@@ -18,6 +18,7 @@ enum ActivityAction: string
     case UserReactivated = 'user_reactivated';
     case UserDeleted = 'user_deleted';
     case GuideUpdated = 'guide_updated';
+    case WorkspaceUpdated = 'workspace_updated';
     case ResourceAdded = 'resource_added';
     case ResourceUpdated = 'resource_updated';
     case ResourceDeleted = 'resource_deleted';
@@ -52,7 +53,7 @@ enum ActivityAction: string
     {
         return [
             'signins' => [self::UserLogin, self::UserLogout],
-            'content' => [self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted, self::SettingsUpdated, self::PictureSettingsUpdated, self::PictureAdded, self::PictureDeleted],
+            'content' => [self::GuideUpdated, self::WorkspaceUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted, self::SettingsUpdated, self::PictureSettingsUpdated, self::PictureAdded, self::PictureDeleted],
             'accounts' => [
                 self::UserRegistered, self::EmailVerified, self::PasswordReset, self::ProfileUpdated,
                 self::UserSuspended, self::UserReactivated, self::UserDeleted,
@@ -66,7 +67,7 @@ enum ActivityAction: string
     public function tone(): string
     {
         return match ($this) {
-            self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated => 'green',
+            self::GuideUpdated, self::WorkspaceUpdated, self::ResourceAdded, self::ResourceUpdated => 'green',
             self::UserSuspended, self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted, self::PictureDeleted => 'red',
             default => 'plum',
         };
@@ -88,7 +89,7 @@ enum ActivityAction: string
             self::StageCompleted => 'check',
             self::UserSuspended => 'ban',
             self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted => 'trash',
-            self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated => 'edit',
+            self::GuideUpdated, self::WorkspaceUpdated, self::ResourceAdded, self::ResourceUpdated => 'edit',
             self::SettingsUpdated, self::PictureSettingsUpdated => 'settings',
             self::PictureAdded => 'image',
             self::PictureDeleted => 'trash',
@@ -112,7 +113,7 @@ enum ActivityAction: string
     {
         return in_array($this, [
             self::UserSuspended, self::UserReactivated, self::UserDeleted,
-            self::GuideUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted,
+            self::GuideUpdated, self::WorkspaceUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted,
             self::SettingsUpdated, self::PictureSettingsUpdated, self::PictureAdded, self::PictureDeleted,
         ], true);
     }
