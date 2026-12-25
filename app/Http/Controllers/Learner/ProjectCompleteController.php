@@ -32,7 +32,8 @@ class ProjectCompleteController extends Controller
             'siteUrl' => route('site.show', $publisher->slugFor($project)),
             'stagesCount' => $project->stageProgress()->countsAsPart()->count(),
             'linesCount' => $assembler->parts($project)
-                ->flatMap(fn (array $code): array => preg_split('/\R/', implode("\n", $code)))
+                // u: without it \R also takes byte 0x85, which is inside Arabic letters (م = D9 85)
+                ->flatMap(fn (array $code): array => preg_split('/\R/u', implode("\n", $code)) ?: explode("\n", implode("\n", $code)))
                 ->filter(fn (string $line): bool => trim($line) !== '')
                 ->count(),
         ]);

@@ -27,7 +27,7 @@
     $config = [
         'tabs' => $tabs,
         'code' => array_intersect_key($code, array_flip($tabs)),
-        'starter' => collect($tabs)->mapWithKeys(fn (string $tab) => [$tab => $build->starterFor($tab)])->all(),
+        'starter' => collect($tabs)->mapWithKeys(fn (string $tab) => [$tab => $build->starterFor($tab, $project->site_language)])->all(),
         // The finished parts before this one, with marks for the live code (SiteAssembler); null = a page of its own
         'previewPage' => $previewPage,
         'saveUrl' => route('stage-progress.save', $progress),

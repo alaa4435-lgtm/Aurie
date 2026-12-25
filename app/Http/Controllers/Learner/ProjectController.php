@@ -12,6 +12,7 @@ use App\Models\Template;
 use App\Services\ActivityLogService;
 use App\Services\ProjectGeneratorService;
 use App\Services\ProjectProgressService;
+use App\Support\SiteLanguage;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 
@@ -67,6 +68,7 @@ class ProjectController extends Controller
             $request->user(),
             $template,
             $request->validated('title'),
+            $request->validated('site_language') ?? SiteLanguage::ENGLISH,
         );
 
         // إذا الطلب JSON (مثلاً من AJAX) نرجع Resource

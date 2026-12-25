@@ -184,7 +184,7 @@ JS;
      */
     public function lessonSteps(array $lesson): array
     {
-        $lines = preg_split('/\R/', (string) ($lesson['code'] ?? ''));
+        $lines = preg_split('/\R/u', (string) ($lesson['code'] ?? ''));
         $shown = [];
         $steps = [];
 

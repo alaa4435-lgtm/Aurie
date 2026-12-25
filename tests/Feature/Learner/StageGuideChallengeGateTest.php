@@ -35,11 +35,12 @@ function gateService(): ProjectProgressService
 
 it('requires a try for every stage 0 lesson that has a result', function () {
     $lessons = $this->guideStage->guide->lessons;
-    $expected = array_keys(array_filter($lessons, fn (array $lesson) => $lesson['preview']));
+    $expected = array_keys(array_filter($lessons, fn (array $lesson) => $lesson['preview'] && ! ($lesson['optional'] ?? false)));
 
     expect(gateService()->requiredTries($this->guide))->toBe($expected)
         ->and($expected)->toHaveCount(7)
-        ->and($expected)->toBe(range(0, 6)); // every stage 0 lesson has a result and a challenge
+        ->and($expected)->toBe(range(0, 6)) // every stage 0 lesson has a result and a challenge
+        ->and($lessons[7]['optional'] ?? false)->toBeTrue(); // the 8th, the language of the site, is optional
 });
 
 it('requires no tries for guides without lessons or for build steps', function () {
@@ -214,7 +215,8 @@ it('lists the lessons in a side rail with ticks for tried challenges', function 
 
     $html = $this->actingAs($this->learner)->get($this->guideUrl)->getContent();
 
-    expect(preg_match_all('/data-rail-item="\d+"/', $html))->toBe(7)
+    // 7 lessons and the optional language lesson, which has no tick: it is never required
+    expect(preg_match_all('/data-rail-item="\d+"/', $html))->toBe(8)
         ->and(substr_count($html, '<svg data-rail-tick'))->toBe(7)
         ->and($html)->toContain('href="#lesson-1" data-rail-item="0"');
 });

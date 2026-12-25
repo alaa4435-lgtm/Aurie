@@ -8,6 +8,7 @@ use App\Models\StageBuild;
 use App\Models\StageProgress;
 use App\Support\LogoFont;
 use App\Support\PictureRewriter;
+use App\Support\SiteLanguage;
 use Dom\HTMLDocument;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -50,7 +51,7 @@ class SiteAssembler
      */
     public function site(Project $project): string
     {
-        return $this->withPictures($this->join($this->parts($project)->all(), $project->title), $project);
+        return $this->withPictures($this->join($this->parts($project)->all(), $project->title, $this->languageOf($project)), $project);
     }
 
     /**
@@ -96,7 +97,7 @@ class SiteAssembler
             ->takeUntil(fn (StageProgress $step): bool => $step->stage_id === $stage->id)
             ->filter(fn (StageProgress $step): bool => $step->isCompleted());
 
-        return $this->withPictures($this->forFrame($this->join([...$this->savedCode($earlier), self::LIVE_PART], $project->title)), $project);
+        return $this->withPictures($this->forFrame($this->join([...$this->savedCode($earlier), self::LIVE_PART], $project->title, $this->languageOf($project))), $project);
     }
 
     /**
@@ -110,9 +111,27 @@ class SiteAssembler
     }
 
     /**
-     * @param  array<int, array{html: string, css: string, js: string}>  $parts
+     * The website's language and direction: what the learner wrote on the <html> tag of their Stage 0 page
+     * (<html lang="ar" dir="rtl">), else the language chosen for the project.
+     *
+     * @return array{lang: string, dir: string}
      */
-    private function join(array $parts, string $title): string
+    public function languageOf(Project $project): array
+    {
+        $stageZero = $this->progress->orderedSteps($project)
+            ->loadMissing('stage.buildSpec')
+            ->first(fn (StageProgress $step): bool => $step->stage->isBuild() && $step->stage->template_id === null && $step->stage->buildSpec !== null);
+        $step = $stageZero?->setRelation('project', $project);
+
+        return ($step ? SiteLanguage::fromPage($step->stage->buildSpec->codeFor($step)['html']) : null)
+            ?? SiteLanguage::attributes($project->site_language);
+    }
+
+    /**
+     * @param  array<int, array{html: string, css: string, js: string}>  $parts
+     * @param  array{lang: string, dir: string}  $language
+     */
+    private function join(array $parts, string $title, array $language): string
     {
         $html = $css = $js = [];
 
@@ -130,7 +149,7 @@ class SiteAssembler
 
         return implode("\n", [
             '<!DOCTYPE html>',
-            '<html>',
+            SiteLanguage::tag($language),
             '<head>',
             '<meta charset="utf-8">',
             '<meta name="viewport" content="width=device-width, initial-scale=1">',

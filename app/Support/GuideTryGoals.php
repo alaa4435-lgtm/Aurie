@@ -58,6 +58,7 @@ final class GuideTryGoals
             // Stage 0
             'shared/intro-web-dev-guide/the-skeleton-of-a-web-page' => [$text('title'), $text('h1')],
             'shared/intro-web-dev-guide/your-first-heading' => [$text('h1')],
+            'shared/intro-web-dev-guide/the-language-of-your-site' => [['type' => 'attr', 'selector' => 'html', 'attribute' => 'dir', 'values' => ['ltr']]],
             'shared/intro-web-dev-guide/paragraphs' => [['type' => 'count', 'selector' => 'p', 'min' => 3]],
             'shared/intro-web-dev-guide/links-and-attributes' => [['type' => 'attr', 'selector' => 'a', 'attribute' => 'href', 'pattern' => self::LINK], $text('a')],
             'shared/intro-web-dev-guide/your-first-style-with-css' => [$css('h1', 'color', ['red', 'blue'])],

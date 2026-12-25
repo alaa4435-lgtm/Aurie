@@ -69,7 +69,7 @@ final class GuideLessonSteps
 
         $lines = [];
 
-        foreach (preg_split('/\R/', (string) ($lesson['code'] ?? '')) as $index => $text) {
+        foreach (preg_split('/\R/u', (string) ($lesson['code'] ?? '')) as $index => $text) {
             $lines[] = [$owners[$index + 1] ?? $keys[0] ?? '', $text];
         }
 

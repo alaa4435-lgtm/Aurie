@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SiteLanguage;
 use Database\Factories\StageBuildFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -91,11 +92,14 @@ class StageBuild extends Model
     }
 
     /**
-     * The starter code of one tab ('' when there is none).
+     * The starter code of one tab ('' when there is none). With a site language, a starter page's bare <html> tag
+     * gets that language and direction (<html lang="ar" dir="rtl">); the stored starter itself never changes.
      */
-    public function starterFor(string $tab): string
+    public function starterFor(string $tab, ?string $language = null): string
     {
-        return (string) $this->{'starter_'.$tab};
+        $starter = (string) $this->{'starter_'.$tab};
+
+        return $tab === 'html' && $language !== null ? SiteLanguage::starter($starter, $language) : $starter;
     }
 
     /**
@@ -106,7 +110,7 @@ class StageBuild extends Model
     public function codeFor(StageProgress $progress): array
     {
         return [
-            'html' => $progress->html_code ?? $this->starterFor('html'),
+            'html' => $progress->html_code ?? $this->starterFor('html', $progress->project?->site_language),
             'css' => $progress->css_code ?? $this->starterFor('css'),
             'js' => $progress->js_code ?? $this->starterFor('js'),
         ];

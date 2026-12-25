@@ -8,6 +8,7 @@ return [
         'title.required' => 'Enter a project name.',
         'title.string' => 'The project name must be text.',
         'title.max' => 'The project name must not exceed 255 characters.',
+        'site_language.in' => 'Choose English or Arabic for the website.',
     ],
     'contact_message' => [
         'first_name.required' => 'Enter your first name.',

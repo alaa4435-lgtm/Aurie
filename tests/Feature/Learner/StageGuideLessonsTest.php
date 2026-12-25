@@ -57,7 +57,7 @@ it('stores the stage 0 lessons with every field', function () {
     $guide = introGuide();
 
     expect($guide->hasLessons())->toBeTrue()
-        ->and($guide->lessons)->toHaveCount(7);
+        ->and($guide->lessons)->toHaveCount(8); // 7 lessons and the optional language of the site
 
     foreach ($guide->lessons as $lesson) {
         expect($lesson)->toHaveKeys([
@@ -136,7 +136,7 @@ it('explains every line of every guide lesson step by step, with the part it mak
             $number = $guide->stage->slug.' lesson '.($number + 1);
             expect($lesson['steps'] ?? [])->not->toBeEmpty($number);
 
-            $lineCount = count(preg_split('/\R/', $lesson['code']));
+            $lineCount = count(preg_split('/\R/u', $lesson['code']));
             $taught = collect($lesson['steps'])->pluck('lines')->flatten();
 
             // every line once (blank lines and closing braces included), none out of range
@@ -454,7 +454,7 @@ it('renders the stage 0 lessons with no raw translation keys', function (string 
         ->toContain(__('stages.challenge', [], $locale))
         ->toContain(e(__('stages.lesson_number', ['number' => 7], $locale)));
 
-    expect(lessonSections($html))->toHaveCount(7);
+    expect(lessonSections($html))->toHaveCount(8);
 })->with(['en', 'ar']);
 
 it('shows each lesson in the required order: steps, the full code, then your turn', function () {

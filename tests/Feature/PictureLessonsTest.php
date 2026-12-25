@@ -116,12 +116,13 @@ it('never counts an optional lesson: not required, not recordable, not in the gu
 it('gives the workspaces with a picture an optional step, and the Navbar, Header and Footers none', function () {
     $withExtras = StageBuild::with('stage.template')->get()
         ->filter(fn (StageBuild $build) => filled($build->extras))
-        ->map(fn (StageBuild $build) => $build->stage->template->slug.'/'.$build->stage->slug)
+        ->map(fn (StageBuild $build) => ($build->stage->template?->slug ?? 'shared').'/'.$build->stage->slug)
         ->sort()->values()->all();
 
+    // Stage 0's optional step is about the language of the site (PART G), not a picture
     expect($withExtras)->toBe([
         'landing-page/cta-build', 'landing-page/features-build', 'landing-page/hero-build',
-        'portfolio/about-build', 'portfolio/hero-build', 'portfolio/projects-build',
+        'portfolio/about-build', 'portfolio/hero-build', 'portfolio/projects-build', 'shared/intro-web-dev-build',
     ]);
 });
 
@@ -240,7 +241,8 @@ it('keeps the migration data in step with the seeders', function () {
         }
     }
 
-    $extras = (new ReflectionClassConstant(StageBuildSeeder::class, 'EXTRAS'))->getValue();
+    // the picture steps only: Stage 0's language step ("shared") goes live with PART G
+    $extras = collect((new ReflectionClassConstant(StageBuildSeeder::class, 'EXTRAS'))->getValue())->except('shared')->all();
     foreach ($extras as $template => $parts) {
         foreach ($parts as $part => $value) {
             $entry = $data->first(fn (array $entry) => $entry['stage'] === "{$template}/{$part}-build");

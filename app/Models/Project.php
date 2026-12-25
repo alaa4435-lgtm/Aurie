@@ -9,7 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Project extends Model
 {
-    protected $fillable = ['user_id', 'template_id', 'title', 'status', 'current_stage_id'];
+    protected $fillable = ['user_id', 'template_id', 'title', 'site_language', 'status', 'current_stage_id'];
+
+    /**
+     * A new project builds an English website unless the learner chose Arabic.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['site_language' => 'en'];
 
     public function user(): BelongsTo
     {

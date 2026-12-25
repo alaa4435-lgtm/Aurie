@@ -48,6 +48,15 @@ class StageBuildSeeder extends Seeder
      * never checked and never counted. Navbar, Header and Footers take no pictures (SiteAssembler::PARTS_WITHOUT_PICTURES).
      */
     private const EXTRAS = [
+        // Stage 0: the language of the website (PART G). The site follows the <html> tag of this page
+        'shared' => [
+            'intro-web-dev' => [
+                'html' => [[
+                    'en' => 'The language of your website: `<html lang="ar" dir="rtl">` for an Arabic website that reads from right to left, or `<html lang="en">` for English. Your whole website follows the `<html>` tag of this page. One language per website.',
+                    'ar' => 'لغة موقعك: `<html lang="ar" dir="rtl">` لموقع عربي يُقرأ من اليمين إلى اليسار، أو `<html lang="en">` للإنجليزية. يتبع موقعك كله وسم `<html>` في هذه الصفحة. لكل موقع لغة واحدة.',
+                ]],
+            ],
+        ],
         'portfolio' => [
             'hero' => [
                 'css' => [[
@@ -120,7 +129,7 @@ class StageBuildSeeder extends Seeder
             return;
         }
 
-        StageBuild::updateOrCreate(['stage_id' => $stage->id], $this->stageZero());
+        StageBuild::updateOrCreate(['stage_id' => $stage->id], [...$this->stageZero(), 'extras' => self::EXTRAS['shared']['intro-web-dev']]);
 
         foreach (self::PARTS as $templateSlug => $parts) {
             $templateId = Template::where('slug', $templateSlug)->value('id');
@@ -312,7 +321,7 @@ class StageBuildSeeder extends Seeder
                         'type' => 'all_of',
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => ['background', 'background-color'], 'color_only' => true],
-                            ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
+                            ['type' => 'css_selector_matches', 'target' => 'nav', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end']],
                         ],
                         'message_en' => 'Give the bar a background color and some space inside, for example `nav { background: black; padding: 16px 32px; }`',
                         'message_ar' => 'أعطِ الشريط لون خلفية ومسافة داخلية، مثلاً `nav { background: black; padding: 16px 32px; }`',
@@ -408,7 +417,7 @@ class StageBuildSeeder extends Seeder
                         'type' => 'all_of',
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'text-align', 'value' => 'center'],
-                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
+                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end']],
                         ],
                         'message_en' => 'Put the hero text in the middle and add space inside: `.hero { text-align: center; padding: 40px 20px; }`',
                         'message_ar' => 'ضع نص القسم الرئيسي في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 40px 20px; }`',
@@ -433,7 +442,7 @@ class StageBuildSeeder extends Seeder
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => self::ANY_BACKGROUND],
                             ['type' => 'readable_text', 'target' => '.hero .btn'],
-                            ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right']],
+                            ['type' => 'css_selector_matches', 'target' => '.hero .btn', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end']],
                         ],
                         'message_en' => 'Make the link look like a button with a background color or picture, readable text and space inside, for example `.btn { background: purple; color: white; padding: 12px 28px; }`',
                         'message_ar' => 'اجعل الرابط يبدو مثل زر له لون خلفية أو صورة، ونص سهل القراءة، ومسافة داخلية، مثلاً `.btn { background: purple; color: white; padding: 12px 28px; }`',
@@ -456,7 +465,7 @@ class StageBuildSeeder extends Seeder
      */
     private function portfolioAbout(): array
     {
-        $padding = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right'];
+        $padding = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end'];
 
         return [
             'instructions_en' => [
@@ -567,7 +576,7 @@ class StageBuildSeeder extends Seeder
 
     private const DARK_LAYER_AR = ' مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة.';
 
-    private const PADDING = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right'];
+    private const PADDING = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end'];
 
     /**
      * The same shape for every template part after Stage 0: a fragment with hints-only starter code.
@@ -1136,7 +1145,7 @@ class StageBuildSeeder extends Seeder
                         'type' => 'all_of',
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['max-width', 'width', 'max-inline-size']],
-                            ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['margin', 'margin-inline', 'margin-left', 'margin-right']],
+                            ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['margin', 'margin-inline', 'margin-left', 'margin-right', 'margin-inline-start', 'margin-inline-end']],
                         ],
                         'message_en' => 'Keep the sentence narrow and in the middle: `.hero p { max-width: 280px; margin: 0 auto 24px; }`',
                         'message_ar' => 'اجعل الجملة ضيقة وفي الوسط: `.hero p { max-width: 280px; margin: 0 auto 24px; }`',

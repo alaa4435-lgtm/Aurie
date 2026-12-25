@@ -7874,3 +7874,25 @@ stages.optional = اختياري
 guide-tags.css-object-fit name = ملاءمة الصورة
 guide-tags.css-object-fit what = يحدد كيف تملأ الصورة صندوقها.
 guide-tags.css-object-fit use = القيمة cover تملأ الصندوق دون مطّ الصورة، وقد يُقص جزء صغير منها.
+
+## Arabic websites, PART G (2026-12-25, draft)
+# Stage 0 optional lesson 8 (migration 2026_12_25_102000) + StageGuideSeeder
+shared/intro-web-dev-guide the-language-of-your-site title = لغة موقعك
+shared/intro-web-dev-guide the-language-of-your-site intro = أخبر المتصفح بلغة صفحتك في وسم <html>. يجعل lang="ar" dir="rtl" الصفحة عربية تُقرأ من اليمين إلى اليسار. ويجعل lang="en" الصفحة إنجليزية. يتبع موقعك كله وسم <html> في هذه الصفحة، ولكل موقع لغة واحدة. تخطَّ هذا الدرس لتبقى على اللغة التي اخترتها لمشروعك.
+shared/intro-web-dev-guide the-language-of-your-site logic = مع dir="rtl" يبدأ المتصفح كل سطر من اليمين، ويضع أول عنصر في الصف على اليمين، ويعكس التخطيط. ويبقى كود CSS كما هو.
+shared/intro-web-dev-guide the-language-of-your-site try = غيّر dir="rtl" إلى dir="ltr" وانظر كيف ينتقل النص إلى اليسار. ثم أرجعه إذا كان موقعك بالعربية.
+shared/intro-web-dev-guide the-language-of-your-site note-1 = الصفحة باللغة العربية. تستخدمه المتصفحات ومحركات البحث وقارئات الشاشة.
+shared/intro-web-dev-guide the-language-of-your-site note-2 = من اليمين إلى اليسار: يبدأ النص والتخطيط من اليمين.
+shared/intro-web-dev-guide the-language-of-your-site note-3 = صفحة إنجليزية. تُقرأ من اليسار إلى اليمين، فلا تحتاج إلى dir.
+shared/intro-web-dev-guide the-language-of-your-site note-4 = يتبع موقعك كله هذا الوسم. اكتب كل نصوصه بتلك اللغة.
+shared/intro-web-dev-guide the-language-of-your-site step-1 = هيكل الصفحة الذي تعرفه، وفيه كلمات عربية.
+shared/intro-web-dev-guide the-language-of-your-site step-2 = يقول lang="ar" إن الصفحة عربية، ويجعلها dir="rtl" تُقرأ من اليمين إلى اليسار: ينتقل العنوان إلى اليمين.
+shared/intro-web-dev-guide the-language-of-your-site code (example page text) = صفحتي الأولى / مرحباً! / هذه صفحتي.
+# Stage 0 workspace optional step (stage_builds.extras) + StageBuildSeeder::EXTRAS[shared]
+shared/intro-web-dev-build extras.html.1 = لغة موقعك: `<html lang="ar" dir="rtl">` لموقع عربي يُقرأ من اليمين إلى اليسار، أو `<html lang="en">` للإنجليزية. يتبع موقعك كله وسم `<html>` في هذه الصفحة. لكل موقع لغة واحدة.
+# New-project dialog
+project.site_language_label = لغة الموقع (اختياري)
+project.site_language_en = الإنجليزية
+project.site_language_ar = العربية
+project.site_language_hint = تُقرأ المواقع العربية من اليمين إلى اليسار. لكل موقع لغة واحدة.
+requests.store_project.site_language.in = اختر الإنجليزية أو العربية للموقع.

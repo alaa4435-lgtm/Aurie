@@ -498,6 +498,38 @@ HTML;
                             [[5], null, '<link rel="icon" href="icon.png"> adds the picture. Look at the tab: your icon is there.', '<link rel="icon" href="icon.png"> يضيف الصورة. انظر إلى التبويب: أيقونتك هناك.'],
                         ],
                     ),
+
+                    // 8 (optional, PART G): the language of the website
+                    $this->lesson(
+                        key: 'the-language-of-your-site',
+                        title: ['The language of your site', 'لغة موقعك'],
+                        intro: [
+                            'Tell the browser which language your page is in, on the <html> tag. lang="ar" dir="rtl" makes an Arabic page that reads from right to left. lang="en" makes an English page. Your whole website follows the <html> tag of this page, and each website uses one language. Skip this lesson to keep the language you chose for your project.',
+                            'أخبر المتصفح بلغة صفحتك في وسم <html>. يجعل lang="ar" dir="rtl" الصفحة عربية تُقرأ من اليمين إلى اليسار. ويجعل lang="en" الصفحة إنجليزية. يتبع موقعك كله وسم <html> في هذه الصفحة، ولكل موقع لغة واحدة. تخطَّ هذا الدرس لتبقى على اللغة التي اخترتها لمشروعك.',
+                        ],
+                        tags: ['html'],
+                        language: 'html',
+                        code: "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n  <head>\n    <title>صفحتي الأولى</title>\n  </head>\n  <body>\n    <h1>مرحباً!</h1>\n    <p>هذه صفحتي.</p>\n  </body>\n</html>",
+                        explain: [
+                            ['lang="ar"', 'The page is in Arabic. Browsers, search engines and screen readers use it.', 'الصفحة باللغة العربية. تستخدمه المتصفحات ومحركات البحث وقارئات الشاشة.'],
+                            ['dir="rtl"', 'Right to left: the text and the layout start on the right.', 'من اليمين إلى اليسار: يبدأ النص والتخطيط من اليمين.'],
+                            ['lang="en"', 'An English page. It reads from left to right, so it needs no dir.', 'صفحة إنجليزية. تُقرأ من اليسار إلى اليمين، فلا تحتاج إلى dir.'],
+                            ['one language', 'Your whole website follows this tag. Write all its text in that language.', 'يتبع موقعك كله هذا الوسم. اكتب كل نصوصه بتلك اللغة.'],
+                        ],
+                        logic: [
+                            'With dir="rtl" the browser starts each line on the right, puts the first item of a row on the right and mirrors the layout. Your CSS stays the same.',
+                            'مع dir="rtl" يبدأ المتصفح كل سطر من اليمين، ويضع أول عنصر في الصف على اليمين، ويعكس التخطيط. ويبقى كود CSS كما هو.',
+                        ],
+                        try: [
+                            'Change dir="rtl" to dir="ltr" and watch the text move to the left. Then put it back if your website is in Arabic.',
+                            'غيّر dir="rtl" إلى dir="ltr" وانظر كيف ينتقل النص إلى اليسار. ثم أرجعه إذا كان موقعك بالعربية.',
+                        ],
+                        steps: [
+                            [[1, 3, 4, 5, 6, 7, 8, 9, 10], null, 'The page skeleton you know, with Arabic words in it.', 'هيكل الصفحة الذي تعرفه، وفيه كلمات عربية.'],
+                            [[2], null, 'lang="ar" says the page is in Arabic, and dir="rtl" makes it read from right to left: the heading moves to the right.', 'يقول lang="ar" إن الصفحة عربية، ويجعلها dir="rtl" تُقرأ من اليمين إلى اليسار: ينتقل العنوان إلى اليمين.'],
+                        ],
+                        optional: true,
+                    ),
                 ],
                 'estimated_minutes' => 30,
             ],
