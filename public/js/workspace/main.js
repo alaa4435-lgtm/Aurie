@@ -10,6 +10,7 @@ import { colorTextarea } from '../editor/colored-textarea.js';
 import { createMentor } from './mentor.js';
 import { chipState, ringOffset } from './todo-chip.js';
 import { createPictures } from './pictures.js';
+import { PHONE } from './robot-menu.js';
 
 const config = JSON.parse(document.getElementById('workspace-config').textContent);
 const labels = config.labels;
@@ -60,6 +61,8 @@ const todoRing = $('[data-todo-ring]');
 const todoFraction = $('[data-todo-fraction]');
 const RING_LENGTH = 65.97; // 2πr, r = 9 (the ring in the to-do chip)
 const todoCount = $('[data-todo-count]');
+const todoSheetCount = $('[data-todo-sheet-count]');
+const todoDim = $('[data-todo-dim]');
 const todoTitle = $('#ws-todo-title');
 const codeProblem = $('[data-code-problem]');
 const completeText = $('[data-complete-text]');
@@ -586,6 +589,7 @@ function renderBar() {
 
     todoRing.setAttribute('stroke-dashoffset', String(ringOffset(chip.ratio, RING_LENGTH)));
     todoFraction.textContent = `${chip.done}/${chip.total}`;
+    todoSheetCount.textContent = todoFraction.textContent;
     const countText = labels.todoCount.replace('__DONE__', chip.done).replace('__TOTAL__', chip.total);
     const nextCheck = chip.next;
     if (nextCheck) {
@@ -607,7 +611,7 @@ function renderBar() {
     primary.dataset.mode = mode;
     show(primary, mode !== 'finish');
     show(finish, mode === 'finish', finish?.tagName === 'A' ? 'inline-flex' : 'block');
-    primaryText.textContent = mode === 'next' ? labels.next.replace('__FILE__', labels.files[tabs[index + 1]]) : labels.checkWork;
+    primaryText.textContent = mode === 'next' ? (PHONE.matches ? labels.openFile : labels.next).replace('__FILE__', labels.files[tabs[index + 1]]) : labels.checkWork;
     $('[data-primary-icon]').classList.toggle('hidden', mode === 'next');
 
     // Complete: on as soon as saving and checking are done; while it waits, the button says why
@@ -630,14 +634,16 @@ function renderBar() {
 function setTodoOpen(open, moveFocus = false, by = 'learner') {
     if (open) {
         mentor?.closeCard(false); // one panel above the bar at a time
+        mentor?.closeMenu();
     }
     state.todoOpenedBy = open ? by : null;
     todoPanel.classList.toggle('hidden', !open);
+    todoDim.classList.toggle('hidden', !open);
     updateTodoFade();
     todoToggle.setAttribute('aria-expanded', String(open));
 
     if (moveFocus) {
-        (open ? todoTitle : todoToggle).focus();
+        (open ? todoTitle : todoToggle).focus({ preventScroll: true });
     }
 }
 
@@ -852,8 +858,28 @@ $('[data-todo-close]').addEventListener('click', () => setTodoOpen(false, true))
     }
 }));
 
+// Phones: the list is a sheet over a light dim. Esc closes it wherever the focus is (it also opens by itself), and
+// the dim closes it on the whole tap, so the same tap never lands on the code behind it
+todoDim.addEventListener('click', () => setTodoOpen(false, true));
+document.addEventListener('keydown', (event) => {
+    if (PHONE.matches && event.key === 'Escape' && isTodoOpen()) {
+        setTodoOpen(false, true);
+    }
+});
+
+/** On phones the to-do list is a dialog named "To do 0/2"; on wider screens it stays a region under its step label. */
+function syncPhone() {
+    todoPanel.setAttribute('role', PHONE.matches ? 'dialog' : 'region');
+    todoPanel.setAttribute('aria-labelledby', PHONE.matches ? 'ws-todo-sheet-title' : 'ws-todo-title');
+    renderBar();
+}
+PHONE.addEventListener('change', syncPhone);
+
 // A click outside the popover and its chip closes it (not on the big button: a failed check opens it again)
 document.addEventListener('pointerdown', (event) => {
+    if (PHONE.matches && event.target.closest('[data-todo-dim], [data-mentor-toast]')) {
+        return; // the dim closes the sheet itself; the toast sits above the sheet and must not move under the finger
+    }
     if (isTodoOpen() && !todoPanel.contains(event.target) && !todoToggle.contains(event.target) && !event.target.closest('[data-primary]')) {
         setTodoOpen(false);
     }
@@ -1020,6 +1046,7 @@ mentor = createMentor({
     payload,
     activeTab: () => state.active,
     selection: () => editor.selection?.() ?? '',
+    openCode: () => state.code[state.active] ?? '',
     focusEditor: () => editor.focus?.(),
     highlight: (on) => editor.highlight?.(on),
     closeTodo: () => setTodoOpen(false),
@@ -1027,6 +1054,7 @@ mentor = createMentor({
     recheck: () => checkWork(),
 });
 
+syncPhone();
 preview.render(state.code);
 renderPageTitle();
 findProblems();

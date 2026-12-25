@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 class StageContentService
 {
-    public function __construct(private ActivityLogService $activity) {}
+    public function __construct(private ActivityLogService $activity, private WorkspaceContentService $workspace) {}
 
     /**
      * @param  array<string, mixed>  $guide
@@ -30,10 +30,11 @@ class StageContentService
      * @param  array<string, array{steps: list<string>, lines: list<array{0: string, 1: string}>}|null>  $lessonSteps  lesson key => its structure, or null for the seeder's own
      * @param  array<string, string|null>  $lessonCodes  lesson key => its full code written by hand, or null to build it from the steps
      * @param  array<string, string>  $lessonPreviews  lesson key => the preview HTML its CSS or JavaScript runs in
+     * @param  array<string, mixed>|null  $workspace  the texts and starter code of the paired build step (WorkspaceContentService)
      */
-    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = []): void
+    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = [], ?array $workspace = null): void
     {
-        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews): void {
+        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews, $workspace): void {
             $isGuideChanged = $this->saveGuide($stage, $guide);
             $savedGuide = $stage->guide()->firstOrFail();
             $areStepsChanged = $this->saveLessonSteps($savedGuide, $lessonSteps, $lessonCodes, $lessonTexts ?? [], $admin);
@@ -42,6 +43,10 @@ class StageContentService
 
             if ($isGuideChanged || $areStepsChanged || $areTextsChanged || $arePreviewsChanged) {
                 $this->activity->log(ActivityAction::GuideUpdated, $admin, $stage->title);
+            }
+
+            if ($workspace !== null && $stage->build?->buildSpec !== null) {
+                $this->workspace->save($stage->build->buildSpec, $workspace, $admin);
             }
 
             $this->deleteResources($stage, $deletedIds, $admin);

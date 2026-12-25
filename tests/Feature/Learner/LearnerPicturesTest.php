@@ -245,8 +245,11 @@ it('shows only the owner pictures and the starter pictures on a published site',
 
 it('has six starter gradients, all named starter-…', function () {
     $starters = app(PictureService::class)->starters();
+    $gradients = collect($starters)->filter(fn (string $url): bool => ! str_contains($url, '/starter/photos/'));
 
-    expect($starters)->toHaveCount(6)
+    // the starter photos (public/images/starter/photos) are listed with them
+    expect($gradients)->toHaveCount(6)
+        ->and($starters)->toHaveCount(6 + count(glob(public_path('images/starter/photos/starter-*.jpg'))))
         ->and(collect(array_keys($starters))->every(fn (string $name): bool => str_starts_with($name, 'starter-') && str_ends_with($name, '.jpg')))->toBeTrue();
 });
 
@@ -271,7 +274,8 @@ it('puts the pictures icon with its count in the file row, and hides it when pic
         ->toContain('title="'.e(__('pictures.upload').' · '.__('pictures.limits', ['max' => 10])).'"')
         ->toContain(e(__('pictures.drop')))
         ->and($config['pictures']['own'])->toHaveCount(3)
-        ->and($config['pictures']['starters'])->toHaveCount(6)
+        // the 6 starter backgrounds and the starter photos
+        ->and($config['pictures']['starters'])->toHaveCount(6 + count(glob(public_path('images/starter/photos/starter-*.jpg'))))
         ->and($config['pictures']['maxMb'])->toBe(10);
 
     PictureSettings::update(false, 10, 15);

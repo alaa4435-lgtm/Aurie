@@ -30,7 +30,7 @@ it('renders no underline classes on the pages with the most links', function (st
 
     expect($html)->not->toMatch('/class="[^"]*(?<![\w-])(?:hover:)?underline(?![\w-])[^"]*"/')
         ->not->toContain('[&_a]:underline');
-})->with(['login', 'register', 'password.request', 'terms', 'privacy', 'contact']);
+})->with(['login', 'register', 'password.request', 'terms', 'privacy', 'contact', 'welcome', 'guide', 'help-sheet']);
 
 it('marks links inside paragraphs with colour only: mauve, plum on hover, no line and no highlight', function () {
     $prose = '[&_a]:font-medium [&_a]:text-[#935073] [&_a]:transition-colors [&_a:hover]:text-[#502D55]';

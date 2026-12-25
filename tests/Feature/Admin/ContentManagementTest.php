@@ -211,15 +211,15 @@ it('shows one form with the language switch, the section tabs and every field', 
         expect($html)->toContain('data-set-lang="'.$locale.'"');
     }
 
-    // A guide without lessons has no Lessons tab (LessonTextsTest covers it)
+    // A guide without lessons has no Lessons tab (LessonTextsTest covers it), one without a workspace no Workspace tab
     expect($html)->not->toContain('data-set-section="lessons"');
 
-    foreach (array_diff(array_keys(__('admin.content.tabs')), ['lessons']) as $section) {
+    foreach (array_diff(array_keys(__('admin.content.tabs')), ['lessons', 'workspace']) as $section) {
         expect($html)->toContain('data-set-section="'.$section.'"')->toContain('id="panel-'.$section.'"');
     }
 
     // Only sections with something to edit have a tab, in this order
-    expect(array_keys(__('admin.content.tabs')))->toBe(['objective', 'requirements', 'lessons', 'resources'])
+    expect(array_keys(__('admin.content.tabs')))->toBe(['objective', 'requirements', 'lessons', 'workspace', 'resources'])
         ->and($html)->not->toContain('data-panel="checks"');
 
     foreach (['objective', 'concepts', 'requirements'] as $field) {

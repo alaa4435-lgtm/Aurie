@@ -13,6 +13,7 @@
 - **No decorative arrows** (→) on cards, buttons or links ("Continue", "Choose", …).
 - **Buttons look plain and professional**, not "AI-made": solid colour, ~8px corners, optional small icon + label, slightly darker on hover. No pills, glows, gradients, rotating icons or bouncing effects unless the owner asks for them.
 - **Brand palette only** (Violet Dusk): deep `#502D55`, mauve `#935073`, peach `#F6DBC0`, ivory `#F8F4E9`, ink `#2B1730`, muted `#6E5B70`, line `#ECE4DC`, dark `#2A1630`; errors `#B91C1C`. No Tailwind gray/slate on pages you touch. Text contrast ≥ 4.5:1.
+  - Help sheet only (`.help-sheet` in `learner.css`), nowhere else: `--help-tint` `#FAF5FC`, `--help-line` `#E3D3EA`.
 - **Clickable cards** give hover feedback (lift/border/cursor); the whole card is one link (stretched link), nested controls (rename, delete) sit above it with `relative z-10`.
 - One primary action per screen; put a page's main button next to the content it acts on, not in the site-wide top bar.
 
@@ -51,7 +52,7 @@
 - A guide lesson has 4 to 7 explain rows; each guide has at most one optional (non-blocking) build challenge; a new concept is taught in the lesson that needs it, not in Stage 0.
 - Lessons, hints and to-do messages use CSS colour names (`purple`, `peachpuff`, `gold`), never hex codes (guarded by `ColorNamesTest`).
 - PHP only runs from PowerShell on this machine (not Git Bash).
-- The database is the single source of truth for lessons (the admin edits it); seeders fill fresh installs only. Every lesson or starter change goes live through a migration that updates a value only while it still holds the old seeder value (admin edits kept and listed), via `App\Support\LessonUpdater` + `database/migrations/data/lesson-updates/`; never a reseed. Keep the seeders in sync; anything new must be admin-editable (starter code: through LessonUpdater migrations until the admin starter editor exists).
+- The database is the single source of truth for lessons (the admin edits it); seeders fill fresh installs only. Every lesson or starter change goes live through a migration that updates a value only while it still holds the old seeder value (admin edits kept and listed), via `App\Support\LessonUpdater` + `database/migrations/data/lesson-updates/`; never a reseed. Keep the seeders in sync; anything new must be admin-editable (workspace texts and starter code: the stage editor's Workspace tab).
 
 <laravel-boost-guidelines>
 === foundation rules ===

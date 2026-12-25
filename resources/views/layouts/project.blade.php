@@ -48,9 +48,7 @@
     <x-slot:end>
         <x-layout.language-switcher />
 
-        {{-- Help: the User Guide, the breadcrumb leads back to the dashboard --}}
-        <a href="{{ route('guide', ['from' => 'dashboard']) }}" aria-label="{{ __('guide.help_link') }}" title="{{ __('guide.help_link') }}" data-help-link
-            class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#ECE4DC] bg-white text-sm font-semibold text-[#502D55] transition-colors hover:border-[#935073] hover:text-[#935073] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073]">?</a>
+        <x-layout.help-link from="dashboard" />
 
         @yield('header_end')
 

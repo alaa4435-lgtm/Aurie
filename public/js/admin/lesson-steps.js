@@ -489,3 +489,6 @@ function start(root) {
 
 // The result page HTML of CSS and JavaScript lessons (lessons.blade.php): coloured like every code box
 document.querySelectorAll('[data-preview-editor]').forEach((area) => colorTextarea(area, 'html'));
+
+/* The starter files of the Workspace tab */
+document.querySelectorAll('[data-starter-editor]').forEach((area) => colorTextarea(area, area.dataset.starterEditor));

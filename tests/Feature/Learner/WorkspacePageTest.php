@@ -305,7 +305,7 @@ it('has one big button: check my work, then the next file, then complete', funct
 
     $main = file_get_contents(public_path('js/workspace/main.js'));
     expect($main)->toContain("mode === 'next'")
-        ->toContain("labels.next.replace('__FILE__'");
+        ->toContain("labels.next).replace('__FILE__'");
 });
 
 it('lets phones switch between the code and the result', function () {
@@ -668,7 +668,7 @@ it('keeps the list the learner opened while they type; an automatic one closes o
         ->not->toMatch("/addEventListener\\('pointerdown'[^\\n]*setTodoOpen/")
         ->not->toContain("window.addEventListener('blur'")
         ->toContain("if (event.key === 'Escape' && isTodoOpen()) {\n        setTodoOpen(false, true);")
-        ->toContain('(open ? todoTitle : todoToggle).focus();');
+        ->toContain('(open ? todoTitle : todoToggle).focus({ preventScroll: true });');
 });
 
 // ───────────────────────── Beginner walkthrough fixes (2026-12-08) ─────────────────────────

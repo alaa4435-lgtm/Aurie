@@ -19,6 +19,9 @@ use App\Services\ProjectProgressService;
 use App\Services\StageContentService;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
+use App\Support\WorkspaceChecks;
+use App\Support\WorkspaceSections;
+use Database\Seeders\StageBuildSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -48,9 +51,9 @@ class ContentManagementController extends Controller
     {
         abort_unless($stage->isGuide(), 404);
 
-        $stage->load(['template:id,name,slug', 'guide', 'resources' => fn ($query) => $query->orderBy('sort_order')->orderBy('id')]);
+        $stage->load(['template:id,name,slug', 'guide', 'resources' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'), 'build.buildSpec']);
 
-        return view('admin.content.edit', ['stage' => $stage, 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage)]);
+        return view('admin.content.edit', ['stage' => $stage, 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'workspace' => $this->workspaceSections($stage)]);
     }
 
     /**
@@ -99,7 +102,7 @@ class ContentManagementController extends Controller
     {
         abort_unless($stage->isGuide(), 404);
 
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews());
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace());
 
         return to_route('admin.content.edit', $stage)->with('toast', __('admin.saved'));
     }
@@ -164,6 +167,58 @@ class ContentManagementController extends Controller
         }
 
         return $rows;
+    }
+
+    /**
+     * The paired build step's workspace for the "Workspace" tab, section by section: its text boxes (the unsaved text
+     * after a failed save), what its checks look for, and whether it can go back to the original.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function workspaceSections(Stage $stage): array
+    {
+        $build = $stage->build?->buildSpec;
+
+        if ($build === null) {
+            return [];
+        }
+
+        $original = StageBuildSeeder::original($stage->build);
+        $restoring = (array) old('workspace.restore', []);
+        $box = function (string $path, array $texts): array {
+            return collect($texts)->map(fn (?string $saved, string $locale): array => [
+                'field' => 'workspace.'.str_replace('{locale}', $locale, $path),
+                'saved' => (string) $saved,
+                'value' => (string) old('workspace.'.str_replace('{locale}', $locale, $path), $saved),
+            ])->all();
+        };
+
+        return array_map(function (array $section) use ($build, $original, $restoring, $box): array {
+            ['type' => $type, 'file' => $file, 'line' => $line] = $section;
+            $checks = $type === 'step' && $file !== null ? ($build->checks[$file] ?? []) : [];
+
+            return [
+                ...$section,
+                'file_name' => $file === null ? null : __('workspace.focus.files')[$file],
+                'is_edited' => WorkspaceSections::isEdited($build, $original, $section),
+                'is_restoring' => in_array($section['key'], $restoring, true),
+                'instruction' => $type === 'step' && $line !== null
+                    ? $box("instructions.{locale}.{$line}", ['en' => $build->instructions_en[$line], 'ar' => $build->instructions_ar[$line] ?? ''])
+                    : null,
+                'todos' => array_map(fn (array $check, int $index): array => [
+                    'texts' => $box("checks.{$file}.{$index}.{locale}", ['en' => $check['message_en'] ?? '', 'ar' => $check['message_ar'] ?? '']),
+                    'checks' => WorkspaceChecks::describe($check),
+                ], $checks, array_keys($checks)),
+                'names' => WorkspaceChecks::names($checks),
+                'extras' => $type === 'extras'
+                    ? array_map(fn (array $extra, int $index): array => $box("extras.{$file}.{$index}.{locale}", ['en' => $extra['en'] ?? '', 'ar' => $extra['ar'] ?? '']), $build->extras[$file], array_keys($build->extras[$file]))
+                    : [],
+                'code' => $type === 'starter' ? [
+                    'saved' => (string) $build->{'starter_'.$file},
+                    'value' => (string) old("workspace.starter.{$file}", $build->{'starter_'.$file}),
+                ] : null,
+            ];
+        }, WorkspaceSections::of($build));
     }
 
     /**

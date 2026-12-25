@@ -4,7 +4,7 @@
 @section('lead', __('guide.lead'))
 
 @php
-    $sections = __('guide.sections');
+    $sections = \App\Support\UserGuide::sections();
     // The guide is linked from the footers and the learner top bar, not from the legal icon tabs
     $legalNav = false;
     $hasVideo = file_exists(public_path('videos/aurie-demo.mp4'));

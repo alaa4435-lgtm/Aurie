@@ -22,7 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Workspace code is stored exactly as typed: no trimming, and '' stays ''
         $isWorkspaceCode = fn (Request $request): bool => $request->is('stage-progress/*/code', 'stage-progress/*/verify');
-        $middleware->trimStrings(except: [$isWorkspaceCode]);
+        // The admin's starter code (stage editor) keeps its spaces too, the other fields of that form are trimmed
+        $middleware->trimStrings(except: [$isWorkspaceCode, 'workspace.starter.*']);
         $middleware->convertEmptyStringsToNull(except: [$isWorkspaceCode]);
 
         $middleware->alias([

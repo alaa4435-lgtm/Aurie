@@ -67,6 +67,8 @@ return [
         'todo_hide' => 'أخفِ قائمة المهام',
         'todo_count' => ':done من :total منجزة',
         'next' => 'التالي: :file',
+        'open_file' => 'افتح :file',
+        'todo_title' => 'المهام',
         'view' => 'اعرض',
         'view_code' => 'الكود',
         'view_result' => 'النتيجة',
