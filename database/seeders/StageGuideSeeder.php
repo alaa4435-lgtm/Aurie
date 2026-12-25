@@ -16,7 +16,7 @@ class StageGuideSeeder extends Seeder
 {
     use RefusesLiveReseed;
 
-    /** Shown in both languages until the owner adds the Arabic (draft in arabic_strings.txt). */
+    /** The landing sign-up guide shows it in both languages until the owner adds the Arabic. */
     private const PRACTICE_FORM = 'This form is for practice. It does not send anything yet.';
 
     private const MDN = 'https://developer.mozilla.org/en-US/docs/';
@@ -1307,7 +1307,7 @@ CODE,
                                 ['<label for="name">', 'The name of the field. for matches the id of the input.', 'اسم الحقل، وقيمة for تطابق id الحقل.'],
                                 ['type="email"', 'The browser checks that it looks like an email.', 'يتحقق المتصفح من أنه يشبه بريداً إلكترونياً.'],
                                 ['required', 'The form is not sent while this field is empty.', 'لا يُرسل النموذج ما دام هذا الحقل فارغاً.'],
-                                ['<form>', self::PRACTICE_FORM, self::PRACTICE_FORM],
+                                ['<form>', self::PRACTICE_FORM, 'هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً.'],
                                 ['<textarea>', 'A big field for a message of several lines.', 'حقل كبير لرسالة من عدة أسطر.'],
                             ],
                             logic: [

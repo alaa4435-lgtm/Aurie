@@ -205,6 +205,11 @@ it('makes the attribute wording live, keeps what the admin wrote and changes not
     $lessons[0]['logic_ar'] = 'نص كتبه المشرف.';
     $navbar->guide->update(['lessons' => $lessons]);
 
+    $contact = Stage::query()->where('slug', 'contact-guide')->firstOrFail();
+    $lessons = $contact->guide->lessons;
+    $lessons[0]['explain_ar'][3]['text'] = 'This form is for practice. It does not send anything yet.';
+    $contact->guide->update(['lessons' => $lessons]);
+
     $run = function (): string {
         ob_start();
         (require database_path('migrations/2026_12_25_160000_name_html_attributes_in_arabic.php'))->up();
@@ -218,10 +223,27 @@ it('makes the attribute wording live, keeps what the admin wrote and changes not
     expect($new)->toContain('هذه السمة')
         ->and(heroLesson($intro, 'links-and-attributes')['explain_ar'][1]['text'])->toBe($new)
         ->and(heroLesson($navbar, 'the-menu-in-html')['logic_ar'])->toBe('نص كتبه المشرف.')
+        ->and(heroLesson($contact, 'three-fields-and-a-button')['explain_ar'][3]['text'])->toBe('هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً.')
         ->and(substr_count($output, 'Kept'))->toBe(1)
         ->and($output)->toContain('portfolio/navbar-guide lesson the-menu-in-html logic_ar')
         ->and($run())->toBe($output)
         ->and(StageGuide::all()->toArray())->toBe($before);
+});
+
+it('keeps the contact form note the admin wrote', function () {
+    $contact = Stage::query()->where('slug', 'contact-guide')->firstOrFail();
+    $lessons = $contact->guide->lessons;
+
+    expect($lessons[0]['explain_ar'][3]['text'])->toBe('هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً.'); // the seeder says it too
+
+    $lessons[0]['explain_ar'][3]['text'] = 'نص كتبه المشرف.';
+    $contact->guide->update(['lessons' => $lessons]);
+
+    ob_start();
+    (require database_path('migrations/2026_12_25_160000_name_html_attributes_in_arabic.php'))->up();
+
+    expect(ob_get_clean())->toContain('portfolio/contact-guide lesson three-fields-and-a-button explain_ar.3.text')
+        ->and(heroLesson($contact, 'three-fields-and-a-button')['explain_ar'][3]['text'])->toBe('نص كتبه المشرف.');
 });
 
 // ───────────────────────── The seeders ─────────────────────────
