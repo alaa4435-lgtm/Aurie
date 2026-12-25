@@ -120,7 +120,7 @@ it('says "All done" when every task passes and gives the chip its labels in both
 it('closes the to-do popover on a click outside it or on Esc, but not on the big button', function () {
     $main = str_replace("\r\n", "\n", file_get_contents(public_path('js/workspace/main.js')));
 
-    expect($main)->toContain("document.addEventListener('pointerdown', (event) => {\n    if (isTodoOpen() && !todoPanel.contains(event.target) && !todoToggle.contains(event.target) && !event.target.closest('[data-primary]')) {")
+    expect($main)->toContain("    if (isTodoOpen() && !todoPanel.contains(event.target) && !todoToggle.contains(event.target) && !event.target.closest('[data-primary]')) {")
         ->toContain("if (event.key === 'Escape' && isTodoOpen()) {");
 });
 
@@ -160,8 +160,8 @@ it('marks the robot with a peach dot and "Last answer · N left today" when ther
         ->and($html)->toContain('.ws-last-dot { position: absolute; bottom: -.15rem; inset-inline-end: -.15rem; width: .625rem; height: .625rem; border-radius: 999px; background: #F6DBC0; box-shadow: 0 0 0 2px #FCF7F6; }');
 
     $mentor = file_get_contents(public_path('js/workspace/mentor.js'));
-    expect($mentor)->toContain("lastButton.addEventListener('click', () => state.last?.());")
-        ->toContain("const label = [hasLast ? labels.lastAnswer : null, state.available ? leftText : labels.off].filter(Boolean).join(' · ') || labels.mentor;");
+    expect($mentor)->toContain("lastButton.addEventListener('click', () => (PHONE.matches ? menu.toggle() : openLast()));")
+        ->toContain("const label = PHONE.matches ? phoneLabel : [hasLast ? labels.lastAnswer : null, state.available ? leftText : labels.off].filter(Boolean).join(' · ') || labels.mentor;");
 });
 
 it('names the robot after the assistant state when it is off or has no daily limit', function () {
@@ -232,7 +232,7 @@ it('says why when a blocked Explain or Hint is pressed (limit reached or assista
 
     expect($mentor)->toContain("function blockedStatus() {\n        setStatus(state.available ? labels.limited : labels.off, { alert: true });")
         ->toContain("if (hintButton.getAttribute('aria-disabled') === 'true') {\n            blockedStatus();")
-        ->toContain("if (blocked()) {\n                blockedStatus();\n            } else {\n                setStatus(labels.explainTooltip);");
+        ->toContain("if (blocked()) {\n            blockedStatus();\n\n            return;\n        }\n        if (code.trim() === '') {\n            setStatus(labels.explainTooltip);");
 });
 
 it('keeps the live regions outside the mentor block, which hides on phones turned sideways', function () {

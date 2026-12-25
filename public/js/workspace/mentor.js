@@ -3,9 +3,10 @@
 // the model and never decides pass or fail. Answers arrive as escaped HTML (only inline code), shown in a
 // card above the bar (phones: a bottom sheet). Status, loading and errors show in a small toast above the bar;
 // a hidden line that is always in the page reads them out. The robot button shows the requests left today and
-// opens the last answer again.
+// opens the last answer again; on phones it opens a small menu instead (robot-menu.js): Explain, Hint, Last answer.
 
 import { highlight } from '../editor/highlight.js';
+import { createRobotMenu, PHONE } from './robot-menu.js';
 
 const LANGUAGES = { html: 'html', css: 'css', js: 'js' };
 const SHOWN_LINES = 6;
@@ -14,7 +15,7 @@ const SHOWN_LINES = 6;
  * @param {object} hooks
  *   config: the page's mentor config; csrfToken; payload(): the code of every file;
  *   activeTab(): the open file; selection(): the selected code; focusEditor(); highlight(on): keep the selection lit;
- *   closeTodo(); busy(on): the primary button follows the mentor while it asks
+ *   openCode(): the whole open file; closeTodo(); busy(on): the primary button follows the mentor while it asks
  */
 export function createMentor(hooks) {
     const $ = (selector) => document.querySelector(selector);
@@ -44,6 +45,12 @@ export function createMentor(hooks) {
     const cardTitle = $('[data-ai-title]');
     const cardChip = $('[data-ai-chip]');
     const cardBody = $('[data-ai-body]');
+    const menuNew = $('[data-robot-new]');
+    const menuLeft = $('[data-robot-left]');
+    const menuItem = (name) => $('[data-robot-menu]').querySelector(`[data-robot-item="${name}"]`);
+
+    // Phones: the toast is one line, so the long messages have a short twin (screen readers still get the long one)
+    const shortText = new Map(Object.entries(labels.short).map(([key, text]) => [labels[key], text]));
 
     const state = {
         available: config.available,
@@ -55,6 +62,7 @@ export function createMentor(hooks) {
         retryTimer: null,
         toastTimer: null,
         last: null, // () => opens the last answer again
+        lastIsNew: false, // not opened again from the phone menu yet
         opener: null, // the button that opened the card (focus goes back to it)
     };
 
@@ -81,7 +89,7 @@ export function createMentor(hooks) {
 
             return;
         }
-        status.textContent = text;
+        status.textContent = (PHONE.matches && shortText.get(text)) || text;
         toast.title = text;
         alertIcon.classList.toggle('hidden', !alert);
         toastSpinner.classList.toggle('hidden', !spinner);
@@ -106,7 +114,12 @@ export function createMentor(hooks) {
         lastDot.classList.toggle('hidden', !hasLast);
 
         const leftText = hasLimit ? labels.leftToday.replace('__COUNT__', state.remaining) : null;
-        const label = [hasLast ? labels.lastAnswer : null, state.available ? leftText : labels.off].filter(Boolean).join(' · ') || labels.mentor;
+        menuNew.classList.toggle('hidden', !hasLast || !state.lastIsNew);
+        menuItem('last').setAttribute('aria-disabled', String(!hasLast));
+        menuLeft.textContent = state.available ? leftText ?? '' : labels.off;
+
+        const phoneLabel = [labels.mentor, state.available ? leftText : labels.off].filter(Boolean).join(' · ');
+        const label = PHONE.matches ? phoneLabel : [hasLast ? labels.lastAnswer : null, state.available ? leftText : labels.off].filter(Boolean).join(' · ') || labels.mentor;
         lastButton.setAttribute('aria-label', label);
         lastButton.title = label;
     }
@@ -131,6 +144,9 @@ export function createMentor(hooks) {
         const hintBlocked = blocked() && state.hints.length === 0;
         hintButton.setAttribute('aria-disabled', String(hintBlocked));
         hintButton.title = !state.available ? labels.off : state.remaining === 0 && hintBlocked ? labels.limited : labels.hint;
+
+        menuItem('explain').setAttribute('aria-disabled', String(blocked() || state.busy));
+        menuItem('hint').setAttribute('aria-disabled', String(hintBlocked || state.busy));
 
         explainButton.disabled = state.busy;
         hintButton.disabled = state.busy;
@@ -246,7 +262,8 @@ export function createMentor(hooks) {
         card.classList.add('hidden');
         hooks.highlight(false);
         if (returnFocus) {
-            state.opener?.focus();
+            // Phones hide Explain and Hint: the focus goes to the robot, which opened them
+            (state.opener?.offsetParent ? state.opener : lastButton).focus();
         }
     }
 
@@ -257,7 +274,34 @@ export function createMentor(hooks) {
         return node.textContent;
     };
 
+    /** A new answer: the robot (and the phone menu) can open it again. */
+    function setLast(show) {
+        state.last = show;
+        state.lastIsNew = true;
+        renderRobot();
+    }
+
+    function openLast() {
+        if (!state.last) {
+            return;
+        }
+        state.last();
+        state.lastIsNew = false;
+        renderRobot();
+    }
+
     // ───────────────────────── Explain ─────────────────────────
+
+    /** The start of the open file, whole lines only, as much as one question may hold. */
+    function startOfFile() {
+        const code = hooks.openCode().trimEnd();
+        if (code.length <= config.maxSelection) {
+            return code;
+        }
+        const start = code.slice(0, config.maxSelection);
+
+        return start.slice(0, Math.max(start.lastIndexOf('\n'), 0)) || start;
+    }
 
     function showExplain(code, tab, html, opener) {
         const lines = code.replace(/\n+$/, '').split('\n');
@@ -271,25 +315,24 @@ export function createMentor(hooks) {
         });
         hooks.highlight(true);
         openCard({ title: labels.explainTitle, nodes: [box, answer(html), another], spoken: plain(html), opener });
-        state.last = () => showExplain(code, tab, html, lastButton);
-        renderRobot();
+        setLast(() => showExplain(code, tab, html, lastButton));
     }
 
-    function explain() {
+    /** `orFile` (the phone menu): with nothing selected, explain the open file, since selecting by touch is hard. */
+    function explain({ orFile = false } = {}) {
         if (state.busy) {
             return;
         }
-        if (explainButton.getAttribute('aria-disabled') === 'true') {
-            if (blocked()) {
-                blockedStatus();
-            } else {
-                setStatus(labels.explainTooltip);
-            }
+        const selected = hooks.selection();
+        const code = selected.trim() === '' && orFile ? startOfFile() : selected;
+        if (blocked()) {
+            blockedStatus();
 
             return;
         }
-        const code = hooks.selection();
         if (code.trim() === '') {
+            setStatus(labels.explainTooltip);
+
             return;
         }
         if (code.length > config.maxSelection) {
@@ -304,7 +347,7 @@ export function createMentor(hooks) {
             setBusy(null, false);
             remember(json);
             if (json.status !== 'ok') {
-                failed(json, explain);
+                failed(json, () => explain({ orFile }));
 
                 return;
             }
@@ -347,8 +390,7 @@ export function createMentor(hooks) {
         }
 
         openCard({ title: labels.hintTitle, nodes, spoken: `${labels.hintStatus.replace('__LEVEL__', level)}. ${plain(latest.html)}`, opener });
-        state.last = () => showHints(lastButton);
-        renderRobot();
+        setLast(() => showHints(lastButton));
     }
 
     function requestHint(opener = hintButton) {
@@ -413,8 +455,7 @@ export function createMentor(hooks) {
         });
         const heading = el('h3', 'mt-4 text-xs font-semibold uppercase tracking-[0.08em] text-[#6E5B70] rtl:normal-case rtl:tracking-normal rtl:text-[13px]', labels.stillMissing);
         openCard({ title: labels.checkTitle, chip: labels.notComplete, nodes: [answer(json.ai.html), heading, list], spoken: plain(json.ai.html), opener });
-        state.last = () => showCheck(json, lastButton);
-        renderRobot();
+        setLast(() => showCheck(json, lastButton));
     }
 
     /** The mentor can add words to Check my work (on, requests left, not asking already). */
@@ -452,7 +493,7 @@ export function createMentor(hooks) {
 
     // ───────────────────────── Wiring ─────────────────────────
 
-    explainButton.addEventListener('click', explain);
+    explainButton.addEventListener('click', () => explain());
     hintButton.addEventListener('click', hint);
     retryButton.addEventListener('click', () => {
         const again = state.retry;
@@ -463,7 +504,21 @@ export function createMentor(hooks) {
     });
     toastClose.addEventListener('click', hideToast);
     // Without a last answer the robot only shows its tooltip
-    lastButton.addEventListener('click', () => state.last?.());
+    lastButton.addEventListener('click', () => (PHONE.matches ? menu.toggle() : openLast()));
+    const menu = createRobotMenu({
+        button: lastButton,
+        panel: $('[data-robot-panel]'),
+        menu: $('[data-robot-menu]'),
+        onOpen: () => {
+            hooks.closeTodo();
+            closeCard(false);
+            if (!state.busy) {
+                hideToast(); // the menu and the toast share the space above the bar; "Thinking..." stays
+            }
+        },
+        onChoose: (name) => ({ explain: () => explain({ orFile: true }), hint, last: openLast })[name](),
+    });
+    PHONE.addEventListener('change', renderRobot);
     $('[data-ai-close]').addEventListener('click', () => closeCard(true));
 
     document.addEventListener('keydown', (event) => {
@@ -485,6 +540,7 @@ export function createMentor(hooks) {
         state.last = () => openCard({ title: titles[config.last.mode] ?? labels.lastTitle, nodes: [answer(config.last.html)], spoken: plain(config.last.html), opener: lastButton });
     }
 
+    state.lastIsNew = state.last !== null;
     renderRobot();
     renderButtons();
 
@@ -492,6 +548,7 @@ export function createMentor(hooks) {
         canCheck,
         check,
         closeCard,
+        closeMenu: () => menu.close(false),
         selectionChanged() {
             const has = hooks.selection().trim() !== '';
             if (has !== state.hasSelection) {

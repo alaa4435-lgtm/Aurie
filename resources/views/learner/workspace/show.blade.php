@@ -50,6 +50,7 @@
             'todoCount' => __('workspace.focus.todo_count', ['done' => '__DONE__', 'total' => '__TOTAL__']),
             'checkWork' => __('workspace.check_my_work'),
             'next' => __('workspace.focus.next', ['file' => '__FILE__']),
+            'openFile' => __('workspace.focus.open_file', ['file' => '__FILE__']),
             'todoNext' => __('workspace.focus.todo_next', ['item' => '__ITEM__']),
             'todoTitle' => __('workspace.focus.todo'),
             'allDone' => __('workspace.focus.all_done'),
@@ -134,6 +135,8 @@
                 'stillMissing' => __('ai.still_missing'),
                 'lastTitle' => __('ai.last_title'),
                 'selectionTooLong' => __('ai.selection_too_long', ['max' => config('ai.max_selection_characters')]),
+                // Phones: the same messages in a few words, so the toast stays on one line
+                'short' => __('ai.short'),
             ],
         ],
     ];
@@ -523,6 +526,9 @@
     </section>
 </div>
 
+{{-- Phones: a light dim behind the to-do sheet; a tap on it closes the sheet (styles: learner.css) --}}
+<div class="ws-dim hidden" aria-hidden="true" data-todo-dim></div>
+
 {{-- ───────── Bottom bar: the to-do chip, the AI mentor (robot, Explain, Hint) and ONE primary button ───────── --}}
 <div class="relative z-30 shrink-0 border-t border-[#EBE2EA] bg-[#FCF7F6]">
     @if ($pictures['enabled'])
@@ -576,9 +582,12 @@
 
     {{-- ───────── To-do popover: opens from the to-do chip, floating above it (click outside or Esc closes it) ───────── --}}
     <section id="ws-todo" class="ws-drawer ws-card hidden" role="region" aria-labelledby="ws-todo-title" data-todo-panel>
+        <span class="ws-sheet-only ws-sheet-grabber" aria-hidden="true"></span>
         <div class="ws-scroll overflow-y-auto rounded-2xl px-4 pb-3 pt-1 sm:px-5 sm:pb-4" data-todo-scroll>
             {{-- Step label + the checks: the checks are the one place that says what to do --}}
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center justify-between gap-3" data-todo-head>
+                {{-- Phones: the sheet's own title, "To do 0/2" (main.js fills in the numbers) --}}
+                <p id="ws-todo-sheet-title" class="ws-sheet-only ws-sheet-title">{{ __('workspace.focus.todo_title') }} <span dir="ltr" data-todo-sheet-count>0/0</span></p>
                 <h2 id="ws-todo-title" tabindex="-1" class="min-w-0 text-xs font-medium uppercase tracking-[0.08em] rtl:tracking-normal text-[#6E5B70] focus:outline-none rtl:text-[13px]" data-step-label>{{ __('workspace.focus.step_of', ['current' => 1, 'total' => count($tabs)]) }} · <span dir="ltr">{{ $fileNames[$tabs[0]] }}</span></h2>
                 <button type="button" aria-label="{{ __('workspace.focus.todo_hide') }}" title="{{ __('workspace.focus.todo_hide') }}" data-todo-close
                     class="-me-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:bg-[#F6F0F1] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
@@ -637,6 +646,26 @@
         $leftToday = $mentor['remaining'] !== null ? __('ai.left_today', ['count' => $mentor['remaining']]) : null;
         $robotLabel = collect([$hasLastAnswer ? __('ai.last_answer') : null, $mentor['available'] ? $leftToday : __('ai.off')])->filter()->implode(' · ') ?: __('ai.label');
     @endphp
+
+    {{-- ───────── Phones: the robot's menu, above the robot (robot-menu.js); wider screens have Explain and Hint in the bar ───────── --}}
+    <div class="ws-robot-menu ws-card hidden" data-robot-panel>
+        <div id="ws-robot-menu" role="menu" aria-label="{{ __('ai.label') }}" data-robot-menu>
+            <button type="button" role="menuitem" tabindex="-1" class="ws-robot-item" data-robot-item="explain">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span>{{ __('ai.menu.explain') }}</span>
+            </button>
+            <button type="button" role="menuitem" tabindex="-1" class="ws-robot-item" data-robot-item="hint">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+                <span>{{ __('ai.menu.hint') }}</span>
+            </button>
+            <button type="button" role="menuitem" tabindex="-1" class="ws-robot-item" data-robot-item="last" aria-disabled="{{ $hasLastAnswer ? 'false' : 'true' }}">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg>
+                <span>{{ __('ai.last_answer') }}</span>
+                <span @class(['ws-robot-new', 'hidden' => ! $hasLastAnswer]) aria-hidden="true" data-robot-new></span>
+            </button>
+        </div>
+        <p class="ws-robot-left" data-robot-left>{{ $mentor['available'] ? $leftToday : __('ai.off') }}</p>
+    </div>
 
     <div class="flex h-[4.25rem] items-center gap-2 px-2 sm:gap-3 sm:px-5" data-ws-bar-row>
         {{-- To-do chip: ring, done/total, the next task on one line; opens the to-do popover above it --}}
@@ -704,7 +733,7 @@
 <script src="{{ asset('js/code-check.js') }}?v={{ filemtime(public_path('js/code-check.js')) }}"></script>
 {{-- The files main.js imports get a version too, so a learner never runs an old copy after an update --}}
 @php
-    $importMap = ['imports' => collect(['js/workspace/preview.js', 'js/workspace/mentor.js', 'js/workspace/todo-chip.js', 'js/workspace/pictures.js', 'js/workspace/pictures-rewrite.js', 'js/workspace/drop-overlay.js', 'js/editor/monaco-theme.js', 'js/editor/highlight.js', 'js/editor/colored-textarea.js'])
+    $importMap = ['imports' => collect(['js/workspace/preview.js', 'js/workspace/mentor.js', 'js/workspace/todo-chip.js', 'js/workspace/robot-menu.js', 'js/workspace/pictures.js', 'js/workspace/pictures-rewrite.js', 'js/workspace/drop-overlay.js', 'js/editor/monaco-theme.js', 'js/editor/highlight.js', 'js/editor/colored-textarea.js'])
         ->mapWithKeys(fn ($file) => [asset($file) => asset($file).'?v='.filemtime(public_path($file))])->all()];
 @endphp
 <script type="importmap">@json($importMap)</script>

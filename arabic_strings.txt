@@ -8000,3 +8000,15 @@ guide.sections.9.faq.4.q = هل أستطيع أن أبدأ من جديد؟
 guide.sections.9.faq.4.a = نعم. «ابدأ هذا الملف من جديد» يعيد كود البداية إلى ملف واحد، و«مشروع جديد» يبدأ موقعًا جديدًا. يمكنك أن تملك أكثر من مشروع.
 guide.sections.9.faq.5.q = من يستطيع أن يرى موقعي وملفي الشخصي؟
 guide.sections.9.faq.5.a = يستطيع أي شخص لديه الرابط أن يفتح موقعك بعد نشره. أما ملفك الشخصي فيبقى خاصًا حتى تجعله عامًا.
+
+# Phone workspace (added 2026-12-25, drafts)
+workspace.focus.open_file = افتح :file
+workspace.focus.todo_title = المهام
+ai.menu.explain = اشرح هذه الخطوة
+ai.menu.hint = أعطني تلميحًا
+ai.short.error = المساعد غير متاح الآن
+ai.short.limited = لا طلبات متبقية حتى منتصف الليل
+ai.short.throttled = انتظر بضع ثوانٍ
+ai.short.done = اكتملت المرحلة. اضغط «إكمال».
+ai.short.explainTooltip = اكتب بعض الكود أولًا
+ai.short.selectionTooLong = حدّد جزءًا أقصر

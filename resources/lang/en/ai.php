@@ -33,4 +33,17 @@ return [
     'last_title' => 'Last answer',
     'selection_required' => 'Select some code in the editor first.',
     'selection_too_long' => 'Select a shorter part (:max characters at most).',
+    // Phones: the robot's menu, and one-line versions of the long messages (the key is the label they replace)
+    'menu' => [
+        'explain' => 'Explain this step',
+        'hint' => 'Give me a hint',
+    ],
+    'short' => [
+        'error' => 'Not available right now',
+        'limited' => 'No requests left until midnight',
+        'throttled' => 'Wait a few seconds',
+        'done' => 'This stage is done. Press Complete.',
+        'explainTooltip' => 'Write some code first',
+        'selectionTooLong' => 'Select a shorter part',
+    ],
 ];

@@ -67,6 +67,8 @@ return [
         'todo_hide' => 'Hide the to-do list',
         'todo_count' => ':done of :total done',
         'next' => 'Next: :file',
+        'open_file' => 'Open :file',
+        'todo_title' => 'To do',
         'view' => 'Show',
         'view_code' => 'Code',
         'view_result' => 'Result',

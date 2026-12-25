@@ -526,5 +526,13 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
   - It works in its own databases (`aurie_guide_screenshots_en`, `_ar`: migrate + seed, then `guide:screenshots-demo` makes the learner "Sara Ahmed") with its own servers on ports 8123 / 8124, and drops them at the end. The site's database and the real demo account are never used; `guide:screenshots-demo` refuses any other database. The password is random per run and never written down. AI requests are blocked in the browser and `AI_FAKE` is on.
   - A step whose target is missing or outside the picture, or a picture over 150 KB, is reported under "Not taken" and the run ends with an error.
 - New step: add it in both lang files and in `shoot.py` under the same key, then run the script with `--only`.
-- **Phone screenshots**: only three for now (login, My projects, the guide). The phone workspace will change later, so the workspace steps show the desktop only; add phone pictures for them after that change.
+- **Phone screenshots**: three (login, My projects, the guide); the workspace steps show the desktop only. None of the three shows the workspace, so the phone workspace (PART D) needed no retake.
 - `App\Services\ProjectSolver` (finish a project's steps like a learner) is shared by `demo:learner` and `guide:screenshots-demo`.
+
+## Phone workspace, PART D (2026-12-25)
+- 640px and below; wider screens are unchanged (compared pixel by pixel at 1440, 768, 641 and sideways phones). One query, `PHONE` in `public/js/workspace/robot-menu.js`, the same one in the "Workspace on phones" block of `learner.css`. A short phone turned sideways keeps its own layout. Rules there start with `.ws-page`, because the page's inline styles come later.
+- Bottom bar: chip (ring + "0/2"), robot, one filling button ("Open style.css" instead of "Next: style.css"). The robot opens a menu (`[data-robot-panel]`): Explain this step, Give me a hint, Last answer, N left today.
+- "Explain this step" explains the selection; with nothing selected it sends the start of the open file (whole lines, up to `ai.max_selection_characters`), since selecting by touch is hard. The desktop Explain still needs a selection.
+- To-do sheet: in the page flow above the bar (`position: static`, max 45dvh), so the editor shrinks and is never covered; a dim (`[data-todo-dim]`) closes it on click, not on pointerdown, so the tap never reaches the code.
+- Toast: one line; `ai.short` holds the short versions, screen readers still get the long ones.
+- Top bar: back, stage name, Save chip, language. The Guide button is hidden on phones; the lesson opens from the roadmap.
