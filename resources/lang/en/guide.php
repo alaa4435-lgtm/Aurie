@@ -130,7 +130,7 @@ return [
                     'alt' => 'The workspace with five numbers: the top bar, the files, the editor, the preview and the bottom bar.',
                     'legend' => [
                         'Top bar: go back, save, open the guide, change the language.',
-                        'Files: index.html, style.css and script.js. Each file opens when the one before it passes.',
+                        'Files: index.html, style.css and, in some stages, script.js. Each file opens when the one before it passes.',
                         'Editor: you write your code here.',
                         'Live Preview: the result of your code.',
                         'Bottom bar: your to-do list, the AI mentor and "Check my work".',

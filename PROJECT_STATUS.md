@@ -521,6 +521,7 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - **Retake all screenshots after a UI change** (about 4 minutes, both languages side by side), from PowerShell in the project folder:
   - `python tools/guide-screenshots/shoot.py`
   - only some: `--only workspace-check,workspace-task`, one language: `--locale ar`. Look at the pictures afterwards.
+  - After a change to `workspace-finish`, the roadmap or the profile do a full run: finishing the stage changes the progress numbers in the later pictures.
   - Needs: MySQL running, `npm run build` done, Python with Playwright (`pip install playwright`, `playwright install chromium`). It is not part of the test suite.
   - It works in its own databases (`aurie_guide_screenshots_en`, `_ar`: migrate + seed, then `guide:screenshots-demo` makes the learner "Sara Ahmed") with its own servers on ports 8123 / 8124, and drops them at the end. The site's database and the real demo account are never used; `guide:screenshots-demo` refuses any other database. The password is random per run and never written down. AI requests are blocked in the browser and `AI_FAKE` is on.
   - A step whose target is missing or outside the picture, or a picture over 150 KB, is reported under "Not taken" and the run ends with an error.
