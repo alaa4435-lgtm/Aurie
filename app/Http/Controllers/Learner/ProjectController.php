@@ -99,7 +99,7 @@ class ProjectController extends Controller
 
     /**
      * عرض مشروع واحد مع مراحله.
-     * Route Model Binding يجيب المشروع، والـ Policy تتأكد إنه ملك المتعلم.
+     * Route Model Binding يجلب المشروع، وPolicy تتأكد أنه ملك المتعلم.
      */
     public function show(Request $request, Project $project)
     {

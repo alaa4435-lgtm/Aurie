@@ -120,7 +120,7 @@ return [
         'mixed' => ':attribute يجب أن يحتوي على حرف كبير وحرف صغير على الأقل.',
         'numbers' => ':attribute يجب أن يحتوي على رقم واحد على الأقل.',
         'symbols' => ':attribute يجب أن يحتوي على رمز واحد على الأقل.',
-        'uncompromised' => ':attribute ظهر في تسريب بيانات. يرجى اختيار :attribute مختلف.',
+        'uncompromised' => 'ظهر :attribute في تسريب بيانات. اختر :attribute مختلفًا.',
     ],
     'present' => 'يجب أن يكون :attribute موجوداً.',
     'present_if' => 'يجب أن يكون :attribute موجوداً عندما يكون :other هو :value.',

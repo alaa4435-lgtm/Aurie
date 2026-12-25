@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'welcome' => 'مرحبًا بيك في Aurie',
-    'get_started' => 'ابدأ الان',
+    'welcome' => 'مرحبًا بك في Aurie',
+    'get_started' => 'ابدأ الآن',
     'learn_build' => 'تعلّم وطبّق',
     'dashboard' => 'لوحة التحكم',
     'profile' => 'الملف الشخصي',
@@ -20,12 +20,12 @@ return [
     'next' => 'التالي',
     'confirm' => 'تأكيد',
     'close' => 'إغلاق',
-    'success' => 'تم بنجاح',
+    'success' => 'تمت العملية',
     'error' => 'خطأ',
     'warning' => 'تنبيه',
-    'loading' => 'جاري التحميل...',
-    'no_data' => 'لا يوجد بيانات',
-    'are_you_sure' => 'متأكد؟',
+    'loading' => 'جارٍ التحميل...',
+    'no_data' => 'لا توجد بيانات',
+    'are_you_sure' => 'هل أنت متأكد؟',
     'platform_description' => 'طوّر مهاراتك خطوة بخطوة من خلال دروس عملية، وطبّق ما تتعلمه، واحصل على المساعدة عندما تحتاج إليها.',
     // A mail-server failure (forgot password, verification email)
     'skip_to_content' => 'انتقل إلى المحتوى الرئيسي',
