@@ -191,6 +191,39 @@ it('keeps arabic the admin wrote and lists it', function () {
         ->and($lesson['explain_ar'][3]['text'])->toBe('لون آخر عند مرور الفأرة.');
 });
 
+it('makes the attribute wording live, keeps what the admin wrote and changes nothing on a second run', function () {
+    $intro = Stage::query()->where('slug', 'intro-web-dev-guide')->firstOrFail();
+    $navbar = Stage::query()->where('slug', 'navbar-guide')->firstOrFail();
+    $new = heroLesson($intro, 'links-and-attributes')['explain_ar'][1]['text'];
+
+    $lessons = $intro->guide->lessons;
+    $links = collect($lessons)->search(fn (array $lesson): bool => GuideLessonTexts::key($lesson) === 'links-and-attributes');
+    $lessons[$links]['explain_ar'][1]['text'] = str_replace('هذه السمة', 'هذه الخاصية', $new);
+    $intro->guide->update(['lessons' => $lessons]);
+
+    $lessons = $navbar->guide->lessons;
+    $lessons[0]['logic_ar'] = 'نص كتبه المشرف.';
+    $navbar->guide->update(['lessons' => $lessons]);
+
+    $run = function (): string {
+        ob_start();
+        (require database_path('migrations/2026_12_25_160000_name_html_attributes_in_arabic.php'))->up();
+
+        return ob_get_clean();
+    };
+
+    $output = $run();
+    $before = StageGuide::all()->toArray();
+
+    expect($new)->toContain('هذه السمة')
+        ->and(heroLesson($intro, 'links-and-attributes')['explain_ar'][1]['text'])->toBe($new)
+        ->and(heroLesson($navbar, 'the-menu-in-html')['logic_ar'])->toBe('نص كتبه المشرف.')
+        ->and(substr_count($output, 'Kept'))->toBe(1)
+        ->and($output)->toContain('portfolio/navbar-guide lesson the-menu-in-html logic_ar')
+        ->and($run())->toBe($output)
+        ->and(StageGuide::all()->toArray())->toBe($before);
+});
+
 // ───────────────────────── The seeders ─────────────────────────
 
 it('refuses to seed the lessons again on a database that has them', function (string $seeder) {

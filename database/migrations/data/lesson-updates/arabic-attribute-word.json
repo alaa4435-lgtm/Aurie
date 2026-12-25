@@ -1,0 +1,22 @@
+[
+    {
+        "table": "stage_guides",
+        "stage": "shared/intro-web-dev-guide",
+        "lesson": "links-and-attributes",
+        "path": "explain_ar.1.text",
+        "old": [
+            "1657efda625b6ebe3b1ad871ed4b301af4e75eaa"
+        ],
+        "new": "سمة (Attribute): معلومة إضافية تُكتب داخل وسم البداية. هذه السمة تحدد إلى أين ينقلك الرابط."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/navbar-guide",
+        "lesson": "the-menu-in-html",
+        "path": "logic_ar",
+        "old": [
+            "3f992d3c8705a8c9fb8a67fa4c4383fc06e0b3ed"
+        ],
+        "new": "الأقسام التي تحمل هذه المعرّفات ستأتي في المراحل القادمة، لذلك لا تعمل الروابط الآن. وهذا طبيعي."
+    }
+]

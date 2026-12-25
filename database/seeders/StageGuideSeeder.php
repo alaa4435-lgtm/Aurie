@@ -378,7 +378,7 @@ HTML;
                         code: '<a href="https://www.wikipedia.org">Visit Wikipedia</a>',
                         explain: [
                             ['<a', 'The link tag (a is short for "anchor").', 'وسم الرابط (حرف a اختصار anchor أي "مرساة").'],
-                            ['href="..."', 'An attribute: extra information written inside the opening tag. This one says where the link goes.', 'سمة (Attribute): معلومة إضافية تُكتب داخل وسم البداية. هذه الخاصية تحدد إلى أين ينقلك الرابط.'],
+                            ['href="..."', 'An attribute: extra information written inside the opening tag. This one says where the link goes.', 'سمة (Attribute): معلومة إضافية تُكتب داخل وسم البداية. هذه السمة تحدد إلى أين ينقلك الرابط.'],
                             ['Visit Wikipedia', 'The text people see and click.', 'النص الذي يراه الزوار ويضغطون عليه.'],
                             ['</a>', 'Ends the link.', 'ينهي الرابط.'],
                         ],
@@ -610,7 +610,7 @@ CODE,
                             ],
                             logic: [
                                 'The sections come in the next stages, so the links do not move yet. That is normal.',
-                                'الأقسام تأتي في المراحل القادمة، لذلك لا تنقلك الروابط الآن. وهذا طبيعي.',
+                                'الأقسام التي تحمل هذه المعرّفات ستأتي في المراحل القادمة، لذلك لا تعمل الروابط الآن. وهذا طبيعي.',
                             ],
                             try: [
                                 'Write your own name in the logo.',
