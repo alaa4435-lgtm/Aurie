@@ -246,6 +246,38 @@ it('keeps the contact form note the admin wrote', function () {
         ->and(heroLesson($contact, 'three-fields-and-a-button')['explain_ar'][3]['text'])->toBe('نص كتبه المشرف.');
 });
 
+it('translates the practice note of both forms where it is still in english, and keeps what the admin wrote', function (string $slug, string $other) {
+    $guide = fn (string $slug): StageGuide => Stage::query()->where('slug', $slug)->firstOrFail()->guide;
+    $note = fn (string $slug): string => collect($guide($slug)->lessons[0]['explain_ar'])->firstWhere('code', '<form>')['text'];
+    $write = function (string $slug, string $text) use ($guide): void {
+        $lessons = $guide($slug)->lessons;
+        $row = collect($lessons[0]['explain_ar'])->search(fn (array $row): bool => $row['code'] === '<form>');
+        $lessons[0]['explain_ar'][$row]['text'] = $text;
+        $guide($slug)->update(['lessons' => $lessons]);
+    };
+    $run = function (): string {
+        ob_start();
+        (require database_path('migrations/2026_12_26_100000_translate_practice_form_notes.php'))->up();
+
+        return ob_get_clean();
+    };
+    $arabic = 'هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً.';
+
+    expect($note($slug))->toBe($arabic); // the seeder says it too
+
+    $write($slug, 'This form is for practice. It does not send anything yet.');
+    $write($other, 'نص كتبه المشرف.');
+    $output = $run();
+    $before = StageGuide::all()->toArray();
+
+    expect($note($slug))->toBe($arabic)
+        ->and($note($other))->toBe('نص كتبه المشرف.')
+        ->and(substr_count($output, 'Kept'))->toBe(1)
+        ->and($output)->toContain("/{$other} lesson ")
+        ->and($run())->toBe($output)
+        ->and(StageGuide::all()->toArray())->toBe($before);
+})->with([['cta-guide', 'contact-guide'], ['contact-guide', 'cta-guide']]);
+
 // ───────────────────────── The seeders ─────────────────────────
 
 it('refuses to seed the lessons again on a database that has them', function (string $seeder) {

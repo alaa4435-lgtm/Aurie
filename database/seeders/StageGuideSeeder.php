@@ -16,7 +16,7 @@ class StageGuideSeeder extends Seeder
 {
     use RefusesLiveReseed;
 
-    /** The landing sign-up guide shows it in both languages until the owner adds the Arabic. */
+    /** The English note near the two practice forms (portfolio contact, landing sign-up). */
     private const PRACTICE_FORM = 'This form is for practice. It does not send anything yet.';
 
     private const MDN = 'https://developer.mozilla.org/en-US/docs/';
@@ -2167,7 +2167,7 @@ CODE,
                                 ['id="signup"', 'Both "Get started" buttons jump here.', 'زرّا "Get started" ينقلانك إلى هنا.'],
                                 ['<label for="email">', 'The name of the field. for matches the id of the input.', 'اسم الحقل. for يطابق id الحقل.'],
                                 ['type="email" required', 'The browser checks it is an email and not empty.', 'يتحقق المتصفح من أنه بريد إلكتروني وأنه ليس فارغاً.'],
-                                ['<form>', self::PRACTICE_FORM, self::PRACTICE_FORM],
+                                ['<form>', self::PRACTICE_FORM, 'هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً.'],
                                 ['<button type="submit">', 'Sends the form. Its text says what happens.', 'يرسل النموذج، ونصه يوضح ما سيحدث.'],
                             ],
                             logic: [

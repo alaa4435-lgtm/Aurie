@@ -1,0 +1,22 @@
+[
+    {
+        "table": "stage_guides",
+        "stage": "landing-page/cta-guide",
+        "lesson": "ask-for-one-thing",
+        "path": "explain_ar.3.text",
+        "old": [
+            "294c7ec91236bfe163421a3538c15b4d32b70fb5"
+        ],
+        "new": "هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "three-fields-and-a-button",
+        "path": "explain_ar.3.text",
+        "old": [
+            "294c7ec91236bfe163421a3538c15b4d32b70fb5"
+        ],
+        "new": "هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً."
+    }
+]
