@@ -6,6 +6,7 @@
 *.backup
 /learning-platform
 .not_involve
+/raw-photos
 .env.production
 .phpactor.json
 .phpunit.result.cache
