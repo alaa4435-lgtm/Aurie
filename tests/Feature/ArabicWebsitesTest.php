@@ -166,7 +166,12 @@ it('lets the new-project dialog choose English or Arabic, English by default', f
     $page = $this->flushSession()->actingAs($learner)->get(route('projects.create'))->assertOk()->getContent();
     expect($page)->toMatch('/name="site_language" value="en" class="peer sr-only"\s+checked/')
         ->not->toMatch('/name="site_language" value="ar" class="peer sr-only"\s+checked/')
-        ->toContain(e(__('project.site_language_ar')));
+        ->toContain(e(__('project.site_language_ar')))
+        // the chosen language is filled plum with ivory text, the other is an outline; both keep a focus outline
+        ->toContain('peer-checked:bg-[#502D55]')
+        ->toContain('peer-checked:text-[#F8F4E9]')
+        ->toContain('border-[#9C8A9E] bg-white')
+        ->toContain('peer-focus-visible:outline-2');
 });
 
 it('writes the project language on the Stage 0 starter page, without changing the stored starter', function (string $language, string $tag) {

@@ -106,7 +106,7 @@
                     <label class="cursor-pointer">
                         <input type="radio" name="site_language" value="{{ $language }}" class="peer sr-only"
                                @checked(old('site_language', \App\Support\SiteLanguage::ENGLISH) === $language)>
-                        <span class="flex min-h-[44px] items-center justify-center rounded-lg border border-[#ECE4DC] px-3 text-sm font-medium text-[#6E5B70] transition-colors hover:border-[#935073] hover:text-[#502D55] peer-checked:border-[#502D55] peer-checked:bg-[#F8F4E9] peer-checked:text-[#502D55] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#935073]">{{ __('project.site_language_'.$language) }}</span>
+                        <span class="flex min-h-[44px] items-center justify-center rounded-lg border border-[#9C8A9E] bg-white px-3 text-sm font-medium text-[#502D55] transition-colors hover:border-[#502D55] hover:bg-[#F8F4E9] peer-checked:border-[#502D55] peer-checked:bg-[#502D55] peer-checked:font-semibold peer-checked:text-[#F8F4E9] peer-checked:hover:bg-[#3D2143] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#935073]">{{ __('project.site_language_'.$language) }}</span>
                     </label>
                 @endforeach
             </div>
