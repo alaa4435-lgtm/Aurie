@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Support\HelpSheet;
+use App\Support\UserGuide;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -34,7 +35,7 @@ test('learner pages have the "?" that opens the sheet, and still link to the gui
 
 test('pages do not carry the sheet until it is opened', function () {
     $this->get(route('welcome'))->assertDontSee('data-help-sheet>', false)
-        ->assertDontSee('images/guide/account-en.webp', false);
+        ->assertDontSee('images/guide/account-form-en.webp', false);
 
     $this->actingAs(User::factory()->create())->get(route('learner.dashboard'))
         ->assertDontSee('data-help-sheet>', false);
@@ -60,7 +61,11 @@ test('the sheet shows every guide question, step and answer in each language', f
         }
 
         foreach ($section['steps'] ?? [] as $step) {
-            expect($text)->toContain($step);
+            expect($text)->toContain($step['text']);
+
+            foreach ($step['legend'] ?? [] as $line) {
+                expect($text)->toContain($line);
+            }
         }
 
         if (isset($section['question'])) {
@@ -68,12 +73,12 @@ test('the sheet shows every guide question, step and answer in each language', f
         }
     }
 
-    // Five chips with "All" on; fourteen questions with only the first one open
+    // Five chips with "All" on; fifteen questions with only the first one open
     expect(substr_count($html, 'data-help-topic='))->toBe(5)
         ->and(substr_count($html, 'aria-pressed="true"'))->toBe(1)
-        ->and(substr_count($html, 'data-help-item='))->toBe(14)
+        ->and(substr_count($html, 'data-help-item='))->toBe(15)
         ->and(substr_count($html, 'aria-expanded="true"'))->toBe(1)
-        ->and(substr_count($html, 'class="help-answer hidden"'))->toBe(13);
+        ->and(substr_count($html, 'class="help-answer hidden"'))->toBe(14);
 })->with(['en', 'ar']);
 
 test('every section and every faq item has a topic, the same one in both languages', function () {
@@ -81,17 +86,18 @@ test('every section and every faq item has a topic, the same one in both languag
         ->flatMap(fn (array $section): array => array_column($section['faq'] ?? [$section], 'topic'))
         ->all();
 
-    expect($topics('en'))->toHaveCount(14)
+    expect($topics('en'))->toHaveCount(15)
         ->toEqual($topics('ar'))
         ->each->toBeIn(HelpSheet::TOPICS)
         ->and(array_values(array_unique(HelpSheet::items()->pluck('topic')->all())))->toBe(HelpSheet::TOPICS);
 });
 
-test('each section shows its own screenshot once, lazy, with the ring inside the picture', function (string $locale) {
+test('each section shows its own screenshot once, lazy, with its rings', function (string $locale) {
     app()->setLocale($locale);
-    $pictures = HelpSheet::items()->pluck('picture')->filter();
+    $pictures = HelpSheet::items()->filter(fn (array $item): bool => $item['steps'] !== [])
+        ->map(fn (array $item) => collect($item['steps'])->pluck('picture')->filter()->sole());
 
-    expect($pictures)->toHaveCount(8);
+    expect($pictures)->toHaveCount(9);
 
     $response = $this->withSession(['locale' => $locale])->get(route('help-sheet'));
 
@@ -99,12 +105,12 @@ test('each section shows its own screenshot once, lazy, with the ring inside the
         $response->assertSee('src="'.$picture['src'].'"', false)
             ->assertSee('alt="'.e($picture['alt']).'" loading="lazy"', false);
 
-        preg_match_all('/([\d.]+)%/', $picture['ring'], $ring);
-        [$x, $y, $width, $height] = array_map(floatval(...), $ring[1]);
-        expect($x + $width)->toBeLessThanOrEqual(100)->and($y + $height)->toBeLessThanOrEqual(100);
+        foreach ($picture['boxes'] as $box) {
+            $response->assertSee('class="guide-shot__'.($picture['marked'] ? 'marker' : 'ring').'" style="'.$box.'"', false);
+        }
     }
 
-    expect(substr_count($response->getContent(), 'data-help-zoom'))->toBe(8)
+    expect(substr_count($response->getContent(), 'data-help-zoom='))->toBe(9)
         ->and(substr_count($response->getContent(), 'data-guide-lightbox>'))->toBe(1);
 })->with(['en', 'ar']);
 
@@ -113,7 +119,7 @@ test('code in arabic text is isolated left to right, and text is escaped', funct
         ->assertSee('<code dir="ltr" class="help-code">index.html</code>', false)
         ->assertSee('<code dir="ltr" class="help-code">Ctrl+S</code>', false);
 
-    expect((string) HelpSheet::text('<b>style.css</b>'))->toBe('&lt;b&gt;<code dir="ltr" class="help-code">style.css</code>&lt;/b&gt;');
+    expect((string) UserGuide::text('<b>style.css</b>'))->toBe('&lt;b&gt;<code dir="ltr" class="help-code">style.css</code>&lt;/b&gt;');
 });
 
 test('opening the sheet does not become the previous page', function () {

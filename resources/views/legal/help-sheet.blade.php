@@ -1,6 +1,6 @@
 {{--
     The help sheet behind the "?" icon: a fragment that public/js/help-sheet.js fetches once, on the first open, and adds to
-    the page. Bottom sheet on phones, centred dialog from 640px. Text: guide.php (App\Support\HelpSheet); styles: learner.css.
+    the page. Bottom sheet on phones, centred dialog from 640px. Text: guide.php (App\Support\HelpSheet, from App\Support\UserGuide); styles: learner.css.
 --}}
 @php($items = \App\Support\HelpSheet::items())
 
@@ -41,22 +41,23 @@
                                         <li class="help-step">
                                             <span class="help-step__number" aria-hidden="true">{{ $loop->iteration }}</span>
                                             <div class="help-step__text">
-                                                <p>{{ \App\Support\HelpSheet::text($step) }}</p>
+                                                <p>{{ \App\Support\UserGuide::text($step['text']) }}</p>
 
-                                                @if ($item['picture'] && $item['picture']['step'] === $loop->iteration)
-                                                    {{-- The ring's place is measured from the picture's left edge in both languages --}}
-                                                    <button type="button" dir="ltr" class="help-shot" aria-haspopup="dialog" title="{{ __('guide.zoom_label') }}" data-help-zoom>
-                                                        <img src="{{ $item['picture']['src'] }}" width="{{ $item['picture']['width'] }}" height="{{ $item['picture']['height'] }}" alt="{{ $item['picture']['alt'] }}" loading="lazy" decoding="async">
-                                                        <span class="help-shot__ring" style="{{ $item['picture']['ring'] }}" aria-hidden="true"></span>
-                                                        <span class="sr-only">{{ __('guide.zoom_label') }}</span>
-                                                    </button>
+                                                @if ($step['picture'])
+                                                    <x-guide.shot :picture="$step['picture']" class="mt-2.5" data-help-zoom />
+                                                    @if ($step['legend'])
+                                                        <x-guide.legend :lines="$step['legend']" />
+                                                    @endif
                                                 @endif
                                             </div>
                                         </li>
                                     @endforeach
                                 </ol>
+                                @if ($item['note'])
+                                    <p class="help-note">{{ $item['note'] }}</p>
+                                @endif
                             @else
-                                <p>{{ \App\Support\HelpSheet::text($item['answer']) }}</p>
+                                <p>{{ \App\Support\UserGuide::text($item['answer']) }}</p>
                             @endif
                         </div>
                     </div>

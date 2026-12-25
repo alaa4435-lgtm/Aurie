@@ -24,7 +24,6 @@ html:has(footer[data-site-footer]) {
 .help-sheet {
     --help-tint: #FAF5FC;
     --help-line: #E3D3EA;
-    --help-ring: #E3CDEE;
     --help-plum: #502D55;
     --help-mauve: #935073;
     --help-ivory: #F8F4E9;
@@ -274,34 +273,12 @@ html[lang="ar"] .help-sheet__title {
     unicode-bidi: isolate;
 }
 
-.help-shot {
-    position: relative;
-    display: block;
-    inline-size: 100%;
-    margin-block-start: 10px;
-    overflow: hidden;
+.help-note {
+    margin-block-start: 14px;
+    padding: 10px 14px;
     border-radius: 8px;
     background: #fff;
-    box-shadow: 0 0 0 1px var(--help-line);
-    cursor: zoom-in;
-}
-
-.help-shot img {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-}
-
-/* The button the step talks about: a plum line with a light mauve halo */
-.help-shot__ring {
-    position: absolute;
-    box-sizing: content-box;
-    margin: -3px;
-    padding: 1px;
-    border: 2px solid var(--help-plum);
-    border-radius: 6px;
-    box-shadow: 0 0 0 3px var(--help-ring);
-    pointer-events: none;
+    font-size: 0.875rem;
 }
 
 .help-sheet__guide {
@@ -360,4 +337,106 @@ html[lang="ar"] .help-sheet__title {
     .help-question svg {
         transition: none;
     }
+}
+
+/* ───── A User Guide screenshot (x-guide.shot: /guide, the help sheet and the larger view) ─────
+   What the step talks about is drawn over the picture in percent, so it follows the picture at every size. */
+.guide-shot {
+    display: block;
+    inline-size: 100%;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #F8F4E9;
+    box-shadow: 0 0 0 1px #ECE4DC;
+    cursor: zoom-in;
+}
+
+.guide-shot--phone {
+    max-inline-size: 280px;
+}
+
+.guide-shot:focus-visible {
+    outline: 2px solid #935073;
+    outline-offset: 3px;
+}
+
+.guide-shot__picture {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.guide-shot__picture img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+/* A plum outline with a soft peach halo */
+.guide-shot__ring {
+    position: absolute;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px #502D55, 0 0 0 6px rgb(246 219 192 / 0.9);
+    pointer-events: none;
+}
+
+/* A numbered disc in the middle of the part it names (the overview picture and its legend) */
+.guide-shot__marker {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.guide-shot__marker > span,
+.guide-legend__number {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: 50%;
+    background: #502D55;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #F8F4E9;
+}
+
+.guide-shot__marker > span {
+    box-shadow: 0 0 0 4px #F6DBC0;
+}
+
+.guide-legend {
+    display: grid;
+    gap: 8px;
+    margin-block-start: 16px !important;
+    padding: 0 !important;
+    list-style: none !important;
+}
+
+.guide-legend > li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 !important;
+}
+
+@media (max-width: 639px) {
+    .guide-shot__marker > span {
+        inline-size: 18px;
+        block-size: 18px;
+        font-size: 0.625rem;
+        box-shadow: 0 0 0 2px #F6DBC0;
+    }
+}
+
+/* The larger view: as wide as the screen, its height or the picture itself allow */
+.guide-lightbox .guide-shot__picture {
+    inline-size: min(100%, calc((100dvh - 6rem) * var(--shot-width) / var(--shot-height)), calc(var(--shot-width) * 1px));
+    border-radius: 8px;
+    box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
 }

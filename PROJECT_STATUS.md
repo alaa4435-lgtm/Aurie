@@ -208,8 +208,8 @@ Facts checked for the workspace round (no changes made):
 
 ## User Guide page (2026-12-23, branch `user-guide`, uncommitted)
 - `Route::view('/guide', 'legal.guide')->name('guide')`, public. Reuses `legal/layout` (top bar, contents list, mobile Contents sheet); `$legalNav = false` hides the Terms / Privacy / Contact icon tabs (hero and slim bar, `<x-legal.bar :tabs>`).
-- Text in `lang/{en,ar}/guide.php`: 9 sections (`toc`, `heading`, `intro`, `steps`, `image`, `alt`; the last has `faq`). Rendered by `legal/partials/guide-section.blade.php` (numbered steps, lazy screenshot shown only if the file exists, FAQ).
-- Screenshots `public/images/guide/{account,template,lesson,workspace,mentor,certificate,publish,profile}-{en,ar}.webp` (1400px wide, Playwright, demo learner) + `video-poster.webp`. Video slot plays `public/videos/aurie-demo.mp4`, hidden until that file exists.
+- Text in `lang/{en,ar}/guide.php`, rendered by `legal/partials/guide-section.blade.php`. The sections and screenshots were rewritten in PART J (see "User Guide, PART J").
+- Video slot plays `public/videos/aurie-demo.mp4` (poster `images/guide/video-poster.webp`), hidden until that file exists.
 - Links: "User Guide" in both footers after Privacy; a "?" help link (`data-help-link`) in the `layouts/project` top bar. Tests: `UserGuidePageTest`.
 
 ## Last completed task
@@ -482,7 +482,7 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - A lesson with `optional: true` is left out of `ProjectProgressService::requiredTries` (so the try endpoint refuses it), gets no `data-requires-try`, shows an "Optional" chip, and has "(Optional)" in the rail with no number; "N of M lessons", "Lesson N of M" and the start screen count only the other lessons. Guide frames turn example names (`me.jpg`, `project-1.jpg`…) into drawn pictures through `App\Support\GuideExamplePictures`.
 - Workspace: new `stage_builds.extras` json (`{tab: [{en, ar}]}`), shown under the file's to-do list as "Optional: make it yours"; never verified or counted. `StageBuild::extrasFor()`.
 - Live through `2026_12_25_100100_make_picture_lessons_live` (data `picture-lessons.json`); `LessonUpdater` gained `append` entries (added only when the key is missing) and `old` values for a column (extras update only from null; an admin's value is kept and listed).
-- Starter photos: `config('pictures.starter_photos_folder')` = `public/images/starter/photos/` (JPG/WebP, names start with `starter-`), listed by `PictureService::starters()` with the starter backgrounds; a background wins on a name clash; not in the 15-picture limit. The folder holds only `.gitkeep` until the owner supplies the photos.
+- Starter photos: `config('pictures.starter_photos_folder')` = `public/images/starter/photos/` (JPG/WebP, names start with `starter-`), listed by `PictureService::starters()` with the starter backgrounds; a background wins on a name clash; not in the 15-picture limit. The owner's photos are there.
 - Verified with `scratch-part-f@example.test` (deleted afterwards): both paths colour-only and with pictures everywhere, all checks pass, no strip or sideways scroll, gallery one row at 1440 and stacked at 390; screenshots in `storage/app/learner-test/part-f/`.
 
 ## Arabic websites, PART G (2026-12-25)
@@ -498,9 +498,9 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 ## Help sheet, PART H (2026-12-25)
 - The "?" (`x-layout.help-link`, in `layouts/project` and the welcome top bar, all widths) opens a help sheet: bottom sheet on phones, centred 520px / 80vh dialog from 640px. It stays a link to `/guide` for a new tab, no JavaScript or a failed request.
 - Loading: `GET /help-sheet` (`legal/help-sheet.blade.php`, a fragment) is fetched by `public/js/help-sheet.js` on the first open only, then kept. The request sends `X-Requested-With` so it never becomes the session's previous page.
-- Text comes from `guide.php`: each section has `topic` + `question` (its title in the sheet), each FAQ item has `topic`; `guide.help.*` holds the sheet's own labels. `App\Support\HelpSheet` groups them (start, build, publish, account), isolates file names and shortcuts left-to-right, and holds each screenshot's step and ring box in picture pixels per language: **retaking a guide screenshot means checking its ring there**.
-- Topics: Start = project, lesson, install; Build = workspace, mentor, certificate, failing check, mentor questions used, start again; Publish = publishing, who can see; Account = sign-up, profile, confirmation email.
-- Lightbox markup is `x-guide.lightbox`, shared with `/guide` (which keeps its own inline script). Styles and the three sheet-only tints: `.help-sheet` in `learner.css`. Tests: `HelpSheetTest`.
+- Text comes from `guide.php`: each section has `topic` + `question` (its title in the sheet), each FAQ item has `topic`; `guide.help.*` holds the sheet's own labels. `App\Support\HelpSheet` groups them (start, build, publish, account). Steps, screenshots and their rings come from `App\Support\UserGuide` since PART J (below); no ring is written by hand any more.
+- Topics: Start = project, lesson, Arabic website, phone, install; Build = workspace, mentor, failing check, mentor questions used, start again; Publish = publishing, who can see; Account = sign-up, profile, confirmation email.
+- Lightbox markup is `x-guide.lightbox`, shared with `/guide` (which keeps its own inline script). Styles and the two sheet-only tints: `.help-sheet` in `learner.css`. Tests: `HelpSheetTest`.
 - Checked with `scratch-part-h@example.test` (deleted afterwards); screenshots in `storage/app/learner-test/part-h/`.
 
 
@@ -513,3 +513,17 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - `LessonUpdater` compares whole columns: one edited to-do label keeps that stage's whole `checks` column, so later check fixes are skipped and listed there until it is restored.
 - A learner's saved code is never touched; a file they have not saved yet still shows the current starter (`StageBuild::codeFor`).
 - Tests: `Admin/WorkspaceEditorTest`. Screenshots in `storage/app/learner-test/part-i/`.
+
+## User Guide, PART J (2026-12-25)
+- `/guide` has 10 sections and 42 steps, one screenshot per step and language (84 WebP files, `public/images/guide/{step}-{en,ar}.webp`). Workspace = 10 steps; the FAQ keeps its 6 questions.
+- **One source for `/guide` and the help sheet**: `App\Support\UserGuide::sections()`. The words of a step (`text`, `alt`, sometimes `legend`) are in `lang/{en,ar}/guide.php` under a step key such as `workspace-check`; the places to ring are in `resources/guide/screenshots-{en,ar}.json` (percent of the picture, written by the script); the key also names the picture. `HelpSheet` shows every step's text and one picture per question (`HelpSheet::PICTURES`).
+- `x-guide.shot` draws the picture with its rings (plum line, peach halo) or numbered markers (`UserGuide::MARKED`); the lightbox copies that element, so the rings come along. Styles: `.guide-shot` in `learner.css`.
+- **Retake all screenshots after a UI change** (about 4 minutes, both languages side by side), from PowerShell in the project folder:
+  - `python tools/guide-screenshots/shoot.py`
+  - only some: `--only workspace-check,workspace-task`, one language: `--locale ar`. Look at the pictures afterwards.
+  - Needs: MySQL running, `npm run build` done, Python with Playwright (`pip install playwright`, `playwright install chromium`). It is not part of the test suite.
+  - It works in its own databases (`aurie_guide_screenshots_en`, `_ar`: migrate + seed, then `guide:screenshots-demo` makes the learner "Sara Ahmed") with its own servers on ports 8123 / 8124, and drops them at the end. The site's database and the real demo account are never used; `guide:screenshots-demo` refuses any other database. The password is random per run and never written down. AI requests are blocked in the browser and `AI_FAKE` is on.
+  - A step whose target is missing or outside the picture, or a picture over 150 KB, is reported under "Not taken" and the run ends with an error.
+- New step: add it in both lang files and in `shoot.py` under the same key, then run the script with `--only`.
+- **Phone screenshots**: only three for now (login, My projects, the guide). The phone workspace will change later, so the workspace steps show the desktop only; add phone pictures for them after that change.
+- `App\Services\ProjectSolver` (finish a project's steps like a learner) is shared by `demo:learner` and `guide:screenshots-demo`.

@@ -7,7 +7,7 @@ use App\Models\StageProgress;
 use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
-use App\Services\ProjectProgressService;
+use App\Services\ProjectSolver;
 use App\Support\GuideSolutions;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +34,7 @@ class DemoLearner extends Command
 
     protected $description = 'Create or reset the demo learners: every stage solved with the guide code (local only)';
 
-    public function handle(ProjectGeneratorService $generator, ProjectProgressService $progress): int
+    public function handle(ProjectGeneratorService $generator, ProjectSolver $solver): int
     {
         if (! app()->environment('local')) {
             $this->error('demo:learner only runs when APP_ENV=local.');
@@ -67,16 +67,16 @@ class DemoLearner extends Command
             return self::SUCCESS;
         }
 
-        DB::transaction(function () use ($generator, $progress, $stop) {
+        DB::transaction(function () use ($generator, $solver, $stop) {
             $demo = $this->account(self::EMAIL, 'Demo Learner', reset: true);
             foreach (self::PROJECTS as $slug => $title) {
                 $project = $generator->generate($demo, Template::where('slug', $slug)->firstOrFail(), $title);
-                $this->solve($progress, $project, $stop !== null && $stop[0] === $slug ? $stop[1] : null);
+                $solver->solve($project, $stop !== null && $stop[0] === $slug ? $stop[1] : null);
             }
 
             // The second account: a portfolio finished up to the Hero (the About guide is next)
             $second = $this->account(self::SECOND_EMAIL, 'Demo Learner 2', reset: true);
-            $this->solve($progress, $generator->generate($second, Template::where('slug', 'portfolio')->firstOrFail(), self::PROJECTS['portfolio']), 'about-guide');
+            $solver->solve($generator->generate($second, Template::where('slug', 'portfolio')->firstOrFail(), self::PROJECTS['portfolio']), 'about-guide');
         });
 
         foreach (User::whereIn('email', [self::EMAIL, self::SECOND_EMAIL])->with('projects')->get() as $user) {
@@ -109,33 +109,6 @@ class DemoLearner extends Command
         }
 
         return $user;
-    }
-
-    /**
-     * Finish the project's steps in roadmap order like a learner would (every challenge tried,
-     * the guide's code saved and checked), stopping before the step with slug $stopSlug.
-     */
-    private function solve(ProjectProgressService $progress, Project $project, ?string $stopSlug): void
-    {
-        foreach ($progress->orderedSteps($project) as $step) {
-            $step = $step->fresh(['stage.template']);
-
-            if ($step->stage->slug === $stopSlug) {
-                return;
-            }
-
-            foreach ($progress->missingTries($step) as $lesson) {
-                $progress->recordTry($step, $lesson);
-            }
-
-            if ($step->stage->isBuild()) {
-                $step->update($step->stage->template_id === null
-                    ? GuideSolutions::stageZero()
-                    : GuideSolutions::for($step->stage->template->slug, $step->stage->partSlug()));
-            }
-
-            $progress->completeStage($step->fresh());
-        }
     }
 
     /**

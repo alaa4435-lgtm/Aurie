@@ -164,26 +164,25 @@
     }
 
     function setUpLightbox() {
-        const image = lightbox.querySelector('[data-guide-lightbox-image]');
+        const frame = lightbox.querySelector('[data-guide-lightbox-frame]');
         let thumbnail = null;
 
         sheet.querySelectorAll('[data-help-zoom]').forEach((button) => button.addEventListener('click', () => {
             const picture = button.querySelector('img');
             thumbnail = button;
-            image.src = picture.currentSrc || picture.src;
-            image.alt = picture.alt;
+            frame.replaceChildren(button.querySelector('[data-guide-shot]').cloneNode(true)); // the picture with its rings
             lightbox.setAttribute('aria-label', picture.alt);
             lightbox.showModal();
         }));
 
         lightbox.addEventListener('click', (event) => {
-            if (event.target === lightbox || event.target.closest('[data-guide-lightbox-close]') || event.target.matches('[data-guide-lightbox-frame]')) {
+            if (event.target === lightbox || event.target.closest('[data-guide-lightbox-close]') || event.target === frame) {
                 lightbox.close();
             }
         });
 
         lightbox.addEventListener('close', () => {
-            image.removeAttribute('src');
+            frame.replaceChildren();
             thumbnail?.focus();
         });
     }
