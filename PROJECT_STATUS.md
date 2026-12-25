@@ -541,3 +541,4 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - The owner's rewritten interface texts are in `resources/lang/ar`; `tests/Feature/RewrittenArabicTest.php` guards them (both languages, placeholders, six removed words).
 - Lesson texts: `2026_12_25_150000_make_rewritten_arabic_live` + `lesson-updates/rewritten-arabic.json` (24 texts); the seeders match.
 - "القسم الرئيسي" stays the name of the hero section (UsabilityBatchTwoTest C13); `project.stage_done.*` no longer exists.
+- An HTML attribute is "سمة", a CSS property is "خاصية" (`ArabicAttributeWordTest`); made live by `2026_12_25_160000_name_html_attributes_in_arabic`.
