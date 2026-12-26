@@ -9,6 +9,7 @@ use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Foundation\Vite;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -152,9 +153,11 @@ it('hides tabs that the stage does not use', function () {
 // ───────────────────────── Code theme ─────────────────────────
 
 it('uses the shared dusk code theme and jetbrains mono in a calm editor', function () {
+    $this->withVite(); // the code font is a Vite file
+
     $this->actingAs($this->learner)->get($this->url)
         ->assertSee('<link rel="stylesheet" href="'.asset('css/code-theme.css').'?v='.filemtime(public_path('css/code-theme.css')).'">', false)
-        ->assertSee('family=JetBrains+Mono', false)
+        ->assertSee('<link rel="stylesheet" href="'.app(Vite::class)->asset('resources/fonts/mono.css').'"', false)
         ->assertSee('style="background: var(--code-dot-html)"', false)
         // the preview header stays short: no "Updates as you type"
         ->assertDontSee(__('workspace.preview_hint'));
@@ -162,6 +165,7 @@ it('uses the shared dusk code theme and jetbrains mono in a calm editor', functi
     $main = file_get_contents(public_path('js/workspace/main.js'));
     $theme = file_get_contents(public_path('js/editor/monaco-theme.js'));
 
+    expect(file_get_contents(resource_path('fonts/mono.css')))->toContain("font-family: 'JetBrains Mono'");
     expect($main)->toContain("from '../editor/monaco-theme.js'")
         ->toContain('defineAurieTheme(monaco)')
         ->not->toContain("theme: 'vs-dark'")

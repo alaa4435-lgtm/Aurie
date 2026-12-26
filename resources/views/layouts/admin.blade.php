@@ -10,9 +10,7 @@
     {{-- Ctrl+S / ⌘S presses the page's save button, on every page --}}
     <script src="{{ asset('js/save-shortcut.js') }}" defer></script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    @vite('resources/fonts/app.css')
 
     {{-- Same built Tailwind as the learner pages (tailwind.learner.config.js scans every view) --}}
     @vite('resources/css/learner.css')

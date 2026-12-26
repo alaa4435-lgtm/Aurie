@@ -8,6 +8,7 @@ use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Foundation\Vite;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -192,6 +193,7 @@ it('uses brand colours only in the dialog and the certificate', function () {
 it('opens the certificate page for its owner, in english and arabic', function (string $locale) {
     finishStep($this->build);
     $certificate = Certificate::sole();
+    $this->withVite(); // the logo font is a Vite file
 
     $this->actingAs($this->learner)->withSession(['locale' => $locale])
         ->get(route('certificates.show', $certificate))
@@ -203,11 +205,13 @@ it('opens the certificate page for its owner, in english and arabic', function (
         ->assertSee(__('catalog.stages.intro-web-dev', [], $locale))
         ->assertSee($certificate->code)
         ->assertSee("style=\"font-family: 'Pacifico', cursive;\" aria-hidden=\"true\" data-certificate-logo>Aurie</p>", false)
-        ->assertSee('family=Pacifico', false)
+        ->assertSee('<link rel="stylesheet" href="'.app(Vite::class)->asset('resources/fonts/logo.css').'"', false)
         ->assertSee('window.print()', false)
         ->assertSee('size: A4 landscape', false)
         ->assertSee('print-color-adjust: exact', false)
         ->assertSee('<title>'.e(__('catalog.stages.intro-web-dev', [], $locale)).' | '.e(__('certificate.page_title', [], $locale)).' · Aurie</title>', false);
+
+    expect(file_get_contents(resource_path('fonts/logo.css')))->toContain("font-family: 'Pacifico'");
 })->with(['en', 'ar']);
 
 it('lets only the owner open a certificate', function () {

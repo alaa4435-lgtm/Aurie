@@ -10,9 +10,7 @@
     <script src="{{ asset('js/save-shortcut.js') }}" defer></script>
     <script src="{{ asset('js/auto-dismiss.js') }}" defer></script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:wght@400;500;600&family=Tajawal:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    @vite(['resources/fonts/app.css', 'resources/fonts/mono.css'])
     {{-- One code theme for the guide and the workspace (colours + JetBrains Mono) --}}
     <link rel="stylesheet" href="{{ asset('css/code-theme.css') }}?v={{ filemtime(public_path('css/code-theme.css')) }}">
 

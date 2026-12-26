@@ -78,7 +78,7 @@ it('shows css lessons of a template guide as the website page, without a white f
         ->and($stageZero->lessonDocument($cssLesson))->toContain(StageGuide::PREVIEW_BASE_STYLE);
 
     // the brand looks as it does on the learner's page: logo font, not blue, not underlined
-    expect(StageGuide::PAGE_BASE_STYLE)->toContain('family=Pacifico')
+    expect(StageGuide::PAGE_BASE_STYLE)->toContain('<link href="/css/logo-font.css" rel="stylesheet">')
         ->toContain('.logo,.brand{font-family:"Pacifico"')
         ->toContain('text-decoration:none')
         ->toContain(':where(a.logo,a.brand){color:inherit}');

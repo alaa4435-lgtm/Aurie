@@ -22,10 +22,10 @@ class StageGuide extends Model
     /**
      * What a template guide's CSS or JavaScript result starts from: the "Ready for you" rules of the starter (no white
      * edge, a clean font, the brand name in the Aurie logo font), so the result looks like the learner's page. The font
-     * comes from the same Google Fonts file the Aurie header uses: the embedded copy (App\Support\LogoFont) would be
-     * repeated in every result of a guide page.
+     * is embedded in one stylesheet of ours (public/css/logo-font.css): a sandboxed frame may not load a font file, and
+     * the copy of App\Support\LogoFont would be repeated in every result of a guide page.
      */
-    public const PAGE_BASE_STYLE = '<link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">'
+    public const PAGE_BASE_STYLE = '<link href="/css/logo-font.css" rel="stylesheet">'
         .'<style>body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif}'
         .'.logo,.brand{font-family:"Pacifico",system-ui,"Segoe UI",Arial,sans-serif;text-decoration:none}'
         .':where(a.logo,a.brand){color:inherit}</style>';

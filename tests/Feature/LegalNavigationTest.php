@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Foundation\Vite;
 use Illuminate\Support\Str;
 
 /**
@@ -153,16 +154,25 @@ test('only the legal pages have speculation rules and the slim bar', function ()
 test('the legal pages use view transitions, load no alpine bundle and only the font of their language', function () {
     $english = $this->get(route('terms'))->getContent();
     $arabic = $this->withSession(['locale' => 'ar'])->get(route('terms'))->getContent();
+    $vite = app(Vite::class);
+    // every font family that the built stylesheets of a page load
+    $fontFamilies = function (string $html): array {
+        preg_match_all('#<link rel="stylesheet" href="[^"]*/(build/assets/[^"]+\.css)"#', $html, $sheets);
+        $css = implode('', array_map(fn (string $path): string => file_get_contents(public_path($path)), $sheets[1]));
+        preg_match_all('/@font-face\s*\{[^}]*font-family:\s*["\']?([^;"\'}]+)/', $css, $families);
+
+        return array_values(array_unique($families[1]));
+    };
 
     expect($english)->toContain('@view-transition')
         ->toContain('navigation: auto;')
         ->toContain('view-transition-name: legal-hero;')
         ->not->toContain('resources/js/app.js')
         ->not->toContain('x-data')
-        ->toContain('family=Inter:')
-        ->not->toContain('family=Tajawal')
-        ->and($arabic)->toContain('family=Tajawal:')
-        ->not->toContain('family=Inter:');
+        ->and($fontFamilies($english))->toContain('Inter')->not->toContain('Tajawal')
+        ->and($english)->toContain($vite->asset('resources/fonts/legal-en.css'))->not->toContain($vite->asset('resources/fonts/legal-ar.css'))
+        ->and($fontFamilies($arabic))->toContain('Tajawal')->not->toContain('Inter')
+        ->and($arabic)->toContain($vite->asset('resources/fonts/legal-ar.css'))->not->toContain($vite->asset('resources/fonts/legal-en.css'));
 });
 
 test('hero, tab nav, table of contents and content share one centred container', function () {

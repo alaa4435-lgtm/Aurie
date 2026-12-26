@@ -24,7 +24,11 @@ it('builds the welcome, auth and legal pages from learner.css with no Alpine and
 })->with(['welcome', 'login', 'register', 'password.request', 'terms', 'privacy', 'contact']);
 
 it('builds only learner.css with Vite, and the old Breeze files are gone', function () {
-    expect(file_get_contents(base_path('vite.config.js')))->toContain("input: ['resources/css/learner.css']")
+    preg_match_all("/'(resources\/[^']+)'/", file_get_contents(base_path('vite.config.js')), $inputs);
+
+    // learner.css is still the only stylesheet with rules; the others are our own fonts, and nothing else is built
+    expect($inputs[1])->toBe(['resources/css/learner.css', 'resources/fonts/app.css', 'resources/fonts/mono.css', 'resources/fonts/welcome.css',
+        'resources/fonts/legal-ar.css', 'resources/fonts/legal-en.css', 'resources/fonts/logo.css'])
         ->and(file_get_contents(base_path('tailwind.learner.config.js')))->toContain("ink: '#2B1730'");
 
     foreach (['resources/views/layouts/app.blade.php', 'resources/views/layouts/navigation.blade.php', 'app/View/Components/AppLayout.php',
