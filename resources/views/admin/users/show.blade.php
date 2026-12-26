@@ -211,8 +211,11 @@
     @endcan
     @can('delete', $user)
         <x-admin.confirm id="delete-user" :action="route('admin.users.destroy', $user)" method="DELETE"
-                         :title="__('admin.users.delete_title', ['name' => $user->name])" :confirm="__('admin.users.delete')" danger>
+                         :title="__('admin.users.delete_title', ['name' => $user->name])" :confirm="__('admin.users.delete')" danger :open="$errors->deleteUser->any()">
             {{ __('admin.users.delete_text') }}
+            <x-slot:fields>
+                <x-admin.confirm-email :user="$user" id="delete-user-email" :error="$errors->deleteUser->first('confirm_email')" class="mt-4" />
+            </x-slot:fields>
         </x-admin.confirm>
     @endcan
 @endsection

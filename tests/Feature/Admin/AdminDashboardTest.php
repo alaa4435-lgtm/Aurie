@@ -5,11 +5,13 @@ use App\Models\AiMessage;
 use App\Models\ContactMessage;
 use App\Models\Deployment;
 use App\Models\Project;
+use App\Models\Setting;
 use App\Models\Stage;
 use App\Models\StageProgress;
 use App\Models\Template;
 use App\Models\User;
 use App\Services\AdminStatsService;
+use App\Services\DeletedStatsService;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
 use Illuminate\Support\Str;
@@ -210,4 +212,70 @@ it('draws each day as a bar as high as its real number', function () {
     preg_match_all('/style="height: ([\d.]+)%" data-bar/', explode('<figure', $html)[1], $bars);
 
     expect(array_map(floatval(...), $bars[1]))->toBe([...array_fill(0, 12, 0.0), 25.0, 100.0]);
+});
+
+/**
+ * A learner who signed up 3 days ago and finished one stage 2 days ago and one yesterday.
+ */
+function learnerWithHistory(): User
+{
+    $learner = User::factory()->create(['created_at' => now()->subDays(3)]);
+    $project = adminProject($learner);
+
+    foreach (Stage::query()->builds()->where('template_id', $project->template_id)->take(2)->get() as $index => $stage) {
+        StageProgress::query()->forceCreate(['project_id' => $project->id, 'stage_id' => $stage->id, 'status' => StageProgress::STATUS_COMPLETED, 'completed_at' => now()->subDays(2 - $index)]);
+    }
+
+    return $learner;
+}
+
+/**
+ * @return array{0: list<int>, 1: list<int>}
+ */
+function chartTotals(): array
+{
+    $stats = app(AdminStatsService::class);
+
+    return [array_column($stats->signupsPerDay(14), 'total'), array_column($stats->completedStagesPerDay(14), 'total')];
+}
+
+it('keeps the charts of the past when an account or a project is deleted', function (Closure $delete) {
+    $this->seed([TemplateSeeder::class, StageSeeder::class]);
+    learnerWithHistory();
+    $learner = learnerWithHistory();
+    $before = chartTotals();
+    expect($before[0][10])->toBe(2)->and($before[1][11])->toBe(2)->and($before[1][12])->toBe(2);
+
+    $delete->call($this, $learner);
+
+    expect(chartTotals())->toBe($before)
+        // The cards count what exists now
+        ->and(app(AdminStatsService::class)->totals()['stages_completed'])->toBe(2)
+        ->and(app(AdminStatsService::class)->recentStages(14))->toBe(2);
+})->with([
+    'by an admin' => [function (User $learner) {
+        $this->actingAs(User::factory()->admin()->create())->delete(route('admin.users.destroy', $learner), ['confirm_email' => $learner->email]);
+        $this->assertModelMissing($learner);
+    }],
+    'by the learner' => [function (User $learner) {
+        $this->actingAs($learner)->delete(route('profile.destroy'), ['password' => 'password']);
+        $this->assertModelMissing($learner);
+    }],
+    'only the project' => [function (User $learner) {
+        $project = $learner->projects()->sole();
+        $this->actingAs($learner)->delete(route('projects.destroy', $project));
+        $this->assertModelMissing($project);
+    }],
+]);
+
+it('keeps numbers only, nothing about the deleted person', function () {
+    $this->seed([TemplateSeeder::class, StageSeeder::class]);
+    $learner = learnerWithHistory();
+    app(DeletedStatsService::class)->rememberUser($learner);
+    app(DeletedStatsService::class)->rememberUser($learner);
+
+    expect(json_decode(Setting::query()->findOrFail(DeletedStatsService::KEY)->value, true))->toBe([
+        'signups' => [now()->subDays(3)->toDateString() => 2],
+        'stages' => [now()->subDays(2)->toDateString() => 2, now()->subDay()->toDateString() => 2],
+    ]);
 });

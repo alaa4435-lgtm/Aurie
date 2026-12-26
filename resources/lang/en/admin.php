@@ -100,6 +100,8 @@ return [
         'reactivate_text' => 'They will be able to log in and use Aurie again.',
         'delete_title' => 'Delete :name?',
         'delete_text' => 'This deletes the account, its projects and its deployed websites. It cannot be undone.',
+        'delete_type' => 'Type :email to confirm',
+        'delete_mismatch' => 'This is not the email of the account. Nothing was deleted.',
         'suspended' => ':name has been suspended.',
         'reactivated' => ':name has been reactivated.',
         'deleted' => ':name has been deleted.',

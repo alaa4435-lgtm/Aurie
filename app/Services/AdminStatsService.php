@@ -18,6 +18,8 @@ use Illuminate\Support\Carbon;
  */
 class AdminStatsService
 {
+    public function __construct(private DeletedStatsService $deleted) {}
+
     /**
      * Days without any activity before a learner counts as inactive.
      */
@@ -55,6 +57,15 @@ class AdminStatsService
     }
 
     /**
+     * Stages completed in the last $days days that still exist, like the total beside it on the card.
+     */
+    public function recentStages(int $days): int
+    {
+        return StageProgress::query()->countsAsPart()->where('status', StageProgress::STATUS_COMPLETED)
+            ->where('completed_at', '>=', today()->subDays($days - 1))->count();
+    }
+
+    /**
      * Learners to look after: active accounts with nothing in the activity log for INACTIVE_DAYS days or more.
      * An account younger than that is not counted yet. The same "last active" as on the Users page.
      */
@@ -84,17 +95,17 @@ class AdminStatsService
     }
 
     /**
-     * New learner accounts per day.
+     * New learner accounts per day, accounts deleted since then included.
      *
      * @return list<array{date: Carbon, total: int}>
      */
     public function signupsPerDay(int $days): array
     {
-        return $this->perDay(User::query()->where('role', 'learner'), 'created_at', $days);
+        return $this->perDay(User::query()->where('role', 'learner'), 'created_at', $days, $this->deleted->perDay('signups'));
     }
 
     /**
-     * Completed stages (parts) per day.
+     * Completed stages (parts) per day, those of accounts and projects deleted since then included.
      *
      * @return list<array{date: Carbon, total: int}>
      */
@@ -104,6 +115,7 @@ class AdminStatsService
             StageProgress::query()->countsAsPart()->where('status', StageProgress::STATUS_COMPLETED),
             'completed_at',
             $days,
+            $this->deleted->perDay('stages'),
         );
     }
 
@@ -111,9 +123,10 @@ class AdminStatsService
      * One entry per day for the last $days days (today included); days without rows count 0.
      *
      * @param  Builder<Model>  $query
+     * @param  array<string, int>  $deleted  Y-m-d => rows deleted since then
      * @return list<array{date: Carbon, total: int}>
      */
-    private function perDay(Builder $query, string $column, int $days): array
+    private function perDay(Builder $query, string $column, int $days, array $deleted): array
     {
         $from = today()->subDays($days - 1);
 
@@ -124,10 +137,10 @@ class AdminStatsService
             ->pluck('total', 'day');
 
         return collect(range(0, $days - 1))
-            ->map(function (int $offset) use ($from, $counts): array {
+            ->map(function (int $offset) use ($from, $counts, $deleted): array {
                 $date = $from->copy()->addDays($offset);
 
-                return ['date' => $date, 'total' => (int) ($counts[$date->toDateString()] ?? 0)];
+                return ['date' => $date, 'total' => (int) ($counts[$date->toDateString()] ?? 0) + ($deleted[$date->toDateString()] ?? 0)];
             })
             ->all();
     }

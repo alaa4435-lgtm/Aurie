@@ -8085,3 +8085,5 @@ admin.dashboard.stats.inactive = متعلمون غير نشطين
 admin.dashboard.stats.inactive_detail = لا يوجد نشاط منذ :days أيام أو أكثر
 admin.dashboard.stats.ai_requests = طلبات المرشد الذكي اليوم
 admin.dashboard.stats.ai_requests_detail = عدد المتعلمين الذين سألوا: :count
+admin.users.delete_type = للتأكيد، اكتب :email
+admin.users.delete_mismatch = هذا ليس البريد الإلكتروني للحساب. لم يُحذف أي شيء.

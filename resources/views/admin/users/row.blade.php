@@ -80,6 +80,9 @@
                             @method($method)
                             <p id="{{ $ability }}-{{ $user->id }}-title" class="break-words text-sm font-semibold text-[#2B1730]">{{ __('admin.users.'.$ability.'_title', ['name' => $user->name]) }}</p>
                             <p id="{{ $ability }}-{{ $user->id }}-text" class="mt-1 text-xs leading-5 text-[#6E5B70]">{{ __('admin.users.'.$ability.'_text') }}</p>
+                            @if ($ability === 'delete')
+                                <x-admin.confirm-email :user="$user" :id="'delete-'.$user->id.'-email'" class="mt-2" />
+                            @endif
                             <div class="mt-3 flex justify-end gap-2">
                                 <button type="button" data-menu-cancel class="h-9 rounded-lg border border-[#ECE4DC] bg-white px-3 text-[13px] font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#502D55]">{{ __('admin.cancel') }}</button>
                                 <button type="submit" @class(['h-9 rounded-lg px-3 text-[13px] font-semibold text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2', 'bg-[#B91C1C] hover:bg-[#991B1B] focus-visible:outline-[#B91C1C]' => $ability !== 'reactivate', 'bg-[#502D55] hover:bg-[#3F2244] focus-visible:outline-[#502D55]' => $ability === 'reactivate'])>{{ __('admin.users.'.$ability) }}</button>

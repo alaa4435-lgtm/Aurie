@@ -32,6 +32,11 @@
 @section('content')
     <x-admin.page-header class="!mb-6" :title="__('admin.users.title')" :subtitle="__('admin.users.subtitle')" :count="$users->total()" :count-label="trans_choice('admin.users.count', $users->total(), ['count' => $users->total()])" />
 
+    {{-- Without JavaScript the wrong email comes back here from the row's menu --}}
+    @if ($errors->deleteUser->any())
+        <p role="alert" class="mb-4 rounded-lg bg-[#FEE2E2] px-4 py-3 text-sm font-medium text-[#B91C1C]" data-delete-refused>{{ $errors->deleteUser->first('confirm_email') }}</p>
+    @endif
+
     <x-admin.filter-row :action="route('admin.users.index')" search="q" :value="$filters['q'] ?? ''" :active="$isFiltered"
                         :state="Arr::except($filters, ['q'])" :chips-label="__('admin.users.show')">
         <x-slot:chips>

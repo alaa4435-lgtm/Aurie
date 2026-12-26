@@ -38,7 +38,7 @@ it('records the deleted account as the subject; the link clears with the account
         $written = $log->subject_user_id;
     });
 
-    $this->actingAs($this->admin)->delete(route('admin.users.destroy', $this->learner))->assertRedirect();
+    $this->actingAs($this->admin)->delete(route('admin.users.destroy', $this->learner), ['confirm_email' => $this->learner->email])->assertRedirect();
 
     $log = ActivityLog::where('action', ActivityAction::UserDeleted->value)->sole();
     expect($written)->toBe($this->learner->id)
@@ -62,7 +62,7 @@ it('filters the log by the affected user, also after the account was deleted', f
 
     $this->actingAs($this->admin)->patch(route('admin.users.suspend', $this->learner));
     $this->actingAs($this->admin)->patch(route('admin.users.suspend', $other));
-    $this->actingAs($this->admin)->delete(route('admin.users.destroy', $gone));
+    $this->actingAs($this->admin)->delete(route('admin.users.destroy', $gone), ['confirm_email' => $gone->email]);
 
     $sara = $this->actingAs($this->admin)->get(route('admin.activity.index', ['subject' => 'Sara']))->assertOk()->getContent();
     $byEmail = $this->actingAs($this->admin)->get(route('admin.activity.index', ['subject' => 'omar@example']))->getContent();

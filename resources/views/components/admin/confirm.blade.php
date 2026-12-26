@@ -6,12 +6,13 @@
                        :title="__('admin.users.suspend_title', ['name' => $user->name])" :confirm="__('admin.users.suspend')" danger>
           {{ __('admin.users.suspend_text') }}
       </x-admin.confirm>
+    fields: a slot for inputs under the text; open: shown at once (after a refused answer).
 --}}
-@props(['id', 'action', 'method' => 'POST', 'title', 'confirm', 'danger' => false])
+@props(['id', 'action', 'method' => 'POST', 'title', 'confirm', 'danger' => false, 'fields' => null, 'open' => false])
 
 <dialog id="{{ $id }}" aria-labelledby="{{ $id }}-title"
         class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#ECE4DC] bg-white p-0 text-start shadow-xl backdrop:bg-[#2B1730]/50"
-        data-confirm-dialog>
+        data-confirm-dialog @if ($open) data-open-now @endif>
     <form method="POST" action="{{ $action }}" class="p-6 sm:p-8">
         @csrf
         @unless (strtoupper($method) === 'POST')
@@ -20,6 +21,7 @@
 
         <h2 id="{{ $id }}-title" class="font-serif text-2xl text-[#2B1730]">{{ $title }}</h2>
         <p class="mt-2 text-sm leading-6 text-[#6E5B70]">{{ $slot }}</p>
+        {{ $fields }}
 
         <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button type="button" data-close-dialog

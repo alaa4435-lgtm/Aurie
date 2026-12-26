@@ -11,7 +11,7 @@
         <x-admin.stat :label="__('admin.dashboard.stats.projects')" :value="$totals['projects']"
                       :detail="__('admin.dashboard.stats.projects_detail', ['count' => number_format($totals['completed_projects'])])" />
         <x-admin.stat :label="__('admin.dashboard.stats.stages_completed')" :value="$totals['stages_completed']"
-                      :detail="__('admin.dashboard.stats.stages_detail', ['count' => number_format(array_sum(array_column($completedStages, 'total'))), 'days' => $days])" />
+                      :detail="__('admin.dashboard.stats.stages_detail', ['count' => number_format($recentStages), 'days' => $days])" />
         <x-admin.stat :label="__('admin.dashboard.stats.deployments')" :value="$totals['deployments']"
                       :detail="trans_choice('admin.dashboard.stats.deployments_detail', $totals['completed_projects'], ['count' => number_format($totals['completed_projects'])])" />
         <x-admin.stat :label="__('admin.dashboard.stats.inactive')" :value="$inactiveLearners"

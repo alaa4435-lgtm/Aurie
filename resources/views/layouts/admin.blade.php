@@ -136,6 +136,24 @@
                 event.target.close();
             }
         });
+
+        document.querySelector('dialog[data-open-now]')?.showModal();
+
+        /* Deleting an account: the typed email is compared here first, so a wrong one is explained at the field */
+        document.addEventListener('submit', function (event) {
+            const typed = event.target.querySelector('[data-confirm-email]');
+
+            if (typed && typed.value.trim().toLowerCase() !== typed.dataset.confirmEmail.toLowerCase()) {
+                event.preventDefault();
+                typed.setCustomValidity(typed.dataset.mismatch);
+                typed.reportValidity();
+            }
+        });
+        document.addEventListener('input', function (event) {
+            if (event.target.matches('[data-confirm-email]')) {
+                event.target.setCustomValidity('');
+            }
+        });
     })();
 </script>
 @stack('scripts')
