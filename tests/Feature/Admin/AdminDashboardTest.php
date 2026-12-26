@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\AdminStatsService;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Support\Str;
 
 beforeEach(fn () => $this->withoutVite());
 
@@ -153,3 +154,14 @@ it('shows the admin chip next to the logo in both languages', function (string $
         ->assertOk()
         ->assertSee('data-area-chip>'.$text.'</span>', false);
 })->with([['en', 'Admin'], ['ar', 'المشرف']]);
+
+it('shows all six sections at once on a phone, with the current one marked', function (string $locale, string $route) {
+    $this->withoutVite();
+    $html = $this->actingAs(User::factory()->admin()->create())->withSession(['locale' => $locale])->get(route($route))->assertOk()->getContent();
+    $nav = Str::between($html, '<aside', '</aside>');
+
+    expect(substr_count($nav, '<a href='))->toBe(6)
+        ->and(substr_count($nav, 'aria-current="page"'))->toBe(1)
+        ->and($nav)->toContain('grid-cols-3')->not->toContain('overflow-x-auto')
+        ->toMatch('/<a href="'.preg_quote(route($route), '/').'"\s+aria-current="page"/');
+})->with(['en', 'ar'])->with(['admin.dashboard', 'admin.users.index', 'admin.activity.index', 'admin.content.index', 'admin.messages.index', 'admin.settings.edit']);

@@ -46,17 +46,17 @@
 </x-layout.header>
 
 <div class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:gap-10 lg:px-10 lg:py-10">
-    {{-- Side nav: a scrolling row on phones, a column from lg --}}
+    {{-- Side nav: every section at once, in rows of three on phones and one row on tablets; a column from lg --}}
     <aside class="shrink-0 lg:w-56">
-        <nav aria-label="{{ __('admin.nav.label') }}" class="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:sticky lg:top-24">
-            <ul class="flex gap-1 lg:flex-col">
+        <nav aria-label="{{ __('admin.nav.label') }}" class="lg:sticky lg:top-24">
+            <ul class="grid grid-cols-3 gap-1 sm:grid-cols-6 lg:flex lg:flex-col">
                 @foreach ($sections as [$route, $pattern, $label, $icon])
                     @php $active = request()->routeIs($pattern); @endphp
-                    <li class="shrink-0">
+                    <li class="min-w-0">
                         <a href="{{ route($route) }}"
                            @if ($active) aria-current="page" @endif
                            @class([
-                               'flex min-h-[44px] items-center gap-3 whitespace-nowrap rounded-lg px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]',
+                               'relative flex min-h-[60px] flex-col items-center justify-center gap-1.5 rounded-lg px-1 py-2 text-center text-xs transition-colors lg:min-h-[44px] lg:flex-row lg:justify-start lg:gap-3 lg:whitespace-nowrap lg:px-3 lg:text-start lg:text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]',
                                'bg-[#502D55] font-semibold text-white' => $active,
                                'text-[#6E5B70] hover:bg-[#F8F4E9] hover:text-[#502D55]' => ! $active,
                            ])>
@@ -64,7 +64,7 @@
                             <span>{{ $label }}</span>
                             @if ($route === 'admin.messages.index' && $unreadMessages > 0)
                                 <span @class([
-                                    'ms-auto rounded-md px-1.5 py-0.5 text-[11px] font-bold leading-none',
+                                    'absolute end-1.5 top-1.5 rounded-md px-1.5 py-0.5 lg:static lg:ms-auto text-[11px] font-bold leading-none',
                                     'bg-white text-[#502D55]' => $active,
                                     'bg-[#F6DBC0] text-[#502D55]' => ! $active,
                                 ]) data-unread-count>
