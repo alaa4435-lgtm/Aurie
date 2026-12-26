@@ -75,9 +75,20 @@ final class WorkspaceChecks
     /**
      * Whether lesson or starter code holds a name from names(): a tag in HTML or as a CSS / JavaScript selector,
      * a class or id anywhere as a whole word (class="logo", .logo, querySelector('.logo')), a link target as href.
+     * In an HTML file only real tags and class and id attributes count, never the words of its text.
      */
-    public static function isInCode(string $name, string $code): bool
+    public static function isInCode(string $name, string $code, string $file = 'all'): bool
     {
+        if ($file === 'html' && ! str_starts_with($name, 'href=')) {
+            $word = preg_quote(trim($name, '<>.#'), '/');
+
+            return preg_match(match ($name[0]) {
+                '<' => '/<'.$word.'(?![\w-])/i',
+                '#' => '/(?<![\w-])id\s*=\s*["\']?'.$word.'(?![\w-])/i',
+                default => '/(?<![\w-])class\s*=\s*(?:"[^"]*|\'[^\']*|)(?<![\w-])'.$word.'(?![\w-])/i',
+            }, $code) === 1;
+        }
+
         if (str_starts_with($name, 'href=')) {
             $link = preg_quote(substr($name, 6, -1), '/');
 

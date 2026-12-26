@@ -69,6 +69,24 @@ it('names what the lesson code, the instructions and the starter code lose, and 
         ->and(ActivityLog::query()->where('user_id', $this->admin->id)->count())->toBe(0);
 });
 
+it('notices a name that is gone from one file only', function (Closure $fields, string $place) {
+    $lost = $this->actingAs($this->admin)->putJson(route('admin.content.guide.check', $this->guide), mismatchForm($this->guide, $fields->call($this)))->assertOk()->json('lost');
+
+    expect($lost)->toBe([['place' => __('admin.content.mismatch.'.$place), 'names' => ['.logo']]]);
+})->with([
+    // The CSS lesson still says .logo
+    'the HTML lesson' => [function () {
+        $lesson = collect($this->guide->guide->lessons)->first(fn (array $lesson) => str_contains($lesson['code'], 'class="logo"'));
+
+        return ['lesson_code' => [GuideLessonTexts::key($lesson) => str_replace('class="logo"', 'class="brand"', $lesson['code'])]];
+    }, 'lessons'],
+    'the HTML starter' => [function () {
+        $this->spec->update(['starter_html' => '<nav class="top logo">logo</nav>', 'starter_css' => '.logo { color: gold; }']);
+
+        return ['workspace' => ['starter' => ['html' => '<nav class="top">logo</nav>', 'css' => '.logo { color: gold; }']]];
+    }, 'starter'],
+]);
+
 it('warns about instructions and starter code in the interface language', function () {
     $this->spec->update([
         'starter_html' => '<nav></nav>',
@@ -125,4 +143,15 @@ it('finds a name in a sentence only when it is written as code', function (strin
     ['<h1>', 'Give the h1 a color.', 'Give the title a color.'],
     ['.menu', 'Style .menu.', 'Style the menu.'],
     ['href="#about"', 'Link to #about', 'Link to about'],
+]);
+
+it('counts only tags and attributes in an HTML file', function (string $name, string $yes, string $no) {
+    expect(WorkspaceChecks::isInCode($name, $yes, 'html'))->toBeTrue()
+        ->and(WorkspaceChecks::isInCode($name, $no, 'html'))->toBeFalse();
+})->with([
+    ['<a>', '<li><a href="#">', "<p>It's a color, right</p>"],
+    ['.logo', "<a class='brand logo'>", '<p>My logo</p>'],
+    ['.logo', '<a class=logo>', '<a class="logo-font" id="logo">'],
+    ['#about', '<section id="about">', '<a href="#about">'],
+    ['href="#about"', '<a href="#about">', '<section id="about">'],
 ]);
