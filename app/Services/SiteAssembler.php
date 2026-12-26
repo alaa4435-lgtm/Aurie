@@ -58,7 +58,9 @@ class SiteAssembler
      */
     public function site(Project $project): string
     {
-        return $this->withPictures($this->join($this->parts($project)->all(), $project->title, $this->languageOf($project)), $project);
+        $steps = $this->stepsWithBuild($project);
+
+        return $this->withPictures($this->join($this->savedCode($this->onSite($steps))->all(), $project->title, $this->languageFrom($steps, $project)), $project);
     }
 
     /**
@@ -117,10 +119,11 @@ class SiteAssembler
             return null;
         }
 
-        $isFirst = $this->siteSteps($project)->first()?->stage_id === $stage->id;
+        $steps = $this->stepsWithBuild($project);
+        $isFirst = $this->onSite($steps)->first()?->stage_id === $stage->id;
         $parts = $isFirst ? [self::LIVE_PART] : [self::PAGE_RULE, self::LIVE_PART];
 
-        return $this->withPictures($this->forFrame($this->join($parts, $project->title, $this->languageOf($project))), $project);
+        return $this->withPictures($this->forFrame($this->join($parts, $project->title, $this->languageFrom($steps, $project))), $project);
     }
 
     /**
@@ -141,8 +144,16 @@ class SiteAssembler
      */
     public function languageOf(Project $project): array
     {
-        $stageZero = $this->progress->orderedSteps($project)
-            ->loadMissing('stage.buildSpec')
+        return $this->languageFrom($this->stepsWithBuild($project), $project);
+    }
+
+    /**
+     * @param  Collection<int, StageProgress>  $steps  every step of the project, with its stage and build
+     * @return array{lang: string, dir: string}
+     */
+    private function languageFrom(Collection $steps, Project $project): array
+    {
+        $stageZero = $steps
             ->first(fn (StageProgress $step): bool => $step->stage->isBuild() && $step->stage->template_id === null && $step->stage->buildSpec !== null);
         $step = $stageZero?->setRelation('project', $project);
 
@@ -229,8 +240,27 @@ class SiteAssembler
      */
     public function siteSteps(Project $project): Collection
     {
-        return $this->progress->orderedSteps($project)
-            ->loadMissing('stage.buildSpec')
+        return $this->onSite($this->stepsWithBuild($project));
+    }
+
+    /**
+     * Every step of the project with its stage and build. One page of a website needs them twice (its parts and its
+     * language): they are loaded once for that page and never kept for the next one.
+     *
+     * @return Collection<int, StageProgress>
+     */
+    private function stepsWithBuild(Project $project): Collection
+    {
+        return $this->progress->orderedSteps($project)->loadMissing('stage.buildSpec');
+    }
+
+    /**
+     * @param  Collection<int, StageProgress>  $steps
+     * @return Collection<int, StageProgress>
+     */
+    private function onSite(Collection $steps): Collection
+    {
+        return $steps
             ->filter(fn (StageProgress $step): bool => $step->stage->isBuild() && (bool) $step->stage->buildSpec?->include_in_site)
             ->values();
     }

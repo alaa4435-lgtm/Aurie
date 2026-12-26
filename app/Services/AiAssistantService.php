@@ -51,13 +51,14 @@ class AiAssistantService
     public function state(User $user, StageProgress $progress): array
     {
         $last = $this->stageMessages($user, $progress)->latest('id')->first();
+        $hints = $this->hints($user, $progress);
 
         return [
             'available' => AiSettings::available(),
             'limit' => AiSettings::dailyLimit(),
             'remaining' => $this->remaining($user),
-            'level' => min(self::MAX_HINT_LEVEL, count($this->hints($user, $progress))),
-            'hints' => $this->hints($user, $progress),
+            'level' => min(self::MAX_HINT_LEVEL, count($hints)),
+            'hints' => $hints,
             'last' => $last ? ['mode' => $last->mode, 'html' => $this->html((string) $last->response), 'level' => $last->hint_level] : null,
         ];
     }
