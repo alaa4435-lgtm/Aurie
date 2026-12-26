@@ -10,6 +10,7 @@ use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
 use App\Services\SiteAssembler;
+use App\Support\PracticeForm;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
@@ -53,7 +54,7 @@ it('publishes a finished website at a public address', function (string $templat
 
     // Nobody is logged in
     auth()->logout();
-    $this->get('/site/lina-site')->assertOk()->assertContent(app(SiteAssembler::class)->withLogoFont($deployment->html));
+    $this->get('/site/lina-site')->assertOk()->assertContent(app(SiteAssembler::class)->withPracticeForms(app(SiteAssembler::class)->withLogoFont($deployment->html)));
 })->with(['portfolio', 'landing-page']);
 
 it('always sends the published website with the sandbox and noindex headers', function (bool $loggedIn) {
@@ -212,9 +213,28 @@ it('takes the published website away with its project', function () {
     $this->get('/site/'.$deployment->slug)->assertNotFound();
 });
 
-// ───────────────────────── Links of a published website ─────────────────────────
+// ───────────────────────── Links and forms of a published website ─────────────────────────
 
 it('lets links open in a new tab, but never forms, the Aurie origin or the whole window', function () {
     expect(explode(' ', SiteController::HEADERS['Content-Security-Policy']))
         ->toBe(['sandbox', 'allow-scripts', 'allow-popups', 'allow-popups-to-escape-sandbox']);
+});
+
+it('makes the send button answer on every page that shows the website, without saving it in the copy', function () {
+    $project = finishedProject($this->learner);
+    $this->actingAs($this->learner)->post(route('projects.publish', $project));
+    $contact = $project->stageProgress()->whereHas('stage', fn ($stage) => $stage->where('slug', 'contact-build'))->firstOrFail();
+
+    $pages = [
+        $this->get('/site/lina-site')->getContent(),
+        $this->get(route('projects.site', $project))->getContent(),
+        app(SiteAssembler::class)->previewPage($project, $contact->stage),
+    ];
+
+    foreach ($pages as $page) {
+        expect(substr_count($page, 'data-aurie-practice-form'))->toBe(1)
+            ->and($page)->toContain(__('messages.practice_form', [], 'en'))->toContain(__('messages.practice_form', [], 'ar'));
+    }
+    expect($project->deployment->html)->not->toContain('data-aurie-practice-form')
+        ->and(PracticeForm::script())->not->toContain("\n");
 });

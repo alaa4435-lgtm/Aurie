@@ -8,6 +8,7 @@ use App\Models\StageBuild;
 use App\Models\StageProgress;
 use App\Support\LogoFont;
 use App\Support\PictureRewriter;
+use App\Support\PracticeForm;
 use App\Support\SiteLanguage;
 use Dom\HTMLDocument;
 use Illuminate\Support\Collection;
@@ -70,6 +71,15 @@ class SiteAssembler
         }
 
         return str_contains($page, '</head>') ? Str::replaceFirst('</head>', LogoFont::style().'</head>', $page) : LogoFont::style().$page;
+    }
+
+    /**
+     * A send button that answers (PracticeForm). Added when a page is shown, never saved in it, so websites that
+     * were published earlier get it too.
+     */
+    public function withPracticeForms(string $page): string
+    {
+        return Str::replaceFirst('<head>', '<head>'.PracticeForm::script(), $page);
     }
 
     /**
@@ -167,7 +177,7 @@ class SiteAssembler
 
     private function forFrame(string $page): string
     {
-        return Str::replaceFirst('<head>', '<head>'.self::FRAME_LINKS, $page);
+        return Str::replaceFirst('<head>', '<head>'.self::FRAME_LINKS, $this->withPracticeForms($page));
     }
 
     /**

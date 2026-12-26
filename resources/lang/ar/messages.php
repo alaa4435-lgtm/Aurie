@@ -30,4 +30,6 @@ return [
     // A mail-server failure (forgot password, verification email)
     'skip_to_content' => 'انتقل إلى المحتوى الرئيسي',
     'mail_failed' => 'تعذّر إرسال البريد الإلكتروني الآن. حاول مرة أخرى بعد بضع دقائق.',
+    // Under a form of a learner's website, when its send button is pressed (App\Support\PracticeForm)
+    'practice_form' => 'هذا نموذج للتدريب. لم يُرسل أي شيء.',
 ];

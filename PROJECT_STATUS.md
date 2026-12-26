@@ -81,6 +81,7 @@ Facts checked for the workspace round (no changes made):
 - **`SitePublisher`:** `publish()`, `unpublish()`, `partToFix()` (every part's saved code must still pass `StageBuildVerifier`), `slugFor()` (project name, `-2`, `-3` when taken; template slug when the name has no Latin letters).
 - **`GET /site/{slug}`** (`SiteController`, no login). **Security rule (must):** always `Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox` (2026-12-26: `target="_blank"` links open) + `X-Robots-Tag: noindex`, never `allow-same-origin`, `allow-forms` or `allow-top-navigation` (tested); the headers are `SiteController::HEADERS`. `GET /projects/{project}/site` (`projects.site`, owner only, same headers) is "View full screen". A suspended learner's site answers 404.
 - **`POST` / `DELETE /projects/{project}/publish`** (owner only; POST 10 per minute) from `projects.complete`. The project page has no Publish button: its last step opens `projects.complete`.
+- **Send button of learner forms (2026-12-26):** `App\Support\PracticeForm` (one-line script, added when a page is shown by `SiteAssembler::withPracticeForms()`: published site, full screen, workspace preview; never saved) says "This is a practice form. Nothing was sent." in the page's language. It listens to the click: a sandbox without allow-forms fires no submit event.
 - Not built: changing the address. Tests: `PublishSiteTest`.
 
 ## Admin area (Phase 8, 2026-12-19)

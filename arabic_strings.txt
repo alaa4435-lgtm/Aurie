@@ -8025,3 +8025,6 @@ landing-page hero-build checks.css.1.message_ar = اختر مكان النص (`c
 portfolio projects-build checks.css.1.message_ar = اجعل كل بطاقة بارزة بإطار أو ظل أو خلفية، مع زوايا مدورة، مثلاً `.card { border: 1px solid lightgray; border-radius: 12px; }`
 portfolio projects-build checks.css.2.message_ar = أضف مسافة داخل كل بطاقة، مثلاً `.card { padding: 16px; }`. إذا كانت الصورة تصل إلى حواف البطاقة، فضع المسافة على `<div>` حول الكلمات.
 landing-page features-build checks.css.3.message_ar = عمود واحد على الهاتف وثلاثة أعمدة على الشاشات العريضة: `.features { grid-template-columns: 1fr; }` و`@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`. أو سطر واحد يقوم بالأمرين: `.features { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }`
+
+# Publishing and practice forms (2026-12-26): drafts for you to rewrite
+messages.practice_form = هذا نموذج للتدريب. لم يُرسل أي شيء.
