@@ -45,7 +45,6 @@ return [
     'stage_completed' => 'مكتملة',
     'stage_current' => 'المرحلة الحالية',
     'enter_guide' => 'ادخل دليل المرحلة',
-    'guide_unavailable' => 'دليل المرحلة سيتوفر قريباً.',
     'time_estimate' => '~:minutes دقيقة',
 
     // "Your website is ready" page, after the last stage

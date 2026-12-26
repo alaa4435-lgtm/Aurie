@@ -45,7 +45,6 @@ return [
     'stage_completed' => 'Completed',
     'stage_current' => 'Current stage',
     'enter_guide' => 'Enter Stage Guide',
-    'guide_unavailable' => 'The stage guide is coming soon.',
     'time_estimate' => '~:minutes mins',
 
     // "Your website is ready" page, after the last stage

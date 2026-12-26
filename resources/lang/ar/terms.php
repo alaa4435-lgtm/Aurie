@@ -9,7 +9,6 @@ return [
     'close_contents' => 'إغلاق المحتويات',
     'breadcrumb' => 'مسار التنقل',
     'legal_nav' => 'الصفحات القانونية',
-    'agree_terms' => 'أوافق على',
     'and' => 'و',
     'terms_sections' => [
         [

@@ -9,7 +9,6 @@ return [
     'close_contents' => 'Close contents',
     'breadcrumb' => 'Breadcrumb',
     'legal_nav' => 'Legal pages',
-    'agree_terms' => 'I agree to the',
     'and' => 'and',
 
     'terms_sections' => [

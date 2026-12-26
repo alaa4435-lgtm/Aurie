@@ -23,7 +23,6 @@ return [
     'save_all' => 'Save all',
     'saved' => 'Saved',
     'delete' => 'Delete',
-    'view' => 'View',
     'filter' => 'Filter',
     'clear' => 'Clear',
     'all' => 'All',

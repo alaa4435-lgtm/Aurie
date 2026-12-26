@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'new_learner_registered' => 'تم تسجيل مستخدم جديد',
 
     // App\ActivityAction::label()
     'actions' => [
