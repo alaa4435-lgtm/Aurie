@@ -319,6 +319,109 @@ it('makes the approved texts live after the looser checks, keeps what the admin 
     }
 });
 
+/**
+ * The centered Contact form (2026-12-26) on an install that still has the form at the side.
+ */
+function centerContactForm(): string
+{
+    ob_start();
+    (require database_path('migrations/2026_12_26_150000_center_the_contact_form.php'))->up();
+
+    return ob_get_clean();
+}
+
+function makeContactFormOld(Stage $contact): void
+{
+    $contact->guide->update(['lessons' => collect($contact->guide->lessons)->map(function (array $lesson): array {
+        if (GuideLessonTexts::key($lesson) === 'a-tidy-form') {
+            $lesson['code'] = str_replace(["  margin: 0 auto;\n", "\n\n#contact h2 {\n  text-align: center;\n}"], '', $lesson['code']);
+            array_splice($lesson['steps'], 10, 1);
+            array_splice($lesson['steps'], 3, 1);
+
+            foreach ([[1, 2, 5], [3], [4], [6, 7, 8, 13], [9], [10], [11], [12], [14, 15, 16, 17]] as $index => $lines) {
+                $lesson['steps'][$index]['lines'] = $lines;
+            }
+
+            foreach (['explain_en', 'explain_ar'] as $rows) {
+                array_splice($lesson[$rows], 6, 1);
+                array_splice($lesson[$rows], 2, 1);
+            }
+        }
+
+        if (GuideLessonTexts::key($lesson) === 'where-am-i-typing') {
+            $lesson['preview_html'] = str_replace([' margin:0 auto;', "#contact h2 { text-align:center; }\n"], '', $lesson['preview_html']);
+        }
+
+        return $lesson;
+    })->all()]);
+}
+
+it('centers the contact form with the approved texts, once', function () {
+    $contact = Stage::query()->where('slug', 'contact-guide')->firstOrFail();
+    $seeded = StageGuide::all()->map->lessons->all();
+    $builds = StageBuild::all()->toArray();
+
+    expect(centerContactForm())->toBe('')
+        ->and(StageGuide::all()->map->lessons->all())->toBe($seeded); // a fresh install already has it
+
+    makeContactFormOld($contact);
+    expect(heroLesson($contact, 'a-tidy-form')['code'])->not->toContain('margin')
+        ->and(centerContactForm())->toBe('');
+
+    $lesson = heroLesson($contact, 'a-tidy-form');
+    $lines = explode("\n", $lesson['code']);
+
+    // The whole guide is what the seeder writes, and no check of any workspace changed
+    expect(StageGuide::all()->map->lessons->all())->toEqual($seeded)
+        ->and(StageBuild::all()->toArray())->toBe($builds)
+        ->and($lesson['steps'])->toHaveCount(11)
+        ->and($lesson['explain_en'])->toHaveCount(7)
+        ->and($lines[4])->toBe('  margin: 0 auto;')
+        ->and(array_slice($lines, 19))->toBe(['#contact h2 {', '  text-align: center;', '}'])
+        ->and($lesson['steps'][3])->toMatchArray([
+            'lines' => [5],
+            'text_en' => 'margin: 0 auto shares the empty space equally between the left and the right, so the form moves to the center.',
+            'text_ar' => 'margin: 0 auto يقسم المساحة الفارغة بالتساوي بين اليمين واليسار، فينتقل النموذج إلى الوسط.',
+        ])
+        ->and($lesson['steps'][10])->toMatchArray([
+            'text_en' => 'text-align: center puts the title in the center, above the form.',
+            'text_ar' => 'text-align: center يضع العنوان في الوسط فوق النموذج.',
+        ])
+        ->and($lesson['explain_en'][2])->toBe(['code' => 'margin: 0 auto;', 'text' => 'The same space on the left and the right, so the form sits in the center.'])
+        ->and($lesson['explain_ar'][2])->toBe(['code' => 'margin: 0 auto;', 'text' => 'مساحة متساوية على اليمين واليسار، فيظهر النموذج في الوسط.'])
+        ->and($lesson['explain_en'][6])->toBe(['code' => '#contact h2 { text-align: center; }', 'text' => 'The title sits in the center, above the form.'])
+        ->and($lesson['explain_ar'][6])->toBe(['code' => '#contact h2 { text-align: center; }', 'text' => 'يظهر العنوان في الوسط فوق النموذج.'])
+        // Every line of the code has its step
+        ->and(collect($lesson['steps'])->flatMap->lines->sort()->values()->all())->toBe([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22])
+        ->and(heroLesson($contact, 'where-am-i-typing')['preview_html'])->toContain('margin:0 auto;')->toContain('#contact h2 { text-align:center; }');
+
+    expect(centerContactForm())->toBe('')
+        ->and(StageGuide::all()->map->lessons->all())->toEqual($seeded);
+});
+
+it('keeps the contact form lesson and result page the admin changed, and lists them', function () {
+    $contact = Stage::query()->where('slug', 'contact-guide')->firstOrFail();
+    makeContactFormOld($contact);
+    $before = heroLesson($contact, 'a-tidy-form');
+
+    // Their own words for a later step would move to another step: the lesson stays whole
+    GuideTextOverride::create(['stage_id' => $contact->id, 'lesson_key' => 'a-tidy-form', 'block_key' => 'step-6', 'field' => 'text', 'locale' => 'en', 'text' => 'My own words.']);
+    GuideLessonPreview::create(['stage_id' => $contact->id, 'lesson_key' => 'where-am-i-typing', 'preview_html' => '<p>Mine</p>']);
+
+    $output = centerContactForm();
+    $after = heroLesson($contact, 'a-tidy-form');
+
+    expect($after['code'])->toBe($before['code'])
+        ->and($after['steps'][5]['text_en'])->toBe('My own words.')
+        ->and($after['steps'])->toHaveCount(9)
+        ->and($after['explain_ar'])->toBe($before['explain_ar'])
+        ->and(heroLesson($contact, 'where-am-i-typing')['preview_html'])->toBe('<p>Mine</p>')
+        ->and($output)->toContain('portfolio/contact-guide lesson a-tidy-form code')
+        ->toContain('portfolio/contact-guide lesson a-tidy-form steps')
+        ->toContain('portfolio/contact-guide lesson where-am-i-typing preview_html')
+        ->and(substr_count($output, 'Kept'))->toBe(5);
+});
+
 // ───────────────────────── The seeders ─────────────────────────
 
 it('refuses to seed the lessons again on a database that has them', function (string $seeder) {

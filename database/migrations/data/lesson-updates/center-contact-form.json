@@ -1,0 +1,210 @@
+[
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "a-tidy-form",
+        "path": "code",
+        "old": [
+            "3cf68c0bbe970b4ba7601291030a578b5449d223"
+        ],
+        "new": "form {\n  display: grid;\n  gap: 8px;\n  max-width: 320px;\n  margin: 0 auto;\n}\n\ninput,\ntextarea {\n  padding: 8px;\n  border: 1px solid lightgray;\n  border-radius: 8px;\n  font: inherit;\n}\n\n#contact {\n  padding: 40px 20px;\n}\n\n#contact h2 {\n  text-align: center;\n}"
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "a-tidy-form",
+        "path": "explain_en",
+        "old": [
+            "3c5a4f386b7fa2314af06768a7bf160eb2956c12"
+        ],
+        "new": [
+            {
+                "code": "display: grid; gap: 8px;",
+                "text": "One field under the other, 8px apart."
+            },
+            {
+                "code": "max-width: 320px;",
+                "text": "The form is never wider than 320px."
+            },
+            {
+                "code": "margin: 0 auto;",
+                "text": "The same space on the left and the right, so the form sits in the center."
+            },
+            {
+                "code": "input, textarea",
+                "text": "A comma gives both the same style."
+            },
+            {
+                "code": "font: inherit;",
+                "text": "The fields use the same font as the page."
+            },
+            {
+                "code": "#contact { padding: 40px 20px; }",
+                "text": "Space inside the section, so the form stays off the edges of the page."
+            },
+            {
+                "code": "#contact h2 { text-align: center; }",
+                "text": "The title sits in the center, above the form."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "a-tidy-form",
+        "path": "explain_ar",
+        "old": [
+            "33fda97b10d3e3f02d48af2aa19774e762442ca0"
+        ],
+        "new": [
+            {
+                "code": "display: grid; gap: 8px;",
+                "text": "حقل تحت الآخر، وبينهما 8px."
+            },
+            {
+                "code": "max-width: 320px;",
+                "text": "لا يصبح النموذج أعرض من 320px."
+            },
+            {
+                "code": "margin: 0 auto;",
+                "text": "مساحة متساوية على اليمين واليسار، فيظهر النموذج في الوسط."
+            },
+            {
+                "code": "input, textarea",
+                "text": "الفاصلة تعطي الاثنين التنسيق نفسه."
+            },
+            {
+                "code": "font: inherit;",
+                "text": "تستخدم الحقول خط الصفحة نفسه."
+            },
+            {
+                "code": "#contact { padding: 40px 20px; }",
+                "text": "مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة."
+            },
+            {
+                "code": "#contact h2 { text-align: center; }",
+                "text": "يظهر العنوان في الوسط فوق النموذج."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "a-tidy-form",
+        "path": "steps",
+        "old": [
+            "f1c935d331efb134ebb74a927be4c1fd0f7850b7"
+        ],
+        "new": [
+            {
+                "lines": [
+                    1,
+                    2,
+                    6
+                ],
+                "mark": "form",
+                "text_en": "display: grid puts each label, field and the button on its own line.",
+                "text_ar": "display: grid يضع كل عنوان وحقل والزر في سطر خاص."
+            },
+            {
+                "lines": [
+                    3
+                ],
+                "mark": "form",
+                "text_en": "gap: 8px puts space between them.",
+                "text_ar": "gap: 8px يضع مسافة بينها."
+            },
+            {
+                "lines": [
+                    4
+                ],
+                "mark": "form",
+                "text_en": "max-width: 320px stops the form from getting too wide.",
+                "text_ar": "max-width: 320px يمنع النموذج من أن يصبح عريضاً جداً."
+            },
+            {
+                "lines": [
+                    5
+                ],
+                "mark": "form",
+                "text_en": "margin: 0 auto shares the empty space equally between the left and the right, so the form moves to the center.",
+                "text_ar": "margin: 0 auto يقسم المساحة الفارغة بالتساوي بين اليمين واليسار، فينتقل النموذج إلى الوسط."
+            },
+            {
+                "lines": [
+                    7,
+                    8,
+                    9,
+                    14
+                ],
+                "mark": "input, textarea",
+                "text_en": "input, textarea picks both kinds of boxes (the comma means \"and\"). Empty for now.",
+                "text_ar": "input, textarea يختار نوعي الصناديق (الفاصلة تعني \"و\"). فارغ الآن."
+            },
+            {
+                "lines": [
+                    10
+                ],
+                "mark": "input, textarea",
+                "text_en": "padding: 8px adds space inside the boxes.",
+                "text_ar": "padding: 8px يضيف مسافة داخل الصناديق."
+            },
+            {
+                "lines": [
+                    11
+                ],
+                "mark": "input, textarea",
+                "text_en": "border: 1px solid lightgray draws a thin grey line around them.",
+                "text_ar": "border: 1px solid lightgray يرسم خطاً رمادياً رفيعاً حولها."
+            },
+            {
+                "lines": [
+                    12
+                ],
+                "mark": "input, textarea",
+                "text_en": "border-radius: 8px rounds the corners.",
+                "text_ar": "border-radius: 8px يجعل الزوايا مدورة."
+            },
+            {
+                "lines": [
+                    13
+                ],
+                "mark": "input, textarea",
+                "text_en": "font: inherit uses the page font inside the boxes too.",
+                "text_ar": "font: inherit يستخدم خط الصفحة داخل الصناديق أيضاً."
+            },
+            {
+                "lines": [
+                    15,
+                    16,
+                    17,
+                    18
+                ],
+                "mark": "#contact",
+                "text_en": "padding: 40px 20px puts space inside the section, so the form stays off the edges of the page.",
+                "text_ar": "padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة."
+            },
+            {
+                "lines": [
+                    19,
+                    20,
+                    21,
+                    22
+                ],
+                "mark": "#contact h2",
+                "text_en": "text-align: center puts the title in the center, above the form.",
+                "text_ar": "text-align: center يضع العنوان في الوسط فوق النموذج."
+            }
+        ]
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/contact-guide",
+        "lesson": "where-am-i-typing",
+        "path": "preview_html",
+        "old": [
+            "97eaa58aad0fd3a3fd2495adf2be428b1d44482d"
+        ],
+        "new": "<style>\n#contact { padding:40px 20px; }\nform { display:grid; gap:8px; max-width:320px; margin:0 auto; }\ninput, textarea { padding:8px; border:1px solid lightgray; border-radius:8px; font:inherit; }\n#contact h2 { text-align:center; }\n</style>\n<section id=\"contact\">\n  <h2>Contact</h2>\n  <form>\n    <label for=\"name\">Name</label>\n    <input id=\"name\" type=\"text\" required>\n\n    <label for=\"email\">Email</label>\n    <input id=\"email\" type=\"email\" required>\n\n    <label for=\"message\">Message</label>\n    <textarea id=\"message\" required></textarea>\n\n    <button type=\"submit\">Send</button>\n  </form>\n</section>"
+    }
+]

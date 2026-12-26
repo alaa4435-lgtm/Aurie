@@ -480,6 +480,8 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - Live through `2026_12_24_230000_make_one_continuous_page_live` (engine moved to `App\Support\LessonUpdater`). Learners' saved code is not changed: parts saved before keep the browser's white edge.
 - Verified with a scratch learner (`scratch-part-c@example.test`, local only): every stage of both paths, colours only, all checks pass, no strip; screenshots in `storage/app/learner-test/`.
 
+- **Centered Contact form (2026-12-26):** lesson `a-tidy-form` teaches `margin: 0 auto` on the form and `#contact h2 { text-align: center; }` (not a required check); live through `2026_12_26_150000_center_the_contact_form` (data `center-contact-form.json`). Learners' saved code is not changed.
+
 ## Picture lessons, PART F (2026-12-25)
 - Every picture step is optional, except the lesson "Photos in your cards" of the Projects guide (required since 2026-12-26, migration `2026_12_26_130000`; the workspace step stays optional): it never counts towards progress, the to-do list, Check my work or the certificate; with no pictures the site stays colour-only.
 - Guides: 5 optional css lessons appended at the END of their guide (tried_lessons are indexes): portfolio About `your-photo-beside-the-words` (round photo, `flex-shrink: 0`), Projects `photos-in-your-cards` (gallery: `object-fit: cover`, `height: 180px`, `minmax(240px, 1fr)` so it stacks on a phone), Landing Hero `a-picture-beside-the-words` (`.hero-text { flex: 0 1 560px }`, picture `max-height: 320px; object-fit: cover`), Features `a-picture-on-each-card`, Sign-up `a-picture-beside-the-form`. Portfolio Hero keeps its colour lesson; Navbar, Header, Contact and Footers have no picture step.
