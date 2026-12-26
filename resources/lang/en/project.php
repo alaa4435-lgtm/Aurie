@@ -69,6 +69,7 @@ return [
         'copy_link' => 'Copy link',
         'copied' => 'Copied',
         'step' => 'Your website',
+        'step_locked' => 'Complete every stage to publish your website.',
         'ready' => 'Ready',
         'done' => 'Done',
         'all_done' => '{1} The stage is done.|[2,*] All :count stages are done.',
