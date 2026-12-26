@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Lang;
 class PublishProjectController extends Controller
 {
     /**
-     * "Deploy Project" and "Deploy again". The saved code is checked here; nothing from the request is used.
+     * "Deploy Project" and "Update my website". The saved code is checked here; nothing from the request is used.
      */
     public function store(Request $request, Project $project, SitePublisher $publisher): JsonResponse|RedirectResponse
     {

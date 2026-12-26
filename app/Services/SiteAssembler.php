@@ -83,6 +83,14 @@ class SiteAssembler
     }
 
     /**
+     * The page without the logo font Aurie adds: only what comes from the learner, to compare two versions.
+     */
+    public function withoutLogoFont(string $page): string
+    {
+        return (string) preg_replace('/<style '.preg_quote(LogoFont::MARKER, '/').'>.*?<\/style>\n?/s', '', $page);
+    }
+
+    /**
      * Bare picture names (url("sunset.jpg"), src="sunset.jpg") become the addresses of the project owner's
      * pictures or of the starter pictures. Other names stay as they are.
      */

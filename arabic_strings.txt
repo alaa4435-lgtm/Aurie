@@ -8027,4 +8027,7 @@ portfolio projects-build checks.css.2.message_ar = أضف مسافة داخل ك
 landing-page features-build checks.css.3.message_ar = عمود واحد على الهاتف وثلاثة أعمدة على الشاشات العريضة: `.features { grid-template-columns: 1fr; }` و`@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`. أو سطر واحد يقوم بالأمرين: `.features { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }`
 
 # Publishing and practice forms (2026-12-26): drafts for you to rewrite
+project.complete.update = تحديث موقعي
+project.complete.older_version = لقد غيّرت موقعك. ما زال الزوار يرون النسخة القديمة.
+project.complete.toast_updated = تم تحديث موقعك
 messages.practice_form = هذا نموذج للتدريب. لم يُرسل أي شيء.

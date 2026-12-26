@@ -10,6 +10,7 @@ use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
 use App\Services\SiteAssembler;
+use App\Services\SitePublisher;
 use App\Support\PracticeForm;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
@@ -211,6 +212,58 @@ it('takes the published website away with its project', function () {
     $deployment->project->delete();
 
     $this->get('/site/'.$deployment->slug)->assertNotFound();
+});
+
+// ───────────────────────── Changed after publishing ─────────────────────────
+
+it('offers "Update my website" only while visitors see an older version', function (string $locale) {
+    $project = finishedProject($this->learner);
+    $this->actingAs($this->learner)->post(route('projects.publish', $project));
+    $state = function () use ($project, $locale): array {
+        $html = $this->withSession(['locale' => $locale])->get(route('projects.complete', $project))->assertOk()
+            ->assertSee(__('project.complete.update', [], $locale))->assertDontSee('project.complete.')->getContent();
+        $page = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+
+        return collect(['[data-publish]', '[data-update]', '[data-stale-note]', '[data-site-open="older"]', '[data-live-badge]', '[data-copy-link]'])
+            ->filter(fn (string $selector): bool => $page->querySelector($selector)->closest('.hidden') === null)->values()->all();
+    };
+    $live = ['[data-live-badge]', '[data-copy-link]'];
+    $stale = ['[data-publish]', '[data-update]', '[data-stale-note]', '[data-site-open="older"]', ...$live];
+
+    expect($state())->toBe($live);
+
+    $hero = heroStep($project);
+    $code = $hero->html_code;
+    $hero->update(['html_code' => str_replace('Lina Ahmed', 'Lina the Great', $code)]);
+    expect($state())->toBe($stale);
+
+    // Changed back: visitors already see this version
+    $hero->update(['html_code' => $code]);
+    expect($state())->toBe($live);
+
+    $hero->update(['html_code' => str_replace('Lina Ahmed', 'Lina the Great', $code)]);
+    $this->postJson(route('projects.publish', $project))->assertOk();
+    expect($state())->toBe($live);
+    $this->get('/site/lina-site')->assertSee('Lina the Great');
+})->with(['en', 'ar']);
+
+it('keeps the older version online when the changed code has something to fix', function () {
+    $project = finishedProject($this->learner);
+    $this->actingAs($this->learner)->post(route('projects.publish', $project));
+    heroStep($project)->update(['html_code' => '<p>No hero here</p>']);
+
+    $this->postJson(route('projects.publish', $project))->assertUnprocessable();
+    $this->get('/site/lina-site')->assertSee('Lina Ahmed')->assertDontSee('No hero here');
+});
+
+it('does not call a website older only because Aurie adds its logo font now', function () {
+    $project = finishedProject($this->learner);
+    $this->actingAs($this->learner)->post(route('projects.publish', $project));
+    $deployment = $project->deployment()->firstOrFail();
+    $deployment->update(['html' => app(SiteAssembler::class)->withoutLogoFont($deployment->html)]);
+
+    expect($deployment->html)->not->toContain('data-aurie-logo-font')
+        ->and(app(SitePublisher::class)->hasUnpublishedChanges($project->fresh()))->toBeFalse();
 });
 
 // ───────────────────────── Links and forms of a published website ─────────────────────────

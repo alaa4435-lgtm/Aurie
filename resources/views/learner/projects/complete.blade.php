@@ -4,17 +4,19 @@
     "Your website is ready": opened by the last stage, and by the last step of a finished roadmap.
     The browser frame holds a drawing, never the learner's code: "View full screen" and "Open my website" open
     the real website on a page of its own.
-    One page with two states: "Deploy Project" runs in the background and only shows or hides the
-    [data-when] parts (live / draft). The title, the sentence and the layout never change.
+    One page with three states: draft, live and stale (published, then changed: visitors see the older version).
+    "Deploy Project" and "Update my website" run in the background and only show or hide the [data-when] parts
+    (the states a part shows in). The title, the sentence and the layout never change.
     The page does not scroll at 1366x650 (4rem + 1px is the header and its border): the frame gives up height first.
 --}}
 @php
     $focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#935073]';
     $primaryButton = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#502D55] px-4 text-[15px] font-semibold text-white transition-colors hover:bg-[#3D2143] sm:px-6 '.$focus;
     $outlineButton = 'inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[#CDB9C7] bg-white px-4 text-[15px] font-semibold text-[#502D55] transition-colors hover:border-[#935073] hover:text-[#935073] sm:px-6 '.$focus;
-    $live = $isPublished ? '' : 'hidden';
-    $draft = $isPublished ? 'hidden' : '';
+    $when = fn (string ...$states): string => in_array($siteState, $states, true) ? '' : 'hidden';
     $fix = session('publish-fix');
+    // Not written inside @json(): Blade cuts a longer list at its commas
+    $texts = ['live' => __('project.complete.toast'), 'updated' => __('project.complete.toast_updated'), 'copied' => __('project.complete.copied'), 'failed' => __('project.complete.failed')];
 @endphp
 
 @section('title', __('catalog.templates.'.$project->template->slug.'.name').' | '.__('project.complete.page_title'))
@@ -42,13 +44,13 @@
                     <span class="h-2 w-2 rounded-full bg-[#CDB9C7]"></span>
                 </span>
                 <p class="min-w-0 truncate rounded-full bg-white px-3 text-xs leading-6 text-[#6E5B70]" dir="ltr" title="{{ $siteUrl }}" data-site-address>{{ Str::after($siteUrl, '://') }}</p>
-                <span class="shrink-0 rounded-md bg-[#DCFCE7] px-1.5 text-xs font-semibold leading-5 text-[#166534] {{ $live }}" data-when="live" data-live-badge>{{ __('project.complete.live') }}</span>
+                <span class="shrink-0 rounded-md bg-[#DCFCE7] px-1.5 text-xs font-semibold leading-5 text-[#166534] {{ $when('live', 'stale') }}" data-when="live stale" data-live-badge>{{ __('project.complete.live') }}</span>
                 <span class="ms-auto flex shrink-0 items-center gap-1">
-                    <button type="button" class="h-9 rounded-lg px-1 text-xs font-semibold text-[#502D55] transition-colors hover:text-[#935073] {{ $focus }} {{ $live }}" data-when="live" data-copy-link>{{ __('project.complete.copy_link') }}</button>
+                    <button type="button" class="h-9 rounded-lg px-1 text-xs font-semibold text-[#502D55] transition-colors hover:text-[#935073] {{ $focus }} {{ $when('live', 'stale') }}" data-when="live stale" data-copy-link>{{ __('project.complete.copy_link') }}</button>
                     {{-- Only the icon on a phone and next to "Copy link", so the address stays readable --}}
                     <a href="{{ route('projects.site', $project) }}" target="_blank" rel="noopener" class="inline-flex h-9 min-w-[28px] items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-semibold text-[#502D55] transition-colors hover:text-[#935073] {{ $focus }}" aria-label="{{ __('project.complete.full_screen') }}" title="{{ __('project.complete.full_screen') }}" data-full-screen>
                         <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
-                        <span class="{{ $draft }}" data-when="draft"><span class="hidden sm:inline">{{ __('project.complete.full_screen') }}</span></span>
+                        <span class="{{ $when('draft') }}" data-when="draft"><span class="hidden sm:inline">{{ __('project.complete.full_screen') }}</span></span>
                     </a>
                 </span>
             </div>
@@ -80,19 +82,23 @@
     </div>
 
     <div class="mt-8 flex w-full shrink-0 flex-wrap items-center justify-center gap-3">
-        <a href="{{ $siteUrl }}" target="_blank" rel="noopener" class="{{ $primaryButton }} {{ $live }}" data-when="live" data-site-open>{{ __('project.complete.open') }}</a>
-        <form method="POST" action="{{ route('projects.publish', $project) }}" class="{{ $draft }}" data-when="draft" data-site-form>
+        <a href="{{ $siteUrl }}" target="_blank" rel="noopener" class="{{ $primaryButton }} {{ $when('live') }}" data-when="live" data-site-open>{{ __('project.complete.open') }}</a>
+        <form method="POST" action="{{ route('projects.publish', $project) }}" class="{{ $when('draft', 'stale') }}" data-when="draft stale" data-site-form>
             @csrf
             <button type="submit" class="{{ $primaryButton }}" data-publish>
-                {{ __('project.complete.publish') }}
+                <span class="{{ $when('draft') }}" data-when="draft">{{ __('project.complete.publish') }}</span>
+                <span class="{{ $when('stale') }}" data-when="stale" data-update>{{ __('project.complete.update') }}</span>
                 <svg class="h-4 w-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M21.5 2.5c-5.6-.4-9.8 1.3-12.7 5.2H5.3L2.5 12l4.2.5 4.8 4.8.5 4.2 4.3-2.8v-3.5c3.9-2.9 5.6-7.1 5.2-12.7ZM15.5 10.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M6 15.5c-1.800.6-2.800 2.500-3 5.500 3-.2 4.900-1.200 5.500-3Z"/></svg>
             </button>
         </form>
+        {{-- Next to "Update my website", the open button is the second one --}}
+        <a href="{{ $siteUrl }}" target="_blank" rel="noopener" class="{{ $outlineButton }} {{ $when('stale') }}" data-when="stale" data-site-open="older">{{ __('project.complete.open') }}</a>
         <a href="{{ route('learner.dashboard') }}" class="{{ $outlineButton }}">{{ __('project.complete.dashboard') }}</a>
     </div>
 
     {{-- Keeps its height when it is empty, so an error does not move the page --}}
     <div class="mt-2 min-h-[24px] shrink-0">
+        <p class="text-balance text-sm font-medium leading-6 text-[#2B1730] {{ $when('stale') }}" data-when="stale" data-stale-note>{{ __('project.complete.older_version') }}</p>
         <p class="text-sm font-medium leading-6 text-[#B91C1C] {{ $fix ? '' : 'hidden' }}" role="alert" data-publish-error>
             <a @if ($fix) href="{{ $fix['url'] }}" @endif class="transition-colors hover:text-[#502D55] {{ $focus }}">{{ $fix['message'] ?? '' }}</a>
         </p>
@@ -107,7 +113,7 @@
 
 <script>
     (() => {
-        const text = @json(['live' => __('project.complete.toast'), 'copied' => __('project.complete.copied'), 'failed' => __('project.complete.failed')]);
+        const text = @json($texts);
         const find = (selector) => document.querySelector(selector);
         const toast = find('[data-toast]');
         const error = find('[data-publish-error]');
@@ -118,6 +124,7 @@
         let toastTimer = null;
         let copyTimer = null;
         let busy = false;
+        let state = @json($siteState);
 
         const hideToast = () => {
             clearTimeout(toastTimer);
@@ -142,13 +149,16 @@
         const show = ({ live, url }) => {
             address.textContent = url.replace(/^https?:\/\//, '');
             address.title = url;
-            open.href = url;
+            document.querySelectorAll('[data-site-open]').forEach((link) => {
+                link.href = url;
+            });
+            state = live ? 'live' : 'draft';
             document.querySelectorAll('[data-when]').forEach((part) => {
-                part.classList.toggle('hidden', (part.dataset.when === 'live') !== live);
+                part.classList.toggle('hidden', ! part.dataset.when.split(' ').includes(state));
             });
         };
 
-        // "Deploy Project"
+        // "Deploy Project" and "Update my website"
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
 
@@ -172,9 +182,10 @@
                 } else if (! response.ok) {
                     throw new Error(response.status);
                 } else {
+                    const message = state === 'stale' ? text.updated : text.live;
                     show(data);
-                    showToast(text.live);
-                    // "Deploy Project" is gone: the keyboard goes on from the button in its place
+                    showToast(message);
+                    // The button that was pressed is gone: the keyboard goes on from the button in its place
                     open.focus();
                 }
             } catch {
