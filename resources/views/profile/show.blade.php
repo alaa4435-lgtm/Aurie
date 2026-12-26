@@ -234,7 +234,7 @@
                                             @if ($day === null)
                                                 <span class="h-[11px] w-[11px]" aria-hidden="true"></span>
                                             @else
-                                                @php $label = trans_choice('profile.page.day_tooltip', $day['count'], ['count' => $day['count'], 'date' => \Illuminate\Support\Carbon::parse($day['date'])->locale($locale)->translatedFormat('j F Y')]); @endphp
+                                                @php $label = $dayLabels[$day['date']]; @endphp
                                                 <span role="listitem" aria-label="{{ $label }}" data-tip="{{ $label }}" data-day="{{ $day['date'] }}" data-level="{{ $day['level'] }}"
                                                       @class(['h-[11px] w-[11px] rounded-[3px]', $shades[$day['level']], 'opacity-50' => $day['future']])></span>
                                             @endif
