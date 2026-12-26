@@ -53,6 +53,8 @@
         .input-field.is-invalid { border-color: #B91C1C; }
         .input-field.is-invalid:focus-within { box-shadow: 0 0 0 3px rgba(185, 28, 28, .2); }
         .auth-input::placeholder { color: #7A6A7D; opacity: 1; }
+        /* Edge adds its own eye to a password field: only ours shows (Show / Hide, components/auth/input) */
+        .auth-input::-ms-reveal { display: none; }
 
         @media (prefers-reduced-motion: reduce) {
             .input-field { transition: none; }

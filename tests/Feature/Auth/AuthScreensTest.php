@@ -88,6 +88,8 @@ it('gives every password field a show / hide button', function () {
     expect(substr_count($html, 'data-password-toggle'))->toBe(2)
         ->and($html)->toContain('data-hide-label="'.e(__('auth.hide_password')).'"')
         ->toContain(__('auth.show_password'))
+        // Edge's own eye is hidden: one eye per field
+        ->toContain('.auth-input::-ms-reveal { display: none; }')
         ->toContain('<script src="'.asset('js/site-ui.js').'" defer></script>')
         ->not->toContain('x-data')->not->toContain('x-bind');
 });
