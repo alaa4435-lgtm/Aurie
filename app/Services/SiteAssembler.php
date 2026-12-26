@@ -8,6 +8,7 @@ use App\Models\StageBuild;
 use App\Models\StageProgress;
 use App\Support\LogoFont;
 use App\Support\PictureRewriter;
+use App\Support\PracticeForm;
 use App\Support\SiteLanguage;
 use Dom\HTMLDocument;
 use Illuminate\Support\Collection;
@@ -22,7 +23,7 @@ use Illuminate\Support\Str;
  * own <style> and <script>, so a missing } or an error in one part does not stop the next one.
  *
  * The result holds learner code: only show it in an iframe with sandbox="allow-scripts"
- * (never allow-same-origin), or with the header "Content-Security-Policy: sandbox allow-scripts".
+ * (never allow-same-origin), or with the headers of SiteController.
  */
 class SiteAssembler
 {
@@ -70,6 +71,23 @@ class SiteAssembler
         }
 
         return str_contains($page, '</head>') ? Str::replaceFirst('</head>', LogoFont::style().'</head>', $page) : LogoFont::style().$page;
+    }
+
+    /**
+     * A send button that answers (PracticeForm). Added when a page is shown, never saved in it, so websites that
+     * were published earlier get it too.
+     */
+    public function withPracticeForms(string $page): string
+    {
+        return Str::replaceFirst('<head>', '<head>'.PracticeForm::script(), $page);
+    }
+
+    /**
+     * The page without the logo font Aurie adds: only what comes from the learner, to compare two versions.
+     */
+    public function withoutLogoFont(string $page): string
+    {
+        return (string) preg_replace('/<style '.preg_quote(LogoFont::MARKER, '/').'>.*?<\/style>\n?/s', '', $page);
     }
 
     /**
@@ -167,7 +185,7 @@ class SiteAssembler
 
     private function forFrame(string $page): string
     {
-        return Str::replaceFirst('<head>', '<head>'.self::FRAME_LINKS, $page);
+        return Str::replaceFirst('<head>', '<head>'.self::FRAME_LINKS, $this->withPracticeForms($page));
     }
 
     /**

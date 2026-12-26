@@ -20,6 +20,11 @@ final class WorkspaceChecks
             return array_merge(...array_map(fn (mixed $part): array => self::describe((array) $part), array_values((array) ($check['checks'] ?? []))));
         }
 
+        // Several valid ways: one line, "this or that"
+        if (($check['type'] ?? null) === 'any_of') {
+            return [implode(' '.__('admin.workspace.checks.or').' ', array_merge(...array_map(fn (mixed $part): array => self::describe((array) $part), array_values((array) ($check['checks'] ?? [])))))];
+        }
+
         $selector = self::code((array) ($check['selector'] ?? $check['target'] ?? $check['within'] ?? []));
 
         return [match ($check['type'] ?? null) {
@@ -105,7 +110,7 @@ final class WorkspaceChecks
             fn (string $other): bool => $other !== $property
                 && (str_starts_with($property, $other.'-') || ($other === 'border-radius' && str_ends_with($property, '-radius'))),
         )));
-        $value = $check['value'] ?? ((array) ($check['values'] ?? []))[0] ?? null;
+        $value = $check['value'] ?? ((array) ($check['values'] ?? $check['contains'] ?? []))[0] ?? null;
 
         if ($value !== null) {
             $properties = array_map(fn (string $property): string => "{$property}: {$value}", $properties);

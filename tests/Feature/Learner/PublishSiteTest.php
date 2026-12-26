@@ -1,6 +1,7 @@
 <?php
 
 use App\ActivityAction;
+use App\Http\Controllers\SiteController;
 use App\Models\ActivityLog;
 use App\Models\Deployment;
 use App\Models\Project;
@@ -9,6 +10,8 @@ use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
 use App\Services\SiteAssembler;
+use App\Services\SitePublisher;
+use App\Support\PracticeForm;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
@@ -52,7 +55,7 @@ it('publishes a finished website at a public address', function (string $templat
 
     // Nobody is logged in
     auth()->logout();
-    $this->get('/site/lina-site')->assertOk()->assertContent(app(SiteAssembler::class)->withLogoFont($deployment->html));
+    $this->get('/site/lina-site')->assertOk()->assertContent(app(SiteAssembler::class)->withPracticeForms(app(SiteAssembler::class)->withLogoFont($deployment->html)));
 })->with(['portfolio', 'landing-page']);
 
 it('always sends the published website with the sandbox and noindex headers', function (bool $loggedIn) {
@@ -63,7 +66,7 @@ it('always sends the published website with the sandbox and noindex headers', fu
     }
 
     $this->get($deployment->url())->assertOk()
-        ->assertHeader('Content-Security-Policy', 'sandbox allow-scripts')
+        ->assertHeader('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox')
         ->assertHeader('X-Robots-Tag', 'noindex');
 })->with(['visitor' => false, 'logged in' => true]);
 
@@ -209,4 +212,82 @@ it('takes the published website away with its project', function () {
     $deployment->project->delete();
 
     $this->get('/site/'.$deployment->slug)->assertNotFound();
+});
+
+// ───────────────────────── Changed after publishing ─────────────────────────
+
+it('offers "Update my website" only while visitors see an older version', function (string $locale) {
+    $project = finishedProject($this->learner);
+    $this->actingAs($this->learner)->post(route('projects.publish', $project));
+    $state = function () use ($project, $locale): array {
+        $html = $this->withSession(['locale' => $locale])->get(route('projects.complete', $project))->assertOk()
+            ->assertSee(__('project.complete.update', [], $locale))->assertDontSee('project.complete.')->getContent();
+        $page = HTMLDocument::createFromString($html, LIBXML_NOERROR);
+
+        return collect(['[data-publish]', '[data-update]', '[data-stale-note]', '[data-site-open="older"]', '[data-live-badge]', '[data-copy-link]'])
+            ->filter(fn (string $selector): bool => $page->querySelector($selector)->closest('.hidden') === null)->values()->all();
+    };
+    $live = ['[data-live-badge]', '[data-copy-link]'];
+    $stale = ['[data-publish]', '[data-update]', '[data-stale-note]', '[data-site-open="older"]', ...$live];
+
+    expect($state())->toBe($live);
+
+    $hero = heroStep($project);
+    $code = $hero->html_code;
+    $hero->update(['html_code' => str_replace('Lina Ahmed', 'Lina the Great', $code)]);
+    expect($state())->toBe($stale);
+
+    // Changed back: visitors already see this version
+    $hero->update(['html_code' => $code]);
+    expect($state())->toBe($live);
+
+    $hero->update(['html_code' => str_replace('Lina Ahmed', 'Lina the Great', $code)]);
+    $this->postJson(route('projects.publish', $project))->assertOk();
+    expect($state())->toBe($live);
+    $this->get('/site/lina-site')->assertSee('Lina the Great');
+})->with(['en', 'ar']);
+
+it('keeps the older version online when the changed code has something to fix', function () {
+    $project = finishedProject($this->learner);
+    $this->actingAs($this->learner)->post(route('projects.publish', $project));
+    heroStep($project)->update(['html_code' => '<p>No hero here</p>']);
+
+    $this->postJson(route('projects.publish', $project))->assertUnprocessable();
+    $this->get('/site/lina-site')->assertSee('Lina Ahmed')->assertDontSee('No hero here');
+});
+
+it('does not call a website older only because Aurie adds its logo font now', function () {
+    $project = finishedProject($this->learner);
+    $this->actingAs($this->learner)->post(route('projects.publish', $project));
+    $deployment = $project->deployment()->firstOrFail();
+    $deployment->update(['html' => app(SiteAssembler::class)->withoutLogoFont($deployment->html)]);
+
+    expect($deployment->html)->not->toContain('data-aurie-logo-font')
+        ->and(app(SitePublisher::class)->hasUnpublishedChanges($project->fresh()))->toBeFalse();
+});
+
+// ───────────────────────── Links and forms of a published website ─────────────────────────
+
+it('lets links open in a new tab, but never forms, the Aurie origin or the whole window', function () {
+    expect(explode(' ', SiteController::HEADERS['Content-Security-Policy']))
+        ->toBe(['sandbox', 'allow-scripts', 'allow-popups', 'allow-popups-to-escape-sandbox']);
+});
+
+it('makes the send button answer on every page that shows the website, without saving it in the copy', function () {
+    $project = finishedProject($this->learner);
+    $this->actingAs($this->learner)->post(route('projects.publish', $project));
+    $contact = $project->stageProgress()->whereHas('stage', fn ($stage) => $stage->where('slug', 'contact-build'))->firstOrFail();
+
+    $pages = [
+        $this->get('/site/lina-site')->getContent(),
+        $this->get(route('projects.site', $project))->getContent(),
+        app(SiteAssembler::class)->previewPage($project, $contact->stage),
+    ];
+
+    foreach ($pages as $page) {
+        expect(substr_count($page, 'data-aurie-practice-form'))->toBe(1)
+            ->and($page)->toContain(__('messages.practice_form', [], 'en'))->toContain(__('messages.practice_form', [], 'ar'));
+    }
+    expect($project->deployment->html)->not->toContain('data-aurie-practice-form')
+        ->and(PracticeForm::script())->not->toContain("\n");
 });

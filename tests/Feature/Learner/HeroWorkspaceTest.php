@@ -116,8 +116,8 @@ it('points at what is still missing', function (string $html, string $css, strin
     'a link without class btn' => [
         str_replace(' class="btn"', '', heroPassingCode()['html_code']), heroPassingCode()['css_code'], 'class="btn"',
     ],
-    'text not centered' => [
-        heroPassingCode()['html_code'], str_replace('text-align: center;', 'text-align: left;', heroPassingCode()['css_code']), 'text-align: center;',
+    'no place for the text' => [
+        heroPassingCode()['html_code'], str_replace('text-align: center;', '', heroPassingCode()['css_code']), 'text-align: center;',
     ],
     'no title size' => [
         heroPassingCode()['html_code'], str_replace('.hero h1 { font-size: 3rem; }', '', heroPassingCode()['css_code']), 'font-size: 48px;',

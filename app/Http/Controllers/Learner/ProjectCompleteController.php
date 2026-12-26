@@ -27,7 +27,12 @@ class ProjectCompleteController extends Controller
 
         return view('learner.projects.complete', [
             'project' => $project,
-            'isPublished' => $project->deployment?->isPublished() ?? false,
+            // draft (not published), live, or stale (published, then changed: visitors see the older version)
+            'siteState' => match (true) {
+                ! $project->deployment?->isPublished() => 'draft',
+                $publisher->hasUnpublishedChanges($project) => 'stale',
+                default => 'live',
+            },
             // Where the website is, or will be once it is published
             'siteUrl' => route('site.show', $publisher->slugFor($project)),
             'stagesCount' => $project->stageProgress()->countsAsPart()->count(),

@@ -381,11 +381,11 @@ class StageBuildSeeder extends Seeder
         return [
             'instructions_en' => [
                 'In index.html (the page content), build a <section class="hero"> with your name in an <h1>, one sentence in a <p> and a link with class="btn" to #projects.',
-                'In style.css (the look), center the hero text, add space inside, make your name big, give the hero a background color or picture, and turn the link into a button with a hover color.',
+                'In style.css (the look), choose where the hero text sits (center or left), add space inside, make your name big, give the hero a background color or picture, and turn the link into a button with a hover color.',
             ],
             'instructions_ar' => [
                 'في الملف index.html ابنِ <section class="hero"> فيه اسمك داخل <h1>، وجملة واحدة داخل <p>، ورابطاً له class="btn" إلى #projects.',
-                'في الملف style.css اجعل نص القسم الرئيسي (hero) في الوسط، وأضف مسافة داخلية، وكبّر اسمك، وأعطِ القسم لون خلفية أو صورة، وحوّل الرابط إلى زر يتغير لونه عند مرور الفأرة.',
+                'في الملف style.css اختر مكان نص القسم الرئيسي (hero) (في الوسط أو على اليمين)، وأضف مسافة داخلية، وكبّر اسمك، وأعطِ القسم لون خلفية أو صورة، وحوّل الرابط إلى زر يتغير لونه عند مرور الفأرة.',
             ],
             'starter_html' => <<<'HTML'
                 <!-- Your hero: write it your way -->
@@ -441,11 +441,11 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'text-align', 'value' => 'center'],
+                            self::HERO_TEXT_PLACE,
                             ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end']],
                         ],
-                        'message_en' => 'Put the hero text in the middle and add space inside: `.hero { text-align: center; padding: 40px 20px; }`',
-                        'message_ar' => 'ضع نص القسم الرئيسي في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 40px 20px; }`',
+                        'message_en' => 'Choose where the hero text sits (`center` or `left`) and add space inside, for example `.hero { text-align: center; padding: 40px 20px; }`',
+                        'message_ar' => 'اختر مكان نص القسم الرئيسي (`center` أو `right`)، وأضف مسافة داخلية، مثلًا: `.hero { text-align: center; padding: 40px 20px; }`',
                     ],
                     [
                         'type' => 'css_selector_matches', 'target' => '.hero h1', 'property' => 'font-size',
@@ -590,6 +590,13 @@ class StageBuildSeeder extends Seeder
     /**
      * Padding written any way: the shorthand, logical or one side.
      */
+    /** The hero text has a place the learner chose: text-align (center, left, …), or words and picture side by side. */
+    private const HERO_TEXT_PLACE = ['type' => 'any_of', 'checks' => [
+        ['type' => 'css_selector_matches', 'target' => ['.hero', '.hero div', '.hero h1', '.hero p'], 'property' => 'text-align', 'allow_media' => true],
+        ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'display', 'value' => 'flex', 'allow_media' => true],
+        ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'display', 'value' => 'grid', 'allow_media' => true],
+    ]];
+
     /** A footer link with a full web address (http:// or https://): any website counts. */
     private const FULL_LINK = 'footer a[href^="http://"], footer a[href^="https://"]';
 
@@ -661,11 +668,11 @@ class StageBuildSeeder extends Seeder
             [
                 [
                     'In index.html (the page content), build a <section id="projects"> with an <h2> and a <div class="grid"> that holds at least three <article class="card">, each with an <h3>, a <p> and a link.',
-                    'In style.css (the look), lay the cards out in a grid, give them a border, round corners and space inside, and change the border color when the mouse is on a card.',
+                    'In style.css (the look), lay the cards out in a grid, give them a border, a shadow or a background, round corners and space inside, and change the card when the mouse is on it.',
                 ],
                 [
                     'في الملف index.html ابنِ <section id="projects"> فيه <h2> و<div class="grid"> يحمل ثلاث بطاقات <article class="card"> على الأقل، في كل منها <h3> و<p> ورابط.',
-                    'في الملف style.css رتّب البطاقات في شبكة، وأعطها إطاراً وزوايا مدورة ومسافة داخلية، وغيّر لون الإطار عند مرور الفأرة على البطاقة.',
+                    'في الملف style.css رتّب البطاقات في شبكة، وأعطها إطارًا أو ظلًا أو خلفية، وزوايا مدورة ومسافة داخلية، وغيّر البطاقة عند مرور الفأرة عليها.',
                 ],
             ],
             <<<'HTML'
@@ -728,16 +735,16 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => ['border', 'border-style']],
+                            ['type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => ['border', 'border-style', 'border-top', 'border-bottom', 'border-left', 'border-right', 'border-block', 'border-inline', 'border-inline-start', 'border-inline-end', 'outline', 'box-shadow', ...self::ANY_BACKGROUND]],
                             ['type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => 'border-radius'],
                         ],
-                        'message_en' => 'Give each card a border and round corners, for example `.card { border: 1px solid lightgray; border-radius: 12px; }`',
-                        'message_ar' => 'أعطِ كل بطاقة إطاراً وزوايا مدورة، مثلاً `.card { border: 1px solid lightgray; border-radius: 12px; }`',
+                        'message_en' => 'Make each card stand out with a border, a shadow or a background, and give it round corners, for example `.card { border: 1px solid lightgray; border-radius: 12px; }`',
+                        'message_ar' => 'اجعل كل بطاقة بارزة بإطار أو ظل أو خلفية، مع زوايا مدورة، مثلًا: `.card { border: 1px solid lightgray; border-radius: 12px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => self::PADDING,
-                        'message_en' => 'Add space inside each card, for example `.card { padding: 16px; }`',
-                        'message_ar' => 'أضف مسافة داخل كل بطاقة، مثلاً `.card { padding: 16px; }`',
+                        'type' => 'css_selector_matches', 'target' => ['#projects .card', '#projects .card div'], 'property' => self::PADDING,
+                        'message_en' => 'Add space inside each card, for example `.card { padding: 16px; }`. If a photo reaches the edges of the card, give the padding to a `<div>` around the words.',
+                        'message_ar' => 'أضف مسافة داخل كل بطاقة، مثلًا: `.card { padding: 16px; }`. وإذا كانت الصورة تصل إلى حواف البطاقة، فضع المسافة على `<div>` حول الكلمات.',
                     ],
                     [
                         'type' => 'css_selector_matches', 'target' => '#projects .card', 'state' => 'hover', 'property' => ['border', 'border-color', ...self::ANY_BACKGROUND, 'box-shadow'],
@@ -775,7 +782,7 @@ class StageBuildSeeder extends Seeder
                 <!-- 2. A <form> with three fields: name, email (type="email") and a <textarea> -->
                 <!-- 3. A <label> for every field, and required on every field -->
                 <!-- 4. A send <button> -->
-                <!-- This form is for practice. It does not send anything yet. -->
+                <!-- This form is for practice. The button shows a message and sends nothing. -->
                 HTML,
             <<<'CSS'
                 /* 1. The fields stacked, one under the other */
@@ -1090,11 +1097,11 @@ class StageBuildSeeder extends Seeder
             [
                 [
                     'In index.html (the page content), build a <section class="hero"> with the main benefit in an <h1>, one supporting sentence in a <p> and a sign-up link with class="button" to #signup.',
-                    'In style.css (the look), give the hero a background color or picture, center the text with space inside, make the title big and keep the sentence narrow.',
+                    'In style.css (the look), give the hero a background color or picture, choose where the text sits (center or left) with space inside, make the title big and keep the sentence narrow.',
                 ],
                 [
                     'في الملف index.html ابنِ <section class="hero"> فيه الفائدة الرئيسية داخل <h1>، وجملة داعمة واحدة داخل <p>، ورابط تسجيل class="button" إلى #signup.',
-                    'في الملف style.css أعطِ القسم الرئيسي (hero) لون خلفية أو صورة، ووسّط النص مع مسافة داخلية، وكبّر العنوان، واجعل الجملة ضيقة.',
+                    'في الملف style.css أعطِ القسم الرئيسي (hero) لون خلفية أو صورة، واختر مكان النص (في الوسط أو على اليمين) مع مسافة داخلية، وكبّر العنوان، واجعل الجملة ضيقة.',
                 ],
             ],
             <<<'HTML'
@@ -1155,11 +1162,11 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'text-align', 'value' => 'center'],
+                            self::HERO_TEXT_PLACE,
                             ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => self::PADDING],
                         ],
-                        'message_en' => 'Put the text in the middle and add space inside: `.hero { text-align: center; padding: 48px 20px; }`',
-                        'message_ar' => 'ضع النص في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 48px 20px; }`',
+                        'message_en' => 'Choose where the text sits (`center` or `left`) and add space inside, for example `.hero { text-align: center; padding: 48px 20px; }`',
+                        'message_ar' => 'اختر مكان النص (`center` أو `right`)، وأضف مسافة داخلية، مثلًا: `.hero { text-align: center; padding: 48px 20px; }`',
                     ],
                     [
                         'type' => 'css_selector_matches', 'target' => '.hero h1', 'property' => 'font-size',
@@ -1172,8 +1179,8 @@ class StageBuildSeeder extends Seeder
                             ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['max-width', 'width', 'max-inline-size']],
                             ['type' => 'css_selector_matches', 'target' => '.hero p', 'property' => ['margin', 'margin-inline', 'margin-left', 'margin-right', 'margin-inline-start', 'margin-inline-end']],
                         ],
-                        'message_en' => 'Keep the sentence narrow and in the middle: `.hero p { max-width: 280px; margin: 0 auto 24px; }`',
-                        'message_ar' => 'اجعل الجملة ضيقة وفي الوسط: `.hero p { max-width: 280px; margin: 0 auto 24px; }`',
+                        'message_en' => 'Keep the sentence narrow and add space under it, for example `.hero p { max-width: 280px; margin: 0 auto 24px; }`',
+                        'message_ar' => 'اجعل الجملة ضيقة وأضف مسافة تحتها، مثلًا: `.hero p { max-width: 280px; margin: 0 auto 24px; }`',
                     ],
                 ],
             ],
@@ -1272,10 +1279,14 @@ class StageBuildSeeder extends Seeder
                         'type' => 'all_of',
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns'],
-                            ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns', 'media_only' => true],
+                            // One line that fits the columns to the screen does the work of the media query
+                            ['type' => 'any_of', 'checks' => [
+                                ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns', 'media_only' => true],
+                                ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns', 'contains' => ['auto-fit', 'auto-fill']],
+                            ]],
                         ],
-                        'message_en' => 'One column on phones, three on wide screens: `.features { grid-template-columns: 1fr; }` and `@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`',
-                        'message_ar' => 'عمود واحد على الهاتف وثلاثة أعمدة على الشاشات العريضة: `.features { grid-template-columns: 1fr; }` و`@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`',
+                        'message_en' => 'One column on phones, three on wide screens: `.features { grid-template-columns: 1fr; }` and `@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`. Or one line that does both: `.features { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }`',
+                        'message_ar' => 'عمود واحد على الهاتف وثلاثة أعمدة على الشاشات العريضة: `.features { grid-template-columns: 1fr; }` و`@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`. أو سطر واحد يفعل الأمرين: `.features { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }`',
                     ],
                 ],
             ],
@@ -1305,7 +1316,7 @@ class StageBuildSeeder extends Seeder
                 <!-- 1. A <section id="signup" class="cta"> with a question in an <h2> -->
                 <!-- 2. A <form> with a <label> and an email <input type="email"> -->
                 <!-- 3. One <button> -->
-                <!-- This form is for practice. It does not send anything yet. -->
+                <!-- This form is for practice. The button shows a message and sends nothing. -->
                 HTML,
             <<<'CSS'
                 /* 1. A dark background color or picture, and light text */

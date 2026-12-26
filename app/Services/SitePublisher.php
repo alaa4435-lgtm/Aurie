@@ -61,6 +61,22 @@ class SitePublisher
     }
 
     /**
+     * True when the learner changed the website after publishing it: visitors still see the older version.
+     */
+    public function hasUnpublishedChanges(Project $project): bool
+    {
+        $deployment = $project->deployment;
+
+        if ($deployment === null || ! $deployment->isPublished()) {
+            return false;
+        }
+
+        $content = fn (string $page): string => $this->assembler->withoutLogoFont($this->assembler->withPictures($page, $project));
+
+        return $content($deployment->html) !== $content($this->assembler->site($project));
+    }
+
+    /**
      * "Stop sharing": the public address answers 404, and stays reserved for this project.
      */
     public function unpublish(Project $project): void

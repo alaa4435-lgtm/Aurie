@@ -72,10 +72,8 @@
             @endphp
 
             <li class="relative pb-10 ps-16" data-part="{{ $part['slug'] }}">
-                {{-- The timeline: from this circle down to the next one, so it ends at the last circle --}}
-                @unless ($loop->last && ! $isFinished)
-                    <span class="absolute -bottom-5 start-5 top-10 w-0.5 bg-[#ECE4DC]" aria-hidden="true"></span>
-                @endunless
+                {{-- The timeline: from this circle down to the next one ("Your website" comes last, so it ends there) --}}
+                <span class="absolute -bottom-5 start-5 top-10 w-0.5 bg-[#ECE4DC]" aria-hidden="true"></span>
 
                 {{-- Marker --}}
                 @if ($isDone)
@@ -166,7 +164,7 @@
             </li>
         @endforeach
 
-        {{-- The last step, only when every stage is completed: a card like a finished stage. Only "View" is a link --}}
+        {{-- The last step: locked like the stages before it, then a card like a finished stage. Only "View" is a link --}}
         @if ($isFinished)
             @php $isLive = $project->deployment?->isPublished() ?? false; @endphp
             <li class="relative ps-16" data-website-step>
@@ -184,6 +182,16 @@
                             {{ __('project.complete.view') }}<span class="sr-only">: {{ __('project.complete.step') }}</span>
                         </a>
                     </div>
+                </div>
+            </li>
+        @else
+            <li class="relative ps-16" data-website-step="locked">
+                <span class="absolute start-0 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-[#F8F4E9] text-[#6E5B70]" aria-hidden="true">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17 8h-1V6a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4V6z"/></svg>
+                </span>
+                <div class="rounded-2xl border border-[#ECE4DC] bg-white/40 p-5 opacity-70">
+                    <h2 class="font-serif text-lg text-[#6E5B70]">{{ __('project.complete.step') }}</h2>
+                    <p class="mt-1 text-sm text-[#6E5B70]">{{ __('project.complete.step_locked') }}</p>
                 </div>
             </li>
         @endif

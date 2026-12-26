@@ -15,6 +15,7 @@ const SHOWN_LINES = 6;
  * @param {object} hooks
  *   config: the page's mentor config; csrfToken; payload(): the code of every file;
  *   activeTab(): the open file; selection(): the selected code; focusEditor(); highlight(on): keep the selection lit;
+ *   mistakeShown(): resolves to true when a mistake line is all that is left, and shows it (no request then);
  *   openCode(): the whole open file; closeTodo(); busy(on): the primary button follows the mentor while it asks
  */
 export function createMentor(hooks) {
@@ -384,7 +385,7 @@ export function createMentor(hooks) {
         }
 
         if (level < 3) {
-            const another = linkButton(labels.anotherHint, () => requestHint(another));
+            const another = linkButton(labels.anotherHint, () => mistakeFirst(() => requestHint(another)));
             another.disabled = blocked();
             nodes.push(another);
         }
@@ -419,6 +420,18 @@ export function createMentor(hooks) {
             }
             setStatus(labels.hintStatus.replace('__LEVEL__', json.level), { toast: false });
             showHints(hintButton);
+        });
+    }
+
+    /** A mistake line comes before any hint: the server does not know it and would call the file done. */
+    function mistakeFirst(otherwise) {
+        if (state.busy) {
+            return;
+        }
+        hooks.mistakeShown().then((shown) => {
+            if (!shown) {
+                otherwise();
+            }
         });
     }
 
@@ -494,7 +507,7 @@ export function createMentor(hooks) {
     // ───────────────────────── Wiring ─────────────────────────
 
     explainButton.addEventListener('click', () => explain());
-    hintButton.addEventListener('click', hint);
+    hintButton.addEventListener('click', () => mistakeFirst(hint));
     retryButton.addEventListener('click', () => {
         const again = state.retry;
         if (again) {
@@ -516,7 +529,7 @@ export function createMentor(hooks) {
                 hideToast(); // the menu and the toast share the space above the bar; "Thinking..." stays
             }
         },
-        onChoose: (name) => ({ explain: () => explain({ orFile: true }), hint, last: openLast })[name](),
+        onChoose: (name) => ({ explain: () => explain({ orFile: true }), hint: () => mistakeFirst(hint), last: openLast })[name](),
     });
     PHONE.addEventListener('change', renderRobot);
     $('[data-ai-close]').addEventListener('click', () => closeCard(true));

@@ -127,8 +127,9 @@ it('does nothing on a fresh install: the seeders already wrote the new values', 
     lessonUpdates()->up();
     $output = ob_get_clean();
 
-    // A later update (PART G: the checks accept the logical sides) moved some values on: this one leaves them alone
-    $later = collect(json_decode(file_get_contents(database_path('migrations/data/lesson-updates/arabic-websites.json')), true))
+    // Later updates (the checks accept the logical sides, then more valid CSS) moved some values on: this one leaves them alone
+    $later = collect(['arabic-websites', 'accept-valid-css', 'approved-lesson-texts'])
+        ->flatMap(fn (string $file) => json_decode(file_get_contents(database_path("migrations/data/lesson-updates/{$file}.json")), true))
         ->map(fn (array $entry) => $entry['stage'].' '.($entry['column'] ?? ''))->all();
     $kept = collect(explode("\n", trim($output)))->filter()->map(fn (string $line) => trim(preg_replace('/^.*?: /', '', $line)));
 
@@ -234,7 +235,7 @@ it('keeps the contact form note the admin wrote', function () {
     $contact = Stage::query()->where('slug', 'contact-guide')->firstOrFail();
     $lessons = $contact->guide->lessons;
 
-    expect($lessons[0]['explain_ar'][3]['text'])->toBe('هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً.'); // the seeder says it too
+    expect($lessons[0]['explain_ar'][3]['text'])->toBe('هذا النموذج للتدريب فقط. يُظهر الزر رسالة ولا يُرسل أي شيء.'); // the seeder says the later text
 
     $lessons[0]['explain_ar'][3]['text'] = 'نص كتبه المشرف.';
     $contact->guide->update(['lessons' => $lessons]);
@@ -263,8 +264,6 @@ it('translates the practice note of both forms where it is still in english, and
     };
     $arabic = 'هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً.';
 
-    expect($note($slug))->toBe($arabic); // the seeder says it too
-
     $write($slug, 'This form is for practice. It does not send anything yet.');
     $write($other, 'نص كتبه المشرف.');
     $output = $run();
@@ -277,6 +276,48 @@ it('translates the practice note of both forms where it is still in english, and
         ->and($run())->toBe($output)
         ->and(StageGuide::all()->toArray())->toBe($before);
 })->with([['cta-guide', 'contact-guide'], ['contact-guide', 'cta-guide']]);
+
+it('makes the approved texts live after the looser checks, keeps what the admin wrote and changes nothing on a second run', function () {
+    $entries = collect(json_decode(file_get_contents(database_path('migrations/data/lesson-updates/approved-lesson-texts.json')), true));
+    $contact = Stage::query()->where('slug', 'contact-guide')->firstOrFail();
+    $seeded = [StageGuide::all()->toArray(), StageBuild::all()->toArray()];
+    $run = function (): string {
+        ob_start();
+        (require database_path('migrations/2026_12_26_140000_make_approved_lesson_texts_live.php'))->up();
+
+        return ob_get_clean();
+    };
+
+    // A fresh install already says them
+    expect($run())->toBe('')
+        ->and([StageGuide::all()->toArray(), StageBuild::all()->toArray()])->toBe($seeded);
+
+    // An install that has just run the looser checks
+    foreach (json_decode(file_get_contents(database_path('migrations/data/lesson-updates/accept-valid-css.json')), true) as $entry) {
+        [$template, $slug] = explode('/', $entry['stage']);
+        Stage::query()->where('slug', $slug)->whereHas('template', fn ($query) => $query->where('slug', $template))->firstOrFail()->buildSpec->update(['checks' => $entry['new']]);
+    }
+    $lessons = $contact->guide->lessons;
+    $lessons[0]['steps'][7]['text_en'] = '<button type="submit"> sends the form.';
+    $lessons[0]['steps'][7]['text_ar'] = 'نص كتبه المشرف.';
+    $contact->guide->update(['lessons' => $lessons]);
+    $this->heroBuild->buildSpec->update(['instructions_en' => ['Mine.', 'Mine too.']]);
+
+    $output = $run();
+    $lesson = heroLesson($contact, 'three-fields-and-a-button');
+
+    expect(substr_count($output, 'Kept'))->toBe(2)
+        ->and($output)->toContain('portfolio/contact-guide lesson three-fields-and-a-button steps.7.text_ar')->toContain('portfolio/hero-build instructions_en')
+        ->and($lesson['steps'][7]['text_en'])->toContain('is the Send button')
+        ->and($lesson['steps'][7]['text_ar'])->toBe('نص كتبه المشرف.')
+        ->and($this->heroBuild->buildSpec()->first()->instructions_en)->toBe(['Mine.', 'Mine too.'])
+        ->and($run())->toBe($output);
+
+    foreach ($entries->where('column', 'checks') as $entry) {
+        [$template, $slug] = explode('/', $entry['stage']);
+        expect(Stage::query()->where('slug', $slug)->whereHas('template', fn ($query) => $query->where('slug', $template))->firstOrFail()->buildSpec->checks)->toEqual($entry['new']);
+    }
+});
 
 // ───────────────────────── The seeders ─────────────────────────
 

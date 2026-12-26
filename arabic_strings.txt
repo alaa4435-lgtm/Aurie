@@ -8017,3 +8017,35 @@ ai.short.selectionTooLong = حدّد جزءًا أقصر
 # These two join your new wording with the current text of the lesson, please check them:
 landing hero-guide concepts_ar.2 = يمكن إعادة استخدام السمة class: زر القسم الرئيسي يستخدم .button مرة أخرى.
 landing cta-guide lessons.2.try_ar = اختر لوناً آخر للزر عند مرور الفأرة (hover)، مثل gold أو pink.
+
+# Approved by the owner on 2026-12-26 (final texts). Older drafts above that name the same texts are out of date.
+portfolio/hero-guide requirements_ar.1 = في الملف style.css (الشكل)، اختر مكان نص القسم الرئيسي (في الوسط أو على اليمين)، وأضف مسافة حوله.
+portfolio/projects-guide requirements_ar.3 = أعطِ البطاقات إطارًا أو ظلًا أو خلفية، وزوايا مدورة، وتغييرًا عند :hover.
+portfolio/contact-guide concepts_ar.0 = العنصر <form> يجمع الحقول المرتبطة ببعضها.
+portfolio/contact-guide three-fields-and-a-button explain_ar.2.text = يطلب المتصفح من الزائر أن يملأ هذا الحقل أولًا.
+portfolio/contact-guide three-fields-and-a-button explain_ar.3.text = هذا النموذج للتدريب فقط. يُظهر الزر رسالة ولا يُرسل أي شيء.
+portfolio/contact-guide three-fields-and-a-button steps.4.text_ar = <input> صندوق للكتابة. و required يعني أنه لا يمكن تركه فارغًا. اضغط كلمة Name: يصبح الصندوق جاهزاً للكتابة.
+portfolio/contact-guide three-fields-and-a-button steps.7.text_ar = <button type="submit"> هو زر الإرسال. هذا النموذج للتدريب: عند الضغط على الزر في موقعك تظهر رسالة قصيرة، ولا يُرسل أي شيء.
+landing-page/hero-guide requirements_ar.3 = في الملف style.css أعطِ القسم الرئيسي خلفية، واختر مكان النص (في الوسط أو على اليمين)، واجعل الفقرة ضيقة.
+landing-page/cta-guide ask-for-one-thing explain_ar.3.text = هذا النموذج للتدريب فقط. يُظهر الزر رسالة ولا يُرسل أي شيء.
+landing-page/cta-guide ask-for-one-thing explain_ar.4.text = زر النموذج الوحيد. ونصه يوضح ما سيحصل عليه الزائر.
+landing-page/cta-guide ask-for-one-thing steps.5.text_ar = <button type="submit"> هو زر الإرسال. هذا النموذج للتدريب: عند الضغط على الزر في موقعك تظهر رسالة قصيرة، ولا يُرسل أي شيء.
+portfolio/hero-build instructions_ar.1 = في الملف style.css اختر مكان نص القسم الرئيسي (hero) (في الوسط أو على اليمين)، وأضف مسافة داخلية، وكبّر اسمك، وأعطِ القسم لون خلفية أو صورة، وحوّل الرابط إلى زر يتغير لونه عند مرور الفأرة.
+portfolio/hero-build checks.css.0.message_ar = اختر مكان نص القسم الرئيسي (`center` أو `right`)، وأضف مسافة داخلية، مثلًا: `.hero { text-align: center; padding: 40px 20px; }`
+portfolio/projects-build instructions_ar.1 = في الملف style.css رتّب البطاقات في شبكة، وأعطها إطارًا أو ظلًا أو خلفية، وزوايا مدورة ومسافة داخلية، وغيّر البطاقة عند مرور الفأرة عليها.
+portfolio/projects-build checks.css.1.message_ar = اجعل كل بطاقة بارزة بإطار أو ظل أو خلفية، مع زوايا مدورة، مثلًا: `.card { border: 1px solid lightgray; border-radius: 12px; }`
+portfolio/projects-build checks.css.2.message_ar = أضف مسافة داخل كل بطاقة، مثلًا: `.card { padding: 16px; }`. وإذا كانت الصورة تصل إلى حواف البطاقة، فضع المسافة على `<div>` حول الكلمات.
+landing-page/hero-build instructions_ar.1 = في الملف style.css أعطِ القسم الرئيسي (hero) لون خلفية أو صورة، واختر مكان النص (في الوسط أو على اليمين) مع مسافة داخلية، وكبّر العنوان، واجعل الجملة ضيقة.
+landing-page/hero-build checks.css.1.message_ar = اختر مكان النص (`center` أو `right`)، وأضف مسافة داخلية، مثلًا: `.hero { text-align: center; padding: 48px 20px; }`
+landing-page/hero-build checks.css.3.message_ar = اجعل الجملة ضيقة وأضف مسافة تحتها، مثلًا: `.hero p { max-width: 280px; margin: 0 auto 24px; }`
+landing-page/features-build checks.css.3.message_ar = عمود واحد على الهاتف وثلاثة أعمدة على الشاشات العريضة: `.features { grid-template-columns: 1fr; }` و`@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`. أو سطر واحد يفعل الأمرين: `.features { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }`
+project.complete.update = تحديث موقعي
+project.complete.older_version = غيّرت موقعك. ما زال الزوار يرون النسخة القديمة.
+project.complete.toast_updated = تم تحديث موقعك
+messages.practice_form = هذا نموذج للتدريب. لم يُرسل أي شيء.
+project.complete.step_locked = أكمل كل المراحل لتنشر موقعك.
+stages.checklist.hero.1 = اختر مكان النص وأضف مسافة حوله
+stages.checklist.landing-page-hero.1 = أعطِ القسم الرئيسي خلفية، واختر مكان النص
+stages.checklist.projects.2 = اجعل البطاقات بارزة وتتغير عند المرور
+guide.sections.5.steps.publish-deploy.text (last sentence) = إذا غيّرت الكود لاحقًا، فاضغط «تحديث موقعي» ليرى الزوار النسخة الجديدة.
+portfolio/projects-guide photos-in-your-cards intro_ar = ضع صورة واحدة أعلى كل بطاقة، مثل <img src="starter-desk.jpg" alt="The recipe site on a laptop">. ثم اجعل الصور الثلاث بالحجم نفسه، حتى تتناسق الصور مهما اختلف شكلها. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.

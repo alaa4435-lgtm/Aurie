@@ -204,7 +204,7 @@ return [
                     'alt' => 'The Your website is ready page with the View full screen link.',
                 ],
                 'publish-deploy' => [
-                    'text' => 'Press "Deploy Project" to put your website online at its own address.',
+                    'text' => 'Press "Deploy Project" to put your website online at its own address. If you change your code later, press "Update my website" so visitors see the new version.',
                     'alt' => 'The Your website is ready page with the Deploy Project button.',
                 ],
                 'publish-share' => [

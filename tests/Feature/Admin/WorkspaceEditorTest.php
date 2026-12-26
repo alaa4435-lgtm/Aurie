@@ -233,7 +233,7 @@ it('restores the original of the chosen section only', function () {
 it('has the last lesson update as the original of every workspace', function () {
     $latest = [];
 
-    foreach (['fix-lesson-blockers', 'improve-lesson-checks', 'one-continuous-page', 'picture-lessons', 'arabic-websites'] as $file) {
+    foreach (['fix-lesson-blockers', 'improve-lesson-checks', 'one-continuous-page', 'picture-lessons', 'arabic-websites', 'accept-valid-css', 'approved-lesson-texts'] as $file) {
         foreach (json_decode(file_get_contents(database_path("migrations/data/lesson-updates/{$file}.json")), true) as $entry) {
             if ($entry['table'] === 'stage_builds') {
                 $latest[$entry['stage'].' '.$entry['column']] = $entry['new'];
@@ -257,7 +257,7 @@ it('has the last lesson update as the original of every workspace', function () 
 it('keeps and lists what the admin saved here when a lesson update runs, until it is restored', function () {
     $update = function (): array {
         ob_start();
-        $kept = (new LessonUpdater)->apply(['arabic-websites']);
+        $kept = (new LessonUpdater)->apply(['arabic-websites', 'accept-valid-css', 'approved-lesson-texts']);
         ob_end_clean();
 
         return $kept;
@@ -290,5 +290,6 @@ it('puts every check into words and lists the names it looks for', function () {
     expect(WorkspaceChecks::names($this->spec->checks['html']))->toBe(['<section>', '.hero', '<h1>', '<p>', '<a>', '.btn', 'href="#projects"'])
         ->and(WorkspaceChecks::names([['type' => 'element_count', 'selector' => '#contact form :is(input, textarea)[required]']]))->toBe(['#contact', '<form>', '<input>', '<textarea>'])
         ->and(WorkspaceChecks::names([['type' => 'element_count', 'selector' => 'input:not([type="email"]):not(.x)']]))->toBe(['<input>'])
-        ->and(WorkspaceChecks::describe($this->spec->checks['css'][0]))->toContain('`.hero` has `text-align: center`');
+        ->and(WorkspaceChecks::describe($this->spec->checks['css'][0]))->toContain('`.hero` or `.hero div` or `.hero h1` or `.hero p` has `text-align` or `.hero` has `display: flex` or `.hero` has `display: grid`')
+        ->and(WorkspaceChecks::describe(['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns', 'contains' => ['auto-fit', 'auto-fill']]))->toBe(['`#features` has `grid-template-columns: auto-fit`']);
 });

@@ -733,7 +733,7 @@
 <script src="{{ asset('js/code-check.js') }}?v={{ filemtime(public_path('js/code-check.js')) }}"></script>
 {{-- The files main.js imports get a version too, so a learner never runs an old copy after an update --}}
 @php
-    $importMap = ['imports' => collect(['js/workspace/preview.js', 'js/workspace/mentor.js', 'js/workspace/todo-chip.js', 'js/workspace/robot-menu.js', 'js/workspace/pictures.js', 'js/workspace/pictures-rewrite.js', 'js/workspace/drop-overlay.js', 'js/editor/monaco-theme.js', 'js/editor/highlight.js', 'js/editor/colored-textarea.js'])
+    $importMap = ['imports' => collect(['js/workspace/preview.js', 'js/workspace/mentor.js', 'js/workspace/todo-chip.js', 'js/workspace/mistake.js', 'js/workspace/robot-menu.js', 'js/workspace/pictures.js', 'js/workspace/pictures-rewrite.js', 'js/workspace/drop-overlay.js', 'js/editor/monaco-theme.js', 'js/editor/highlight.js', 'js/editor/colored-textarea.js'])
         ->mapWithKeys(fn ($file) => [asset($file) => asset($file).'?v='.filemtime(public_path($file))])->all()];
 @endphp
 <script type="importmap">@json($importMap)</script>

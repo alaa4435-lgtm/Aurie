@@ -1,0 +1,665 @@
+[
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/hero-build",
+        "column": "checks",
+        "old": [
+            "f920ee46869c5f55bb5fd173896b5d7a831830b2"
+        ],
+        "new": {
+            "html": [
+                {
+                    "type": "element_count",
+                    "selector": "section.hero",
+                    "min": 1,
+                    "max": 1,
+                    "message_en": "Put your whole hero inside one `<section class=\"hero\">`.",
+                    "message_ar": "ضع القسم الرئيسي كله داخل `<section class=\"hero\">` واحد."
+                },
+                {
+                    "type": "element_text_not_empty",
+                    "selector": ".hero h1",
+                    "message_en": "Inside the hero, write your name in an `<h1>`.",
+                    "message_ar": "داخل القسم الرئيسي اكتب اسمك في `<h1>`."
+                },
+                {
+                    "type": "element_text_not_empty",
+                    "selector": ".hero p",
+                    "message_en": "Under your name, write one sentence about you in a `<p>`.",
+                    "message_ar": "تحت اسمك اكتب جملة واحدة عنك في `<p>`."
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "element_text_not_empty",
+                            "selector": ".hero a.btn"
+                        },
+                        {
+                            "type": "links_to",
+                            "within": ".hero",
+                            "hrefs": [
+                                "#projects"
+                            ]
+                        }
+                    ],
+                    "message_en": "Add a link with words in it that takes visitors to your work: `<a class=\"btn\" href=\"#projects\">See my work</a>`",
+                    "message_ar": "أضف رابطاً فيه كلمات ينقل الزائر إلى أعمالك: `<a class=\"btn\" href=\"#projects\">See my work</a>`"
+                }
+            ],
+            "css": [
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "any_of",
+                            "checks": [
+                                {
+                                    "type": "css_selector_matches",
+                                    "target": [
+                                        ".hero",
+                                        ".hero div",
+                                        ".hero h1",
+                                        ".hero p"
+                                    ],
+                                    "property": "text-align",
+                                    "allow_media": true
+                                },
+                                {
+                                    "type": "css_selector_matches",
+                                    "target": ".hero",
+                                    "property": "display",
+                                    "value": "flex",
+                                    "allow_media": true
+                                },
+                                {
+                                    "type": "css_selector_matches",
+                                    "target": ".hero",
+                                    "property": "display",
+                                    "value": "grid",
+                                    "allow_media": true
+                                }
+                            ]
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": ".hero",
+                            "property": [
+                                "padding",
+                                "padding-block",
+                                "padding-inline",
+                                "padding-top",
+                                "padding-bottom",
+                                "padding-left",
+                                "padding-right",
+                                "padding-inline-start",
+                                "padding-inline-end"
+                            ]
+                        }
+                    ],
+                    "message_en": "Choose where the hero text sits (`center` or `left`) and add space inside, for example `.hero { text-align: center; padding: 40px 20px; }`",
+                    "message_ar": "اختر مكان نص القسم الرئيسي (`center` أو `right`) وأضف مسافة داخلية، مثلاً `.hero { text-align: center; padding: 40px 20px; }`"
+                },
+                {
+                    "type": "css_selector_matches",
+                    "target": ".hero h1",
+                    "property": "font-size",
+                    "message_en": "Make your name big, for example `.hero h1 { font-size: 48px; }`",
+                    "message_ar": "كبّر اسمك، مثلاً `.hero h1 { font-size: 48px; }`"
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": ".hero",
+                            "property": [
+                                "background",
+                                "background-color",
+                                "background-image"
+                            ]
+                        },
+                        {
+                            "type": "readable_text",
+                            "target": ".hero h1",
+                            "min": 3
+                        },
+                        {
+                            "type": "readable_text",
+                            "target": ".hero p"
+                        }
+                    ],
+                    "message_en": "Give the hero a background color or picture, for example `.hero { background-color: lavender; }`. On a picture, put a dark layer on top and make the text white: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(\"starter-dusk.jpg\"); color: white; }`",
+                    "message_ar": "أعطِ القسم الرئيسي لون خلفية أو صورة، مثلاً `.hero { background-color: lavender; }`. وعلى الصورة ضع طبقة داكنة فوقها واجعل النص أبيض: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(\"starter-dusk.jpg\"); color: white; }`"
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": ".hero .btn",
+                            "property": [
+                                "background",
+                                "background-color",
+                                "background-image"
+                            ]
+                        },
+                        {
+                            "type": "readable_text",
+                            "target": ".hero .btn"
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": ".hero .btn",
+                            "property": [
+                                "padding",
+                                "padding-block",
+                                "padding-inline",
+                                "padding-top",
+                                "padding-bottom",
+                                "padding-left",
+                                "padding-right",
+                                "padding-inline-start",
+                                "padding-inline-end"
+                            ]
+                        }
+                    ],
+                    "message_en": "Make the link look like a button with a background color or picture, readable text and space inside, for example `.btn { background: purple; color: white; padding: 12px 28px; }`",
+                    "message_ar": "اجعل الرابط يبدو مثل زر له لون خلفية أو صورة، ونص سهل القراءة، ومسافة داخلية، مثلاً `.btn { background: purple; color: white; padding: 12px 28px; }`"
+                },
+                {
+                    "type": "css_selector_matches",
+                    "target": ".hero .btn",
+                    "state": "hover",
+                    "property": [
+                        "color",
+                        "background",
+                        "background-color",
+                        "background-image"
+                    ],
+                    "message_en": "Change the button when the mouse is on it, for example `.btn:hover { background: indigo; }`",
+                    "message_ar": "غيّر الزر عند مرور الفأرة عليه، مثلاً `.btn:hover { background: indigo; }`"
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_builds",
+        "stage": "portfolio/projects-build",
+        "column": "checks",
+        "old": [
+            "0ae04df5f18b59f9947e57eb06f264f1c1d2deab"
+        ],
+        "new": {
+            "html": [
+                {
+                    "type": "element_count",
+                    "selector": "section#projects",
+                    "min": 1,
+                    "max": 1,
+                    "message_en": "Put the whole section inside one `<section id=\"projects\">`, so the Projects link in your navbar jumps here.",
+                    "message_ar": "ضع القسم كله داخل `<section id=\"projects\">` واحد، حتى ينقلك رابط Projects في شريط التنقل إلى هنا."
+                },
+                {
+                    "type": "element_text_not_empty",
+                    "selector": "#projects h2",
+                    "message_en": "Give the section a title in an `<h2>`, for example `<h2>Projects</h2>`.",
+                    "message_ar": "أعطِ القسم عنواناً في `<h2>`، مثلاً `<h2>Projects</h2>`."
+                },
+                {
+                    "type": "element_count",
+                    "selector": "#projects .grid .card",
+                    "min": 3,
+                    "message_en": "Put at least three cards in a `<div class=\"grid\">`: one `<article class=\"card\">` for each project.",
+                    "message_ar": "ضع ثلاث بطاقات على الأقل داخل `<div class=\"grid\">`: بطاقة `<article class=\"card\">` لكل مشروع."
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "element_count",
+                            "selector": "#projects .card h3",
+                            "min": 3
+                        },
+                        {
+                            "type": "element_text_not_empty",
+                            "selector": "#projects .card h3"
+                        },
+                        {
+                            "type": "element_count",
+                            "selector": "#projects .card p",
+                            "min": 3
+                        },
+                        {
+                            "type": "element_text_not_empty",
+                            "selector": "#projects .card p"
+                        },
+                        {
+                            "type": "element_count",
+                            "selector": "#projects .card a[href]",
+                            "min": 3
+                        },
+                        {
+                            "type": "element_text_not_empty",
+                            "selector": "#projects .card a"
+                        }
+                    ],
+                    "message_en": "In every card, write the project name in an `<h3>`, one sentence in a `<p>`, and add a link with words in it: `<a href=\"https://…\">View project</a>`.",
+                    "message_ar": "في كل بطاقة اكتب اسم المشروع في `<h3>`، وجملة واحدة في `<p>`، وأضف رابطاً فيه كلمات: `<a href=\"https://…\">View project</a>`."
+                }
+            ],
+            "css": [
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#projects .grid",
+                            "property": "display",
+                            "value": "grid"
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#projects .grid",
+                            "property": "grid-template-columns"
+                        }
+                    ],
+                    "message_en": "Put the cards side by side in a grid. Copy this example: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }`",
+                    "message_ar": "ضع البطاقات جنباً إلى جنب في شبكة. انسخ هذا المثال: `.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }`"
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#projects .card",
+                            "property": [
+                                "border",
+                                "border-style",
+                                "border-top",
+                                "border-bottom",
+                                "border-left",
+                                "border-right",
+                                "border-block",
+                                "border-inline",
+                                "border-inline-start",
+                                "border-inline-end",
+                                "outline",
+                                "box-shadow",
+                                "background",
+                                "background-color",
+                                "background-image"
+                            ]
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#projects .card",
+                            "property": "border-radius"
+                        }
+                    ],
+                    "message_en": "Make each card stand out with a border, a shadow or a background, and give it round corners, for example `.card { border: 1px solid lightgray; border-radius: 12px; }`",
+                    "message_ar": "اجعل كل بطاقة بارزة بإطار أو ظل أو خلفية، مع زوايا مدورة، مثلاً `.card { border: 1px solid lightgray; border-radius: 12px; }`"
+                },
+                {
+                    "type": "css_selector_matches",
+                    "target": [
+                        "#projects .card",
+                        "#projects .card div"
+                    ],
+                    "property": [
+                        "padding",
+                        "padding-block",
+                        "padding-inline",
+                        "padding-top",
+                        "padding-bottom",
+                        "padding-left",
+                        "padding-right",
+                        "padding-inline-start",
+                        "padding-inline-end"
+                    ],
+                    "message_en": "Add space inside each card, for example `.card { padding: 16px; }`. If a photo reaches the edges of the card, give the padding to a `<div>` around the words.",
+                    "message_ar": "أضف مسافة داخل كل بطاقة، مثلاً `.card { padding: 16px; }`. إذا كانت الصورة تصل إلى حواف البطاقة، فضع المسافة على `<div>` حول الكلمات."
+                },
+                {
+                    "type": "css_selector_matches",
+                    "target": "#projects .card",
+                    "state": "hover",
+                    "property": [
+                        "border",
+                        "border-color",
+                        "background",
+                        "background-color",
+                        "background-image",
+                        "box-shadow"
+                    ],
+                    "message_en": "Change the card when the mouse is on it, for example `.card:hover { border-color: indigo; }`",
+                    "message_ar": "غيّر البطاقة عند مرور الفأرة عليها، مثلاً `.card:hover { border-color: indigo; }`"
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_builds",
+        "stage": "landing-page/hero-build",
+        "column": "checks",
+        "old": [
+            "832111ccf91138e0d994685f2ff93a43e8d336a0"
+        ],
+        "new": {
+            "html": [
+                {
+                    "type": "element_count",
+                    "selector": "section.hero",
+                    "min": 1,
+                    "max": 1,
+                    "message_en": "Put your whole hero inside one `<section class=\"hero\">`.",
+                    "message_ar": "ضع القسم الرئيسي كله داخل `<section class=\"hero\">` واحد."
+                },
+                {
+                    "type": "element_text_not_empty",
+                    "selector": ".hero h1",
+                    "message_en": "Write the main benefit of your product in an `<h1>`, for example `<h1>Water your plants on time</h1>`.",
+                    "message_ar": "اكتب الفائدة الرئيسية لمنتجك في `<h1>`، مثلاً `<h1>Water your plants on time</h1>`."
+                },
+                {
+                    "type": "element_text_not_empty",
+                    "selector": ".hero p",
+                    "message_en": "Under the title, write one supporting sentence in a `<p>`.",
+                    "message_ar": "تحت العنوان اكتب جملة داعمة واحدة في `<p>`."
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "element_text_not_empty",
+                            "selector": ".hero a.button"
+                        },
+                        {
+                            "type": "links_to",
+                            "within": ".hero",
+                            "hrefs": [
+                                "#signup"
+                            ]
+                        }
+                    ],
+                    "message_en": "Add a sign-up link with words in it: `<a href=\"#signup\" class=\"button\">Get started</a>`.",
+                    "message_ar": "أضف رابط تسجيل فيه كلمات: `<a href=\"#signup\" class=\"button\">Get started</a>`."
+                }
+            ],
+            "css": [
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": ".hero",
+                            "property": [
+                                "background",
+                                "background-color",
+                                "background-image"
+                            ]
+                        },
+                        {
+                            "type": "readable_text",
+                            "target": ".hero h1",
+                            "min": 3
+                        },
+                        {
+                            "type": "readable_text",
+                            "target": ".hero p"
+                        }
+                    ],
+                    "message_en": "Give the hero a calm background color or picture, for example `.hero { background: ivory; }`. On a picture, put a dark layer on top and make the text white: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(\"starter-dusk.jpg\"); color: white; }`",
+                    "message_ar": "أعطِ القسم الرئيسي لون خلفية هادئاً أو صورة، مثلاً `.hero { background: ivory; }`. وعلى الصورة ضع طبقة داكنة فوقها واجعل النص أبيض: `.hero { background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url(\"starter-dusk.jpg\"); color: white; }`"
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "any_of",
+                            "checks": [
+                                {
+                                    "type": "css_selector_matches",
+                                    "target": [
+                                        ".hero",
+                                        ".hero div",
+                                        ".hero h1",
+                                        ".hero p"
+                                    ],
+                                    "property": "text-align",
+                                    "allow_media": true
+                                },
+                                {
+                                    "type": "css_selector_matches",
+                                    "target": ".hero",
+                                    "property": "display",
+                                    "value": "flex",
+                                    "allow_media": true
+                                },
+                                {
+                                    "type": "css_selector_matches",
+                                    "target": ".hero",
+                                    "property": "display",
+                                    "value": "grid",
+                                    "allow_media": true
+                                }
+                            ]
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": ".hero",
+                            "property": [
+                                "padding",
+                                "padding-block",
+                                "padding-inline",
+                                "padding-top",
+                                "padding-bottom",
+                                "padding-left",
+                                "padding-right",
+                                "padding-inline-start",
+                                "padding-inline-end"
+                            ]
+                        }
+                    ],
+                    "message_en": "Choose where the text sits (`center` or `left`) and add space inside, for example `.hero { text-align: center; padding: 48px 20px; }`",
+                    "message_ar": "اختر مكان النص (`center` أو `right`) وأضف مسافة داخلية، مثلاً `.hero { text-align: center; padding: 48px 20px; }`"
+                },
+                {
+                    "type": "css_selector_matches",
+                    "target": ".hero h1",
+                    "property": "font-size",
+                    "message_en": "Make the title big, for example `.hero h1 { font-size: 36px; }`",
+                    "message_ar": "كبّر العنوان، مثلاً `.hero h1 { font-size: 36px; }`"
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": ".hero p",
+                            "property": [
+                                "max-width",
+                                "width",
+                                "max-inline-size"
+                            ]
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": ".hero p",
+                            "property": [
+                                "margin",
+                                "margin-inline",
+                                "margin-left",
+                                "margin-right",
+                                "margin-inline-start",
+                                "margin-inline-end"
+                            ]
+                        }
+                    ],
+                    "message_en": "Keep the sentence narrow and in the middle: `.hero p { max-width: 280px; margin: 0 auto 24px; }`",
+                    "message_ar": "اجعل الجملة ضيقة وفي الوسط: `.hero p { max-width: 280px; margin: 0 auto 24px; }`"
+                }
+            ]
+        }
+    },
+    {
+        "table": "stage_builds",
+        "stage": "landing-page/features-build",
+        "column": "checks",
+        "old": [
+            "c5f12936b493b26d6c521cb74f65c5d2c86272cc"
+        ],
+        "new": {
+            "html": [
+                {
+                    "type": "element_count",
+                    "selector": "section#features.features",
+                    "min": 1,
+                    "max": 1,
+                    "message_en": "Put the whole section inside one `<section id=\"features\" class=\"features\">`, so the Features link in your header jumps here.",
+                    "message_ar": "ضع القسم كله داخل `<section id=\"features\" class=\"features\">` واحد، حتى ينقلك رابط Features في رأس الصفحة إلى هنا."
+                },
+                {
+                    "type": "element_count",
+                    "selector": "#features .feature",
+                    "min": 3,
+                    "message_en": "Add three cards: one `<div class=\"feature\">` for each reason to use your product.",
+                    "message_ar": "أضف ثلاث بطاقات: `<div class=\"feature\">` لكل سبب لاستخدام منتجك."
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "element_count",
+                            "selector": "#features .feature h3",
+                            "min": 3
+                        },
+                        {
+                            "type": "element_text_not_empty",
+                            "selector": "#features .feature h3"
+                        },
+                        {
+                            "type": "element_count",
+                            "selector": "#features .feature p",
+                            "min": 3
+                        },
+                        {
+                            "type": "element_text_not_empty",
+                            "selector": "#features .feature p"
+                        }
+                    ],
+                    "message_en": "In every card, write a short title in an `<h3>` and one sentence in a `<p>`.",
+                    "message_ar": "في كل بطاقة اكتب عنواناً قصيراً في `<h3>` وجملة واحدة في `<p>`."
+                }
+            ],
+            "css": [
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#features",
+                            "property": "display",
+                            "value": "grid"
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#features h2",
+                            "property": "grid-column",
+                            "values": [
+                                "1 / -1",
+                                "span 3",
+                                "1 / span 3",
+                                "1 / 4"
+                            ]
+                        }
+                    ],
+                    "message_en": "Lay the cards out in a grid and give the title a row of its own: `.features { display: grid; gap: 16px; }` and `.features h2 { grid-column: 1 / -1; }`",
+                    "message_ar": "رتّب البطاقات في شبكة واجعل العنوان في صف وحده: `.features { display: grid; gap: 16px; }` و`.features h2 { grid-column: 1 / -1; }`"
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#features .feature",
+                            "property": [
+                                "background",
+                                "background-color",
+                                "background-image"
+                            ]
+                        },
+                        {
+                            "type": "readable_text",
+                            "target": [
+                                "#features .feature h3",
+                                "#features .feature p"
+                            ]
+                        }
+                    ],
+                    "message_en": "Give each card a background color or picture, for example `.feature { background: ivory; }`. With a picture, add a dark layer so the text stays easy to read.",
+                    "message_ar": "أعطِ كل بطاقة لون خلفية أو صورة، مثلاً `.feature { background: ivory; }`. مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة."
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#features .feature",
+                            "property": [
+                                "padding",
+                                "padding-block",
+                                "padding-inline",
+                                "padding-top",
+                                "padding-bottom",
+                                "padding-left",
+                                "padding-right",
+                                "padding-inline-start",
+                                "padding-inline-end"
+                            ]
+                        },
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#features .feature",
+                            "property": "border-radius"
+                        }
+                    ],
+                    "message_en": "Add space inside each card and round corners: `.feature { padding: 16px; border-radius: 12px; }`",
+                    "message_ar": "أضف مسافة داخل كل بطاقة وزوايا مدورة: `.feature { padding: 16px; border-radius: 12px; }`"
+                },
+                {
+                    "type": "all_of",
+                    "checks": [
+                        {
+                            "type": "css_selector_matches",
+                            "target": "#features",
+                            "property": "grid-template-columns"
+                        },
+                        {
+                            "type": "any_of",
+                            "checks": [
+                                {
+                                    "type": "css_selector_matches",
+                                    "target": "#features",
+                                    "property": "grid-template-columns",
+                                    "media_only": true
+                                },
+                                {
+                                    "type": "css_selector_matches",
+                                    "target": "#features",
+                                    "property": "grid-template-columns",
+                                    "contains": [
+                                        "auto-fit",
+                                        "auto-fill"
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "message_en": "One column on phones, three on wide screens: `.features { grid-template-columns: 1fr; }` and `@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`. Or one line that does both: `.features { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }`",
+                    "message_ar": "عمود واحد على الهاتف وثلاثة أعمدة على الشاشات العريضة: `.features { grid-template-columns: 1fr; }` و`@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`. أو سطر واحد يقوم بالأمرين: `.features { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }`"
+                }
+            ]
+        }
+    }
+]

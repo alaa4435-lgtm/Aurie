@@ -259,15 +259,15 @@ it('opens the real website full screen for its owner only, in a sandbox', functi
     $this->actingAs(User::factory()->create())->get($url)->assertForbidden();
 
     $this->actingAs($this->learner)->get($url)->assertOk()
-        ->assertContent($this->assembler->withLogoFont($this->assembler->site($project)))
-        ->assertHeader('Content-Security-Policy', 'sandbox allow-scripts')
+        ->assertContent($this->assembler->withPracticeForms($this->assembler->withLogoFont($this->assembler->site($project))))
+        ->assertHeader('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox')
         ->assertHeader('X-Robots-Tag', 'noindex');
 
     sitePart($project, 'footer')->update(['status' => StageProgress::STATUS_IN_PROGRESS]);
     $this->get($url)->assertRedirect(route('projects.show', $project));
 });
 
-it('ends the roadmap with "Your website" only when every stage is completed', function (string $locale) {
+it('ends the roadmap with "Your website", locked until every stage is completed', function (string $locale) {
     $project = siteProject('portfolio');
     $roadmap = fn () => $this->actingAs($this->learner)->withSession(['locale' => $locale])->get(route('projects.show', $project))->assertOk();
 
@@ -288,7 +288,14 @@ it('ends the roadmap with "Your website" only when every stage is completed', fu
 
     sitePart($project, 'footer')->update(['status' => StageProgress::STATUS_IN_PROGRESS]);
 
-    $roadmap()->assertDontSee('data-website-step', false)->assertDontSee(route('projects.complete', $project));
+    $html = $roadmap()->assertDontSee('project.complete.')->assertDontSee(route('projects.complete', $project))->getContent();
+    $locked = HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelector('ol > li:last-child');
+
+    expect($locked->getAttribute('data-website-step'))->toBe('locked')
+        ->and($locked->querySelector('h2')->textContent)->toBe(__('project.complete.step', [], $locale))
+        ->and($locked->textContent)->toContain(__('project.complete.step_locked', [], $locale))
+        ->and($locked->querySelector('li > div')->className)->toContain('bg-white/40')->toContain('opacity-70')
+        ->and($locked->querySelectorAll('a, button, [data-website-badge]'))->toHaveCount(0);
 })->with(['en', 'ar']);
 
 it('says on the roadmap whether the website is ready or done', function (string $locale) {

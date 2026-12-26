@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\AiProviderException;
 use App\Support\AiSettings;
+use App\Support\CheckRules;
 use App\Support\GuideText;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\RateLimiter;
@@ -18,8 +19,8 @@ use Illuminate\Support\Str;
  * The AI mentor of the workspace: Explain, Hint and the words after a failed Check My Work.
  *
  * It only explains. Pass or fail is always StageBuildVerifier's: Check runs the verifier itself and returns its
- * result untouched. What goes to the provider: the fixed system prompt, the stage goal and requirements, the
- * learner's code (names and emails swapped for a placeholder, 12 000 characters at most), the language, the hint
+ * result untouched. What goes to the provider: the fixed system prompt, the stage goal and requirements, the exact
+ * rules of the open requirements (so it never suggests a value the check rejects), the learner's code (names and emails swapped for a placeholder, 12 000 characters at most), the language, the hint
  * level and the stage's earlier hints. Nothing else about the learner.
  *
  * An answer is one of these statuses: ok, off (turned off or no key), limited (daily limit), throttled
@@ -33,6 +34,8 @@ class AiAssistantService
      * The longest answer kept (characters); the prompt asks for about 120 words.
      */
     private const MAX_ANSWER_CHARACTERS = 1200;
+
+    private const RULES_LABEL = 'Exact rule the check uses for each open requirement (for you: suggest only what it accepts, never recite it)';
 
     private const CODE_START = '<<<CODE';
 
@@ -109,6 +112,7 @@ class AiAssistantService
             'Hint level' => $level.' of '.self::MAX_HINT_LEVEL,
             'Open file' => $fileName,
             'Requirements still open in '.$fileName => $this->bulleted(array_column($this->unmet($result, $file), 'message')),
+            self::RULES_LABEL => $this->rules($build, $file, $code),
             'Earlier hints in this stage' => $hints === [] ? 'none' : $this->bulleted(collect($this->hintRows($user, $progress))->pluck('response')->all()),
             'Learner files' => $this->files($user, $build, $code),
         ]);
@@ -140,6 +144,7 @@ class AiAssistantService
         $prompt = $this->prompt('check', $build, [
             'Open file' => $fileName,
             'Requirements still open in '.$fileName => $this->bulleted(array_column($unmet, 'message')),
+            self::RULES_LABEL => $this->rules($build, $file, $code),
             'Learner files' => $this->files($user, $build, $code),
         ]);
         $count = count($unmet);
@@ -397,6 +402,16 @@ class AiAssistantService
             ->when($tab['notice'] ?? null, fn ($unmet, array $notice) => $unmet->prepend($notice))
             ->values()
             ->all();
+    }
+
+    /**
+     * What the checks that failed in this file accept, word for word.
+     *
+     * @param  array{html?: string|null, css?: string|null, js?: string|null}  $code
+     */
+    private function rules(StageBuild $build, string $file, array $code): string
+    {
+        return $this->bulleted(array_map(CheckRules::text(...), $this->verifier->unmetChecks($build, $file, $code)));
     }
 
     /**
