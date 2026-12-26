@@ -72,9 +72,48 @@ Facts checked for the workspace round (no changes made):
 
 ## Build and deploy
 - `/public/build` (and `/public/hot`) are in `.gitignore`: the built CSS/JS is never committed.
-- On every deploy, after `composer install`, run **`npm ci && npm run build`** (builds `app.css`, `learner.css` and `app.js` into `public/build` with `manifest.json`). Without it every page fails with "Unable to locate file in Vite manifest". Learner pages need it too now: they have no CDN fallback.
+- **After every merge or deploy, run `npm ci && npm run build`** (after `composer install`): it builds `learner.css` and our own fonts (`resources/fonts/*.css`) into `public/build` with `manifest.json`. Every page needs it now: **home, login and the other account pages, admin, legal and learner pages**. Without it they fail with "Unable to locate file in Vite manifest".
 - Local trap: while `npm run dev` runs (`public/hot`), pages load CSS from the Vite dev server, not `public/build`; check the build with the dev server stopped (or by swapping the tag in the browser).
 - Learner CSS: `resources/css/learner.css` → `tailwind.learner.config.js` (scans `resources/views/**/*.blade.php`, `public/js/**/*.js`, `app/**/*.php`; paths are relative to the project root, so build from there). Classes written in other places (seeders, lang, DB content) are NOT scanned: write full class names in views, `public/js` or `app/` only.
+
+### Web server: compression and long cache (2026-12-26)
+- **Apache:** `public/.htaccess` does it. One year for `/build/assets/*` and for our own css/js with `?v=<file time>`; files without `?v=` (js modules import each other that way) keep the normal rules, pages and error pages are never cached. Text is sent compressed (`mod_deflate`, `mod_filter`); `FileETag None` there keeps "304 not changed" working. Every block is inside `<IfModule>`: without the module the site works as before. Checked on Apache 2.4.58 with and without the modules.
+- **nginx / Herd** ignores that file. On an nginx server add (the `map` and `gzip` lines in `http {}`, the locations in `server {}`):
+  ```nginx
+  map $arg_v $versioned_cache { default ""; "~^[0-9]+$" "public, max-age=31536000, immutable"; }
+  gzip on; gzip_vary on; gzip_proxied any; gzip_min_length 1024;
+  gzip_types text/css text/plain text/javascript application/javascript application/json image/svg+xml;
+
+  location /build/assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }
+  location ~ ^/(css|js)/.+\.(css|js)$ { add_header Cache-Control $versioned_cache; try_files $uri =404; }
+  ```
+- A new css/js file that changes needs `?v={{ filemtime(...) }}` in the view to get the long cache; never give a long cache to an address without it. Test: `WebServerRulesTest`.
+
+### Production speed: Laravel caches and OPcache (2026-12-26)
+On the real server only, **never on a development computer**: with these caches on, a change in `.env`, `config/`, `routes/` or an event listener does nothing until they are made again.
+- **Every deploy, in this order:** `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan optimize` (config, routes, events and views), then reload PHP (PHP-FPM or Apache), so OPcache drops the old code. `.env` there: `APP_ENV=production`, `APP_DEBUG=false`.
+- **Turned on by mistake, or a change does not show:** `php artisan optimize:clear`.
+- **Safe for admin edits:** these caches hold code and settings files only. Lessons, texts and admin settings come from the database, so an edit still shows at once. `env()` is only read in `config/`, which the config cache needs (keep it so).
+- **OPcache** (`php.ini` on the server):
+  ```ini
+  opcache.enable=1
+  opcache.memory_consumption=192
+  opcache.interned_strings_buffer=16
+  opcache.max_accelerated_files=20000
+  opcache.validate_timestamps=1   ; safe: a new file is seen within revalidate_freq seconds
+  opcache.revalidate_freq=60
+  realpath_cache_size=4096K
+  realpath_cache_ttl=600
+  ```
+  `opcache.validate_timestamps=0` is a little faster, but then new code is used only after PHP is reloaded: choose it only if every deploy reloads PHP.
+- **Use a server that answers several requests at once** (PHP-FPM behind nginx or Apache), never `php artisan serve`: with 100 learners the same test took 130 s on `serve` and 47 s on nginx with 6 PHP workers. With the Laravel caches on it was 41 s.
+
+### Speed work (2026-12-26, branch `performance`)
+- **Guide:** `slides.js` hides the lessons before the code is coloured, and `colored-textarea.js` measures an editor only while it is on the screen (`StageGuideSlidesTest`).
+- **Profile calendar:** `ProfileStatsService::dayLabels()` translates each month and sentence once (`ProfilePageTest`).
+- **Queries:** rows already loaded are passed on inside the same request (`StageGuideController::show`, `AiAssistantService::state`, `SiteAssembler`). Nothing is kept between requests, so an admin edit shows at once. Limits in `Phase9EdgeCasesTest`.
+- **Pictures panel:** a tile gets its `src` when the panel is open (`LearnerPicturesTest`).
+- **Fonts:** Aurie serves its own copies of Inter, Newsreader, Tajawal, JetBrains Mono and Pacifico (all SIL OFL, licences beside them) from `resources/fonts`, one stylesheet per kind of page, built by Vite: **`npm run build` is required after every merge or deploy, also for the home, login, admin and legal pages**. No Aurie page calls Google Fonts. The guide's sandboxed result frames may not load a font file, so `public/css/logo-font.css` holds Pacifico (latin) as a data: URL. A learner's own `@import` of Google Fonts is left alone (`OwnFontsTest`).
 
 ## Publishing (Phase 7, built 2026-12-15)
 - **`deployments` table / `Deployment`:** one row per project: `slug` (unique, never changes after the first publish), `html` (copy of `SiteAssembler::site()`; later edits stay private until "Publish again"), `published_at` (null after "Stop sharing": 404, the address stays reserved for the project).
@@ -253,9 +292,9 @@ Legal pages (terms, privacy, contact) on one base, 2026-12-09, uncommitted:
 - **One layout** `legal/layout.blade.php`: header, purple hero, hanging icon nav, content, all in `.legal-container` (70rem, centred, 1.5rem padding); header and the purple band stay full width. Terms/privacy pass `$sections` (lang arrays with `heading`, `toc`, `paragraphs`); contact uses `@section('body')` (no table of contents). The tab list (route, url with `?from=`, label, icon, current) is `App\Support\LegalPages::tabs()`, shared by the hero nav and the slim bar.
 - **Slim sticky bar** `components/legal/bar.blade.php`: a 0-height `position: sticky; top: 4rem` slot under the 64px header, holding an absolute 48px bar, no shadow (title on the start side, 3 icons on the end side, current one peach). Shown only once the hero's hanging tab and its bubble (`[data-legal-nav-slot]`, `[data-legal-bubble]`) are fully behind it, so only one bar shows at a time (passive, rAF-throttled listener; also on DOMContentLoaded and resize). The site header is solid white on legal pages (`!bg-white !backdrop-blur-none`): the see-through header used to show a blurred ghost of the tab; hidden with `visibility` + `inert`, so nothing jumps and hidden links are not tabbable. 150ms, none under reduced motion.
 - **On this page:** short `toc` labels (no numbers; the headings keep theirs). Desktop list = a timeline (2026-12-20, `.legal-timeline` CSS in the layout): a thin line on the start side, one dot per item centred on its row; current (`aria-current="location"`) = filled plum dot + ink medium text; items above it get `data-read` from the script (lighter text, 88% muted); the rest muted with an outlined dot; IntersectionObserver picks the section under the bar (the last one at the page bottom). Clicks scroll smoothly (auto under reduced motion) and `pushState` the hash. Sections `scroll-mt-[7.75rem]`, the side column (`<aside data-toc-aside>`) is itself `sticky top-[7.5rem] self-start` and fills the screen below the slim bar (`h-[calc(100dvh-9.5rem)]`, scrolls inside on a very short screen); the list (`flex-col justify-between`, min gap 0.75rem) spreads its rows over that height, the last one at the bottom, one line `::before` from the first dot to the last; side list and grid from `min-[900px]`. Under 900px (2026-12-20): a fixed plum "Contents" pill on the start side (`data-toc-fab`, `aria-expanded`/`aria-controls`) opens the same list in a native `<dialog>` bottom sheet (`.legal-sheet`, `data-toc-sheet`): current item ivory bg + plum text, picking an item closes it and focuses the section, Escape/handle/outside click close it and focus the pill, `<html>` overflow hidden while open, closed when widened past 900px.
-- **Navigation speed (no JS router, no fetch swap):** app.js (Alpine, unused there) removed from these pages, one Google font per language, `@view-transition { navigation: auto }` (inside `prefers-reduced-motion: no-preference`; names `site-header`, `legal-hero`, `legal-bar`), and `<script type="speculationrules">` prerendering only the other two pages (same `?from=`, eagerness moderate = on hover/focus). Scripts that animate (the tab slide) wait for `prerenderingchange` while `document.prerendering`.
+- **Navigation speed (no JS router, no fetch swap):** app.js (Alpine, unused there) removed from these pages, one font per language (our own copy), `@view-transition { navigation: auto }` (inside `prefers-reduced-motion: no-preference`; names `site-header`, `legal-hero`, `legal-bar`), and `<script type="speculationrules">` prerendering only the other two pages (same `?from=`, eagerness moderate = on hover/focus). Scripts that animate (the tab slide) wait for `prerenderingchange` while `document.prerendering`.
 - **Measured** (Edge 1440, click → new page, 9 hops): dev server 256 → 181 ms avg (11 → 9 requests); production build 192 → ~200 ms, i.e. unchanged within noise (8 → 7 requests): what is left is server time (TTFB 70–130 ms, `app.debug`, uncached config/routes, DB sessions). Prerender cannot be measured by automation (Edge disables it whenever DevTools/headless is attached); for a real visitor a hovered link opens instantly.
-- **Cache headers:** `public/.htaccess` gives `/build/assets/*` `Cache-Control: public, max-age=31536000, immutable` (Apache). Herd/nginx ignores it; on an nginx server add: `location /build/assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }`.
+- **Cache headers:** see "Web server" under "Build and deploy".
 - Tests: `LegalNavigationTest` (new), `LegalPagesTest` updated. Arabic `toc` labels are drafts in `arabic_strings.txt`.
 
 Previous task: Beginner walkthrough fixes for the workspace (2026-12-08, uncommitted):
@@ -475,7 +514,7 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 ## One continuous page, PART C (2026-12-25)
 - Starters of the first part (portfolio Navbar, Landing Header) begin with `body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; }` and the brand rule (`.logo` / `.brand`: Pacifico, no underline; `.brand` colour inherit). No font lesson or check; one sentence in the intro of `one-row-with-flexbox` / `one-row`.
 - Logo font: `resources/fonts/pacifico-latin.woff2` (the same Google Fonts Pacifico v23 file as the Aurie header, OFL licence beside it), embedded as a data: URL by `App\Support\LogoFont` in every page `SiteAssembler::join()` makes (preview and site) and in older deployments (`withLogoFont`). Latin unicode-range; Arabic names fall back to the sans-serif font. Not in the guide lesson result frames.
-- Sections pad inside: `#about`, `#projects`, `#contact`, `#features` get a trailing `padding: 40px 20px` rule in their lessons and in `GuideSolutions` (appended, so step/note positions don't move); the CTA lost `border-radius` (white corners at full width). CSS/JS lesson results of template guides use `StageGuide::PAGE_BASE_STYLE` (the starter's ready rules + Pacifico from Google Fonts); Stage 0 and HTML lessons keep the padded frame.
+- Sections pad inside: `#about`, `#projects`, `#contact`, `#features` get a trailing `padding: 40px 20px` rule in their lessons and in `GuideSolutions` (appended, so step/note positions don't move); the CTA lost `border-radius` (white corners at full width). CSS/JS lesson results of template guides use `StageGuide::PAGE_BASE_STYLE` (the starter's ready rules + Pacifico from `public/css/logo-font.css`); Stage 0 and HTML lessons keep the padded frame.
 - `LessonUpdater` keeps a lesson's code, steps and explain rows together when a changed list would move an admin step/note text (`step-N`/`note-N` are positional) and lists it.
 - Live through `2026_12_24_230000_make_one_continuous_page_live` (engine moved to `App\Support\LessonUpdater`). Learners' saved code is not changed: parts saved before keep the browser's white edge.
 - Verified with a scratch learner (`scratch-part-c@example.test`, local only): every stage of both paths, colours only, all checks pass, no strip; screenshots in `storage/app/learner-test/`.

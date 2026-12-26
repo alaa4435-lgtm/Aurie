@@ -412,6 +412,25 @@ it('draws the heatmap with a tooltip per day and the number of active days', fun
 
 // ───────────────────────── Queries and languages ─────────────────────────
 
+it('writes every day of the calendar exactly as before, in both languages', function (string $locale, int $year) {
+    app()->setLocale($locale);
+    $counts = [0, 1, 2, 3, 10, 11, 100];
+    $days = collect(range(0, 365))
+        ->map(fn (int $offset): Carbon => Carbon::create($year, 1, 1)->addDays($offset))
+        ->filter(fn (Carbon $day): bool => $day->year === $year)
+        ->mapWithKeys(fn (Carbon $day, int $offset): array => [$day->toDateString() => $counts[$offset % count($counts)]]);
+
+    $service = app(ProfileStatsService::class);
+    $labels = $service->dayLabels($service->heatmap($days, $year), $locale);
+
+    $expected = $days->map(fn (int $count, string $date): string => trans_choice('profile.page.day_tooltip', $count, [
+        'count' => $count,
+        'date' => Carbon::parse($date)->locale($locale)->translatedFormat('j F Y'),
+    ]))->all();
+
+    expect($labels)->toBe($expected)->toHaveCount(Carbon::create($year, 1, 1)->daysInYear);
+})->with(['en', 'ar'])->with([2024, 2026]);
+
 it('runs the same number of queries whatever the learner has (no N+1)', function (string $tab) {
     seedProfileContent();
     $sara = profileLearner();

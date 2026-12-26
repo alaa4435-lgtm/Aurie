@@ -344,3 +344,17 @@ it('keeps the picture button in the other section workspaces', function (string 
         ->and($html)->toContain('data-pictures-toggle')
         ->toContain('data-pictures-drop');
 })->with([['portfolio', 'hero'], ['landing-page', 'features']]);
+
+it('gives the picture tiles their address only when the panel is open', function () {
+    $script = file_get_contents(public_path('js/workspace/pictures.js'));
+    $tiles = Str::between($script, 'all().forEach((picture) => {', 'grid.append(tile);');
+    $load = Str::betweenFirst($script, 'function loadTiles() {', "\n    }\n");
+
+    // The tile keeps the address aside, so a closed panel never downloads its pictures
+    expect($tiles)->toContain('image.dataset.src = picture.url')
+        ->not->toContain('src: picture.url')
+        ->and($load)->toContain('if (isOpen()) {')
+        ->toContain('picture.src = picture.dataset.src')
+        // on opening, and when the tiles are drawn again while it is open (upload, delete, select)
+        ->and(substr_count($script, 'loadTiles();'))->toBe(2);
+});

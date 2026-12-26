@@ -22,14 +22,21 @@ class StageGuideController extends Controller
 
         $progress = $project->stageProgress()
             ->where('stage_id', $stage->id)
-            ->with('stage')
             ->firstOrFail();
+
+        $progress->setRelation('stage', $stage);
 
         $this->authorize('open', $progress);
 
         $stage->load(['guide', 'resources', 'build.buildSpec']);
-        $progress->setRelation('stage', $stage);
         $project->load('template');
+
+        // The guide asks for its stage, and the stage for its template: both are already here
+        $stage->guide?->setRelation('stage', $stage);
+
+        if ($stage->template_id === $project->template_id) {
+            $stage->setRelation('template', $project->template);
+        }
 
         $parts = $this->progress->roadmapParts($project);
         $part = $parts->first(fn (array $part) => $part['guide']?->is($progress));

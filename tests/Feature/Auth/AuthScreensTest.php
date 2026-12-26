@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Foundation\Vite;
 
 /**
  * The form side of an auth page (everything inside <main>).
@@ -37,12 +38,15 @@ beforeEach(function () {
 
 it('gives each screen its own tab title, the vite build only and the arabic font', function (string $screen) {
     [$titleKey, $open] = authScreens()[$screen];
+    $this->withVite(); // the font stylesheet is a Vite file
 
     $open()->assertOk()
         ->assertSee('<title>'.e(__($titleKey)).' · Aurie</title>', false)
         ->assertDontSee('cdn.tailwindcss.com', false)
-        ->assertSee('family=Tajawal', false)
+        ->assertSee('<link rel="stylesheet" href="'.app(Vite::class)->asset('resources/fonts/app.css').'"', false)
         ->assertSee('data-mobile-brand', false);
+
+    expect(file_get_contents(resource_path('fonts/app.css')))->toContain("font-family: 'Tajawal'");
 })->with(array_keys(authScreens()));
 
 it('uses the brand palette only on the form side (no tailwind grays)', function (string $screen) {

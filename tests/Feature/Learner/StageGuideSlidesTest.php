@@ -349,3 +349,20 @@ it('places the highlight bands of a step by the code line height, so smaller lin
         ->toContain('data-code-highlight')
         ->and(guidePage())->toContain('.lesson-part [data-example] pre { --code-line: 20px; font-size: 12px; line-height: 20px; }');
 });
+
+it('hides the lessons before the code is coloured, and measures an editor only while it is on the screen', function () {
+    $html = guidePage();
+
+    // Modules run in page order: the slides first, so the colours never lay out every lesson at once
+    expect(strpos($html, 'js/guide/slides.js'))->toBeInt()
+        ->toBeLessThan(strpos($html, 'js/guide/code-colors.js'));
+
+    $layer = file_get_contents(public_path('js/editor/colored-textarea.js'));
+    $place = Str::betweenFirst($layer, 'function place() {', "\n    }\n");
+
+    // Nothing is measured on a hidden screen; the observer places the colours as soon as the editor is shown
+    expect(strpos($place, 'if (!textarea.offsetParent) {'))->toBeInt()
+        ->toBeLessThan(strpos($place, 'getComputedStyle(textarea)'))
+        ->and($layer)->toContain('new ResizeObserver(place)')
+        ->toContain('resized.observe(textarea)');
+});

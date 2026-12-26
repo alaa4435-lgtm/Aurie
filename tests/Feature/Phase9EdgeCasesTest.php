@@ -2,8 +2,14 @@
 
 use App\ActivityAction;
 use App\Models\ActivityLog;
+use App\Models\AiMessage;
 use App\Models\Deployment;
+use App\Models\GuideTextOverride;
+use App\Models\Project;
+use App\Models\Stage;
+use App\Models\StageProgress;
 use App\Models\User;
+use App\Support\GuideLessonTexts;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
@@ -117,3 +123,85 @@ it('runs the same number of queries on the dashboard and projects list whatever 
 
     expect(queriesFor(route($page)))->toBe($before);
 })->with(['learner.dashboard', 'projects.index']);
+
+// ───────────────────────── Query limits ─────────────────────────
+
+function openProject(User $learner): Project
+{
+    $project = workspaceProject($learner);
+    $project->stageProgress()->update(['status' => StageProgress::STATUS_COMPLETED]);
+
+    return $project;
+}
+
+it('opens a guide with at most 14 queries, and its stage and template are loaded once', function (string $slug) {
+    $learner = workspaceLearner();
+    $project = openProject($learner);
+    $step = workspaceStep($project, $slug);
+    $this->actingAs($learner);
+    $url = route('stage-guide.show', [$project, $step->stage]);
+    queriesFor($url); // the settings are cached from here on
+
+    expect(queriesFor($url))->toBeLessThanOrEqual(14);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $this->get($url)->assertOk();
+    $queries = collect(DB::getQueryLog())->pluck('query');
+    DB::disableQueryLog();
+
+    expect($queries->filter(fn (string $sql): bool => str_contains($sql, 'from `templates`')))->toHaveCount(1)
+        ->and($queries->filter(fn (string $sql): bool => str_contains($sql, 'from `stages` where `stages`.`id` = ?')))->toBeEmpty();
+})->with(['intro-web-dev-guide', 'navbar-guide']);
+
+it('opens a workspace without asking for the same rows twice', function (string $slug, int $limit) {
+    $learner = workspaceLearner();
+    $project = openProject($learner);
+    $step = workspaceStep($project, $slug);
+    $this->actingAs($learner);
+    $url = route('workspace.show', [$project, $step->stage]);
+    queriesFor($url); // the settings are cached from here on
+
+    expect(queriesFor($url))->toBeLessThanOrEqual($limit);
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $this->get($url)->assertOk();
+    $repeated = collect(DB::getQueryLog())->map(fn (array $query): string => $query['query'].json_encode($query['bindings']))->duplicates();
+    DB::disableQueryLog();
+
+    expect($repeated->all())->toBe([]);
+})->with(['stage 0' => ['intro-web-dev-build', 13], 'a website part' => ['hero-build', 18]]);
+
+it('shows an admin edit at once and never the code or hints of another learner', function () {
+    $learners = collect([workspaceLearner(), workspaceLearner()]);
+    $guides = [];
+
+    foreach ($learners as $index => $learner) {
+        $project = openProject($learner);
+        $build = workspaceStep($project, 'hero-build');
+        $build->update(['html_code' => "<section class=\"hero\"><h1>Learner {$index}</h1></section>"]);
+        AiMessage::factory()->create([
+            'user_id' => $learner->id, 'project_id' => $project->id, 'stage_id' => $build->stage_id,
+            'mode' => AiMessage::MODE_HINT, 'hint_level' => 1, 'status' => AiMessage::STATUS_OK, 'response' => "Hint for learner {$index}",
+        ]);
+        $guides[$index] = route('stage-guide.show', [$project, workspaceStep($project, 'hero-guide')->stage]);
+
+        $this->actingAs($learner)->get(route('workspace.show', [$project, $build->stage]))->assertOk()
+            ->assertSee("Hint for learner {$index}")->assertSee("Learner {$index}")
+            ->assertDontSee('Hint for learner '.(1 - $index))->assertDontSee('Learner '.(1 - $index));
+    }
+
+    $this->actingAs($learners[0])->get($guides[0])->assertOk()->assertDontSee('Changed by the admin just now');
+
+    $guide = Stage::where('slug', 'hero-guide')->firstOrFail()->guide;
+    $lesson = $guide->lessons[0];
+    GuideTextOverride::query()->create([
+        'stage_id' => $guide->stage_id, 'lesson_key' => GuideLessonTexts::key($lesson), 'block_key' => 'lesson',
+        'field' => 'intro', 'locale' => 'en', 'text' => 'Changed by the admin just now',
+    ]);
+
+    foreach ($learners as $index => $learner) {
+        $this->actingAs($learner)->get($guides[$index])->assertOk()->assertSee('Changed by the admin just now');
+    }
+});

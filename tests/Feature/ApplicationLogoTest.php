@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Foundation\Vite;
 
 test('guest pages render the script wordmark logo', function (string $routeName) {
     $html = $this->get(route($routeName))->assertOk()->getContent();
@@ -9,7 +10,8 @@ test('guest pages render the script wordmark logo', function (string $routeName)
         ->toContain("font-family: 'Pacifico', cursive;")
         ->toContain('>Aurie</span>')
         ->not->toContain('♦')
-        ->and(substr_count($html, 'family=Pacifico'))->toBe(1);
+        ->and(substr_count($html, '<link rel="stylesheet" href="'.app(Vite::class)->asset('resources/fonts/logo.css').'"'))->toBe(1)
+        ->and(file_get_contents(resource_path('fonts/logo.css')))->toContain("font-family: 'Pacifico'");
 })->with(['welcome', 'login', 'register']);
 
 test('learner pages render the logo linking to the welcome page', function () {

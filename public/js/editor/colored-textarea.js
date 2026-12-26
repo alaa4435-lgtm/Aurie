@@ -94,6 +94,13 @@ export function colorTextarea(textarea, language) {
     }
 
     function place() {
+        // On a hidden screen there is nothing to measure: the ResizeObserver below calls this again once it is shown
+        if (!textarea.offsetParent) {
+            pre.style.width = '0'; // as wide as the hidden textarea: letterWidth() starts from it when it is shown
+
+            return;
+        }
+
         textarea.style.paddingRight = `${paddingEnd}px`;
         const now = getComputedStyle(textarea);
         COPIED.forEach((name) => {

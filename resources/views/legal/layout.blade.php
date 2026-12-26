@@ -31,13 +31,7 @@
     <title>@yield('title') · Aurie</title>
     <x-layout.favicons />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    @if ($isArabic)
-        <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    @else
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    @endif
+    @vite($isArabic ? 'resources/fonts/legal-ar.css' : 'resources/fonts/legal-en.css')
 
     @vite('resources/css/learner.css')
 

@@ -18,7 +18,7 @@
     ])>
         {{-- The Aurie logo, the same Pacifico word as the site header (x-ui.logo), Latin in both languages --}}
         @once
-            <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+            @vite('resources/fonts/logo.css')
         @endonce
         <p dir="ltr" @class([
             'leading-tight text-[#502D55]',

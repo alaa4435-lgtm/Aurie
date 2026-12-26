@@ -126,6 +126,30 @@ class ProfileStatsService
     }
 
     /**
+     * The tooltip of every day of the heatmap (Y-m-d => text). A month's name and a count's sentence are translated
+     * once each, not once per day; the text is the one trans_choice() gives for that day.
+     *
+     * @param  array{weeks: list<list<array{date: string, count: int, level: int, future: bool}|null>>}  $heatmap
+     * @return array<string, string>
+     */
+    public function dayLabels(array $heatmap, string $locale): array
+    {
+        $labels = $months = $sentences = [];
+
+        foreach (array_filter(array_merge(...$heatmap['weeks'])) as $day) {
+            ['date' => $date, 'count' => $count] = $day;
+
+            // "1 March 2026" without its day number: the month as this language writes it inside a full date
+            $months[substr($date, 0, 7)] ??= substr(Carbon::parse(substr($date, 0, 7).'-01')->locale($locale)->translatedFormat('j F Y'), 1);
+            $sentences[$count] ??= trans_choice('profile.page.day_tooltip', $count, ['count' => $count, 'date' => '{date}']);
+
+            $labels[$date] = str_replace('{date}', (int) substr($date, 8).$months[substr($date, 0, 7)], $sentences[$count]);
+        }
+
+        return $labels;
+    }
+
+    /**
      * One ring per template the learner started: the best project's share of finished parts.
      *
      * @return list<array{slug: string, percent: int, done: int, total: int}>

@@ -39,13 +39,16 @@ class ProfilePageController extends Controller
                 ->get()
             : collect();
 
+        $heatmap = $tab === 'overview' ? $this->stats->heatmap($activeDays) : null;
+
         return view('profile.show', [
             'user' => $user,
             'isOwner' => $request->user()?->is($user) ?? false,
             'tab' => $tab,
             'stats' => $this->stats->stats($user, $activeDays),
             'rings' => $this->stats->rings($user),
-            'heatmap' => $tab === 'overview' ? $this->stats->heatmap($activeDays) : null,
+            'heatmap' => $heatmap,
+            'dayLabels' => $heatmap === null ? [] : $this->stats->dayLabels($heatmap, app()->getLocale()),
             'certificates' => $certificates,
             'pinnedCount' => $tab === 'certificates' ? $certificates->where('pinned', true)->count() : null,
             'projects' => $tab === 'projects'

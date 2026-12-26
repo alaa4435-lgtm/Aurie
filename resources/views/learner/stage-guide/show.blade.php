@@ -343,8 +343,9 @@
     </div>
 @endif
 
-@include('learner.stage-guide.partials.script')
 @if ($hasLessons)
+    {{-- Before the code colours: modules run in page order, and an editor on a hidden screen is only measured when it is shown --}}
     <script type="module" src="{{ asset('js/guide/slides.js') }}?v={{ filemtime(public_path('js/guide/slides.js')) }}"></script>
 @endif
+@include('learner.stage-guide.partials.script')
 @endsection
