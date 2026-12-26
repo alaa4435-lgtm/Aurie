@@ -15,9 +15,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * Joins the parts of a project into one page. This is the only joining rule: the finished website and
- * the workspace preview both use it (the preview gets the same page with marks where the code being
- * typed goes; public/js/workspace/preview.js only fills them in).
+ * Joins the parts of a project into one page. This is the only joining rule: the finished website uses it
+ * for every part, the workspace preview for the current part alone (marks show where the code being typed
+ * goes; public/js/workspace/preview.js only fills them in).
  *
  * The HTML, the CSS and the JavaScript of the parts each follow the stage order. Every part keeps its
  * own <style> and <script>, so a missing } or an error in one part does not stop the next one.
@@ -27,12 +27,18 @@ use Illuminate\Support\Str;
  */
 class SiteAssembler
 {
-    /** Where preview.js puts the code being typed (the current part is always the last one). */
+    /** Where preview.js puts the code being typed. */
     public const LIVE_PART = [
         'html' => '<!--aurie:html-->',
         'css' => '/*aurie:css*/',
         'js' => '/*aurie:js*/',
     ];
+
+    /**
+     * The starter's page rule lives in the first part's CSS. The preview of a later part starts from it, so the part
+     * has the same font and edges as on the finished website.
+     */
+    private const PAGE_RULE = ['html' => '', 'css' => 'body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; }', 'js' => ''];
 
     /**
      * Only for pages shown in an <iframe srcdoc>: there, "#contact" means "#contact of the Aurie page", so a
@@ -100,8 +106,8 @@ class SiteAssembler
     }
 
     /**
-     * The page of the workspace preview: the finished parts before this stage, then the marks for its live code.
-     * Null when the stage is a page of its own (Stage 0).
+     * The page of the workspace preview: only this stage, as marks for its live code (the other parts are on the
+     * finished website). Null when the stage is a page of its own (Stage 0).
      */
     public function previewPage(Project $project, Stage $stage): ?string
     {
@@ -111,11 +117,10 @@ class SiteAssembler
             return null;
         }
 
-        $earlier = $this->siteSteps($project)
-            ->takeUntil(fn (StageProgress $step): bool => $step->stage_id === $stage->id)
-            ->filter(fn (StageProgress $step): bool => $step->isCompleted());
+        $isFirst = $this->siteSteps($project)->first()?->stage_id === $stage->id;
+        $parts = $isFirst ? [self::LIVE_PART] : [self::PAGE_RULE, self::LIVE_PART];
 
-        return $this->withPictures($this->forFrame($this->join([...$this->savedCode($earlier), self::LIVE_PART], $project->title, $this->languageOf($project))), $project);
+        return $this->withPictures($this->forFrame($this->join($parts, $project->title, $this->languageOf($project))), $project);
     }
 
     /**

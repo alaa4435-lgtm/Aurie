@@ -46,8 +46,7 @@ export function showHoverStyles(css) {
     return (css || '').replace(/:hover\b/g, ':not(.aurie-never)');
 }
 
-// The marks SiteAssembler (PHP) leaves for the part being typed. It joins the finished parts above it;
-// this file never joins parts itself.
+// The marks SiteAssembler (PHP) leaves for the part being typed: its page holds only this part.
 const LIVE = { html: '<!--aurie:html-->', css: '/*aurie:css*/', js: '/*aurie:js*/' };
 
 function fill(page, mark, code) {
@@ -55,31 +54,6 @@ function fill(page, mark, code) {
 
     return index === -1 ? page : page.slice(0, index) + code + page.slice(index + mark.length);
 }
-
-/**
- * Goes to the current part (the first element after its mark), below a header that stays on top.
- * The mark is a comment, so the learner's own selectors still match the same elements.
- * The to-do list opens after the page has loaded and makes the preview shorter, so it goes there again on
- * resize, until the learner scrolls or clicks in the preview.
- * It sits in <head>: a tag the learner has not finished typing cannot hide it.
- */
-const SCROLL_SCRIPT = '<script>document.addEventListener("DOMContentLoaded",function(){'
-    + 'var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_COMMENT),mark;'
-    + 'while((mark=walker.nextNode())&&mark.data!=="aurie:html"){}'
-    + 'if(!mark||!mark.previousElementSibling){return;}'
-    + 'var part=mark.nextElementSibling;'
-    + 'while(part&&/^(STYLE|SCRIPT|LINK|TITLE|META)$/.test(part.tagName)){part=part.nextElementSibling;}'
-    + 'if(!part){return;}'
-    + 'function go(top){window.scrollTo({top:top,behavior:"instant"});}'
-    + 'function show(){go(part.getBoundingClientRect().top+window.scrollY);var cover=0;'
-    + 'document.body.querySelectorAll("*").forEach(function(el){if(part.contains(el)||!/^(sticky|fixed)$/.test(getComputedStyle(el).position)){return;}'
-    + 'var box=el.getBoundingClientRect();if(box.top<=1&&box.bottom>0&&box.height<window.innerHeight/2){cover=Math.max(cover,box.bottom);}});'
-    + 'if(cover){go(part.getBoundingClientRect().top+window.scrollY-cover);}}'
-    + 'var events=["wheel","touchstart","pointerdown","keydown"];'
-    + 'function stop(){window.removeEventListener("load",show);window.removeEventListener("resize",show);}'
-    + 'show();window.addEventListener("load",show);window.addEventListener("resize",show);'
-    + 'events.forEach(function(name){window.addEventListener(name,stop,{once:true,passive:true});});'
-    + '});<\/script>';
 
 /**
  * The page shown in the preview: the learner's HTML (wrapped when it is not a full document),
@@ -92,10 +66,7 @@ export function buildDocument(html, css, js, nonce, { hover = false, site = null
     let page = (html || '').replace(LINKED_STYLESHEET, '').replace(LINKED_SCRIPT, '');
 
     if (site) {
-        // One part of the website: the finished parts are above it
-        page = fill(fill(fill(site, LIVE.css, styles), LIVE.html, LIVE.html + page), LIVE.js, code);
-
-        return withReporter(page, nonce, SCROLL_SCRIPT);
+        return withReporter(fill(fill(fill(site, LIVE.css, styles), LIVE.html, page), LIVE.js, code), nonce);
     }
 
     if (!isFullDocument(page)) {
@@ -112,8 +83,8 @@ export function buildDocument(html, css, js, nonce, { hover = false, site = null
 }
 
 /** The reporter goes first in <head>, before any script of the learner. */
-function withReporter(page, nonce, extra = '') {
-    const reporter = reporterScript(nonce) + extra;
+function withReporter(page, nonce) {
+    const reporter = reporterScript(nonce);
     const headOpen = /<head\b[^>]*>/i.exec(page);
 
     return headOpen
@@ -125,7 +96,7 @@ function withReporter(page, nonce, extra = '') {
  * @param {HTMLIFrameElement} iframe
  * @param {(errors: {message: string, line: number|null}[], page: string) => void} onErrors
  *        `page` is the whole preview page, so a line of it can be traced back to the learner's code
- * @param {string|null} site the finished parts with marks for the live code (config.previewPage)
+ * @param {string|null} site the page of this part with marks for the live code (config.previewPage)
  */
 export function createPreview(iframe, onErrors, site = null) {
     let nonce = null;
