@@ -84,6 +84,7 @@ Facts checked for the workspace round (no changes made):
 - **Update after an edit (2026-12-26):** `SitePublisher::hasUnpublishedChanges()` compares the published copy with the current site (without the logo font). `projects.complete` then has the state `stale`: a line "Visitors still see the older version" and "Update my website" (same POST). States: draft / live / stale in `data-when`.
 - **Send button of learner forms (2026-12-26):** `App\Support\PracticeForm` (one-line script, added when a page is shown by `SiteAssembler::withPracticeForms()`: published site, full screen, workspace preview; never saved) says "This is a practice form. Nothing was sent." in the page's language. It listens to the click: a sandbox without allow-forms fires no submit event.
 - **Mistake line before the mentor (2026-12-26):** `public/js/workspace/mistake.js` `heldByMistake()`: when a file passes its checks but still has a mistake line, Check my work and Hint open the to-do list on that line and send no mentor request. Test: `MistakeFirstTest`.
+- **Approved texts (2026-12-26):** migration `2026_12_26_140000` (data `approved-lesson-texts.json`): the Contact and Sign-up lessons say the form is for practice; hero and card goals name every accepted way; final Arabic of the looser checks.
 - Owner's decision (2026-12-26): certificates stay one per learner per stage (a second project shows the first certificate).
 - Not built: changing the address. Tests: `PublishSiteTest`.
 

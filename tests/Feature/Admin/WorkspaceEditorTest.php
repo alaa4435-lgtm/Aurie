@@ -233,7 +233,7 @@ it('restores the original of the chosen section only', function () {
 it('has the last lesson update as the original of every workspace', function () {
     $latest = [];
 
-    foreach (['fix-lesson-blockers', 'improve-lesson-checks', 'one-continuous-page', 'picture-lessons', 'arabic-websites', 'accept-valid-css'] as $file) {
+    foreach (['fix-lesson-blockers', 'improve-lesson-checks', 'one-continuous-page', 'picture-lessons', 'arabic-websites', 'accept-valid-css', 'approved-lesson-texts'] as $file) {
         foreach (json_decode(file_get_contents(database_path("migrations/data/lesson-updates/{$file}.json")), true) as $entry) {
             if ($entry['table'] === 'stage_builds') {
                 $latest[$entry['stage'].' '.$entry['column']] = $entry['new'];
@@ -257,7 +257,7 @@ it('has the last lesson update as the original of every workspace', function () 
 it('keeps and lists what the admin saved here when a lesson update runs, until it is restored', function () {
     $update = function (): array {
         ob_start();
-        $kept = (new LessonUpdater)->apply(['arabic-websites', 'accept-valid-css']);
+        $kept = (new LessonUpdater)->apply(['arabic-websites', 'accept-valid-css', 'approved-lesson-texts']);
         ob_end_clean();
 
         return $kept;

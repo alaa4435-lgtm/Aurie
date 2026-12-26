@@ -177,13 +177,13 @@ return [
         ],
         'hero' => [
             'Add a heading, a sentence and a button in `index.html`',
-            'Center the text and add space around it',
+            'Choose where the text sits and add space around it',
             'Give the button a hover color',
         ],
         // The landing page hero has no hover step of its own (its button comes from the header)
         'landing-page-hero' => [
             'Add the main benefit, a sentence and a button in `index.html`',
-            'Give the hero a background and center the text',
+            'Give the hero a background and choose where the text sits',
             'Make the title big and keep the sentence narrow',
         ],
         'about' => [
@@ -194,7 +194,7 @@ return [
         'projects' => [
             'Add three project cards in `index.html`',
             'Lay the cards out in a grid',
-            'Give the cards a border and a hover color',
+            'Make the cards stand out and change on hover',
         ],
         'contact' => [
             'Add a form with name, email and message in `index.html`',

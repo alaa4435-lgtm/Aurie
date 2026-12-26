@@ -17,7 +17,7 @@ class StageGuideSeeder extends Seeder
     use RefusesLiveReseed;
 
     /** The English note near the two practice forms (portfolio contact, landing sign-up). */
-    private const PRACTICE_FORM = 'This form is for practice. It does not send anything yet.';
+    private const PRACTICE_FORM = 'This form is for practice. The button shows a message and sends nothing.';
 
     private const MDN = 'https://developer.mozilla.org/en-US/docs/';
 
@@ -777,7 +777,7 @@ CODE,
                     ],
                     requirements: [
                         ['In index.html (the page content), add a <section class="hero"> with an <h1>, a <p> and a link with class="btn" to #projects.', 'في الملف index.html أضف <section class="hero"> فيه <h1> و<p> ورابط class="btn" إلى #projects.'],
-                        ['In style.css (the look), center the hero text and add space around it.', 'في الملف style.css اجعل نص القسم الرئيسي في الوسط وأضف مسافة حوله.'],
+                        ['In style.css (the look), choose where the hero text sits (center or left) and add space around it.', 'في الملف style.css (الشكل)، اختر مكان نص القسم الرئيسي (في الوسط أو على اليمين)، وأضف مسافة حوله.'],
                         ['Make the h1 bigger than the paragraph.', 'اجعل العنوان h1 أكبر من الفقرة.'],
                         ['Style .btn like a button with a :hover color.', 'نسّق .btn مثل زر مع لون عند :hover.'],
                     ],
@@ -1137,7 +1137,7 @@ CODE,
                         ['In index.html (the page content), add a <section id="projects"> with an <h2> and a <div class="grid">.', 'في الملف index.html أضف <section id="projects"> فيه <h2> و<div class="grid">.'],
                         ['Inside the grid, add at least three <article class="card">, each with an <h3>, a <p> and a link.', 'داخل الشبكة أضف ثلاثة <article class="card"> على الأقل، في كل منها <h3> و<p> ورابط.'],
                         ['In style.css (the look), lay the cards out with display: grid and repeat(auto-fit, minmax(…)).', 'في الملف style.css رتّب البطاقات باستخدام display: grid وrepeat(auto-fit, minmax(…)).'],
-                        ['Give the cards a border, round corners and a :hover border color.', 'أعطِ البطاقات إطاراً وزوايا مدورة ولون إطار عند :hover.'],
+                        ['Give the cards a border, a shadow or a background, round corners, and a change on :hover.', 'أعطِ البطاقات إطارًا أو ظلًا أو خلفية، وزوايا مدورة، وتغييرًا عند :hover.'],
                     ],
                     lessons: [
                         // 1
@@ -1280,7 +1280,7 @@ CODE,
                 'contact' => $this->lessonsGuide(
                     objective: ['Give visitors a simple form to write to you: name, email and message.', 'تمنح الزائر نموذجاً بسيطاً ليراسلك: الاسم والبريد والرسالة.'],
                     concepts: [
-                        ['<form> groups the fields that are sent together.', 'العنصر <form> يجمع الحقول التي تُرسل معاً.'],
+                        ['<form> groups the fields that belong together.', 'العنصر <form> يجمع الحقول المرتبطة ببعضها.'],
                         ['Every field has a <label>, linked with for and id.', 'لكل حقل عنوان <label>، ويُربطان بواسطة for وid.'],
                         ['type="email" and required let the browser check the input.', 'type="email" وrequired يجعلان المتصفح يتحقق من الإدخال.'],
                         [':focus shows which field you are typing in.', ':focus يوضح الحقل الذي تكتب فيه الآن.'],
@@ -1306,8 +1306,8 @@ CODE,
                             explain: [
                                 ['<label for="name">', 'The name of the field. for matches the id of the input.', 'اسم الحقل، وقيمة for تطابق id الحقل.'],
                                 ['type="email"', 'The browser checks that it looks like an email.', 'يتحقق المتصفح من أنه يشبه بريداً إلكترونياً.'],
-                                ['required', 'The form is not sent while this field is empty.', 'لا يُرسل النموذج ما دام هذا الحقل فارغاً.'],
-                                ['<form>', self::PRACTICE_FORM, 'هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً.'],
+                                ['required', 'The browser asks the visitor to fill in this field first.', 'يطلب المتصفح من الزائر أن يملأ هذا الحقل أولًا.'],
+                                ['<form>', self::PRACTICE_FORM, 'هذا النموذج للتدريب فقط. يُظهر الزر رسالة ولا يُرسل أي شيء.'],
                                 ['<textarea>', 'A big field for a message of several lines.', 'حقل كبير لرسالة من عدة أسطر.'],
                             ],
                             logic: [
@@ -1323,10 +1323,10 @@ CODE,
                                 [[2], 'h2', '<h2> is the title of this section.', '<h2> عنوان هذا القسم.'],
                                 [[3, 14], 'form', '<form> holds the fields people fill in. It is empty for now.', '<form> يحمل الحقول التي يملؤها الزوار. وهو فارغ الآن.'],
                                 [[4], 'label[for="name"]', '<label> is the word above a field. for="name" ties it to the field with id="name".', '<label> هو الكلمة فوق الحقل. و for="name" يربطه بالحقل الذي له id="name".'],
-                                [[5], '#name', '<input> is a box to type in. required means it cannot be sent empty. Click the word Name: the box gets ready for typing.', '<input> صندوق للكتابة. و required يعني أنه لا يمكن إرساله فارغاً. اضغط كلمة Name: يصبح الصندوق جاهزاً للكتابة.'],
+                                [[5], '#name', '<input> is a box to type in. required means it cannot stay empty. Click the word Name: the box gets ready for typing.', '<input> صندوق للكتابة. و required يعني أنه لا يمكن تركه فارغًا. اضغط كلمة Name: يصبح الصندوق جاهزاً للكتابة.'],
                                 [[6, 7, 8], '#email', 'A label and a box for the email. type="email" checks that it looks like an email.', 'عنوان وصندوق للبريد. و type="email" يتأكد أنه يشبه بريداً إلكترونياً.'],
                                 [[9, 10, 11], '#message', '<textarea> is a bigger box for a longer message.', '<textarea> صندوق أكبر لرسالة أطول.'],
-                                [[12, 13], 'button', '<button type="submit"> sends the form.', '<button type="submit"> يرسل النموذج.'],
+                                [[12, 13], 'button', '<button type="submit"> is the Send button. This form is for practice: on your website, pressing it shows a short message and sends nothing.', '<button type="submit"> هو زر الإرسال. هذا النموذج للتدريب: عند الضغط على الزر في موقعك تظهر رسالة قصيرة، ولا يُرسل أي شيء.'],
                             ],
                         ),
 
@@ -1808,7 +1808,7 @@ CODE,
                         ['In index.html (the page content), add a <section class="hero"> with an <h1> that says the main benefit.', 'في الملف index.html أضف <section class="hero"> فيه <h1> يقول الفائدة الرئيسية.'],
                         ['Add one supporting sentence in a <p>.', 'أضف جملة داعمة واحدة في <p>.'],
                         ['Add a sign-up link with class="button" to #signup.', 'أضف رابط تسجيل class="button" إلى #signup.'],
-                        ['In style.css (the look), give the hero a background, center the text and keep the paragraph narrow.', 'في الملف style.css أعطِ القسم الرئيسي خلفية، ووسّط النص، واجعل الفقرة ضيقة.'],
+                        ['In style.css (the look), give the hero a background, choose where the text sits (center or left) and keep the paragraph narrow.', 'في الملف style.css أعطِ القسم الرئيسي خلفية، واختر مكان النص (في الوسط أو على اليمين)، واجعل الفقرة ضيقة.'],
                     ],
                     lessons: [
                         // 1
@@ -2167,8 +2167,8 @@ CODE,
                                 ['id="signup"', 'Both "Get started" buttons jump here.', 'زرّا "Get started" ينقلانك إلى هنا.'],
                                 ['<label for="email">', 'The name of the field. for matches the id of the input.', 'اسم الحقل. for يطابق id الحقل.'],
                                 ['type="email" required', 'The browser checks it is an email and not empty.', 'يتحقق المتصفح من أنه بريد إلكتروني وأنه ليس فارغاً.'],
-                                ['<form>', self::PRACTICE_FORM, 'هذا النموذج للتدريب فقط، ولا يرسل أي شيء حالياً.'],
-                                ['<button type="submit">', 'Sends the form. Its text says what happens.', 'يرسل النموذج، ونصه يوضح ما سيحدث.'],
+                                ['<form>', self::PRACTICE_FORM, 'هذا النموذج للتدريب فقط. يُظهر الزر رسالة ولا يُرسل أي شيء.'],
+                                ['<button type="submit">', 'The one button of the form. Its text says what the visitor gets.', 'زر النموذج الوحيد. ونصه يوضح ما سيحصل عليه الزائر.'],
                             ],
                             logic: [
                                 'Clicking the label puts the cursor in the field: try it in the result.',
@@ -2184,7 +2184,7 @@ CODE,
                                 [[3, 7], 'form', '<form> holds the field and the button. Empty for now.', '<form> يحمل الحقل والزر. فارغ الآن.'],
                                 [[4], 'label', '<label> is the word for the field. for="email" ties it to the box.', '<label> هو اسم الحقل. و for="email" يربطه بالصندوق.'],
                                 [[5], 'input', '<input type="email"> is the box for the email. required: it cannot be empty.', '<input type="email"> صندوق البريد. و required: لا يمكن أن يكون فارغاً.'],
-                                [[6], 'button', '<button type="submit"> sends the form.', '<button type="submit"> يرسل النموذج.'],
+                                [[6], 'button', '<button type="submit"> is the Send button. This form is for practice: on your website, pressing it shows a short message and sends nothing.', '<button type="submit"> هو زر الإرسال. هذا النموذج للتدريب: عند الضغط على الزر في موقعك تظهر رسالة قصيرة، ولا يُرسل أي شيء.'],
                             ],
                         ),
 

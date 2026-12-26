@@ -787,7 +787,7 @@ it('suggests hover colours that differ from the one already in the sign-up butto
 });
 
 it('says near the form that it is for practice, in the guide and in the workspace starter', function (string $template, string $part) {
-    $note = 'This form is for practice. It does not send anything yet.';
+    $note = 'This form is for practice. The button shows a message and sends nothing.';
     $stage = Stage::where('slug', "{$part}-build")
         ->where('template_id', Template::where('slug', $template)->value('id'))->firstOrFail();
 

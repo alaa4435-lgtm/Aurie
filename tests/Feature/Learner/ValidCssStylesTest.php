@@ -223,7 +223,12 @@ it('makes the looser checks live once, and keeps the checks an admin changed', f
 
 it('changes nothing on a fresh install, where the seeder already has the looser checks', function () {
     $before = StageBuild::all()->toArray();
+    $kept = collect(explode("\n", trim(runValidCssMigration())))->map(fn (string $line): string => trim(preg_replace('/^.*?: /', '', $line)))->filter();
 
-    expect(runValidCssMigration())->toBe('')
+    // The owner's approved texts moved some of these checks on later: this update leaves them alone
+    $later = collect(json_decode(file_get_contents(database_path('migrations/data/lesson-updates/approved-lesson-texts.json')), true))
+        ->where('column', 'checks')->pluck('stage')->map(fn (string $stage): string => "{$stage} checks");
+
+    expect($kept->diff($later)->all())->toBe([])
         ->and(StageBuild::all()->toArray())->toBe($before);
 });
