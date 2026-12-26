@@ -4,6 +4,7 @@ use App\ActivityAction;
 use App\Models\ActivityLog;
 use App\Models\Template;
 use App\Models\User;
+use App\Services\ProfileStatsService;
 use App\Services\ProjectGeneratorService;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
@@ -79,16 +80,35 @@ it('shows rows of deleted users', function () {
         ->assertSee(__('admin.deleted_user'));
 });
 
-it('logs a completed stage for the learner', function () {
+it('logs one clear entry for the guide and one for the completed stage', function () {
     $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class, StageBuildSeeder::class]);
     $learner = workspaceLearner();
     $project = app(ProjectGeneratorService::class)->generate($learner, Template::where('slug', 'portfolio')->firstOrFail(), 'My Site');
 
     finishStep(workspaceStep($project, 'intro-web-dev-guide'));
 
-    $log = ActivityLog::query()->where('action', ActivityAction::StageCompleted->value)->sole();
-    expect($log->user_id)->toBe($learner->id)
-        ->and($log->description)->toStartWith('My Site · ');
+    $guide = ActivityLog::query()->where('action', ActivityAction::GuideCompleted->value)->sole();
+    expect($guide->user_id)->toBe($learner->id)
+        ->and($guide->description)->toStartWith('My Site · ')
+        ->and(ActivityLog::query()->where('action', ActivityAction::StageCompleted->value)->exists())->toBeFalse();
+
+    finishStep(workspaceStep($project, 'intro-web-dev-build'));
+
+    $stage = ActivityLog::query()->where('action', ActivityAction::StageCompleted->value)->sole();
+    expect($stage->user_id)->toBe($learner->id)
+        ->and($stage->description)->toStartWith('My Site · ')
+        ->and(ActivityLog::query()->where('action', ActivityAction::GuideCompleted->value)->count())->toBe(1);
+});
+
+it('still counts a finished guide as a day of learning on the profile', function () {
+    $learner = User::factory()->create();
+    logRow($learner, ActivityAction::GuideCompleted, now()->subDay()->toDateTimeString(), 'My Site · Navbar');
+    logRow($learner, ActivityAction::StageCompleted, now()->toDateTimeString(), 'My Site · Navbar');
+
+    $stats = app(ProfileStatsService::class);
+
+    expect($stats->activeDays($learner))->toHaveCount(2)
+        ->and($stats->streak($stats->activeDays($learner)))->toBe(2);
 });
 
 it('finds the admin rows about a learner when filtering by that learner', function () {

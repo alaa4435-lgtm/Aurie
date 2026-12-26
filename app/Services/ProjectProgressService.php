@@ -132,7 +132,8 @@ class ProjectProgressService
             ]);
 
             $project = $progress->project;
-            $this->activity->log(ActivityAction::StageCompleted, $project->user, $project->title.' · '.$progress->stage->title);
+            // A stage is a guide step and a build step: each has its own entry, only the build step completes the stage
+            $this->activity->log($progress->stage->isGuide() ? ActivityAction::GuideCompleted : ActivityAction::StageCompleted, $project->user, $project->title.' · '.$progress->stage->title);
 
             if ($progress->stage->isBuild()) {
                 $this->issueCertificate($progress);

@@ -13,6 +13,7 @@ enum ActivityAction: string
     case ProjectDeleted = 'project_deleted';
     case ProjectPublished = 'project_published';
     case ProjectUnpublished = 'project_unpublished';
+    case GuideCompleted = 'guide_completed';
     case StageCompleted = 'stage_completed';
     case UserSuspended = 'user_suspended';
     case UserReactivated = 'user_reactivated';
@@ -86,6 +87,7 @@ enum ActivityAction: string
             self::PasswordReset => 'key',
             self::ProjectCreated => 'folder',
             self::ProjectPublished, self::ProjectUnpublished => 'globe',
+            self::GuideCompleted => 'book',
             self::StageCompleted => 'check',
             self::UserSuspended => 'ban',
             self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted => 'trash',
