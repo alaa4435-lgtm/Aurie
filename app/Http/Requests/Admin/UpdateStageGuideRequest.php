@@ -21,6 +21,7 @@ use Illuminate\Validation\Validator;
  * its full code written by hand as lesson_code[lesson key] (empty = built from the steps).
  * Both are kept beside the guide: the lessons in the guide's own row are never changed here.
  * A resource is deleted only when its id is in "deleted_resources"; without "resources" they all stay as they are.
+ * "restore_resources" puts the original list back instead.
  * The workspace of the paired build step comes in as workspace[instructions|checks|extras|starter] (texts and starter
  * code, never a check rule) and workspace[restore][] = the sections to put back (App\Support\WorkspaceSections).
  * Examples and illustrations are not part of this form.
@@ -109,6 +110,7 @@ class UpdateStageGuideRequest extends FormRequest
         $rules['workspace.starter.*'] = ['nullable', 'string'];
         $rules['workspace.restore'] = ['sometimes', 'array'];
         $rules['workspace.restore.*'] = ['string'];
+        $rules['restore_resources'] = ['sometimes', 'boolean'];
         $rules['deleted_resources'] = ['sometimes', 'array'];
         $rules['deleted_resources.*'] = ['integer'];
 
@@ -335,6 +337,14 @@ class UpdateStageGuideRequest extends FormRequest
     public function deletedResourceIds(): array
     {
         return array_map('intval', array_values($this->validated('deleted_resources', [])));
+    }
+
+    /**
+     * "Restore original" was pressed on the resources tab.
+     */
+    public function restoresResources(): bool
+    {
+        return $this->boolean('restore_resources');
     }
 
     /**

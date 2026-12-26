@@ -8087,3 +8087,4 @@ admin.dashboard.stats.ai_requests = طلبات المرشد الذكي اليو�
 admin.dashboard.stats.ai_requests_detail = عدد المتعلمين الذين سألوا: :count
 admin.users.delete_type = للتأكيد، اكتب :email
 admin.users.delete_mismatch = هذا ليس البريد الإلكتروني للحساب. لم يُحذف أي شيء.
+admin.content.restore_resources_note = تعود المصادر الأصلية عند الحفظ، وتُحذف المصادر المضافة.

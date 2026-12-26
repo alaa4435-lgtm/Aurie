@@ -263,6 +263,7 @@ return [
         'will_be_deleted' => 'Deleted when you save',
         'undo' => 'Undo',
         'resource_gone' => 'This resource was deleted meanwhile. Save again to add it back, or delete it here.',
+        'restore_resources_note' => 'The original resources come back when you save. Added resources are deleted.',
         'types' => ['article' => 'Article', 'video' => 'Video', 'docs' => 'Docs'],
         'resource_added' => 'The resource has been added.',
         'resource_saved' => 'The resource has been saved.',

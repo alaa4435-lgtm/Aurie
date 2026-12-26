@@ -127,14 +127,24 @@
                             $field = $name.'_'.$locale;
                             $isList = $name !== 'objective';
                             $saved = $isList ? $savedLines($field) : (string) $guide?->{$field};
+                            $value = old($field, $saved);
+                            // "Restore original" fills the box; the save keeps it like any other edit
+                            $default = $originalGuide === null ? null : ($isList ? implode("\n", $originalGuide[$field]) : $originalGuide[$field]);
+                            $isEdited = $default !== null && str_replace("\r\n", "\n", (string) $value) !== $default;
                             $error = $errors->first($field) ?: $errors->first($field.'.*');
                             $describedBy = trim(($isList ? $field.'-help ' : '').($error ? $field.'-error' : ''));
                         @endphp
-                        <div data-locale="{{ $locale }}">
+                        <div data-locale="{{ $locale }}" data-text-block="{{ $name }}">
                             <x-admin.field :for="$field" :label="__('admin.labels.'.$name)" :help="$isList ? __('admin.content.one_per_line') : null" :error="$error">
+                                @if ($default !== null)
+                                    <x-slot:actions>
+                                        <button type="button" data-reset-text="{{ $field }}" @class(['text-xs font-semibold text-[#502D55] transition-colors hover:text-[#935073]', $focusRing, 'hidden' => ! $isEdited])>{{ __('admin.workspace.restore') }}<span class="sr-only">: {{ __('admin.labels.'.$name) }}</span></button>
+                                        <x-admin.badge tone="peach" :class="$isEdited ? '' : 'hidden'" data-edited-badge="{{ $field }}">{{ __('admin.content.lessons.edited') }}</x-admin.badge>
+                                    </x-slot:actions>
+                                @endif
                                 <x-admin.textarea :id="$field" :name="$field" :lang="$locale" :dir="$locale === 'ar' ? 'rtl' : 'ltr'" rows="3" required
-                                                  class="resize-none overflow-hidden" data-auto-height :data-saved="$saved"
-                                                  :aria-describedby="$describedBy ?: null" :invalid="(bool) $error">{{ old($field, $saved) }}</x-admin.textarea>
+                                                  class="resize-none overflow-hidden" data-auto-height :data-saved="$saved" :data-default="$default"
+                                                  :aria-describedby="$describedBy ?: null" :invalid="(bool) $error">{{ $value }}</x-admin.textarea>
                             </x-admin.field>
                         </div>
                     @endforeach
@@ -164,7 +174,24 @@
         @endif
 
         {{-- Resources --}}
-        <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" data-panel="resources" class="mt-4 overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
+        @php $isRestoringResources = $originalResources['is_restoring'] ?? false; @endphp
+        <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" data-panel="resources" class="mt-4 overflow-hidden rounded-xl border border-[#ECE4DC] bg-white" data-restore-box="resources">
+            {{-- "Restore original": the list is switched off (a disabled fieldset is not sent), the server puts the original back --}}
+            @if ($originalResources['is_edited'] ?? false)
+                @php $quietButton = 'inline-flex h-8 shrink-0 items-center rounded-lg border border-[#ECE4DC] bg-white px-3 text-[13px] font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] '.$focusRing; @endphp
+                <input type="hidden" name="restore_resources" value="1" data-saved="" data-restore-input @disabled(! $isRestoringResources)>
+                <div @class(['m-5 items-center justify-between gap-3 rounded-lg border border-dashed border-[#B9A5BA] px-4 py-3 text-sm text-[#6E5B70]', 'flex' => $isRestoringResources, 'hidden' => ! $isRestoringResources]) data-restore-note>
+                    <p>{{ __('admin.content.restore_resources_note') }}</p>
+                    <button type="button" data-undo-section class="{{ $quietButton }}">{{ __('admin.content.undo') }}</button>
+                </div>
+            @endif
+            <fieldset @class(['min-w-0 flex-col', 'flex' => ! $isRestoringResources, 'hidden' => $isRestoringResources]) data-restore-body data-original-count="{{ $originalResources['count'] ?? 0 }}" @disabled($isRestoringResources)>
+            @if ($originalResources['is_edited'] ?? false)
+                <div class="flex items-center gap-3 border-b border-[#ECE4DC] px-5 py-3">
+                    <x-admin.badge tone="peach">{{ __('admin.content.lessons.edited') }}</x-admin.badge>
+                    <button type="button" data-restore-section class="{{ $quietButton }}">{{ __('admin.workspace.restore') }}</button>
+                </div>
+            @endif
             @error('resources')
                 <p class="px-5 pt-4 text-xs font-medium text-[#B91C1C]" data-row-error>{{ $message }}</p>
             @enderror
@@ -181,6 +208,7 @@
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 {{ __('admin.content.add_resource') }}
             </button>
+            </fieldset>
         </div>
 
         <p class="sr-only" aria-live="polite" data-announce></p>

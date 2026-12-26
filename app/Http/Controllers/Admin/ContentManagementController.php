@@ -22,6 +22,7 @@ use App\Support\GuideLessonTexts;
 use App\Support\WorkspaceChecks;
 use App\Support\WorkspaceSections;
 use Database\Seeders\StageBuildSeeder;
+use Database\Seeders\StageGuideSeeder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -53,7 +54,9 @@ class ContentManagementController extends Controller
 
         $stage->load(['template:id,name,slug', 'guide', 'resources' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'), 'build.buildSpec']);
 
-        return view('admin.content.edit', ['stage' => $stage, 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'workspace' => $this->workspaceSections($stage)]);
+        $original = StageGuideSeeder::original($stage);
+
+        return view('admin.content.edit', ['stage' => $stage, 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'workspace' => $this->workspaceSections($stage)]);
     }
 
     /**
@@ -102,7 +105,7 @@ class ContentManagementController extends Controller
     {
         abort_unless($stage->isGuide(), 404);
 
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace());
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources());
 
         return to_route('admin.content.edit', $stage)->with('toast', __('admin.saved'));
     }
@@ -167,6 +170,25 @@ class ContentManagementController extends Controller
         }
 
         return $rows;
+    }
+
+    /**
+     * Whether the saved resources can go back to the original list; null when there is no original.
+     *
+     * @param  list<array<string, string>>|null  $original
+     * @return array{is_edited: bool, is_restoring: bool, count: int}|null
+     */
+    private function originalResources(Stage $stage, ?array $original): ?array
+    {
+        if ($original === null) {
+            return null;
+        }
+
+        $fields = ['title_en', 'title_ar', 'url', 'type'];
+        $rows = fn (iterable $resources): array => collect($resources)->map(fn (mixed $resource): array => array_map(fn (string $field): string => $resource[$field], $fields))->values()->all();
+        $isEdited = $rows($stage->resources) !== $rows($original);
+
+        return ['is_edited' => $isEdited, 'is_restoring' => $isEdited && (bool) old('restore_resources'), 'count' => count($original)];
     }
 
     /**

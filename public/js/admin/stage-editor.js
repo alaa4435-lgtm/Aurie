@@ -132,7 +132,14 @@
     /* "Restore original": the boxes are switched off (not sent), the section's name is sent instead */
     function restoreSection(box, isRestoring) {
         showFlex(box.querySelector('[data-restore-note]'), isRestoring);
-        showFlex(box.querySelector('[data-restore-body]'), !isRestoring);
+        const body = box.querySelector('[data-restore-body]');
+        showFlex(body, !isRestoring);
+
+        /* The resources: their rows switch their own fields off when deleted, so the whole list is switched off around them */
+        if (body.matches('fieldset')) {
+            body.disabled = isRestoring;
+        }
+
         box.querySelector('[data-restore-input]').disabled = !isRestoring;
         box.querySelectorAll('[data-restore-body] textarea').forEach((area) => { area.disabled = isRestoring; });
         fitTextareas();
@@ -170,7 +177,11 @@
             });
         }
 
-        markLesson(area.closest('[data-lesson-panel]'));
+        const panel = area.closest('[data-lesson-panel]');
+
+        if (panel) {
+            markLesson(panel);
+        }
     }
 
     function isEdited(area) {
@@ -261,15 +272,16 @@
 
     /* Changed fields + added rows + deleted rows + 1 for a new order */
     function countUnsaved() {
-        const added = keptRows().filter((row) => !row.dataset.resourceId).length;
-        const deleted = rows().filter(isDeleted).length;
+        const isRestoringList = list.closest('fieldset').disabled;
+        const added = isRestoringList ? 0 : keptRows().filter((row) => !row.dataset.resourceId).length;
+        const deleted = isRestoringList ? 0 : rows().filter(isDeleted).length;
         const changed = [...form.querySelectorAll('[data-saved]')].filter((field) => {
             const row = field.closest('[data-resource-row]');
 
-            return !field.disabled && !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
+            return !field.matches(':disabled') && !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
         }).length;
         const order = keptRows().map((row) => row.dataset.resourceId).filter(Boolean);
-        const isMoved = savedOrder.filter((id) => order.includes(id)).join() !== order.join();
+        const isMoved = !isRestoringList && savedOrder.filter((id) => order.includes(id)).join() !== order.join();
 
         return changed + added + deleted + (isMoved ? 1 : 0);
     }
@@ -287,12 +299,13 @@
 
         ['en', 'ar'].forEach((language) => {
             const isEmpty = [...form.querySelectorAll(`textarea[lang="${language}"], [data-title-input="${language}"], [data-note-title="${language}"]`)]
-                .some((field) => !field.disabled && field.value.trim() === '');
+                .some((field) => !field.matches(':disabled') && field.value.trim() === '');
 
             form.querySelector(`[data-empty-dot="${language}"]`).classList.toggle('hidden', !isEmpty);
         });
 
-        form.querySelector('[data-resource-count]').textContent = keptRows().length;
+        const resources = list.closest('fieldset');
+        form.querySelector('[data-resource-count]').textContent = resources.disabled ? resources.dataset.originalCount : keptRows().length;
         form.querySelector('[data-no-resources]').classList.toggle('hidden', rows().length > 0);
     }
 

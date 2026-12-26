@@ -217,6 +217,24 @@ HTML;
     }
 
     /**
+     * The original text and resources of a guide ("Restore original" in the admin); null when this seeder does not write it.
+     *
+     * @return array{guide: array<string, mixed>, resources: list<array<string, string>>}|null
+     */
+    public static function original(Stage $stage): ?array
+    {
+        if (! $stage->isGuide()) {
+            return null;
+        }
+
+        if ($stage->template === null) {
+            return $stage->slug === 'intro-web-dev-guide' ? (new self)->stageZero() : null;
+        }
+
+        return (new self)->templateGuides()[$stage->template->slug][$stage->partSlug()] ?? null;
+    }
+
+    /**
      * @param  array{guide: array<string, mixed>, resources: list<array{title_en: string, title_ar: string, url: string, type: string}>}  $content
      */
     private function seedGuide(Stage $stage, array $content): void
