@@ -40,7 +40,7 @@
           data-saved-order="{{ json_encode($stage->resources->modelKeys()) }}" data-unsaved-forms="{{ json_encode(__('admin.content.unsaved')) }}"
           data-moved-text="{{ __('admin.content.moved') }}" data-move-label="{{ __('admin.content.move') }}"
           data-delete-label="{{ __('admin.content.delete_resource') }}" data-untitled="{{ __('admin.content.untitled') }}"
-          data-step-label="{{ __('admin.content.lessons.types.step') }}" data-place-start="{{ __('admin.content.lessons.place_start') }}" data-place-after="{{ __('admin.content.lessons.place_after') }}" data-note-label="{{ __('admin.content.lessons.note_label') }}" data-full-code-updated="{{ __('admin.content.lessons.full_code_updated') }}">
+          data-step-label="{{ __('admin.content.lessons.types.step') }}" data-place-start="{{ __('admin.content.lessons.place_start') }}" data-place-after="{{ __('admin.content.lessons.place_after') }}" data-note-label="{{ __('admin.content.lessons.note_label') }}" data-full-code-updated="{{ __('admin.content.lessons.full_code_updated') }}" data-check-url="{{ route('admin.content.guide.check', $stage) }}">
         @csrf
         @method('PUT')
 
@@ -213,6 +213,29 @@
 
         <p class="sr-only" aria-live="polite" data-announce></p>
     </form>
+
+    {{-- Before a save that removes a name the workspace checks look for (stage-editor.js fills the list) --}}
+    @if ($workspace !== [])
+    <dialog id="mismatch" aria-labelledby="mismatch-title" aria-describedby="mismatch-text" data-mismatch-dialog
+            class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#ECE4DC] bg-white p-0 text-start shadow-xl backdrop:bg-[#2B1730]/50">
+        <div class="p-6 sm:p-8">
+            <h2 id="mismatch-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.content.mismatch.title') }}</h2>
+            <p id="mismatch-text" class="mt-2 text-sm leading-6 text-[#6E5B70]">{{ __('admin.content.mismatch.text') }}</p>
+            <dl class="mt-4 flex max-h-[40vh] flex-col gap-3 overflow-y-auto rounded-lg bg-[#F8F4E9] px-4 py-3" data-mismatch-list></dl>
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" data-mismatch-save class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.content.mismatch.save') }}</button>
+                <button type="button" data-mismatch-back autofocus class="min-h-[44px] rounded-lg bg-[#502D55] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F2244] {{ $focusRing }}">{{ __('admin.content.mismatch.back') }}</button>
+            </div>
+        </div>
+    </dialog>
+    <template id="mismatch-place">
+        <div>
+            <dt class="text-xs font-semibold text-[#502D55]"></dt>
+            <dd class="mt-1.5 flex flex-wrap gap-1.5"></dd>
+        </div>
+    </template>
+    <template id="mismatch-name"><bdi dir="ltr" class="rounded border border-[#ECE4DC] bg-white px-1.5 font-mono text-xs leading-6 text-[#502D55]"></bdi></template>
+    @endif
 
     @if ($lessons !== [])
         @php($emptyTexts = array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, ['default' => '', 'saved' => '', 'value' => '', 'is_edited' => false]))

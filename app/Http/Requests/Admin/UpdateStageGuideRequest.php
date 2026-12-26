@@ -8,7 +8,9 @@ use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
 use App\Support\WorkspaceSections;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -215,6 +217,18 @@ class UpdateStageGuideRequest extends FormRequest
                 }
             }
         }
+    }
+
+    /**
+     * The question before a save (stage-editor.js) gets a plain "invalid": the save that follows shows the errors.
+     */
+    protected function failedValidation(ValidatorContract $validator): void
+    {
+        if ($this->routeIs('admin.content.guide.check')) {
+            throw new HttpResponseException(response()->json(['errors' => $validator->errors()], 422));
+        }
+
+        parent::failedValidation($validator);
     }
 
     /**

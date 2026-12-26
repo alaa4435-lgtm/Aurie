@@ -546,7 +546,88 @@
 
     /* ---------- Leaving the page ---------- */
 
-    form.addEventListener('submit', () => { isSubmitting = true; });
+    /* Before a save: does it remove a name the workspace checks look for? Then ask first ("Save anyway" always saves).
+       Without an answer from the server (offline, an error in a field, a slow answer) the form is simply sent */
+    const mismatch = document.querySelector('[data-mismatch-dialog]');
+    const CHECK_TIMEOUT = 8000;
+    let isChecked = false;
+    let isChecking = false;
+
+    async function lostNames() {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), CHECK_TIMEOUT);
+
+        try {
+            const response = await fetch(form.dataset.checkUrl, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                redirect: 'error',
+                signal: stop.signal,
+            });
+
+            return response.ok ? (await response.json()).lost : [];
+        } catch (error) {
+            return [];
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function showMismatch(lost) {
+        const copy = (id) => document.getElementById(id).content.firstElementChild.cloneNode(true);
+
+        mismatch.querySelector('[data-mismatch-list]').replaceChildren(...lost.map(({ place, names }) => {
+            const item = copy('mismatch-place');
+            item.querySelector('dt').textContent = place;
+            item.querySelector('dd').append(...names.map((name) => {
+                const chip = copy('mismatch-name');
+                chip.textContent = name;
+
+                return chip;
+            }));
+
+            return item;
+        }));
+        mismatch.showModal();
+    }
+
+    function saveNow() {
+        isChecked = true;
+        form.requestSubmit(form.querySelector('[data-save-all]'));
+    }
+
+    mismatch?.querySelector('[data-mismatch-back]').addEventListener('click', () => mismatch.close());
+    mismatch?.querySelector('[data-mismatch-save]').addEventListener('click', () => {
+        mismatch.close();
+        saveNow();
+    });
+
+    form.addEventListener('submit', async (event) => {
+        /* A stage without a workspace has no checks to match */
+        if (isChecked || !mismatch || unsavedCount === 0) {
+            isChecked = false;
+            isSubmitting = true;
+
+            return;
+        }
+
+        event.preventDefault();
+
+        if (isChecking || mismatch.open) {
+            return;
+        }
+
+        isChecking = true;
+        const lost = await lostNames();
+        isChecking = false;
+
+        if (lost.length > 0) {
+            showMismatch(lost);
+        } else {
+            saveNow();
+        }
+    });
     window.addEventListener('pageshow', () => { isSubmitting = false; });
     window.addEventListener('beforeunload', (event) => {
         if (unsavedCount > 0 && !isSubmitting) {

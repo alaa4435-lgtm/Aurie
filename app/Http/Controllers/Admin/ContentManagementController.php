@@ -16,6 +16,7 @@ use App\Models\StageResource;
 use App\Models\Template;
 use App\Services\ActivityLogService;
 use App\Services\ProjectProgressService;
+use App\Services\StageCheckMatchService;
 use App\Services\StageContentService;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
@@ -23,6 +24,7 @@ use App\Support\WorkspaceChecks;
 use App\Support\WorkspaceSections;
 use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -105,9 +107,30 @@ class ContentManagementController extends Controller
     {
         abort_unless($stage->isGuide(), 404);
 
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources());
+        $this->saveFrom($request, $stage);
 
         return to_route('admin.content.edit', $stage)->with('toast', __('admin.saved'));
+    }
+
+    /**
+     * Asked by the editor just before "Save all" (stage-editor.js): the names the checks look for that this save would
+     * remove. Nothing is saved here.
+     */
+    public function checkGuide(UpdateStageGuideRequest $request, Stage $stage, StageCheckMatchService $matches): JsonResponse
+    {
+        abort_unless($stage->isGuide(), 404);
+
+        $lost = $matches->lostBy($stage, fn () => $this->saveFrom($request, $stage));
+
+        return response()->json(['lost' => array_map(fn (string $place): array => [
+            'place' => __('admin.content.mismatch.'.$place),
+            'names' => $lost[$place],
+        ], array_keys($lost))]);
+    }
+
+    private function saveFrom(UpdateStageGuideRequest $request, Stage $stage): void
+    {
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources());
     }
 
     public function storeResource(StageResourceRequest $request, Stage $stage): RedirectResponse

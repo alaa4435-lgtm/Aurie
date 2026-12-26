@@ -96,6 +96,7 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             Route::get('/stages/{stage}', 'edit')->name('edit');
             Route::get('/stages/{stage}/preview', 'preview')->name('preview');
             Route::put('/stages/{stage}/guide', 'updateGuide')->name('guide.update');
+            Route::put('/stages/{stage}/check', 'checkGuide')->name('guide.check');
             Route::post('/stages/{stage}/resources', 'storeResource')->name('resources.store');
             Route::put('/stages/{stage}/resources/{resource}', 'updateResource')->scopeBindings()->name('resources.update');
             Route::delete('/stages/{stage}/resources/{resource}', 'destroyResource')->scopeBindings()->name('resources.destroy');

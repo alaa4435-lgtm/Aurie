@@ -73,6 +73,47 @@ final class WorkspaceChecks
     }
 
     /**
+     * Whether lesson or starter code holds a name from names(): a tag in HTML or as a CSS / JavaScript selector,
+     * a class or id anywhere as a whole word (class="logo", .logo, querySelector('.logo')), a link target as href.
+     */
+    public static function isInCode(string $name, string $code): bool
+    {
+        if (str_starts_with($name, 'href=')) {
+            $link = preg_quote(substr($name, 6, -1), '/');
+
+            return preg_match('/href\s*=\s*["\']?'.$link.'(?=["\'\s>]|$)/i', $code) === 1;
+        }
+
+        if (str_starts_with($name, '<')) {
+            $tag = preg_quote(trim($name, '<>'), '/');
+
+            return preg_match('/<'.$tag.'(?![\w-])|(?<![\w.#<\/-])'.$tag.'(?![\w-])[^<>;{}\n]*[{,\'"]/i', $code) === 1;
+        }
+
+        return preg_match('/(?<![\w-])'.preg_quote(substr($name, 1), '/').'(?![\w-])/', $code) === 1;
+    }
+
+    /**
+     * Whether an instruction names it. Only spellings that can be nothing else than the code: "menu" or "title" in a
+     * sentence is an ordinary word, .menu, <title> and h1 are not.
+     */
+    public static function isInText(string $name, string $text): bool
+    {
+        if (str_starts_with($name, 'href=')) {
+            return str_contains($text, substr($name, 6, -1));
+        }
+
+        if (str_starts_with($name, '<')) {
+            $tag = preg_quote(trim($name, '<>'), '/');
+
+            return preg_match('/<'.$tag.'(?![\w-])/i', $text) === 1
+                || (preg_match('/^(h[1-6]|nav|img|ul|ol|li)$/', $tag) === 1 && preg_match('/(?<![\w<.#-])'.$tag.'(?![\w-])/i', $text) === 1);
+        }
+
+        return preg_match('/(?<![\w-])'.preg_quote($name, '/').'(?![\w-])/', $text) === 1;
+    }
+
+    /**
      * @return list<string>
      */
     private static function selectorNames(string $selector): array
