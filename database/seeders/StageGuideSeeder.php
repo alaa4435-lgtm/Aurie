@@ -2498,7 +2498,8 @@ CODE,
     }
 
     /**
-     * The optional picture lessons, by template and part: they come last in their guide, never count towards
+     * The picture lessons, by template and part. They are optional, except the Projects one (photos-in-your-cards,
+     * 2026-12-26), which counts like every lesson: the optional ones come last in their guide, never count towards
      * progress, and use names from My pictures (src="me.jpg"); the result shows a drawn picture for each name
      * (App\Support\GuideExamplePictures). A learner who skips them still gets a finished site with colours only.
      *
@@ -2583,8 +2584,8 @@ HTML,
                     key: 'photos-in-your-cards',
                     title: ['Photos in your cards', 'صور في بطاقاتك'],
                     intro: [
-                        'Put one picture at the top of each card, like <img src="starter-desk.jpg" alt="The recipe site on a laptop">. Then make the three photos the same size, so photos of different shapes still match. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it. Skip this lesson to keep colours only.',
-                        'ضع صورة واحدة أعلى كل بطاقة، مثل <img src="starter-desk.jpg" alt="The recipe site on a laptop">. ثم اجعل الصور الثلاث بالحجم نفسه، حتى تتناسق الصور مهما اختلف شكلها. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها. تخطَّ هذا الدرس إذا أردت الألوان فقط.',
+                        'Put one picture at the top of each card, like <img src="starter-desk.jpg" alt="The recipe site on a laptop">. Then make the three photos the same size, so photos of different shapes still match. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it.',
+                        'ضع صورة واحدة أعلى كل بطاقة، مثل <img src="starter-desk.jpg" alt="The recipe site on a laptop">. ثم اجعل الصور الثلاث بالحجم نفسه، حتى تتناسق الصور مهما اختلف شكلها. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.',
                     ],
                     tags: ['img', 'css-object-fit', 'css-border-radius', 'css-gap'],
                     language: 'css',
@@ -2655,7 +2656,6 @@ HTML,
                         [[8, 9, 10, 12], '.grid', 'minmax(240px, 1fr) makes each card at least 240px wide, so on a phone each card takes the whole row.', 'minmax(240px, 1fr) يجعل عرض كل بطاقة 240px على الأقل، فتأخذ كل بطاقة الصف كله على الهاتف.'],
                         [[11], '.grid', 'gap: 24px puts space between the cards.', 'gap: 24px يضع مسافة بين البطاقات.'],
                     ],
-                    optional: true,
                 ),
             ],
             'landing-page' => [

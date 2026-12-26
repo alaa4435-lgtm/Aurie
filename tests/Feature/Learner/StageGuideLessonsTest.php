@@ -280,7 +280,7 @@ it('teaches the remaining portfolio guides as short lessons in both languages', 
         }
     }
 })->with([
-    // about and projects end with the optional picture lesson
+    // about and projects end with the picture lesson (optional in about)
     'about' => ['about', ['html', 'css', 'css', 'css'], 'class="skills"'],
     'projects' => ['projects', ['html', 'css', 'css', 'css'], 'class="grid"'],
     'contact' => ['contact', ['html', 'css', 'css'], '<form>'],

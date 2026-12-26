@@ -18,11 +18,12 @@ use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 /**
- * PART F: picture lessons. Every picture step is optional: an optional lesson at the end of its guide and an
+ * PART F: picture lessons. Every picture step but the Projects lesson (required since 2026-12-26) is optional: an optional lesson at the end of its guide and an
  * optional "make it yours" step in the workspace. Neither counts towards progress, the to-do list, Check my work
  * or the certificate, so a learner who skips them all still finishes a site with colours only.
  */
@@ -40,6 +41,13 @@ dataset('picture lessons', [
     'landing sign-up' => ['landing-page', 'cta-guide', 'a-picture-beside-the-form', 'flex-wrap: wrap;'],
 ]);
 
+dataset('optional picture lessons', [
+    'portfolio about' => ['portfolio', 'about-guide'],
+    'landing hero' => ['landing-page', 'hero-guide'],
+    'landing features' => ['landing-page', 'features-guide'],
+    'landing sign-up' => ['landing-page', 'cta-guide'],
+]);
+
 function pictureStage(string $template, string $slug): Stage
 {
     return Stage::query()->where('slug', $slug)->whereHas('template', fn ($query) => $query->where('slug', $template))->firstOrFail();
@@ -50,14 +58,14 @@ function pictureMigration(): object
     return require database_path('migrations/2026_12_25_100100_make_picture_lessons_live.php');
 }
 
-it('ends the guide with an optional picture lesson that uses a name from My pictures and explains alt', function (string $template, string $slug, string $key, string $css) {
+it('ends the guide with a picture lesson that uses a name from My pictures and explains alt', function (string $template, string $slug, string $key, string $css) {
     $guide = pictureStage($template, $slug)->guide;
     $lesson = collect($guide->lessons)->last();
 
     preg_match_all('/<img\b[^>]*>/', $lesson['preview_html'], $images);
 
     expect(GuideLessonTexts::key($lesson))->toBe($key)
-        ->and($lesson['optional'] ?? false)->toBeTrue()
+        ->and($lesson['optional'] ?? false)->toBe($key !== 'photos-in-your-cards')
         ->and($lesson['code'])->toContain($css)
         ->and($images[0])->not->toBeEmpty()
         // every picture has a bare name from My pictures and an alt text
@@ -112,7 +120,51 @@ it('never counts an optional lesson: not required, not recordable, not in the gu
         ->and($html)->toContain(e(__('stages.lesson_of', ['current' => $optional, 'total' => $optional])))
         ->and($html)->not->toContain(e(__('stages.lesson_of', ['current' => $optional + 1, 'total' => $optional + 1])))
         ->and($html)->toContain('data-optional-slide');
-})->with('picture lessons');
+})->with('optional picture lessons');
+
+it('counts and requires the photo lesson of the Projects guide like every lesson', function (string $locale) {
+    $learner = User::factory()->create();
+    $project = app(ProjectGeneratorService::class)->generate($learner, Template::where('slug', 'portfolio')->firstOrFail(), 'Pictures');
+    $progress = $project->stageProgress()->whereHas('stage', fn ($query) => $query->where('id', pictureStage('portfolio', 'projects-guide')->id))->firstOrFail();
+    $progress->update(['status' => 'in_progress']);
+
+    expect(app(ProjectProgressService::class)->requiredTries($progress))->toBe([0, 1, 2, 3]);
+
+    $html = $this->actingAs($learner)->withSession(['locale' => $locale])->get(route('stage-guide.show', [$project, $progress->stage]))->assertSuccessful()->getContent();
+    expect($html)->toContain(e(__('stages.lesson_of', ['current' => 4, 'total' => 4], $locale)))
+        ->not->toContain('data-optional-slide')->not->toContain('data-optional-chip')
+        ->not->toContain('Skip this lesson')->not->toContain('تخطَّ هذا الدرس');
+
+    $this->postJson(route('stage-progress.tries', $progress), ['lesson' => 3])->assertSuccessful();
+})->with(['en', 'ar']);
+
+it('makes the photo lesson required on an install that has it as optional, once, and keeps the admin intro', function () {
+    $append = collect(json_decode(File::get(database_path('migrations/data/lesson-updates/picture-lessons.json')), true))
+        ->first(fn (array $entry) => $entry['stage'] === 'portfolio/projects-guide')['append'];
+    $guide = pictureStage('portfolio', 'projects-guide')->guide;
+    $seeded = $guide->lessons;
+    $run = function (): string {
+        ob_start();
+        (require database_path('migrations/2026_12_26_130000_require_card_photos_lesson.php'))->up();
+
+        return (string) ob_get_clean();
+    };
+    $last = fn (): array => collect($guide->fresh()->lessons)->last();
+
+    // a fresh install: nothing to do
+    expect($run())->toBe('')->and($guide->fresh()->lessons)->toBe($seeded);
+
+    $guide->update(['lessons' => [...array_slice($seeded, 0, 3), $append]]);
+    expect($last()['optional'])->toBeTrue()
+        ->and($run())->toBe('')
+        ->and(array_filter($last(), fn (mixed $value) => $value !== null))->toEqual(array_filter(end($seeded), fn (mixed $value) => $value !== null))
+        ->and($run())->toBe('');
+
+    $guide->update(['lessons' => [...array_slice($seeded, 0, 3), [...$append, 'intro_en' => 'My own words.']]]);
+    expect($run())->toContain('photos-in-your-cards intro_en')
+        ->and($last()['intro_en'])->toBe('My own words.')
+        ->and($last()['optional'])->toBeNull();
+});
 
 it('gives the workspaces with a picture an optional step, and the Navbar, Header and Footers none', function () {
     $withExtras = StageBuild::with('stage.template')->get()
@@ -238,7 +290,9 @@ it('keeps the migration data in step with the seeders', function () {
     foreach ($lessons as $template => $parts) {
         foreach ($parts as $part => $lesson) {
             $entry = $data->first(fn (array $entry) => $entry['stage'] === "{$template}/{$part}-guide" && isset($entry['append']));
-            expect($normal($entry['append']))->toBe($normal($lesson));
+            // the Projects lesson moved on: card-photos-required (tested above) makes it required
+            $changed = $lesson['key'] === 'photos-in-your-cards' ? ['optional', 'intro_en', 'intro_ar'] : [];
+            expect($normal(Arr::except($entry['append'], $changed)))->toBe($normal(Arr::except($lesson, $changed)));
         }
     }
 

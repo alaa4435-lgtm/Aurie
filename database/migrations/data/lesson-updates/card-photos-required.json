@@ -1,0 +1,32 @@
+[
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/projects-guide",
+        "lesson": "photos-in-your-cards",
+        "path": "optional",
+        "old": [
+            "5ffe533b830f08a0326348a9160afafc8ada44db"
+        ],
+        "new": null
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/projects-guide",
+        "lesson": "photos-in-your-cards",
+        "path": "intro_en",
+        "old": [
+            "594b2322d3ff8d52818835aa4a86b6a63d95aa43"
+        ],
+        "new": "Put one picture at the top of each card, like <img src=\"starter-desk.jpg\" alt=\"The recipe site on a laptop\">. Then make the three photos the same size, so photos of different shapes still match. Copy it as it is (a starter photo in My pictures), or use the name of your own uploaded picture. alt describes the picture for people who cannot see it."
+    },
+    {
+        "table": "stage_guides",
+        "stage": "portfolio/projects-guide",
+        "lesson": "photos-in-your-cards",
+        "path": "intro_ar",
+        "old": [
+            "54479ad4f2408935a940a54469f3a17d8eff88f7"
+        ],
+        "new": "ضع صورة واحدة أعلى كل بطاقة، مثل <img src=\"starter-desk.jpg\" alt=\"The recipe site on a laptop\">. ثم اجعل الصور الثلاث بالحجم نفسه، حتى تتناسق الصور مهما اختلف شكلها. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها."
+    }
+]

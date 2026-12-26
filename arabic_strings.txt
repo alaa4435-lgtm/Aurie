@@ -8031,3 +8031,5 @@ project.complete.update = تحديث موقعي
 project.complete.older_version = لقد غيّرت موقعك. ما زال الزوار يرون النسخة القديمة.
 project.complete.toast_updated = تم تحديث موقعك
 messages.practice_form = هذا نموذج للتدريب. لم يُرسل أي شيء.
+# Your text without its last sentence (the lesson can no longer be skipped):
+portfolio projects-guide photos-in-your-cards intro_ar = ضع صورة واحدة أعلى كل بطاقة، مثل <img src="starter-desk.jpg" alt="The recipe site on a laptop">. ثم اجعل الصور الثلاث بالحجم نفسه، حتى تتناسق الصور مهما اختلف شكلها. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.
