@@ -22,7 +22,7 @@ use Illuminate\Support\Str;
  * own <style> and <script>, so a missing } or an error in one part does not stop the next one.
  *
  * The result holds learner code: only show it in an iframe with sandbox="allow-scripts"
- * (never allow-same-origin), or with the header "Content-Security-Policy: sandbox allow-scripts".
+ * (never allow-same-origin), or with the headers of SiteController.
  */
 class SiteAssembler
 {

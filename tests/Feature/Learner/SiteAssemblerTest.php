@@ -260,7 +260,7 @@ it('opens the real website full screen for its owner only, in a sandbox', functi
 
     $this->actingAs($this->learner)->get($url)->assertOk()
         ->assertContent($this->assembler->withLogoFont($this->assembler->site($project)))
-        ->assertHeader('Content-Security-Policy', 'sandbox allow-scripts')
+        ->assertHeader('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox')
         ->assertHeader('X-Robots-Tag', 'noindex');
 
     sitePart($project, 'footer')->update(['status' => StageProgress::STATUS_IN_PROGRESS]);

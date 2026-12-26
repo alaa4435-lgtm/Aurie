@@ -75,5 +75,5 @@ it('puts the same logo font in the workspace preview and the whole site, after t
 it('keeps learner pages sandboxed without the same-origin flag', function () {
     expect(file_get_contents(resource_path('views/learner/workspace/show.blade.php')))->toContain('<iframe sandbox="allow-scripts"')
         ->and(Str::contains(implode(' ', SiteController::HEADERS), 'allow-same-origin'))->toBeFalse()
-        ->and(SiteController::HEADERS['Content-Security-Policy'])->toBe('sandbox allow-scripts');
+        ->and(SiteController::HEADERS['Content-Security-Policy'])->toBe('sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox');
 });

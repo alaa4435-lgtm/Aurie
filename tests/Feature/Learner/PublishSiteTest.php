@@ -1,6 +1,7 @@
 <?php
 
 use App\ActivityAction;
+use App\Http\Controllers\SiteController;
 use App\Models\ActivityLog;
 use App\Models\Deployment;
 use App\Models\Project;
@@ -63,7 +64,7 @@ it('always sends the published website with the sandbox and noindex headers', fu
     }
 
     $this->get($deployment->url())->assertOk()
-        ->assertHeader('Content-Security-Policy', 'sandbox allow-scripts')
+        ->assertHeader('Content-Security-Policy', 'sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox')
         ->assertHeader('X-Robots-Tag', 'noindex');
 })->with(['visitor' => false, 'logged in' => true]);
 
@@ -209,4 +210,11 @@ it('takes the published website away with its project', function () {
     $deployment->project->delete();
 
     $this->get('/site/'.$deployment->slug)->assertNotFound();
+});
+
+// ───────────────────────── Links of a published website ─────────────────────────
+
+it('lets links open in a new tab, but never forms, the Aurie origin or the whole window', function () {
+    expect(explode(' ', SiteController::HEADERS['Content-Security-Policy']))
+        ->toBe(['sandbox', 'allow-scripts', 'allow-popups', 'allow-popups-to-escape-sandbox']);
 });
