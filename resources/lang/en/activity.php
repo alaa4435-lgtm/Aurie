@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'new_learner_registered' => 'New learner registered',
 
     // App\ActivityAction::label()
     'actions' => [

@@ -263,7 +263,6 @@
 
     /* To-do dots: an outlined ring until done, then filled plum */
     .ws-dot-todo { background: transparent; box-shadow: inset 0 0 0 1.5px #935073; }
-    .ws-dot-done { background: #502D55; }
 
     /* A code sample moves to the next line as one piece; it only breaks inside when it is wider than the card */
     [data-todo-panel] code { display: inline-block; max-width: 100%; vertical-align: top; overflow-wrap: anywhere; text-align: left; }
@@ -347,7 +346,7 @@
         @keyframes ws-pop { from { transform: scale(.4); opacity: .3; } to { transform: none; opacity: 1; } }
         [data-todo-panel]:not(.hidden) { animation: ws-drawer-in .15s ease-out; }
         @keyframes ws-drawer-in { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
-        .ws-check, .ws-dot-todo, .ws-dot-done { transition: background-color .25s ease-out, color .25s ease-out, box-shadow .25s ease-out; }
+        .ws-check, .ws-dot-todo { transition: background-color .25s ease-out, color .25s ease-out, box-shadow .25s ease-out; }
     }
 </style>
 

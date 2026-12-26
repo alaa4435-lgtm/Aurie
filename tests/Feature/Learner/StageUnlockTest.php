@@ -333,6 +333,7 @@ it('has every step translation key in both locales', function () {
 
 it('shows a green dot and the title next to the logo in the roadmap header', function () {
     $user = unlockLearner();
+    $user->update(['name' => 'Alex Smith', 'username' => 'alex_smith', 'email' => 'alex.smith@example.test']); // fixed: random ones could contain "emerald"
     $project = unlockProject($user);
 
     $this->actingAs($user)->get(route('projects.show', $project))

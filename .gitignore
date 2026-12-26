@@ -34,3 +34,6 @@ Thumbs.db
 
 # Load-test accounts (aurie:load-users)
 /tests/load/users.json
+
+# Helper files the PHP editor extension keeps making
+/storage/framework/lsp-*.php

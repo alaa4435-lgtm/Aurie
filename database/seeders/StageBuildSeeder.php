@@ -587,9 +587,6 @@ class StageBuildSeeder extends Seeder
         ];
     }
 
-    /**
-     * Padding written any way: the shorthand, logical or one side.
-     */
     /** The hero text has a place the learner chose: text-align (center, left, …), or words and picture side by side. */
     private const HERO_TEXT_PLACE = ['type' => 'any_of', 'checks' => [
         ['type' => 'css_selector_matches', 'target' => ['.hero', '.hero div', '.hero h1', '.hero p'], 'property' => 'text-align', 'allow_media' => true],
@@ -608,6 +605,9 @@ class StageBuildSeeder extends Seeder
 
     private const DARK_LAYER_AR = ' مع الصورة أضف طبقة داكنة فوقها حتى يبقى النص سهل القراءة.';
 
+    /**
+     * Padding written any way: the shorthand, logical or one side.
+     */
     private const PADDING = ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end'];
 
     /**
