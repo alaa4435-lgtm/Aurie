@@ -13,11 +13,6 @@ use Illuminate\Validation\Rule;
 class ProfileUpdateRequest extends FormRequest
 {
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
-    /**
      * The username is kept lowercase and without spaces around it: "Sara_H " is saved as "sara_h".
      */
     protected function prepareForValidation(): void
@@ -31,6 +26,11 @@ class ProfileUpdateRequest extends FormRequest
         }
     }
 
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
     public function rules(): array
     {
         return [

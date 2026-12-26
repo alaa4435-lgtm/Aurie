@@ -1,18 +1,14 @@
 <?php
 
 return [
-    'stage_guide' => 'دليل المرحلة',
     'objective' => 'الهدف',
     'concepts' => 'المفاهيم',
     'examples' => 'أمثلة',
     'requirements' => 'المطلوب',
     'learning_resources' => 'مصادر التعلّم',
     'stage' => 'مرحلة',
-    'current_stage' => 'المرحلة الحالية',
-    'completed_stages' => 'المراحل المكتملة',
     'locked' => 'مقفلة',
     'completed' => 'مكتملة',
-    'stage_0' => 'مقدمة في تطوير الويب',
     'continue_to_workspace' => 'اذهب لمساحة العمل',
     'stage_completed' => 'اكتملت المرحلة',
     'next_stage' => 'المرحلة القادمه',
@@ -38,7 +34,6 @@ return [
     'challenge_done' => 'تم',
     'try_it_yourself' => 'جرّبه بنفسك',
     'run' => 'تشغيل',
-    'result_updated' => 'تم تحديث النتيجة',
     'try_goal' => [
         'or' => 'أو',
         'css_value' => 'ليس بعد: داخل :selector { } اجعل :property بالقيمة :values.',
@@ -59,13 +54,10 @@ return [
 
     // مشغّل الدروس (درس في كل شريحة)
     'next' => 'التالي',
-    'previous' => 'السابق',
-    'slide_of' => 'الشريحة :current من :total',
     'lesson_menu' => 'الدروس',
     'lesson_of' => 'الدرس :current من :total',
     'step_of' => 'الخطوة :current من :total',
     'visited' => 'تمت مشاهدته',
-    'lesson_parts' => 'أجزاء هذا الدرس',
     'parts' => [
         'learn' => 'تعلّم',
         'steps' => 'خطوة بخطوة',

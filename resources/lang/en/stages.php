@@ -1,18 +1,14 @@
 <?php
 
 return [
-    'stage_guide' => 'Stage Guide',
     'objective' => 'Objective',
     'concepts' => 'Concepts',
     'examples' => 'Examples',
     'requirements' => 'Requirements',
     'learning_resources' => 'Learning Resources',
     'stage' => 'Stage',
-    'current_stage' => 'Current Stage',
-    'completed_stages' => 'Completed Stages',
     'locked' => 'Locked',
     'completed' => 'Completed',
-    'stage_0' => 'Introduction to Web Development',
     'continue_to_workspace' => 'Continue to Workspace',
     'stage_completed' => 'Stage Completed!',
     'next_stage' => 'Next Stage',
@@ -38,7 +34,6 @@ return [
     'challenge_done' => 'Done',
     'try_it_yourself' => 'Try it yourself',
     'run' => 'Run',
-    'result_updated' => 'Result updated',
     'try_goal' => [
         'or' => 'or',
         'css_value' => 'Not yet: in :selector { }, set :property to :values.',
@@ -59,13 +54,10 @@ return [
 
     // Lesson player (one lesson per slide)
     'next' => 'Next',
-    'previous' => 'Previous',
-    'slide_of' => 'Slide :current of :total',
     'lesson_menu' => 'Lessons',
     'lesson_of' => 'Lesson :current of :total',
     'step_of' => 'Step :current of :total',
     'visited' => 'Visited',
-    'lesson_parts' => 'Parts of this lesson',
     'parts' => [
         'learn' => 'Learn',
         'steps' => 'Step by step',

@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\Certificate;
-use App\Models\Project;
 use App\Models\StageProgress;
 use App\Models\User;
 use App\Services\ProjectProgressService;
