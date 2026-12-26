@@ -30,4 +30,20 @@
     <If "%{REQUEST_URI} =~ m#^/build/assets/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
+
+    # The app's own css and js with "?v=<file time>": the address changes with the file, so a year is safe too.
+    # The same files without ?v= (js modules import each other that way) keep the server's normal rules.
+    <If "%{REQUEST_URI} =~ m#^/(css|js)/.+\.(css|js)$# && %{QUERY_STRING} =~ /^v=[0-9]+$/">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>
+
+# Send text compressed (Apache 2.4 + mod_deflate + mod_filter). Pictures and fonts are compressed already.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json image/svg+xml
+
+        # mod_deflate changes a file's ETag, so an unchanged file would be sent again: compare by date instead
+        FileETag None
+    </IfModule>
 </IfModule>

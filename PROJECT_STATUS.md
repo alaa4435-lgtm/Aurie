@@ -76,6 +76,19 @@ Facts checked for the workspace round (no changes made):
 - Local trap: while `npm run dev` runs (`public/hot`), pages load CSS from the Vite dev server, not `public/build`; check the build with the dev server stopped (or by swapping the tag in the browser).
 - Learner CSS: `resources/css/learner.css` → `tailwind.learner.config.js` (scans `resources/views/**/*.blade.php`, `public/js/**/*.js`, `app/**/*.php`; paths are relative to the project root, so build from there). Classes written in other places (seeders, lang, DB content) are NOT scanned: write full class names in views, `public/js` or `app/` only.
 
+### Web server: compression and long cache (2026-12-26)
+- **Apache:** `public/.htaccess` does it. One year for `/build/assets/*` and for our own css/js with `?v=<file time>`; files without `?v=` (js modules import each other that way) keep the normal rules, pages and error pages are never cached. Text is sent compressed (`mod_deflate`, `mod_filter`); `FileETag None` there keeps "304 not changed" working. Every block is inside `<IfModule>`: without the module the site works as before. Checked on Apache 2.4.58 with and without the modules.
+- **nginx / Herd** ignores that file. On an nginx server add (the `map` and `gzip` lines in `http {}`, the locations in `server {}`):
+  ```nginx
+  map $arg_v $versioned_cache { default ""; "~^[0-9]+$" "public, max-age=31536000, immutable"; }
+  gzip on; gzip_vary on; gzip_proxied any; gzip_min_length 1024;
+  gzip_types text/css text/plain text/javascript application/javascript application/json image/svg+xml;
+
+  location /build/assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }
+  location ~ ^/(css|js)/.+\.(css|js)$ { add_header Cache-Control $versioned_cache; try_files $uri =404; }
+  ```
+- A new css/js file that changes needs `?v={{ filemtime(...) }}` in the view to get the long cache; never give a long cache to an address without it. Test: `WebServerRulesTest`.
+
 ## Publishing (Phase 7, built 2026-12-15)
 - **`deployments` table / `Deployment`:** one row per project: `slug` (unique, never changes after the first publish), `html` (copy of `SiteAssembler::site()`; later edits stay private until "Publish again"), `published_at` (null after "Stop sharing": 404, the address stays reserved for the project).
 - **`SitePublisher`:** `publish()`, `unpublish()`, `partToFix()` (every part's saved code must still pass `StageBuildVerifier`), `slugFor()` (project name, `-2`, `-3` when taken; template slug when the name has no Latin letters).
@@ -255,7 +268,7 @@ Legal pages (terms, privacy, contact) on one base, 2026-12-09, uncommitted:
 - **On this page:** short `toc` labels (no numbers; the headings keep theirs). Desktop list = a timeline (2026-12-20, `.legal-timeline` CSS in the layout): a thin line on the start side, one dot per item centred on its row; current (`aria-current="location"`) = filled plum dot + ink medium text; items above it get `data-read` from the script (lighter text, 88% muted); the rest muted with an outlined dot; IntersectionObserver picks the section under the bar (the last one at the page bottom). Clicks scroll smoothly (auto under reduced motion) and `pushState` the hash. Sections `scroll-mt-[7.75rem]`, the side column (`<aside data-toc-aside>`) is itself `sticky top-[7.5rem] self-start` and fills the screen below the slim bar (`h-[calc(100dvh-9.5rem)]`, scrolls inside on a very short screen); the list (`flex-col justify-between`, min gap 0.75rem) spreads its rows over that height, the last one at the bottom, one line `::before` from the first dot to the last; side list and grid from `min-[900px]`. Under 900px (2026-12-20): a fixed plum "Contents" pill on the start side (`data-toc-fab`, `aria-expanded`/`aria-controls`) opens the same list in a native `<dialog>` bottom sheet (`.legal-sheet`, `data-toc-sheet`): current item ivory bg + plum text, picking an item closes it and focuses the section, Escape/handle/outside click close it and focus the pill, `<html>` overflow hidden while open, closed when widened past 900px.
 - **Navigation speed (no JS router, no fetch swap):** app.js (Alpine, unused there) removed from these pages, one Google font per language, `@view-transition { navigation: auto }` (inside `prefers-reduced-motion: no-preference`; names `site-header`, `legal-hero`, `legal-bar`), and `<script type="speculationrules">` prerendering only the other two pages (same `?from=`, eagerness moderate = on hover/focus). Scripts that animate (the tab slide) wait for `prerenderingchange` while `document.prerendering`.
 - **Measured** (Edge 1440, click → new page, 9 hops): dev server 256 → 181 ms avg (11 → 9 requests); production build 192 → ~200 ms, i.e. unchanged within noise (8 → 7 requests): what is left is server time (TTFB 70–130 ms, `app.debug`, uncached config/routes, DB sessions). Prerender cannot be measured by automation (Edge disables it whenever DevTools/headless is attached); for a real visitor a hovered link opens instantly.
-- **Cache headers:** `public/.htaccess` gives `/build/assets/*` `Cache-Control: public, max-age=31536000, immutable` (Apache). Herd/nginx ignores it; on an nginx server add: `location /build/assets/ { add_header Cache-Control "public, max-age=31536000, immutable"; try_files $uri =404; }`.
+- **Cache headers:** see "Web server" under "Build and deploy".
 - Tests: `LegalNavigationTest` (new), `LegalPagesTest` updated. Arabic `toc` labels are drafts in `arabic_strings.txt`.
 
 Previous task: Beginner walkthrough fixes for the workspace (2026-12-08, uncommitted):
