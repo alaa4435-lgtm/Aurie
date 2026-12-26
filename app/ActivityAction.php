@@ -105,16 +105,4 @@ enum ActivityAction: string
     {
         return [self::UserSuspended, self::UserReactivated, self::UserDeleted];
     }
-
-    /**
-     * Actions an admin takes from the admin area; the log row belongs to the admin.
-     */
-    public function isAdminAction(): bool
-    {
-        return in_array($this, [
-            self::UserSuspended, self::UserReactivated, self::UserDeleted,
-            self::GuideUpdated, self::WorkspaceUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted,
-            self::SettingsUpdated, self::PictureSettingsUpdated, self::PictureAdded, self::PictureDeleted,
-        ], true);
-    }
 }
