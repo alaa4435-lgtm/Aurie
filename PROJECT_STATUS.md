@@ -89,6 +89,25 @@ Facts checked for the workspace round (no changes made):
   ```
 - A new css/js file that changes needs `?v={{ filemtime(...) }}` in the view to get the long cache; never give a long cache to an address without it. Test: `WebServerRulesTest`.
 
+### Production speed: Laravel caches and OPcache (2026-12-26)
+On the real server only, **never on a development computer**: with these caches on, a change in `.env`, `config/`, `routes/` or an event listener does nothing until they are made again.
+- **Every deploy, in this order:** `composer install --no-dev --optimize-autoloader`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan optimize` (config, routes, events and views), then reload PHP (PHP-FPM or Apache), so OPcache drops the old code. `.env` there: `APP_ENV=production`, `APP_DEBUG=false`.
+- **Turned on by mistake, or a change does not show:** `php artisan optimize:clear`.
+- **Safe for admin edits:** these caches hold code and settings files only. Lessons, texts and admin settings come from the database, so an edit still shows at once. `env()` is only read in `config/`, which the config cache needs (keep it so).
+- **OPcache** (`php.ini` on the server):
+  ```ini
+  opcache.enable=1
+  opcache.memory_consumption=192
+  opcache.interned_strings_buffer=16
+  opcache.max_accelerated_files=20000
+  opcache.validate_timestamps=1   ; safe: a new file is seen within revalidate_freq seconds
+  opcache.revalidate_freq=60
+  realpath_cache_size=4096K
+  realpath_cache_ttl=600
+  ```
+  `opcache.validate_timestamps=0` is a little faster, but then new code is used only after PHP is reloaded: choose it only if every deploy reloads PHP.
+- **Use a server that answers several requests at once** (PHP-FPM behind nginx or Apache), never `php artisan serve`: with 100 learners the same test took 130 s on `serve` and 47 s on nginx with 6 PHP workers. With the Laravel caches on it was 41 s.
+
 ## Publishing (Phase 7, built 2026-12-15)
 - **`deployments` table / `Deployment`:** one row per project: `slug` (unique, never changes after the first publish), `html` (copy of `SiteAssembler::site()`; later edits stay private until "Publish again"), `published_at` (null after "Stop sharing": 404, the address stays reserved for the project).
 - **`SitePublisher`:** `publish()`, `unpublish()`, `partToFix()` (every part's saved code must still pass `StageBuildVerifier`), `slugFor()` (project name, `-2`, `-3` when taken; template slug when the name has no Latin letters).
