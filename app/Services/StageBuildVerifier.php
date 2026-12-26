@@ -42,7 +42,7 @@ class StageBuildVerifier
     private const STATE_PSEUDO_CLASSES = ['hover', 'focus', 'focus-visible', 'focus-within', 'active', 'visited'];
 
     /** Text needs this contrast with its background (WCAG AA for normal text) unless a check sets its own `min`. */
-    private const READABLE_CONTRAST = 4.5;
+    public const READABLE_CONTRAST = 4.5;
 
     /** Why the check that just ran failed, in words, when it can say more than its to-do text (a label, a colour pair). */
     private ?string $detail = null;
@@ -128,6 +128,26 @@ class StageBuildVerifier
                 ->reject(fn (array $check): bool => $check['passed'])
                 ->pluck('message')
                 ->when(isset($tab['notice']), fn ($messages) => $messages->prepend($tab['notice']['message'])))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The checks of one file that this code does not pass, as they are stored; an all_of keeps only its failing parts.
+     *
+     * @param  array{html?: string|null, css?: string|null, js?: string|null}  $code
+     * @return list<array<string, mixed>>
+     */
+    public function unmetChecks(StageBuild $build, string $tab, array $code): array
+    {
+        $fails = fn (array $check): bool => ! $this->runCheck($build, $tab, $check, (string) ($code[$tab] ?? ''), (string) ($code['html'] ?? ''));
+
+        return collect($build->checks[$tab] ?? [])
+            ->map(fn (mixed $check): array => (array) $check)
+            ->filter($fails)
+            ->map(fn (array $check): array => ($check['type'] ?? null) === 'all_of'
+                ? [...$check, 'checks' => collect((array) ($check['checks'] ?? []))->map(fn (mixed $part): array => (array) $part)->filter($fails)->values()->all()]
+                : $check)
             ->values()
             ->all();
     }
