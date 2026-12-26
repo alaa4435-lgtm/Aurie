@@ -80,6 +80,7 @@ return [
         'their_projects' => 'Projects',
         'no_projects' => 'No projects yet.',
         'deployed' => 'Deployed',
+        'view_site' => 'View website',
         'project_statuses' => ['in_progress' => 'In progress', 'completed' => 'Completed'],
         'recent_activity' => 'Recent activity',
         'by' => 'by :name',

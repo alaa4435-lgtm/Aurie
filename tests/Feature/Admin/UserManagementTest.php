@@ -2,7 +2,9 @@
 
 use App\ActivityAction;
 use App\Models\ActivityLog;
+use App\Models\Deployment;
 use App\Models\Project;
+use App\Models\Stage;
 use App\Models\StageProgress;
 use App\Models\User;
 use Database\Seeders\StageSeeder;
@@ -266,4 +268,27 @@ it('offers in the row menu only what the admin may do', function () {
         ->assertDontSee('action="'.route('admin.users.suspend', $suspended).'"', false)
         ->assertDontSee('action="'.route('admin.users.suspend', $this->admin).'"', false)
         ->assertDontSee('action="'.route('admin.users.destroy', $this->admin).'"', false);
+});
+
+it('shows the progress of each project and a link to its live website', function () {
+    $this->seed(StageSeeder::class);
+    $learner = User::factory()->create();
+    $live = adminProject($learner, ['title' => 'Live Site']);
+    $stopped = adminProject($learner, ['title' => 'Stopped Site']);
+    $builds = Stage::query()->builds()->where('template_id', $live->template_id)->take(3)->get();
+    foreach ($builds as $index => $stage) {
+        StageProgress::create(['project_id' => $live->id, 'stage_id' => $stage->id, 'status' => $index === 0 ? StageProgress::STATUS_COMPLETED : StageProgress::STATUS_LOCKED]);
+    }
+    $deployment = Deployment::factory()->for($live)->create();
+    $offline = Deployment::factory()->for($stopped)->create(['published_at' => null]);
+
+    $this->actingAs($this->admin)->get(route('admin.users.show', $learner))->assertOk()
+        ->assertSee('1 of 3 stages')
+        ->assertSee('href="'.$deployment->url().'"', false)
+        ->assertSee(__('admin.users.view_site'))
+        ->assertDontSee($offline->url());
+
+    // A suspended account's websites are offline
+    $learner->forceFill(['status' => 'suspended'])->save();
+    $this->get(route('admin.users.show', $learner))->assertOk()->assertDontSee('data-project-site', false)->assertSee(__('admin.users.deployed'));
 });

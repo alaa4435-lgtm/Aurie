@@ -68,7 +68,10 @@ class UserManagementController extends Controller
 
     public function show(User $user): View
     {
-        $user->load(['projects' => fn ($query) => $query->with(['template', 'deployment'])->latest()]);
+        $user->load(['projects' => fn ($query) => $query->with(['template', 'deployment'])->withCount([
+            'stageProgress as stages_total' => fn ($steps) => $steps->countsAsPart(),
+            'stageProgress as stages_completed' => fn ($steps) => $steps->countsAsPart()->where('status', StageProgress::STATUS_COMPLETED),
+        ])->latest()]);
 
         $lastLogin = $user->activityLogs()->where('action', ActivityAction::UserLogin->value)->latest()->value('created_at');
         $activity = ActivityLog::query()->involving($user)->with('user:id,name')->latest()->latest('id')->limit(8)->get();

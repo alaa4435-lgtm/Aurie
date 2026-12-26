@@ -8080,3 +8080,4 @@ admin.activity.oldest = الانتقال إلى الأقدم
 admin.activity.date = انتقل إلى تاريخ
 activity.actions.user_login_failed = محاولة دخول فاشلة
 activity.sentences.user_login_failed = محاولة دخول فاشلة: :target
+admin.users.view_site = عرض الموقع

@@ -80,6 +80,7 @@ return [
         'their_projects' => 'المشاريع',
         'no_projects' => 'لا توجد مشاريع بعد.',
         'deployed' => 'منشور',
+        'view_site' => 'عرض الموقع',
         'project_statuses' => ['in_progress' => 'قيد العمل', 'completed' => 'مكتمل'],
         'recent_activity' => 'آخر النشاط',
         'by' => 'بواسطة :name',

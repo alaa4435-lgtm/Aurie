@@ -83,12 +83,22 @@
                                 <div class="text-xs text-[#6E5B70]">
                                     {{ __('catalog.templates.'.$project->template->slug.'.name') }} · {{ $project->created_at->translatedFormat('j M Y') }}
                                 </div>
+                                @if ($project->stages_total > 0)
+                                    <div class="mt-2 flex items-center gap-2" data-project-progress>
+                                        <div class="h-1.5 w-28 shrink-0 overflow-hidden rounded-full bg-[#ECE4DC]" aria-hidden="true">
+                                            <div class="h-full rounded-full bg-[#502D55]" style="width: {{ round($project->stages_completed / $project->stages_total * 100, 1) }}%"></div>
+                                        </div>
+                                        <span class="whitespace-nowrap text-xs text-[#6E5B70]">{{ __('admin.users.stages', ['done' => $project->stages_completed, 'total' => $project->stages_total]) }}</span>
+                                    </div>
+                                @endif
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 @if ($project->deployment?->isPublished())
-                                    <a href="{{ $project->deployment->url() }}" target="_blank" rel="noopener" class="text-sm font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
-                                        <x-admin.badge tone="peach">{{ __('admin.users.deployed') }}</x-admin.badge>
-                                    </a>
+                                    {{-- The websites of a suspended account are offline: no link to an error page --}}
+                                    @unless ($user->isSuspended())
+                                        <a href="{{ $project->deployment->url() }}" target="_blank" rel="noopener" class="inline-flex min-h-[44px] items-center px-1 text-sm font-semibold text-[#502D55] transition-colors hover:text-[#935073] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]" data-project-site>{{ __('admin.users.view_site') }}<span class="sr-only">: {{ $project->title }}</span></a>
+                                    @endunless
+                                    <x-admin.badge tone="peach">{{ __('admin.users.deployed') }}</x-admin.badge>
                                 @endif
                                 <x-admin.badge :tone="$project->status === 'completed' ? 'green' : 'ivory'">{{ __('admin.users.project_statuses.'.$project->status) }}</x-admin.badge>
                             </div>
