@@ -68,3 +68,16 @@ it('shows the change in the activity log', function () {
 
     $this->get(route('admin.activity.index'))->assertOk()->assertSee('changed the settings');
 });
+
+it('keeps every English settings text short', function () {
+    foreach (__('admin.settings', [], 'en') as $key => $text) {
+        expect(mb_strlen($text))->toBeLessThanOrEqual(50, $key);
+    }
+});
+
+it('shows a refused limit beside its field', function () {
+    $this->actingAs($this->admin)->from(route('admin.settings.edit'))->followingRedirects()
+        ->put(route('admin.settings.update'), ['ai_enabled' => '1', 'ai_daily_limit' => '1001'])
+        ->assertSee('id="ai_daily_limit-error"', false)
+        ->assertSee('aria-describedby="ai_daily_limit-help ai_daily_limit-error"', false);
+});

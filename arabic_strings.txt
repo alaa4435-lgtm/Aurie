@@ -8055,3 +8055,16 @@ portfolio/contact-guide a-tidy-form steps.3.text_ar = margin: 0 auto يقسم ا
 portfolio/contact-guide a-tidy-form steps.10.text_ar = text-align: center يضع العنوان في الوسط فوق النموذج.
 portfolio/contact-guide a-tidy-form explain_ar.2.text = مساحة متساوية على اليمين واليسار، فيظهر النموذج في الوسط.
 portfolio/contact-guide a-tidy-form explain_ar.6.text = يظهر العنوان في الوسط فوق النموذج.
+
+# Shorter admin Settings texts (2026-12-26): drafts for the owner to rewrite, not live yet
+admin.settings.subtitle = تظهر التغييرات في سجل النشاط.
+admin.settings.ai_intro = يشرح الكود ويعطي تلميحات. النموذج: :model.
+admin.settings.no_key = أضف AI_API_KEY إلى ملف .env لاستخدام المرشد.
+admin.settings.enabled = تشغيل المرشد الذكي
+admin.settings.enabled_help = يبقى «تحقق من عملي» يعمل عند الإيقاف.
+admin.settings.daily_limit_help = من 1 إلى 1000 في اليوم. اتركه فارغًا لإلغاء الحد.
+admin.settings.pictures_intro = يمكن للمتعلمين استخدام صورهم.
+admin.settings.pictures_enabled_help = تبقى الصور المضافة عند الإيقاف.
+admin.settings.pictures_max_mb = الحجم الأقصى (ميغابايت)
+admin.settings.pictures_max_mb_help = من 1 إلى 20 ميغابايت لكل صورة.
+admin.settings.pictures_max_count_help = من 1 إلى 50، دون الصور الجاهزة.
