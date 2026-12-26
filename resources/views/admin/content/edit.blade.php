@@ -43,6 +43,8 @@
           data-step-label="{{ __('admin.content.lessons.types.step') }}" data-place-start="{{ __('admin.content.lessons.place_start') }}" data-place-after="{{ __('admin.content.lessons.place_after') }}" data-note-label="{{ __('admin.content.lessons.note_label') }}" data-full-code-updated="{{ __('admin.content.lessons.full_code_updated') }}" data-check-url="{{ route('admin.content.guide.check', $stage) }}">
         @csrf
         @method('PUT')
+        {{-- What this page was opened with: another admin's save in between is noticed (StageEditorVersion) --}}
+        <input type="hidden" name="loaded_version" value="{{ old('loaded_version', $version) }}">
 
         {{-- Editor header, sticky under the site header: where you are, save, sections, language --}}
         <div class="sticky top-16 z-30 -mx-4 border-b border-transparent bg-[#FAFAFA] px-4 pt-3 transition-[background-color,box-shadow,border-color] duration-200 data-[stuck=true]:border-[#ECE4DC] data-[stuck=true]:bg-white data-[stuck=true]:shadow-[0_8px_16px_-12px_rgba(43,23,48,0.25)] sm:-mx-6 sm:px-6 lg:-mx-4 lg:px-4" data-save-bar data-stuck="false">
@@ -113,6 +115,14 @@
                 </div>
             </div>
         </div>
+
+        @if (session('stage_changed'))
+            <div role="alert" class="mt-4 rounded-xl border border-[#935073] bg-[#F6DBC0]/40 p-5" data-stage-changed>
+                <p class="text-sm font-semibold text-[#2B1730]">{{ __('admin.content.changed_title') }}</p>
+                <p class="mt-1 text-sm leading-6 text-[#6E5B70]">{{ __('admin.content.changed_text') }}</p>
+                <a href="{{ route('admin.content.edit', $stage) }}" target="_blank" class="mt-3 inline-flex min-h-[44px] items-center rounded-lg border border-[#ECE4DC] bg-white px-4 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.content.changed_open') }}<span class="sr-only"> ({{ __('admin.content.lessons.new_tab') }})</span></a>
+            </div>
+        @endif
 
         {{-- Objective and concepts, requirements --}}
         @foreach (['objective' => ['objective', 'concepts'], 'requirements' => ['requirements']] as $section => $fields)

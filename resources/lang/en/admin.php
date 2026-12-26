@@ -264,6 +264,9 @@ return [
         'undo' => 'Undo',
         'resource_gone' => 'This resource was deleted meanwhile. Save again to add it back, or delete it here.',
         'restore_resources_note' => 'The original resources come back when you save. Added resources are deleted.',
+        'changed_title' => 'Someone changed this stage after you opened it',
+        'changed_text' => 'Nothing was saved. Your text is still here. Compare it with the saved version first: if you save again, your version replaces it.',
+        'changed_open' => 'Open the saved version',
         'mismatch' => [
             'title' => 'This may not match the checks',
             'text' => 'The app checks the learner\'s code for these names. After your edit they are gone from:',

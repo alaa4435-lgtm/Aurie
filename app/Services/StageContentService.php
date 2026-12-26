@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\ActivityAction;
+use App\Exceptions\StageChangedMeanwhile;
 use App\Models\GuideLessonPreview;
 use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
@@ -12,6 +13,7 @@ use App\Models\StageResource;
 use App\Models\User;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
+use App\Support\StageEditorVersion;
 use Database\Seeders\StageGuideSeeder;
 use Illuminate\Support\Facades\DB;
 
@@ -33,10 +35,17 @@ class StageContentService
      * @param  array<string, string>  $lessonPreviews  lesson key => the preview HTML its CSS or JavaScript runs in
      * @param  array<string, mixed>|null  $workspace  the texts and starter code of the paired build step (WorkspaceContentService)
      * @param  bool  $restoreResources  put the original resources back; the sent rows are then ignored
+     * @param  string|null  $loadedVersion  StageEditorVersion of the page the admin edited; null = not compared
+     *
+     * @throws StageChangedMeanwhile when someone else saved in between and this save would change something
      */
-    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = [], ?array $workspace = null, bool $restoreResources = false): void
+    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = [], ?array $workspace = null, bool $restoreResources = false, ?string $loadedVersion = null): void
     {
-        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews, $workspace, $restoreResources): void {
+        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews, $workspace, $restoreResources, $loadedVersion): void {
+            // One save of a stage at a time: the second one waits here, then compares with what the first one wrote
+            Stage::query()->whereKey($stage->id)->lockForUpdate()->first();
+            $current = StageEditorVersion::of($stage);
+
             $isGuideChanged = $this->saveGuide($stage, $guide);
             $savedGuide = $stage->guide()->firstOrFail();
             $areStepsChanged = $this->saveLessonSteps($savedGuide, $lessonSteps, $lessonCodes, $lessonTexts ?? [], $admin);
@@ -53,14 +62,17 @@ class StageContentService
 
             if ($restoreResources && ($original = StageGuideSeeder::original($stage)) !== null) {
                 $this->restoreResources($stage, $original['resources'], $admin);
+            } else {
+                $this->deleteResources($stage, $deletedIds, $admin);
 
-                return;
+                if ($resources !== null) {
+                    $this->saveResources($stage, $resources, $admin);
+                }
             }
 
-            $this->deleteResources($stage, $deletedIds, $admin);
-
-            if ($resources !== null) {
-                $this->saveResources($stage, $resources, $admin);
+            // The same save sent twice (a double click) changes nothing the second time: no conflict
+            if ($loadedVersion !== null && $loadedVersion !== $current && StageEditorVersion::of($stage) !== $current) {
+                throw new StageChangedMeanwhile;
             }
         });
     }

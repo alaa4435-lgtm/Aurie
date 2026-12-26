@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\ActivityAction;
+use App\Exceptions\StageChangedMeanwhile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StageResourceRequest;
 use App\Http\Requests\Admin\UpdateStageGuideRequest;
@@ -20,6 +21,7 @@ use App\Services\StageCheckMatchService;
 use App\Services\StageContentService;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
+use App\Support\StageEditorVersion;
 use App\Support\WorkspaceChecks;
 use App\Support\WorkspaceSections;
 use Database\Seeders\StageBuildSeeder;
@@ -58,7 +60,7 @@ class ContentManagementController extends Controller
 
         $original = StageGuideSeeder::original($stage);
 
-        return view('admin.content.edit', ['stage' => $stage, 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'workspace' => $this->workspaceSections($stage)]);
+        return view('admin.content.edit', ['stage' => $stage, 'version' => StageEditorVersion::of($stage), 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'workspace' => $this->workspaceSections($stage)]);
     }
 
     /**
@@ -107,7 +109,13 @@ class ContentManagementController extends Controller
     {
         abort_unless($stage->isGuide(), 404);
 
-        $this->saveFrom($request, $stage);
+        try {
+            $this->saveFrom($request, $stage, $request->validated('loaded_version'));
+        } catch (StageChangedMeanwhile) {
+            // The page opens again with this admin's text and the version saved now: saving once more is a decision.
+            // The fields as they were typed: the form request has already split its lists into lines
+            return to_route('admin.content.edit', $stage)->withInput(request()->except('loaded_version'))->with('stage_changed', true);
+        }
 
         return to_route('admin.content.edit', $stage)->with('toast', __('admin.saved'));
     }
@@ -128,9 +136,9 @@ class ContentManagementController extends Controller
         ], array_keys($lost))]);
     }
 
-    private function saveFrom(UpdateStageGuideRequest $request, Stage $stage): void
+    private function saveFrom(UpdateStageGuideRequest $request, Stage $stage, ?string $loadedVersion = null): void
     {
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources());
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources(), $loadedVersion);
     }
 
     public function storeResource(StageResourceRequest $request, Stage $stage): RedirectResponse

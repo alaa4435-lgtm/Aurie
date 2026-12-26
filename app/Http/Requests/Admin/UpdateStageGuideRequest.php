@@ -112,6 +112,7 @@ class UpdateStageGuideRequest extends FormRequest
         $rules['workspace.starter.*'] = ['nullable', 'string'];
         $rules['workspace.restore'] = ['sometimes', 'array'];
         $rules['workspace.restore.*'] = ['string'];
+        $rules['loaded_version'] = ['sometimes', 'nullable', 'string', 'max:40'];
         $rules['restore_resources'] = ['sometimes', 'boolean'];
         $rules['deleted_resources'] = ['sometimes', 'array'];
         $rules['deleted_resources.*'] = ['integer'];
