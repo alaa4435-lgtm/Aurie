@@ -26,12 +26,12 @@
 
         <div class="divide-y divide-[#ECE4DC] border-y border-[#ECE4DC]">
             <x-admin.setting-row for="ai_enabled" :label="__('admin.settings.enabled')" :help="__('admin.settings.enabled_help')">
-                <x-admin.switch name="ai_enabled" :checked="old('ai_enabled', $enabled)" />
+                <x-admin.switch name="ai_enabled" :checked="old('ai_enabled', $enabled)" :saved="$enabled" />
             </x-admin.setting-row>
 
             <x-admin.setting-row for="ai_daily_limit" :label="__('admin.settings.daily_limit')" :help="__('admin.settings.daily_limit_help')" :error="$errors->first('ai_daily_limit')">
                 <div class="w-24">
-                    <x-admin.input id="ai_daily_limit" name="ai_daily_limit" type="number" min="1" max="1000" inputmode="numeric" :value="old('ai_daily_limit', $dailyLimit)" :invalid="$errors->has('ai_daily_limit')" :aria-describedby="$describedBy('ai_daily_limit')" />
+                    <x-admin.input id="ai_daily_limit" name="ai_daily_limit" type="number" min="1" max="1000" inputmode="numeric" :value="old('ai_daily_limit', $dailyLimit)" :data-saved="(string) $dailyLimit" :invalid="$errors->has('ai_daily_limit')" :aria-describedby="$describedBy('ai_daily_limit')" />
                 </div>
             </x-admin.setting-row>
         </div>
@@ -53,18 +53,18 @@
 
         <div class="divide-y divide-[#ECE4DC] border-y border-[#ECE4DC]">
             <x-admin.setting-row for="pictures_enabled" :label="__('admin.settings.pictures_enabled')" :help="__('admin.settings.pictures_enabled_help')">
-                <x-admin.switch name="pictures_enabled" :checked="old('pictures_enabled', $pictures['enabled'])" />
+                <x-admin.switch name="pictures_enabled" :checked="old('pictures_enabled', $pictures['enabled'])" :saved="$pictures['enabled']" />
             </x-admin.setting-row>
 
             <x-admin.setting-row for="pictures_max_mb" :label="__('admin.settings.pictures_max_mb')" :help="__('admin.settings.pictures_max_mb_help')" :error="$errors->first('pictures_max_mb')">
                 <div class="w-24">
-                    <x-admin.input id="pictures_max_mb" name="pictures_max_mb" type="number" min="1" max="20" inputmode="numeric" required :value="old('pictures_max_mb', $pictures['maxMb'])" :invalid="$errors->has('pictures_max_mb')" :aria-describedby="$describedBy('pictures_max_mb')" />
+                    <x-admin.input id="pictures_max_mb" name="pictures_max_mb" type="number" min="1" max="20" inputmode="numeric" required :value="old('pictures_max_mb', $pictures['maxMb'])" :data-saved="(string) $pictures['maxMb']" :invalid="$errors->has('pictures_max_mb')" :aria-describedby="$describedBy('pictures_max_mb')" />
                 </div>
             </x-admin.setting-row>
 
             <x-admin.setting-row for="pictures_max_count" :label="__('admin.settings.pictures_max_count')" :help="__('admin.settings.pictures_max_count_help')" :error="$errors->first('pictures_max_count')">
                 <div class="w-24">
-                    <x-admin.input id="pictures_max_count" name="pictures_max_count" type="number" min="1" max="50" inputmode="numeric" required :value="old('pictures_max_count', $pictures['maxCount'])" :invalid="$errors->has('pictures_max_count')" :aria-describedby="$describedBy('pictures_max_count')" />
+                    <x-admin.input id="pictures_max_count" name="pictures_max_count" type="number" min="1" max="50" inputmode="numeric" required :value="old('pictures_max_count', $pictures['maxCount'])" :data-saved="(string) $pictures['maxCount']" :invalid="$errors->has('pictures_max_count')" :aria-describedby="$describedBy('pictures_max_count')" />
                 </div>
             </x-admin.setting-row>
 
@@ -82,3 +82,7 @@
         </div>
     </form>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/admin/unsaved-warning.js') }}?v={{ filemtime(public_path('js/admin/unsaved-warning.js')) }}"></script>
+@endpush
