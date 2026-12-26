@@ -65,9 +65,11 @@ it('puts the same logo font in the workspace preview and the whole site, after t
     $preview = (string) app(SiteAssembler::class)->previewPage($project, $steps->get(1)->stage);
     $site = app(SiteAssembler::class)->site($project->fresh());
 
-    foreach ([$preview, $site] as $page) {
-        expect(substr_count($page, LogoFont::MARKER))->toBe(1)
-            ->and(strpos($page, LogoFont::MARKER))->toBeGreaterThan(strpos($page, '.brand { color: purple; }'))
+    // The preview holds the part being typed (its CSS mark), the site the saved parts
+    foreach ([[$preview, SiteAssembler::LIVE_PART['css']], [$site, '.brand { color: purple; }']] as [$page, $css]) {
+        expect($page)->toContain($css)
+            ->and(substr_count($page, LogoFont::MARKER))->toBe(1)
+            ->and(strpos($page, LogoFont::MARKER))->toBeGreaterThan(strpos($page, $css))
             ->and(strpos($page, LogoFont::MARKER))->toBeLessThan(strpos($page, '</head>'));
     }
 });

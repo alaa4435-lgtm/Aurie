@@ -8049,3 +8049,9 @@ stages.checklist.landing-page-hero.1 = أعطِ القسم الرئيسي خلف
 stages.checklist.projects.2 = اجعل البطاقات بارزة وتتغير عند المرور
 guide.sections.5.steps.publish-deploy.text (last sentence) = إذا غيّرت الكود لاحقًا، فاضغط «تحديث موقعي» ليرى الزوار النسخة الجديدة.
 portfolio/projects-guide photos-in-your-cards intro_ar = ضع صورة واحدة أعلى كل بطاقة، مثل <img src="starter-desk.jpg" alt="The recipe site on a laptop">. ثم اجعل الصور الثلاث بالحجم نفسه، حتى تتناسق الصور مهما اختلف شكلها. انسخه كما هو (صورة جاهزة في «صوري»)، أو استخدم اسم صورة رفعتها بنفسك. alt يصف الصورة لمن لا يستطيع رؤيتها.
+
+# Centered Contact form (approved by the owner, 2026-12-26)
+portfolio/contact-guide a-tidy-form steps.3.text_ar = margin: 0 auto يقسم المساحة الفارغة بالتساوي بين اليمين واليسار، فينتقل النموذج إلى الوسط.
+portfolio/contact-guide a-tidy-form steps.10.text_ar = text-align: center يضع العنوان في الوسط فوق النموذج.
+portfolio/contact-guide a-tidy-form explain_ar.2.text = مساحة متساوية على اليمين واليسار، فيظهر النموذج في الوسط.
+portfolio/contact-guide a-tidy-form explain_ar.6.text = يظهر العنوان في الوسط فوق النموذج.

@@ -103,8 +103,9 @@ HTML;
 HTML;
 
     private const CONTACT_FORM_CSS = '#contact { padding:40px 20px; }
-form { display:grid; gap:8px; max-width:320px; }
+form { display:grid; gap:8px; max-width:320px; margin:0 auto; }
 input, textarea { padding:8px; border:1px solid lightgray; border-radius:8px; font:inherit; }
+#contact h2 { text-align:center; }
 ';
 
     private const PORTFOLIO_FOOTER_HTML = <<<'HTML'
@@ -1345,6 +1346,7 @@ form {
   display: grid;
   gap: 8px;
   max-width: 320px;
+  margin: 0 auto;
 }
 
 input,
@@ -1358,13 +1360,19 @@ textarea {
 #contact {
   padding: 40px 20px;
 }
+
+#contact h2 {
+  text-align: center;
+}
 CODE,
                             explain: [
                                 ['display: grid; gap: 8px;', 'One field under the other, 8px apart.', 'حقل تحت الآخر، وبينهما 8px.'],
                                 ['max-width: 320px;', 'The form is never wider than 320px.', 'لا يصبح النموذج أعرض من 320px.'],
+                                ['margin: 0 auto;', 'The same space on the left and the right, so the form sits in the center.', 'مساحة متساوية على اليمين واليسار، فيظهر النموذج في الوسط.'],
                                 ['input, textarea', 'A comma gives both the same style.', 'الفاصلة تعطي الاثنين التنسيق نفسه.'],
                                 ['font: inherit;', 'The fields use the same font as the page.', 'تستخدم الحقول خط الصفحة نفسه.'],
                                 ['#contact { padding: 40px 20px; }', 'Space inside the section, so the form stays off the edges of the page.', 'مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.'],
+                                ['#contact h2 { text-align: center; }', 'The title sits in the center, above the form.', 'يظهر العنوان في الوسط فوق النموذج.'],
                             ],
                             logic: [
                                 'Fields of the same width, one under the other, are the easiest to fill in.',
@@ -1377,15 +1385,17 @@ CODE,
                             compare: true,
                             previewHtml: self::CONTACT_HTML,
                             steps: [
-                                [[1, 2, 5], 'form', 'display: grid puts each label, field and the button on its own line.', 'display: grid يضع كل عنوان وحقل والزر في سطر خاص.'],
+                                [[1, 2, 6], 'form', 'display: grid puts each label, field and the button on its own line.', 'display: grid يضع كل عنوان وحقل والزر في سطر خاص.'],
                                 [[3], 'form', 'gap: 8px puts space between them.', 'gap: 8px يضع مسافة بينها.'],
                                 [[4], 'form', 'max-width: 320px stops the form from getting too wide.', 'max-width: 320px يمنع النموذج من أن يصبح عريضاً جداً.'],
-                                [[6, 7, 8, 13], 'input, textarea', 'input, textarea picks both kinds of boxes (the comma means "and"). Empty for now.', 'input, textarea يختار نوعي الصناديق (الفاصلة تعني "و"). فارغ الآن.'],
-                                [[9], 'input, textarea', 'padding: 8px adds space inside the boxes.', 'padding: 8px يضيف مسافة داخل الصناديق.'],
-                                [[10], 'input, textarea', 'border: 1px solid lightgray draws a thin grey line around them.', 'border: 1px solid lightgray يرسم خطاً رمادياً رفيعاً حولها.'],
-                                [[11], 'input, textarea', 'border-radius: 8px rounds the corners.', 'border-radius: 8px يجعل الزوايا مدورة.'],
-                                [[12], 'input, textarea', 'font: inherit uses the page font inside the boxes too.', 'font: inherit يستخدم خط الصفحة داخل الصناديق أيضاً.'],
-                                [[14, 15, 16, 17], '#contact', 'padding: 40px 20px puts space inside the section, so the form stays off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.'],
+                                [[5], 'form', 'margin: 0 auto shares the empty space equally between the left and the right, so the form moves to the center.', 'margin: 0 auto يقسم المساحة الفارغة بالتساوي بين اليمين واليسار، فينتقل النموذج إلى الوسط.'],
+                                [[7, 8, 9, 14], 'input, textarea', 'input, textarea picks both kinds of boxes (the comma means "and"). Empty for now.', 'input, textarea يختار نوعي الصناديق (الفاصلة تعني "و"). فارغ الآن.'],
+                                [[10], 'input, textarea', 'padding: 8px adds space inside the boxes.', 'padding: 8px يضيف مسافة داخل الصناديق.'],
+                                [[11], 'input, textarea', 'border: 1px solid lightgray draws a thin grey line around them.', 'border: 1px solid lightgray يرسم خطاً رمادياً رفيعاً حولها.'],
+                                [[12], 'input, textarea', 'border-radius: 8px rounds the corners.', 'border-radius: 8px يجعل الزوايا مدورة.'],
+                                [[13], 'input, textarea', 'font: inherit uses the page font inside the boxes too.', 'font: inherit يستخدم خط الصفحة داخل الصناديق أيضاً.'],
+                                [[15, 16, 17, 18], '#contact', 'padding: 40px 20px puts space inside the section, so the form stays off the edges of the page.', 'padding: 40px 20px يضع مسافة داخل القسم، حتى يبتعد النموذج عن حواف الصفحة.'],
+                                [[19, 20, 21, 22], '#contact h2', 'text-align: center puts the title in the center, above the form.', 'text-align: center يضع العنوان في الوسط فوق النموذج.'],
                             ],
                         ),
 

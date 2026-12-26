@@ -73,7 +73,7 @@ class GuideSolutions
                 ],
                 'contact' => [
                     '<section id="contact"><h2>Contact</h2><form><label for="name">Name</label><input id="name" type="text" required><label for="email">Email</label><input id="email" type="email" required><label for="message">Message</label><textarea id="message" required></textarea><button type="submit">Send</button></form></section>',
-                    "#contact { padding: 40px 20px; }\nform { display: grid; gap: 8px; max-width: 320px; }\ninput,\ntextarea { padding: 8px; border: 1px solid lightgray; border-radius: 8px; font: inherit; }\ninput:focus,\ntextarea:focus { outline: 2px solid indigo; border-color: indigo; }\nbutton { background: purple; color: white; padding: 10px; border: none; border-radius: 8px; }\nbutton:hover { background: indigo; }",
+                    "#contact { padding: 40px 20px; }\n#contact h2 { text-align: center; }\nform { display: grid; gap: 8px; max-width: 320px; margin: 0 auto; }\ninput,\ntextarea { padding: 8px; border: 1px solid lightgray; border-radius: 8px; font: inherit; }\ninput:focus,\ntextarea:focus { outline: 2px solid indigo; border-color: indigo; }\nbutton { background: purple; color: white; padding: 10px; border: none; border-radius: 8px; }\nbutton:hover { background: indigo; }",
                 ],
                 'footer' => [
                     '<footer><a href="https://github.com/" target="_blank">GitHub</a><a href="https://linkedin.com/" target="_blank">LinkedIn</a><p>&copy; <span id="year"></span> Sara</p></footer>',

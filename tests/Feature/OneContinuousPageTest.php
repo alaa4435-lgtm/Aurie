@@ -181,8 +181,13 @@ it('does nothing on a fresh install', function () {
 
     ob_start();
     continuousMigration()->up();
+    $kept = collect(explode("\n", ob_get_clean()))->map(fn (string $line): string => trim(preg_replace('/^.*?: /', '', $line)))->filter()->values();
 
-    expect(ob_get_clean())->toBe('')
+    // The centered Contact form moved these values on later: this update leaves them alone
+    $later = collect(json_decode(file_get_contents(database_path('migrations/data/lesson-updates/center-contact-form.json')), true))
+        ->map(fn (array $entry): string => "{$entry['stage']} lesson {$entry['lesson']} {$entry['path']}");
+
+    expect($kept->all())->toEqualCanonicalizing($later->all())
         ->and([StageGuide::all()->toArray(), StageBuild::all()->toArray()])->toBe($before);
 });
 

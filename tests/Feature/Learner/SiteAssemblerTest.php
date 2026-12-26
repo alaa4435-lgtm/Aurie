@@ -120,43 +120,43 @@ it('keeps an unfinished part from swallowing the next one', function () {
         ->and($body->querySelector('link, b'))->toBeNull();
 });
 
-it('puts the finished parts above the current one in the preview, with its code last', function (string $template, string $part) {
+it('shows only the current part in the preview, never the saved code of another part', function (string $template, string $part) {
     $project = siteProject($template);
-    $current = sitePart($project, $part);
-    $index = array_search($part, SITE_PARTS[$template], true);
-    $site = $this->assembler->previewPage($project, $current->stage);
+    $site = $this->assembler->previewPage($project, sitePart($project, $part)->stage);
     $page = previewWith($site, '<section>live-html $& </section>', '.live-css { color: gold; }', "'live-js';");
 
     foreach (['html', 'css', 'js'] as $kind) {
-        $positions = positionsOf($page, [...array_map(fn (string $earlier) => "{$kind}-{$earlier}", array_slice(SITE_PARTS[$template], 0, $index)), "live-{$kind}"]);
-        $sorted = $positions;
-        sort($sorted);
-        expect($positions)->toBe($sorted);
+        expect(substr_count($page, "live-{$kind}"))->toBe(1);
 
-        // The saved code of this part and of the later ones is not there
-        foreach (array_slice(SITE_PARTS[$template], $index) as $later) {
-            expect($page)->not->toContain("{$kind}-{$later}");
+        foreach (SITE_PARTS[$template] as $saved) {
+            expect($page)->not->toContain("{$kind}-{$saved}");
         }
     }
 
-    expect(strrpos($page, '<style>'))->toBe(strpos($page, '<style>.live-css'))
-        ->and($page)->toContain('live-html $& ')
-        ->toContain('window.scrollTo')
-        ->toContain('window.addEventListener("resize",show)');
+    $body = HTMLDocument::createFromString($page, LIBXML_NOERROR)->body;
+    expect($body->firstElementChild->tagName)->toBe('SECTION')
+        ->and($page)->toContain('live-html $& ')->not->toContain('window.scrollTo')
+        // The whole website is still every part
+        ->and($this->assembler->site($project))->toContain('html-'.SITE_PARTS[$template][0]);
 })->with([
     ['portfolio', 'navbar'], ['portfolio', 'hero'], ['portfolio', 'footer'],
     ['landing-page', 'header'], ['landing-page', 'hero'], ['landing-page', 'footer'],
 ]);
 
-it('shows only finished parts above the current one', function () {
-    $project = siteProject('portfolio');
-    sitePart($project, 'hero')->update(['status' => StageProgress::STATUS_IN_PROGRESS]);
+it('starts the preview of a later part from the page rule of the first starter', function (string $template) {
+    $project = siteProject($template);
+    [$first, $second] = SITE_PARTS[$template];
+    $rule = 'body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; }';
 
-    expect($this->assembler->previewPage($project, sitePart($project, 'about')->stage))
-        ->toContain('html-navbar')->not->toContain('html-hero');
-});
+    // The first part has the rule in its own starter, so the learner sees what they change there
+    expect(sitePart($project, $first)->stage->buildSpec->starter_css)->toContain($rule)
+        ->and($this->assembler->previewPage($project, sitePart($project, $first)->stage))->not->toContain($rule);
 
-it('gives the workspace the joined page, in a sandbox without the same origin', function (string $template) {
+    $page = $this->assembler->previewPage($project, sitePart($project, $second)->stage);
+    expect(strpos($page, $rule))->toBeLessThan(strpos($page, SiteAssembler::LIVE_PART['css']));
+})->with(['portfolio', 'landing-page']);
+
+it('gives the workspace the page of the part, in a sandbox without the same origin', function (string $template) {
     $project = siteProject($template);
     $stage = sitePart($project, 'hero')->stage;
     $html = $this->actingAs($this->learner)->get(route('workspace.show', [$project, $stage]))->assertOk()->getContent();
