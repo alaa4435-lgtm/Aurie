@@ -20,10 +20,6 @@ class StageGuide extends Model
     public const PREVIEW_BASE_STYLE = '<style>body{font-family:system-ui,sans-serif;padding:12px}</style>';
 
     /**
-     * The base of a CSS or JavaScript lesson result in a template guide: the page as the website shows it, with the
-     * starter's body rule (no margin, so a section with a background reaches the edges, and the same font).
-     */
-    /**
      * What a template guide's CSS or JavaScript result starts from: the "Ready for you" rules of the starter (no white
      * edge, a clean font, the brand name in the Aurie logo font), so the result looks like the learner's page. The font
      * comes from the same Google Fonts file the Aurie header uses: the embedded copy (App\Support\LogoFont) would be
