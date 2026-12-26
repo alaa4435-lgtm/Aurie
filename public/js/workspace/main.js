@@ -9,6 +9,7 @@ import { CALM_OPTIONS, defineAurieTheme, fontReady } from '../editor/monaco-them
 import { colorTextarea } from '../editor/colored-textarea.js';
 import { createMentor } from './mentor.js';
 import { chipState, ringOffset } from './todo-chip.js';
+import { heldByMistake } from './mistake.js';
 import { createPictures } from './pictures.js';
 import { PHONE } from './robot-menu.js';
 
@@ -918,6 +919,33 @@ primary.addEventListener('click', () => {
 });
 
 /**
+ * A file whose checks all pass but that still has a mistake line: opens it with its to-do list, where the mistake
+ * stands first. True when it did; the mentor is not asked then (the server would call this file done).
+ */
+function showMistake() {
+    findProblems();
+    const tab = heldByMistake(tabs, state.result, (name) => problemsOf(name).length > 0);
+
+    if (tab === null) {
+        return false;
+    }
+
+    selectTab(tab);
+    setTodoOpen(true, true, 'auto');
+
+    return true;
+}
+
+/** The same before a hint, on a fresh check when the code just changed. */
+async function mistakeShown() {
+    if (verifyTimer !== null || verifying > 0) {
+        await verify();
+    }
+
+    return showMistake();
+}
+
+/**
  * Check my work: the server's rule-based check decides, as always. When the open file fails and the AI mentor
  * can answer, it says in words what is missing (a card); otherwise the to-do list shows the rule-based result.
  */
@@ -935,6 +963,11 @@ function checkWork() {
 
     primary.disabled = true;
     verify().then(() => {
+        if (showMistake()) {
+            primary.disabled = false;
+
+            return;
+        }
         if (tabPassed(state.active)) {
             primary.disabled = false;
             setTodoOpen(true, true, 'auto');
@@ -1052,6 +1085,7 @@ mentor = createMentor({
     closeTodo: () => setTodoOpen(false),
     busy: (on) => { primary.disabled = on; },
     recheck: () => checkWork(),
+    mistakeShown,
 });
 
 syncPhone();
