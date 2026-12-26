@@ -42,6 +42,10 @@ return [
             'stages_detail' => ':count in the last :days days',
             'deployments' => 'Websites deployed',
             'deployments_detail' => '{1} of :count completed project|[0,*] of :count completed projects',
+            'inactive' => 'Inactive learners',
+            'inactive_detail' => 'No activity for :days days or more',
+            'ai_requests' => 'AI mentor requests today',
+            'ai_requests_detail' => 'Learners who asked: :count',
             'pictures_line' => 'Pictures: :count · Storage used: :size MB',
         ],
         'charts' => [

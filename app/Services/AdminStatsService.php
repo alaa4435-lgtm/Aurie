@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\ActivityLog;
+use App\Models\AiMessage;
 use App\Models\Deployment;
 use App\Models\LearnerPicture;
 use App\Models\Project;
@@ -16,6 +18,11 @@ use Illuminate\Support\Carbon;
  */
 class AdminStatsService
 {
+    /**
+     * Days without any activity before a learner counts as inactive.
+     */
+    public const INACTIVE_DAYS = 7;
+
     /**
      * @return array{learners: int, active: int, suspended: int, projects: int, completed_projects: int, stages_completed: int, deployments: int}
      */
@@ -45,6 +52,35 @@ class AdminStatsService
             'pictures' => LearnerPicture::query()->count(),
             'picture_bytes' => (int) LearnerPicture::query()->sum('size'),
         ];
+    }
+
+    /**
+     * Learners to look after: active accounts with nothing in the activity log for INACTIVE_DAYS days or more.
+     * An account younger than that is not counted yet. The same "last active" as on the Users page.
+     */
+    public function inactiveLearners(): int
+    {
+        $since = now()->subDays(self::INACTIVE_DAYS);
+
+        return User::query()
+            ->where('role', 'learner')
+            ->where('status', 'active')
+            ->where('created_at', '<=', $since)
+            ->whereNotIn('id', ActivityLog::query()->select('user_id')->whereNotNull('user_id')->where('created_at', '>', $since))
+            ->count();
+    }
+
+    /**
+     * Questions sent to the AI mentor since midnight (answered or not), and how many learners sent them.
+     *
+     * @return array{requests: int, learners: int}
+     */
+    public function aiRequestsToday(): array
+    {
+        $today = AiMessage::query()->where('created_at', '>=', today())
+            ->selectRaw('COUNT(*) as requests, COUNT(DISTINCT user_id) as learners')->toBase()->first();
+
+        return ['requests' => (int) $today->requests, 'learners' => (int) $today->learners];
     }
 
     /**

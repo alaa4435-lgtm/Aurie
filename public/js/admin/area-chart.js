@@ -1,5 +1,5 @@
 /**
- * The admin overview charts (x-admin.area-chart): a dot and a small tooltip on the day under the pointer
+ * The admin overview charts (x-admin.area-chart): the bar's colour and a small tooltip on the day under the pointer
  * or with the keyboard focus. The tooltip goes away with the pointer, the focus, Escape or a scroll.
  */
 (function () {
@@ -24,18 +24,18 @@
             tooltip.querySelector('[data-tooltip-date]').textContent = day.dataset.date;
             tooltip.classList.remove('hidden');
 
-            /* Centred above the dot, kept inside the chart's width */
-            const x = day.offsetLeft;
+            /* Centred above the bar, kept inside the chart's width */
+            const x = day.offsetLeft + day.offsetWidth / 2;
             const left = Math.min(Math.max(x - tooltip.offsetWidth / 2, 0), plot.clientWidth - tooltip.offsetWidth);
 
-            tooltip.style.transform = `translate(${left}px, ${day.offsetTop - tooltip.offsetHeight - 12}px)`;
+            tooltip.style.transform = `translate(${left}px, ${day.querySelector('[data-bar]').offsetTop - tooltip.offsetHeight - 8}px)`;
         }
 
         function nearest(event) {
             const box = plot.getBoundingClientRect();
             const share = (isRtl ? box.right - event.clientX : event.clientX - box.left) / box.width;
 
-            return days[Math.min(days.length - 1, Math.max(0, Math.round(share * (days.length - 1))))];
+            return days[Math.min(days.length - 1, Math.max(0, Math.floor(share * days.length)))];
         }
 
         plot.addEventListener('pointermove', (event) => show(nearest(event)));

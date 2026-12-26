@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\ActivityLog;
+use App\Models\AiMessage;
 use App\Models\ContactMessage;
 use App\Models\Deployment;
 use App\Models\Project;
@@ -35,7 +37,7 @@ it('hides the chart tables inside a wrapper, so they do not push the page below 
         ->assertDontSee('<table class="sr-only"', false);
 });
 
-it('shows four cards with the right numbers', function () {
+it('shows six cards with the right numbers', function () {
     $this->seed([TemplateSeeder::class, StageSeeder::class]);
     User::factory()->count(3)->create();
     User::factory()->suspended()->create();
@@ -67,6 +69,8 @@ it('shows four cards with the right numbers', function () {
         ['Projects', '2', '1 completed'],
         ['Stages completed', '2', '1 in the last 14 days'],
         ['Websites deployed', '0', 'of 1 completed project'],
+        ['Inactive learners', '0', 'No activity for 7 days or more'],
+        ['AI mentor requests today', '0', 'Learners who asked: 0'],
     ]);
 });
 
@@ -83,7 +87,8 @@ it('draws 14 days in each chart, with a summary and a hidden table', function ()
         expect(substr_count($chart, ' data-day '))->toBe(14)
             ->and(substr_count($chart, '<tr><td>'))->toBe(14)
             ->and(substr_count($chart, 'data-grid-line'))->toBe(3)
-            ->and(substr_count($chart, ' C'))->toBeGreaterThanOrEqual(26);
+            ->and(substr_count($chart, 'data-bar'))->toBe(14)
+            ->and($chart)->not->toContain('<path');
     }
 
     expect($charts[0])->toContain('Sign-ups, last 14 days: 2 in total. The busiest day is '.today()->translatedFormat('j F').', with 2.')
@@ -165,3 +170,44 @@ it('shows all six sections at once on a phone, with the current one marked', fun
         ->and($nav)->toContain('grid-cols-3')->not->toContain('overflow-x-auto')
         ->toMatch('/<a href="'.preg_quote(route($route), '/').'"\s+aria-current="page"/');
 })->with(['en', 'ar'])->with(['admin.dashboard', 'admin.users.index', 'admin.activity.index', 'admin.content.index', 'admin.messages.index', 'admin.settings.edit']);
+
+it('counts active learners without activity for 7 days or more', function () {
+    $this->freezeTime();
+    $old = ['created_at' => now()->subDays(30)];
+    $active = fn (User $user, int $days) => ActivityLog::create(['user_id' => $user->id, 'action' => 'user_login'])->forceFill(['created_at' => now()->subDays($days)])->save();
+
+    $active(User::factory()->create($old), 7);
+    $active(User::factory()->create($old), 6);
+    User::factory()->create($old);
+    User::factory()->create(['created_at' => now()->subDays(3)]);
+    User::factory()->suspended()->create($old);
+    User::factory()->admin()->create($old);
+
+    // A failed login by somebody else is not activity of the account
+    $quiet = User::factory()->create($old);
+    ActivityLog::create(['user_id' => null, 'subject_user_id' => $quiet->id, 'action' => 'user_login_failed']);
+
+    expect(app(AdminStatsService::class)->inactiveLearners())->toBe(3);
+});
+
+it('counts the requests to the AI mentor since midnight', function () {
+    $this->travelTo('2026-12-21 09:00:00');
+    $this->seed([TemplateSeeder::class, StageSeeder::class]);
+    $learner = User::factory()->create();
+    $place = ['project_id' => adminProject($learner)->id, 'stage_id' => Stage::query()->value('id')];
+    AiMessage::factory()->for($learner)->count(2)->create($place);
+    AiMessage::factory()->failed()->create($place);
+    AiMessage::factory()->for($learner)->create([...$place, 'created_at' => '2026-12-20 23:59:59']);
+
+    expect(app(AdminStatsService::class)->aiRequestsToday())->toBe(['requests' => 3, 'learners' => 2]);
+});
+
+it('draws each day as a bar as high as its real number', function () {
+    User::factory()->count(4)->create(['created_at' => now()]);
+    User::factory()->create(['created_at' => now()->subDay()]);
+
+    $html = $this->actingAs(User::factory()->admin()->create())->get(route('admin.dashboard'))->getContent();
+    preg_match_all('/style="height: ([\d.]+)%" data-bar/', explode('<figure', $html)[1], $bars);
+
+    expect(array_map(floatval(...), $bars[1]))->toBe([...array_fill(0, 12, 0.0), 25.0, 100.0]);
+});

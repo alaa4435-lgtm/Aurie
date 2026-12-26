@@ -42,6 +42,10 @@ return [
             'stages_detail' => ':count في آخر :days يومًا',
             'deployments' => 'المواقع المنشورة',
             'deployments_detail' => 'من أصل المشاريع المكتملة: :count',
+            'inactive' => 'متعلمون غير نشطين',
+            'inactive_detail' => 'لا يوجد نشاط منذ :days أيام أو أكثر',
+            'ai_requests' => 'طلبات المرشد الذكي اليوم',
+            'ai_requests_detail' => 'عدد المتعلمين الذين سألوا: :count',
             'pictures_line' => 'الصور: :count · المساحة المستخدمة: :size ميغابايت',
         ],
         'charts' => [
