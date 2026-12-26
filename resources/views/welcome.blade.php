@@ -173,10 +173,6 @@
             background-color: var(--ivory);
         }
 
-        .build-footer {
-            background-color: var(--deep);
-        }
-
         .build-tag {
             position: absolute;
             top: -11px;
