@@ -53,6 +53,7 @@ class ActivityLogController extends Controller
             ->when($filters['group'] ?? null, fn ($query, string $group) => $query->whereIn('action', array_column(ActivityAction::groups()[$group], 'value')))
             ->when($from, fn ($query) => $query->where('created_at', '>=', Carbon::parse($from)->startOfDay()))
             ->when($to, fn ($query) => $query->where('created_at', '<=', Carbon::parse($to)->endOfDay()))
+            ->when($filters['date'] ?? null, fn ($query, string $date) => $query->where('created_at', '<=', Carbon::parse($date)->endOfDay()))
             ->latest()
             ->latest('id')
             ->paginate(25)

@@ -68,3 +68,29 @@ it('shows the change in the activity log', function () {
 
     $this->get(route('admin.activity.index'))->assertOk()->assertSee('changed the settings');
 });
+
+it('keeps every English settings text short', function () {
+    foreach (__('admin.settings', [], 'en') as $key => $text) {
+        expect(mb_strlen($text))->toBeLessThanOrEqual(50, $key);
+    }
+});
+
+it('shows a refused limit beside its field', function () {
+    $this->actingAs($this->admin)->from(route('admin.settings.edit'))->followingRedirects()
+        ->put(route('admin.settings.update'), ['ai_enabled' => '1', 'ai_daily_limit' => '1001'])
+        ->assertSee('id="ai_daily_limit-error"', false)
+        ->assertSee('aria-describedby="ai_daily_limit-help ai_daily_limit-error"', false);
+});
+
+it('gives the unsaved-changes warning the stored values, also after a refused save', function () {
+    $this->actingAs($this->admin)->get(route('admin.settings.edit'))
+        ->assertSee('js/admin/unsaved-warning.js', false);
+
+    $html = $this->from(route('admin.settings.edit'))->followingRedirects()
+        ->put(route('admin.settings.update'), ['ai_enabled' => '0', 'ai_daily_limit' => '5000'])->getContent();
+
+    expect($html)->toMatch('/<input[^>]*name="ai_daily_limit"[^>]*value="5000"[^>]*data-saved="30"/')
+        ->toMatch('/<input type="checkbox"[^>]*name="ai_enabled"[^>]*value="1"\s+data-saved="1"/')
+        ->toMatch('/<input type="checkbox"[^>]*name="pictures_enabled"[^>]*data-saved="[01]"/');
+    expect(substr_count($html, 'data-saved='))->toBe(5);
+});

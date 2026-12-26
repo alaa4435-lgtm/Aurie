@@ -26,6 +26,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePageController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\WelcomeController;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', WelcomeController::class)->name('welcome');
@@ -64,8 +66,13 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             ->name('learner.dashboard');
     });
 
-    // Admin area (Phase 8): every route here is admin only
-    Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+    // Admin area (Phase 8): every route here is admin only. Something missing is a 404 for an administrator;
+    // anyone else gets the same 403 as for something that exists.
+    Route::middleware('admin')->prefix('admin')->name('admin.')->missing(function (Request $request, ModelNotFoundException $exception) {
+        abort_unless((bool) $request->user()?->isAdmin(), 403);
+
+        throw $exception;
+    })->group(function () {
         Route::get('/', AdminDashboardController::class)->name('dashboard');
 
         Route::controller(UserManagementController::class)->prefix('users')->name('users.')->group(function () {
@@ -89,6 +96,7 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
             Route::get('/stages/{stage}', 'edit')->name('edit');
             Route::get('/stages/{stage}/preview', 'preview')->name('preview');
             Route::put('/stages/{stage}/guide', 'updateGuide')->name('guide.update');
+            Route::put('/stages/{stage}/check', 'checkGuide')->name('guide.check');
             Route::post('/stages/{stage}/resources', 'storeResource')->name('resources.store');
             Route::put('/stages/{stage}/resources/{resource}', 'updateResource')->scopeBindings()->name('resources.update');
             Route::delete('/stages/{stage}/resources/{resource}', 'destroyResource')->scopeBindings()->name('resources.destroy');

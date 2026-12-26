@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Mail\AccountEmail;
 use App\Models\ContactMessage;
 use App\Models\Setting;
+use App\Models\Stage;
 use App\Services\Ai\AiProvider;
 use App\Services\Ai\FakeAiProvider;
 use App\Services\Ai\GeminiProvider;
@@ -31,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Settings already read in this request (App\Models\Setting::valueOf)
         $this->app->scoped(Setting::class.'.read', fn () => new \ArrayObject);
+
+        // Stage titles already read in this request (App\Models\Stage::localizedTitles)
+        $this->app->scoped(Stage::class.'.titles', fn () => new \ArrayObject);
     }
 
     /**

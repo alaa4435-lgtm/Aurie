@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\ActivityAction;
+use App\Exceptions\StageChangedMeanwhile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StageResourceRequest;
 use App\Http\Requests\Admin\UpdateStageGuideRequest;
@@ -16,12 +17,16 @@ use App\Models\StageResource;
 use App\Models\Template;
 use App\Services\ActivityLogService;
 use App\Services\ProjectProgressService;
+use App\Services\StageCheckMatchService;
 use App\Services\StageContentService;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
+use App\Support\StageEditorVersion;
 use App\Support\WorkspaceChecks;
 use App\Support\WorkspaceSections;
 use Database\Seeders\StageBuildSeeder;
+use Database\Seeders\StageGuideSeeder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -53,7 +58,9 @@ class ContentManagementController extends Controller
 
         $stage->load(['template:id,name,slug', 'guide', 'resources' => fn ($query) => $query->orderBy('sort_order')->orderBy('id'), 'build.buildSpec']);
 
-        return view('admin.content.edit', ['stage' => $stage, 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'workspace' => $this->workspaceSections($stage)]);
+        $original = StageGuideSeeder::original($stage);
+
+        return view('admin.content.edit', ['stage' => $stage, 'version' => StageEditorVersion::of($stage), 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'workspace' => $this->workspaceSections($stage)]);
     }
 
     /**
@@ -102,9 +109,36 @@ class ContentManagementController extends Controller
     {
         abort_unless($stage->isGuide(), 404);
 
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace());
+        try {
+            $this->saveFrom($request, $stage, $request->validated('loaded_version'));
+        } catch (StageChangedMeanwhile) {
+            // The page opens again with this admin's text and the version saved now: saving once more is a decision.
+            // The fields as they were typed: the form request has already split its lists into lines
+            return to_route('admin.content.edit', $stage)->withInput(request()->except('loaded_version'))->with('stage_changed', true);
+        }
 
         return to_route('admin.content.edit', $stage)->with('toast', __('admin.saved'));
+    }
+
+    /**
+     * Asked by the editor just before "Save all" (stage-editor.js): the names the checks look for that this save would
+     * remove. Nothing is saved here.
+     */
+    public function checkGuide(UpdateStageGuideRequest $request, Stage $stage, StageCheckMatchService $matches): JsonResponse
+    {
+        abort_unless($stage->isGuide(), 404);
+
+        $lost = $matches->lostBy($stage, fn () => $this->saveFrom($request, $stage));
+
+        return response()->json(['lost' => array_map(fn (string $place): array => [
+            'place' => __('admin.content.mismatch.'.$place),
+            'names' => $lost[$place],
+        ], array_keys($lost))]);
+    }
+
+    private function saveFrom(UpdateStageGuideRequest $request, Stage $stage, ?string $loadedVersion = null): void
+    {
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources(), $loadedVersion);
     }
 
     public function storeResource(StageResourceRequest $request, Stage $stage): RedirectResponse
@@ -167,6 +201,25 @@ class ContentManagementController extends Controller
         }
 
         return $rows;
+    }
+
+    /**
+     * Whether the saved resources can go back to the original list; null when there is no original.
+     *
+     * @param  list<array<string, string>>|null  $original
+     * @return array{is_edited: bool, is_restoring: bool, count: int}|null
+     */
+    private function originalResources(Stage $stage, ?array $original): ?array
+    {
+        if ($original === null) {
+            return null;
+        }
+
+        $fields = ['title_en', 'title_ar', 'url', 'type'];
+        $rows = fn (iterable $resources): array => collect($resources)->map(fn (mixed $resource): array => array_map(fn (string $field): string => $resource[$field], $fields))->values()->all();
+        $isEdited = $rows($stage->resources) !== $rows($original);
+
+        return ['is_edited' => $isEdited, 'is_restoring' => $isEdited && (bool) old('restore_resources'), 'count' => count($original)];
     }
 
     /**

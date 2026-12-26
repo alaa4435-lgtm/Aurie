@@ -10,11 +10,13 @@ use App\Http\Resources\ProjectResource;
 use App\Models\Project;
 use App\Models\Template;
 use App\Services\ActivityLogService;
+use App\Services\DeletedStatsService;
 use App\Services\ProjectGeneratorService;
 use App\Services\ProjectProgressService;
 use App\Support\SiteLanguage;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProjectController extends Controller
 {
@@ -131,7 +133,10 @@ class ProjectController extends Controller
         $this->authorize('delete', $project);
 
         $title = $project->title;
-        $project->delete();
+        DB::transaction(function () use ($project): void {
+            app(DeletedStatsService::class)->rememberProject($project);
+            $project->delete();
+        });
 
         $this->activityLog->log(
             ActivityAction::ProjectDeleted,

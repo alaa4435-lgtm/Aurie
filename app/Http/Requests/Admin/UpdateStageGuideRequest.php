@@ -8,7 +8,9 @@ use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
 use App\Support\WorkspaceSections;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -21,6 +23,7 @@ use Illuminate\Validation\Validator;
  * its full code written by hand as lesson_code[lesson key] (empty = built from the steps).
  * Both are kept beside the guide: the lessons in the guide's own row are never changed here.
  * A resource is deleted only when its id is in "deleted_resources"; without "resources" they all stay as they are.
+ * "restore_resources" puts the original list back instead.
  * The workspace of the paired build step comes in as workspace[instructions|checks|extras|starter] (texts and starter
  * code, never a check rule) and workspace[restore][] = the sections to put back (App\Support\WorkspaceSections).
  * Examples and illustrations are not part of this form.
@@ -109,6 +112,8 @@ class UpdateStageGuideRequest extends FormRequest
         $rules['workspace.starter.*'] = ['nullable', 'string'];
         $rules['workspace.restore'] = ['sometimes', 'array'];
         $rules['workspace.restore.*'] = ['string'];
+        $rules['loaded_version'] = ['sometimes', 'nullable', 'string', 'max:40'];
+        $rules['restore_resources'] = ['sometimes', 'boolean'];
         $rules['deleted_resources'] = ['sometimes', 'array'];
         $rules['deleted_resources.*'] = ['integer'];
 
@@ -213,6 +218,18 @@ class UpdateStageGuideRequest extends FormRequest
                 }
             }
         }
+    }
+
+    /**
+     * The question before a save (stage-editor.js) gets a plain "invalid": the save that follows shows the errors.
+     */
+    protected function failedValidation(ValidatorContract $validator): void
+    {
+        if ($this->routeIs('admin.content.guide.check')) {
+            throw new HttpResponseException(response()->json(['errors' => $validator->errors()], 422));
+        }
+
+        parent::failedValidation($validator);
     }
 
     /**
@@ -335,6 +352,14 @@ class UpdateStageGuideRequest extends FormRequest
     public function deletedResourceIds(): array
     {
         return array_map('intval', array_values($this->validated('deleted_resources', [])));
+    }
+
+    /**
+     * "Restore original" was pressed on the resources tab.
+     */
+    public function restoresResources(): bool
+    {
+        return $this->boolean('restore_resources');
     }
 
     /**

@@ -9,18 +9,20 @@ use App\Models\ActivityLog;
 use App\Models\StageProgress;
 use App\Models\User;
 use App\Services\ActivityLogService;
+use App\Services\DeletedStatsService;
 use App\Services\PictureService;
 use App\Support\PictureSettings;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class UserManagementController extends Controller
 {
-    public function __construct(private ActivityLogService $activity) {}
+    public function __construct(private ActivityLogService $activity, private DeletedStatsService $deletedStats) {}
 
     public function index(FilterUsersRequest $request): View
     {
@@ -68,7 +70,10 @@ class UserManagementController extends Controller
 
     public function show(User $user): View
     {
-        $user->load(['projects' => fn ($query) => $query->with(['template', 'deployment'])->latest()]);
+        $user->load(['projects' => fn ($query) => $query->with(['template', 'deployment'])->withCount([
+            'stageProgress as stages_total' => fn ($steps) => $steps->countsAsPart(),
+            'stageProgress as stages_completed' => fn ($steps) => $steps->countsAsPart()->where('status', StageProgress::STATUS_COMPLETED),
+        ])->latest()]);
 
         $lastLogin = $user->activityLogs()->where('action', ActivityAction::UserLogin->value)->latest()->value('created_at');
         $activity = ActivityLog::query()->involving($user)->with('user:id,name')->latest()->latest('id')->limit(8)->get();
@@ -107,12 +112,21 @@ class UserManagementController extends Controller
     {
         Gate::authorize('delete', $user);
 
-        Storage::disk('public')->delete(array_filter([$user->avatar, $user->cover]));
+        // The admin types the account's email; capitals and spaces around it do not matter
+        if (mb_strtolower(trim((string) $request->input('confirm_email'))) !== mb_strtolower($user->email)) {
+            return back()->withErrors(['confirm_email' => __('admin.users.delete_mismatch')], 'deleteUser');
+        }
 
-        // Logged first, while the account still exists; deleting it then clears subject_user_id (nullOnDelete)
-        // and the email in the description keeps the row readable
-        $this->activity->log(ActivityAction::UserDeleted, $request->user(), $user->email, subject: $user);
-        $user->delete();
+        DB::transaction(function () use ($request, $user): void {
+            $this->deletedStats->rememberUser($user);
+
+            // Logged first, while the account still exists; deleting it then clears subject_user_id (nullOnDelete)
+            // and the email in the description keeps the row readable
+            $this->activity->log(ActivityAction::UserDeleted, $request->user(), $user->email, subject: $user);
+            $user->delete();
+        });
+
+        Storage::disk('public')->delete(array_filter([$user->avatar, $user->cover]));
 
         return redirect()
             ->route('admin.users.index')

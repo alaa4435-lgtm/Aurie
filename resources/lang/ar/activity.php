@@ -6,6 +6,7 @@ return [
     'actions' => [
         'user_registered' => 'أنشأ حسابًا',
         'user_login' => 'سجّل الدخول',
+        'user_login_failed' => 'محاولة دخول فاشلة',
         'user_logout' => 'سجّل الخروج',
         'email_verified' => 'أكّد بريده الإلكتروني',
         'password_reset' => 'غيّر كلمة المرور',
@@ -13,6 +14,7 @@ return [
         'project_deleted' => 'حذف مشروعًا',
         'project_published' => 'نشر موقعًا',
         'project_unpublished' => 'أوقف مشاركة موقع',
+        'guide_completed' => 'أكمل شرح مرحلة',
         'stage_completed' => 'أكمل مرحلة',
         'user_suspended' => 'أوقف حساب مستخدم',
         'user_reactivated' => 'أعاد تفعيل حساب مستخدم',
@@ -33,6 +35,7 @@ return [
     'sentences' => [
         'user_registered' => ':user أنشأ حسابًا',
         'user_login' => ':user سجّل الدخول',
+        'user_login_failed' => 'محاولة دخول فاشلة: :target',
         'user_logout' => ':user سجّل الخروج',
         'email_verified' => ':user أكّد بريده الإلكتروني',
         'password_reset' => ':user غيّر كلمة المرور',
@@ -40,6 +43,7 @@ return [
         'project_deleted' => ':user حذف مشروعًا',
         'project_published' => ':user نشر موقعًا',
         'project_unpublished' => ':user أوقف مشاركة موقع',
+        'guide_completed' => ':user أكمل شرح مرحلة',
         'stage_completed' => ':user أكمل مرحلة',
         'user_suspended' => ':user أوقف حساب :target',
         'user_reactivated' => ':user أعاد تفعيل حساب :target',

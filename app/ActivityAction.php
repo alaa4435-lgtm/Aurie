@@ -6,6 +6,7 @@ enum ActivityAction: string
 {
     case UserRegistered = 'user_registered';
     case UserLogin = 'user_login';
+    case UserLoginFailed = 'user_login_failed';
     case UserLogout = 'user_logout';
     case EmailVerified = 'email_verified';
     case PasswordReset = 'password_reset';
@@ -13,6 +14,7 @@ enum ActivityAction: string
     case ProjectDeleted = 'project_deleted';
     case ProjectPublished = 'project_published';
     case ProjectUnpublished = 'project_unpublished';
+    case GuideCompleted = 'guide_completed';
     case StageCompleted = 'stage_completed';
     case UserSuspended = 'user_suspended';
     case UserReactivated = 'user_reactivated';
@@ -45,14 +47,17 @@ enum ActivityAction: string
     }
 
     /**
-     * The quick filters of the admin activity log. Project and stage events are only under "All".
+     * The quick filters of the admin activity log.
      *
      * @return array<string, list<self>>
      */
     public static function groups(): array
     {
         return [
-            'signins' => [self::UserLogin, self::UserLogout],
+            'signins' => [self::UserLogin, self::UserLoginFailed, self::UserLogout],
+            'projects' => [self::ProjectCreated, self::ProjectDeleted],
+            'stages' => [self::GuideCompleted, self::StageCompleted],
+            'websites' => [self::ProjectPublished, self::ProjectUnpublished],
             'content' => [self::GuideUpdated, self::WorkspaceUpdated, self::ResourceAdded, self::ResourceUpdated, self::ResourceDeleted, self::SettingsUpdated, self::PictureSettingsUpdated, self::PictureAdded, self::PictureDeleted],
             'accounts' => [
                 self::UserRegistered, self::EmailVerified, self::PasswordReset, self::ProfileUpdated,
@@ -68,7 +73,7 @@ enum ActivityAction: string
     {
         return match ($this) {
             self::GuideUpdated, self::WorkspaceUpdated, self::ResourceAdded, self::ResourceUpdated => 'green',
-            self::UserSuspended, self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted, self::PictureDeleted => 'red',
+            self::UserLoginFailed, self::UserSuspended, self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted, self::PictureDeleted => 'red',
             default => 'plum',
         };
     }
@@ -86,8 +91,9 @@ enum ActivityAction: string
             self::PasswordReset => 'key',
             self::ProjectCreated => 'folder',
             self::ProjectPublished, self::ProjectUnpublished => 'globe',
+            self::GuideCompleted => 'book',
             self::StageCompleted => 'check',
-            self::UserSuspended => 'ban',
+            self::UserSuspended, self::UserLoginFailed => 'ban',
             self::UserDeleted, self::ProjectDeleted, self::ResourceDeleted => 'trash',
             self::GuideUpdated, self::WorkspaceUpdated, self::ResourceAdded, self::ResourceUpdated => 'edit',
             self::SettingsUpdated, self::PictureSettingsUpdated => 'settings',
@@ -97,12 +103,13 @@ enum ActivityAction: string
     }
 
     /**
-     * Admin actions on a learner's account: the row belongs to the admin, its description is the learner's email.
+     * Rows about an account, whose description is that account's email: an admin's action on it (the row belongs to the
+     * admin), or a failed login to it (the row belongs to nobody).
      *
      * @return list<self>
      */
     public static function accountActions(): array
     {
-        return [self::UserSuspended, self::UserReactivated, self::UserDeleted];
+        return [self::UserSuspended, self::UserReactivated, self::UserDeleted, self::UserLoginFailed];
     }
 }

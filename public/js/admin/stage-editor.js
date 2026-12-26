@@ -132,7 +132,14 @@
     /* "Restore original": the boxes are switched off (not sent), the section's name is sent instead */
     function restoreSection(box, isRestoring) {
         showFlex(box.querySelector('[data-restore-note]'), isRestoring);
-        showFlex(box.querySelector('[data-restore-body]'), !isRestoring);
+        const body = box.querySelector('[data-restore-body]');
+        showFlex(body, !isRestoring);
+
+        /* The resources: their rows switch their own fields off when deleted, so the whole list is switched off around them */
+        if (body.matches('fieldset')) {
+            body.disabled = isRestoring;
+        }
+
         box.querySelector('[data-restore-input]').disabled = !isRestoring;
         box.querySelectorAll('[data-restore-body] textarea').forEach((area) => { area.disabled = isRestoring; });
         fitTextareas();
@@ -170,7 +177,11 @@
             });
         }
 
-        markLesson(area.closest('[data-lesson-panel]'));
+        const panel = area.closest('[data-lesson-panel]');
+
+        if (panel) {
+            markLesson(panel);
+        }
     }
 
     function isEdited(area) {
@@ -261,15 +272,16 @@
 
     /* Changed fields + added rows + deleted rows + 1 for a new order */
     function countUnsaved() {
-        const added = keptRows().filter((row) => !row.dataset.resourceId).length;
-        const deleted = rows().filter(isDeleted).length;
+        const isRestoringList = list.closest('fieldset').disabled;
+        const added = isRestoringList ? 0 : keptRows().filter((row) => !row.dataset.resourceId).length;
+        const deleted = isRestoringList ? 0 : rows().filter(isDeleted).length;
         const changed = [...form.querySelectorAll('[data-saved]')].filter((field) => {
             const row = field.closest('[data-resource-row]');
 
-            return !field.disabled && !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
+            return !field.matches(':disabled') && !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
         }).length;
         const order = keptRows().map((row) => row.dataset.resourceId).filter(Boolean);
-        const isMoved = savedOrder.filter((id) => order.includes(id)).join() !== order.join();
+        const isMoved = !isRestoringList && savedOrder.filter((id) => order.includes(id)).join() !== order.join();
 
         return changed + added + deleted + (isMoved ? 1 : 0);
     }
@@ -287,12 +299,13 @@
 
         ['en', 'ar'].forEach((language) => {
             const isEmpty = [...form.querySelectorAll(`textarea[lang="${language}"], [data-title-input="${language}"], [data-note-title="${language}"]`)]
-                .some((field) => !field.disabled && field.value.trim() === '');
+                .some((field) => !field.matches(':disabled') && field.value.trim() === '');
 
             form.querySelector(`[data-empty-dot="${language}"]`).classList.toggle('hidden', !isEmpty);
         });
 
-        form.querySelector('[data-resource-count]').textContent = keptRows().length;
+        const resources = list.closest('fieldset');
+        form.querySelector('[data-resource-count]').textContent = resources.disabled ? resources.dataset.originalCount : keptRows().length;
         form.querySelector('[data-no-resources]').classList.toggle('hidden', rows().length > 0);
     }
 
@@ -533,7 +546,88 @@
 
     /* ---------- Leaving the page ---------- */
 
-    form.addEventListener('submit', () => { isSubmitting = true; });
+    /* Before a save: does it remove a name the workspace checks look for? Then ask first ("Save anyway" always saves).
+       Without an answer from the server (offline, an error in a field, a slow answer) the form is simply sent */
+    const mismatch = document.querySelector('[data-mismatch-dialog]');
+    const CHECK_TIMEOUT = 8000;
+    let isChecked = false;
+    let isChecking = false;
+
+    async function lostNames() {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), CHECK_TIMEOUT);
+
+        try {
+            const response = await fetch(form.dataset.checkUrl, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                redirect: 'error',
+                signal: stop.signal,
+            });
+
+            return response.ok ? (await response.json()).lost : [];
+        } catch (error) {
+            return [];
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function showMismatch(lost) {
+        const copy = (id) => document.getElementById(id).content.firstElementChild.cloneNode(true);
+
+        mismatch.querySelector('[data-mismatch-list]').replaceChildren(...lost.map(({ place, names }) => {
+            const item = copy('mismatch-place');
+            item.querySelector('dt').textContent = place;
+            item.querySelector('dd').append(...names.map((name) => {
+                const chip = copy('mismatch-name');
+                chip.textContent = name;
+
+                return chip;
+            }));
+
+            return item;
+        }));
+        mismatch.showModal();
+    }
+
+    function saveNow() {
+        isChecked = true;
+        form.requestSubmit(form.querySelector('[data-save-all]'));
+    }
+
+    mismatch?.querySelector('[data-mismatch-back]').addEventListener('click', () => mismatch.close());
+    mismatch?.querySelector('[data-mismatch-save]').addEventListener('click', () => {
+        mismatch.close();
+        saveNow();
+    });
+
+    form.addEventListener('submit', async (event) => {
+        /* A stage without a workspace has no checks to match */
+        if (isChecked || !mismatch || unsavedCount === 0) {
+            isChecked = false;
+            isSubmitting = true;
+
+            return;
+        }
+
+        event.preventDefault();
+
+        if (isChecking || mismatch.open) {
+            return;
+        }
+
+        isChecking = true;
+        const lost = await lostNames();
+        isChecking = false;
+
+        if (lost.length > 0) {
+            showMismatch(lost);
+        } else {
+            saveNow();
+        }
+    });
     window.addEventListener('pageshow', () => { isSubmitting = false; });
     window.addEventListener('beforeunload', (event) => {
         if (unsavedCount > 0 && !isSubmitting) {

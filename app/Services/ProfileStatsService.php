@@ -19,12 +19,12 @@ use Illuminate\Support\Collection;
 class ProfileStatsService
 {
     /**
-     * What counts as a day of learning: finishing a stage, starting a project, publishing a website.
+     * What counts as a day of learning: finishing a guide or a stage, starting a project, publishing a website.
      * Signing in and editing the profile do not count.
      *
      * @var list<ActivityAction>
      */
-    public const LEARNING_ACTIONS = [ActivityAction::StageCompleted, ActivityAction::ProjectCreated, ActivityAction::ProjectPublished];
+    public const LEARNING_ACTIONS = [ActivityAction::GuideCompleted, ActivityAction::StageCompleted, ActivityAction::ProjectCreated, ActivityAction::ProjectPublished];
 
     /**
      * @return array{stages: int, certificates: int, sites: int, streak: int}

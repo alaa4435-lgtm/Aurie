@@ -2,7 +2,9 @@
 
 use App\ActivityAction;
 use App\Models\ActivityLog;
+use App\Models\Deployment;
 use App\Models\Project;
+use App\Models\Stage;
 use App\Models\StageProgress;
 use App\Models\User;
 use Database\Seeders\StageSeeder;
@@ -116,7 +118,7 @@ it('deletes a learner with their projects and avatar, keeps the log, and logs it
     $log = ActivityLog::create(['user_id' => $learner->id, 'action' => ActivityAction::UserLogin->value]);
 
     $this->actingAs($this->admin)
-        ->delete(route('admin.users.destroy', $learner))
+        ->delete(route('admin.users.destroy', $learner), ['confirm_email' => ' '.strtoupper($learner->email).' '])
         ->assertRedirect(route('admin.users.index'));
 
     $this->assertModelMissing($learner);
@@ -266,4 +268,53 @@ it('offers in the row menu only what the admin may do', function () {
         ->assertDontSee('action="'.route('admin.users.suspend', $suspended).'"', false)
         ->assertDontSee('action="'.route('admin.users.suspend', $this->admin).'"', false)
         ->assertDontSee('action="'.route('admin.users.destroy', $this->admin).'"', false);
+});
+
+it('shows the progress of each project and a link to its live website', function () {
+    $this->seed(StageSeeder::class);
+    $learner = User::factory()->create();
+    $live = adminProject($learner, ['title' => 'Live Site']);
+    $stopped = adminProject($learner, ['title' => 'Stopped Site']);
+    $builds = Stage::query()->builds()->where('template_id', $live->template_id)->take(3)->get();
+    foreach ($builds as $index => $stage) {
+        StageProgress::create(['project_id' => $live->id, 'stage_id' => $stage->id, 'status' => $index === 0 ? StageProgress::STATUS_COMPLETED : StageProgress::STATUS_LOCKED]);
+    }
+    $deployment = Deployment::factory()->for($live)->create();
+    $offline = Deployment::factory()->for($stopped)->create(['published_at' => null]);
+
+    $this->actingAs($this->admin)->get(route('admin.users.show', $learner))->assertOk()
+        ->assertSee('1 of 3 stages')
+        ->assertSee('href="'.$deployment->url().'"', false)
+        ->assertSee(__('admin.users.view_site'))
+        ->assertDontSee($offline->url());
+
+    // A suspended account's websites are offline
+    $learner->forceFill(['status' => 'suspended'])->save();
+    $this->get(route('admin.users.show', $learner))->assertOk()->assertDontSee('data-project-site', false)->assertSee(__('admin.users.deployed'));
+});
+
+it('deletes nothing until the email of the account is typed', function (?string $typed) {
+    $learner = User::factory()->create(['email' => 'layla@example.com']);
+    $page = route('admin.users.show', $learner);
+
+    $this->actingAs($this->admin)->from($page)->delete(route('admin.users.destroy', $learner), ['confirm_email' => $typed])
+        ->assertRedirect($page);
+
+    $this->assertModelExists($learner);
+    expect(ActivityLog::query()->where('action', ActivityAction::UserDeleted->value)->exists())->toBeFalse();
+
+    // The question opens again with the reason, on both pages
+    expect($this->get($page)->assertSee('id="delete-user-email-error"', false)->getContent())->toMatch('/data-confirm-dialog\s+data-open-now/');
+    $this->delete(route('admin.users.destroy', $learner), ['confirm_email' => $typed]);
+    $this->get(route('admin.users.index'))->assertSee('data-delete-refused', false);
+    $this->assertModelExists($learner);
+})->with([null, '', 'layla@example.co', 'Layla']);
+
+it('asks for the email in both places a user can be deleted from', function () {
+    $learner = User::factory()->create(['email' => 'layla@example.com']);
+
+    foreach ([route('admin.users.index'), route('admin.users.show', $learner)] as $page) {
+        expect($this->actingAs($this->admin)->get($page)->assertSee('data-confirm-email="layla@example.com"', false)->getContent())
+            ->not->toMatch('/data-confirm-dialog\s+data-open-now/');
+    }
 });

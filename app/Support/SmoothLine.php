@@ -3,7 +3,9 @@
 namespace App\Support;
 
 /**
- * The SVG path of a smooth line chart, drawn in a 100 × 100 box (the SVG stretches it to the chart's size).
+ * Places values in a chart. The overview's bars use y() only: they show each day's real number, with no curve between days.
+ *
+ * path() is the SVG path of a smooth line chart, drawn in a 100 × 100 box (the SVG stretches it to the chart's size).
  * Monotone cubic curves: the line passes through every value and never dips below or rises above its neighbours,
  * so an empty day stays exactly on the zero line.
  */

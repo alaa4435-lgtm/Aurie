@@ -6,7 +6,7 @@
     $isFiltered = array_filter($filters) !== [];
     // A chip keeps the search and the dates
     $chipUrl = fn (?string $group): string => route('admin.activity.index', array_filter([
-        ...Arr::only($filters, ['user', 'subject', 'range', 'from', 'to']),
+        ...Arr::only($filters, ['user', 'subject', 'range', 'from', 'to', 'date']),
         'group' => $group,
     ]));
     $dateInput = 'h-9 rounded-lg border border-[#ECE4DC] bg-white py-0 text-sm text-[#2B1730] focus:border-[#935073] focus:outline-none focus:ring-2 focus:ring-[#935073]/30';
@@ -48,6 +48,12 @@
                 @endforeach
             </div>
         </div>
+
+        {{-- Straight to a day: it and everything before it, without "Load more" --}}
+        <label class="flex items-center gap-1.5 text-xs text-[#6E5B70]">
+            {{ __('admin.activity.date') }}
+            <input type="date" name="date" value="{{ $filters['date'] ?? '' }}" max="{{ today()->toDateString() }}" class="{{ $dateInput }} px-2" data-go-to-date>
+        </label>
     </x-admin.filter-row>
 
     <div data-swap="results">
@@ -79,14 +85,16 @@
                 @endforeach
             </div>
 
-            <div class="mt-4 flex justify-center gap-3" data-more>
+            <div class="mt-4 flex flex-wrap justify-center gap-3" data-more>
                 @php $moreButton = 'inline-flex h-10 items-center rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#502D55]'; @endphp
                 {{-- Without JavaScript "Load more" opens the next page, so there is a way back --}}
                 @unless ($logs->onFirstPage())
                     <a href="{{ $logs->url(1) }}" class="{{ $moreButton }}">{{ __('admin.activity.newest') }}</a>
+                    <a href="{{ $logs->previousPageUrl() }}" class="{{ $moreButton }}">{{ __('admin.activity.previous') }}</a>
                 @endunless
                 @if ($logs->hasMorePages())
                     <a href="{{ $logs->nextPageUrl() }}" class="{{ $moreButton }}" data-load-more>{{ __('admin.activity.load_more') }}</a>
+                    <a href="{{ $logs->url($logs->lastPage()) }}" class="{{ $moreButton }}" data-oldest>{{ __('admin.activity.oldest') }}</a>
                 @endif
             </div>
         @endif

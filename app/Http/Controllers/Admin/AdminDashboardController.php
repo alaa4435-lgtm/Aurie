@@ -17,6 +17,9 @@ class AdminDashboardController extends Controller
     {
         return view('admin.dashboard', [
             'totals' => $stats->totals(),
+            'recentStages' => $stats->recentStages(self::CHART_DAYS),
+            'inactiveLearners' => $stats->inactiveLearners(),
+            'aiToday' => $stats->aiRequestsToday(),
             'signups' => $stats->signupsPerDay(self::CHART_DAYS),
             'completedStages' => $stats->completedStagesPerDay(self::CHART_DAYS),
             'days' => self::CHART_DAYS,

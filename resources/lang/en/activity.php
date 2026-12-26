@@ -6,6 +6,7 @@ return [
     'actions' => [
         'user_registered' => 'Signed up',
         'user_login' => 'Logged in',
+        'user_login_failed' => 'Failed login',
         'user_logout' => 'Logged out',
         'email_verified' => 'Verified email',
         'password_reset' => 'Reset password',
@@ -13,6 +14,7 @@ return [
         'project_deleted' => 'Deleted a project',
         'project_published' => 'Deployed a website',
         'project_unpublished' => 'Stopped sharing a website',
+        'guide_completed' => 'Finished a guide',
         'stage_completed' => 'Completed a stage',
         'user_suspended' => 'Suspended a user',
         'user_reactivated' => 'Reactivated a user',
@@ -33,6 +35,7 @@ return [
     'sentences' => [
         'user_registered' => ':user signed up',
         'user_login' => ':user logged in',
+        'user_login_failed' => 'Failed login: :target',
         'user_logout' => ':user logged out',
         'email_verified' => ':user verified their email',
         'password_reset' => ':user reset their password',
@@ -40,6 +43,7 @@ return [
         'project_deleted' => ':user deleted a project',
         'project_published' => ':user deployed a website',
         'project_unpublished' => ':user stopped sharing a website',
+        'guide_completed' => ':user finished a guide',
         'stage_completed' => ':user completed a stage',
         'user_suspended' => ':user suspended :target',
         'user_reactivated' => ':user reactivated :target',

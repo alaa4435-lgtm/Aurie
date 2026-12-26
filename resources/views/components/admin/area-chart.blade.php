@@ -1,6 +1,6 @@
 {{--
-    A small area chart, one point per day (inline SVG, no chart library). The line comes from App\Support\SmoothLine.
-    public/js/admin/area-chart.js shows the dot and the tooltip (pointer, or arrow keys once a day has the focus).
+    A small chart of real daily numbers: one bar per day, no line or curve between them (plain HTML, no chart library).
+    public/js/admin/area-chart.js shows the tooltip (pointer, or arrow keys once a day has the focus).
     Screen readers get a one-line summary and the same numbers as a table.
     Usage: <x-admin.area-chart name="signups" :title="__('admin.dashboard.charts.signups')" :series="$signups" :days="14" />
     $series: list of ['date' => Carbon, 'total' => int]
@@ -12,7 +12,6 @@
     $count = count($series);
     $sum = array_sum($values);
     $max = max(1, ...$values);
-    $line = \App\Support\SmoothLine::path($values, $max);
     $period = __('admin.dashboard.charts.period', ['days' => $days]);
     $busiest = collect($series)->sortByDesc('total')->first();
     $summary = $sum === 0
@@ -41,19 +40,14 @@
                     <div class="pointer-events-none absolute inset-x-0 {{ $position }} border-t border-[#ECE4DC]" data-grid-line></div>
                 @endforeach
 
-                {{-- Time runs with the reading direction: mirrored in Arabic --}}
-                <svg class="pointer-events-none absolute inset-0 h-full w-full overflow-visible rtl:-scale-x-100" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="{{ $line }} L100 100 L0 100 Z" fill="#502D55" fill-opacity="0.08"/>
-                    <path d="{{ $line }}" fill="none" stroke="#502D55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-                </svg>
-
-                {{-- One Tab stop per chart (the last day); the arrow keys move between the days --}}
+                {{-- One bar per day, as high as that day's number: nothing is drawn between the days. In reading direction.
+                     One Tab stop per chart (the last day); the arrow keys move between the days --}}
                 @foreach ($series as $index => $day)
                     <button type="button" tabindex="{{ $loop->last ? 0 : -1 }}" data-day data-value="{{ number_format($day['total']) }}" data-date="{{ $day['date']->translatedFormat('j F') }}"
                             aria-label="{{ $day['date']->translatedFormat('j F') }}: {{ $day['total'] }}"
-                            class="group pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full outline-none rtl:translate-x-1/2"
-                            style="inset-inline-start: {{ \App\Support\SmoothLine::x($index, $count) }}%; top: {{ \App\Support\SmoothLine::y($day['total'], $max) }}%">
-                        <span class="block h-full w-full rounded-full border-2 border-white bg-[#502D55] opacity-0 group-data-[active=true]:opacity-100 group-focus-visible:opacity-100 group-focus-visible:outline group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-[#502D55]"></span>
+                            class="group pointer-events-none absolute inset-y-0 rounded-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#502D55]"
+                            style="inset-inline-start: {{ round($index / $count * 100, 3) }}%; width: {{ round(100 / $count, 3) }}%">
+                        <span class="absolute inset-x-[18%] bottom-0 rounded-t-[3px] bg-[#502D55] group-data-[active=true]:bg-[#935073]" style="height: {{ round(100 - \App\Support\SmoothLine::y($day['total'], $max), 3) }}%" data-bar></span>
                     </button>
                 @endforeach
 
@@ -68,7 +62,7 @@
                     <span class="absolute start-0">{{ $series[0]['date']->translatedFormat('j M') }}</span>
                 @endif
                 @if ($count > 2)
-                    <span class="absolute -translate-x-1/2 rtl:translate-x-1/2" style="inset-inline-start: {{ \App\Support\SmoothLine::x($middle, $count) }}%">{{ $series[$middle]['date']->translatedFormat('j M') }}</span>
+                    <span class="absolute -translate-x-1/2 rtl:translate-x-1/2" style="inset-inline-start: {{ round(($middle + 0.5) / $count * 100, 3) }}%">{{ $series[$middle]['date']->translatedFormat('j M') }}</span>
                 @endif
                 @if ($count > 1)
                     <span class="absolute end-0">{{ $series[$count - 1]['date']->translatedFormat('j M') }}</span>

@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-25_
+_Last updated: 2026-12-27_
 
 ## Overview
 Bilingual (en/ar) learning platform where learners build web projects (portfolio, landing page) from templates, stage by stage. Laravel 12 / PHP 8.5 (Herd php85), Breeze (Blade + Tailwind), Pest, served by Herd.
@@ -151,7 +151,7 @@ On the real server only, **never on a development computer**: with these caches 
 - Gemini through `App\Services\Ai\AiProvider` (interface) + `GeminiProvider` (Laravel Http, `x-goog-api-key` header, `thinkingLevel: low`), bound in `AppServiceProvider`. Config `config/ai.php` (+ `.env`: `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` default `gemini-3.8-flash`, `AI_TIMEOUT` 15, `AI_DAILY_LIMIT` 30). System prompt and task prompts live in `config/ai.php` (`prompts.*`), with the Arabic style rules.
 - `AiAssistantService`: `explain` / `hint` / `check` / `state`. Gates in order: off or no key, daily limit (successful rows today), 3-second throttle (`RateLimiter` `ai-mentor:{id}`). Errors store a row with status `error` and never count. Hint level = successful hint rows of the stage after `completed_at` (so it resets on completion), max 3; earlier hints are sent along. Check re-runs `StageBuildVerifier` and returns its result unchanged; the AI only explains the unmet requirements of the first open file. Learner name words and email are replaced by `[name]` / `[email]` before sending; code sits between `<<<CODE` / `CODE>>>` markers (markers inside the code are broken). Output: fences/headers/bullets stripped, long inline code dropped outside Explain, escaped, inline code only.
 - Routes `ai.explain|hint|check` (POST `/stage-progress/{id}/ai/...`, `AiMentorController`, `AiMentorRequest` extends `SaveStageCodeRequest`); 429 limited/throttled, 503 off/error, Check always 200. Table `ai_messages`.
-- Admin Settings page (`admin.settings.edit|update`, `SettingsController`, table `settings` + `App\Support\AiSettings`): AI on/off and daily limit (empty = no limit); each change logs `ActivityAction::SettingsUpdated`.
+- Admin Settings page (`admin.settings.edit|update`, `SettingsController`, table `settings` + `App\Support\AiSettings`): AI on/off and daily limit (empty = no limit); each change logs `ActivityAction::SettingsUpdated`. Layout (2026-12-26): one `x-admin.setting-row` per setting (name + short help, control at the end) and `x-admin.switch`; English texts stay under 50 characters (`SettingsPageTest`); shorter Arabic drafts wait in `arabic_strings.txt`.
 - Workspace bar: `[data-mentor]` block (robot, label, status line with amber alert `#B45309`, Try again, Last answer, "N left today") + Explain / Hint + primary Check my work; answer card `[data-ai-card]` above the bar (bottom sheet under 640px). JS `public/js/workspace/mentor.js` (`createMentor`), wired in `main.js`. Lang `ai.*` en/ar, privacy sentence in section 3.
 - Tests: `AiMentorTest`, `SettingsPageTest`, `AdminAccessTest` settings routes. Screenshots checked at 1440 + 390, en + ar.
 - **Live check (2026-12-23):** local `.env` uses `AI_MODEL=gemini-3.5-flash-lite` (Explain, Hint and Check all answered). `gemini-3.8-flash` was overloaded (503 / over the 15s timeout) and `gemini-2.5-flash` is closed to new keys. A 403 "free tier is not available for this project" means the Google project needs billing or a key from another project.
@@ -588,3 +588,14 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - Lesson texts: `2026_12_25_150000_make_rewritten_arabic_live` + `lesson-updates/rewritten-arabic.json` (24 texts); the seeders match.
 - "القسم الرئيسي" stays the name of the hero section (UsabilityBatchTwoTest C13); `project.stage_done.*` no longer exists.
 - An HTML attribute is "سمة", a CSS property is "خاصية" (`ArabicAttributeWordTest`); made live by `2026_12_25_160000_name_html_attributes_in_arabic`.
+
+## Admin fixes (2026-12-27, branch `admin-fixes`, merged into local `main`, no migrations)
+One commit per item of the admin review; items 1 to 11 done, item 12 (drafts and history) not built, see below.
+- **Activity log:** a finished guide is `GuideCompleted`, a finished build step `StageCompleted` (old rows untouched). `UserLoginFailed` keeps the typed email only. Groups projects / stages / websites, "Go to date", "Go to the oldest"; stage names follow the interface language (`ActivityLog::details()`).
+- **Access:** `->missing()` on the admin route group: anyone but an admin gets 403 for missing and existing records alike.
+- **Settings:** `public/js/admin/unsaved-warning.js` (any form with `data-saved` fields).
+- **Overview:** six cards; charts are one bar per day (`x-admin.area-chart`, no curve). "Inactive" = active learner, account 7+ days old, nothing in the activity log for 7 days.
+- **Deleting an account** needs its email typed (`x-admin.confirm-email`, checked in `UserManagementController::destroy`, bag `deleteUser`). `DeletedStatsService` keeps sign-ups and completed stages per day in the settings row `stats.deleted`, so the charts of the past stay; call it before any new way of deleting users or projects.
+- **Content editor:** "Restore original" for objective, concepts, requirements (fills the box) and resources (`restore_resources`, done on save) from `StageGuideSeeder::original()`. `StageCheckMatchService` (route `admin.content.guide.check`) tries the save, undoes it and lists the names the checks look for that would disappear; the editor asks before saving, never blocks. `StageEditorVersion` + hidden `loaded_version`: a save over another admin's newer save is refused once, with the typed text kept.
+- **Drafts and history:** the owner decided not to build it.
+- **AI mentor in Arabic:** always «المرشد الذكي» (`ArabicMentorNameTest`), except three `admin.settings` texts that the owner keeps as they are; no database value had the old name.

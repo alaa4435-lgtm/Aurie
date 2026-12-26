@@ -40,9 +40,11 @@
           data-saved-order="{{ json_encode($stage->resources->modelKeys()) }}" data-unsaved-forms="{{ json_encode(__('admin.content.unsaved')) }}"
           data-moved-text="{{ __('admin.content.moved') }}" data-move-label="{{ __('admin.content.move') }}"
           data-delete-label="{{ __('admin.content.delete_resource') }}" data-untitled="{{ __('admin.content.untitled') }}"
-          data-step-label="{{ __('admin.content.lessons.types.step') }}" data-place-start="{{ __('admin.content.lessons.place_start') }}" data-place-after="{{ __('admin.content.lessons.place_after') }}" data-note-label="{{ __('admin.content.lessons.note_label') }}" data-full-code-updated="{{ __('admin.content.lessons.full_code_updated') }}">
+          data-step-label="{{ __('admin.content.lessons.types.step') }}" data-place-start="{{ __('admin.content.lessons.place_start') }}" data-place-after="{{ __('admin.content.lessons.place_after') }}" data-note-label="{{ __('admin.content.lessons.note_label') }}" data-full-code-updated="{{ __('admin.content.lessons.full_code_updated') }}" data-check-url="{{ route('admin.content.guide.check', $stage) }}">
         @csrf
         @method('PUT')
+        {{-- What this page was opened with: another admin's save in between is noticed (StageEditorVersion) --}}
+        <input type="hidden" name="loaded_version" value="{{ old('loaded_version', $version) }}">
 
         {{-- Editor header, sticky under the site header: where you are, save, sections, language --}}
         <div class="sticky top-16 z-30 -mx-4 border-b border-transparent bg-[#FAFAFA] px-4 pt-3 transition-[background-color,box-shadow,border-color] duration-200 data-[stuck=true]:border-[#ECE4DC] data-[stuck=true]:bg-white data-[stuck=true]:shadow-[0_8px_16px_-12px_rgba(43,23,48,0.25)] sm:-mx-6 sm:px-6 lg:-mx-4 lg:px-4" data-save-bar data-stuck="false">
@@ -114,6 +116,14 @@
             </div>
         </div>
 
+        @if (session('stage_changed'))
+            <div role="alert" class="mt-4 rounded-xl border border-[#935073] bg-[#F6DBC0]/40 p-5" data-stage-changed>
+                <p class="text-sm font-semibold text-[#2B1730]">{{ __('admin.content.changed_title') }}</p>
+                <p class="mt-1 text-sm leading-6 text-[#6E5B70]">{{ __('admin.content.changed_text') }}</p>
+                <a href="{{ route('admin.content.edit', $stage) }}" target="_blank" class="mt-3 inline-flex min-h-[44px] items-center rounded-lg border border-[#ECE4DC] bg-white px-4 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.content.changed_open') }}<span class="sr-only"> ({{ __('admin.content.lessons.new_tab') }})</span></a>
+            </div>
+        @endif
+
         {{-- Objective and concepts, requirements --}}
         @foreach (['objective' => ['objective', 'concepts'], 'requirements' => ['requirements']] as $section => $fields)
             <div role="tabpanel" id="panel-{{ $section }}" aria-labelledby="tab-{{ $section }}" data-panel="{{ $section }}" class="{{ $panel }} mt-4 flex flex-col gap-5">
@@ -127,14 +137,24 @@
                             $field = $name.'_'.$locale;
                             $isList = $name !== 'objective';
                             $saved = $isList ? $savedLines($field) : (string) $guide?->{$field};
+                            $value = old($field, $saved);
+                            // "Restore original" fills the box; the save keeps it like any other edit
+                            $default = $originalGuide === null ? null : ($isList ? implode("\n", $originalGuide[$field]) : $originalGuide[$field]);
+                            $isEdited = $default !== null && str_replace("\r\n", "\n", (string) $value) !== $default;
                             $error = $errors->first($field) ?: $errors->first($field.'.*');
                             $describedBy = trim(($isList ? $field.'-help ' : '').($error ? $field.'-error' : ''));
                         @endphp
-                        <div data-locale="{{ $locale }}">
+                        <div data-locale="{{ $locale }}" data-text-block="{{ $name }}">
                             <x-admin.field :for="$field" :label="__('admin.labels.'.$name)" :help="$isList ? __('admin.content.one_per_line') : null" :error="$error">
+                                @if ($default !== null)
+                                    <x-slot:actions>
+                                        <button type="button" data-reset-text="{{ $field }}" @class(['text-xs font-semibold text-[#502D55] transition-colors hover:text-[#935073]', $focusRing, 'hidden' => ! $isEdited])>{{ __('admin.workspace.restore') }}<span class="sr-only">: {{ __('admin.labels.'.$name) }}</span></button>
+                                        <x-admin.badge tone="peach" :class="$isEdited ? '' : 'hidden'" data-edited-badge="{{ $field }}">{{ __('admin.content.lessons.edited') }}</x-admin.badge>
+                                    </x-slot:actions>
+                                @endif
                                 <x-admin.textarea :id="$field" :name="$field" :lang="$locale" :dir="$locale === 'ar' ? 'rtl' : 'ltr'" rows="3" required
-                                                  class="resize-none overflow-hidden" data-auto-height :data-saved="$saved"
-                                                  :aria-describedby="$describedBy ?: null" :invalid="(bool) $error">{{ old($field, $saved) }}</x-admin.textarea>
+                                                  class="resize-none overflow-hidden" data-auto-height :data-saved="$saved" :data-default="$default"
+                                                  :aria-describedby="$describedBy ?: null" :invalid="(bool) $error">{{ $value }}</x-admin.textarea>
                             </x-admin.field>
                         </div>
                     @endforeach
@@ -164,7 +184,24 @@
         @endif
 
         {{-- Resources --}}
-        <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" data-panel="resources" class="mt-4 overflow-hidden rounded-xl border border-[#ECE4DC] bg-white">
+        @php $isRestoringResources = $originalResources['is_restoring'] ?? false; @endphp
+        <div role="tabpanel" id="panel-resources" aria-labelledby="tab-resources" data-panel="resources" class="mt-4 overflow-hidden rounded-xl border border-[#ECE4DC] bg-white" data-restore-box="resources">
+            {{-- "Restore original": the list is switched off (a disabled fieldset is not sent), the server puts the original back --}}
+            @if ($originalResources['is_edited'] ?? false)
+                @php $quietButton = 'inline-flex h-8 shrink-0 items-center rounded-lg border border-[#ECE4DC] bg-white px-3 text-[13px] font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] '.$focusRing; @endphp
+                <input type="hidden" name="restore_resources" value="1" data-saved="" data-restore-input @disabled(! $isRestoringResources)>
+                <div @class(['m-5 items-center justify-between gap-3 rounded-lg border border-dashed border-[#B9A5BA] px-4 py-3 text-sm text-[#6E5B70]', 'flex' => $isRestoringResources, 'hidden' => ! $isRestoringResources]) data-restore-note>
+                    <p>{{ __('admin.content.restore_resources_note') }}</p>
+                    <button type="button" data-undo-section class="{{ $quietButton }}">{{ __('admin.content.undo') }}</button>
+                </div>
+            @endif
+            <fieldset @class(['min-w-0 flex-col', 'flex' => ! $isRestoringResources, 'hidden' => $isRestoringResources]) data-restore-body data-original-count="{{ $originalResources['count'] ?? 0 }}" @disabled($isRestoringResources)>
+            @if ($originalResources['is_edited'] ?? false)
+                <div class="flex items-center gap-3 border-b border-[#ECE4DC] px-5 py-3">
+                    <x-admin.badge tone="peach">{{ __('admin.content.lessons.edited') }}</x-admin.badge>
+                    <button type="button" data-restore-section class="{{ $quietButton }}">{{ __('admin.workspace.restore') }}</button>
+                </div>
+            @endif
             @error('resources')
                 <p class="px-5 pt-4 text-xs font-medium text-[#B91C1C]" data-row-error>{{ $message }}</p>
             @enderror
@@ -181,10 +218,34 @@
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 {{ __('admin.content.add_resource') }}
             </button>
+            </fieldset>
         </div>
 
         <p class="sr-only" aria-live="polite" data-announce></p>
     </form>
+
+    {{-- Before a save that removes a name the workspace checks look for (stage-editor.js fills the list) --}}
+    @if ($workspace !== [])
+    <dialog id="mismatch" aria-labelledby="mismatch-title" aria-describedby="mismatch-text" data-mismatch-dialog
+            class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#ECE4DC] bg-white p-0 text-start shadow-xl backdrop:bg-[#2B1730]/50">
+        <div class="p-6 sm:p-8">
+            <h2 id="mismatch-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.content.mismatch.title') }}</h2>
+            <p id="mismatch-text" class="mt-2 text-sm leading-6 text-[#6E5B70]">{{ __('admin.content.mismatch.text') }}</p>
+            <dl class="mt-4 flex max-h-[40vh] flex-col gap-3 overflow-y-auto rounded-lg bg-[#F8F4E9] px-4 py-3" data-mismatch-list></dl>
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" data-mismatch-save class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.content.mismatch.save') }}</button>
+                <button type="button" data-mismatch-back autofocus class="min-h-[44px] rounded-lg bg-[#502D55] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F2244] {{ $focusRing }}">{{ __('admin.content.mismatch.back') }}</button>
+            </div>
+        </div>
+    </dialog>
+    <template id="mismatch-place">
+        <div>
+            <dt class="text-xs font-semibold text-[#502D55]"></dt>
+            <dd class="mt-1.5 flex flex-wrap gap-1.5"></dd>
+        </div>
+    </template>
+    <template id="mismatch-name"><bdi dir="ltr" class="rounded border border-[#ECE4DC] bg-white px-1.5 font-mono text-xs leading-6 text-[#502D55]"></bdi></template>
+    @endif
 
     @if ($lessons !== [])
         @php($emptyTexts = array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, ['default' => '', 'saved' => '', 'value' => '', 'is_edited' => false]))

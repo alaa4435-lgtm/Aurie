@@ -10,6 +10,7 @@ use App\Models\User;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Support\Arr;
 
 beforeEach(function () {
     $this->withoutVite();
@@ -350,5 +351,75 @@ it('does not let a learner open or save the editor', function () {
 
     $this->actingAs(User::factory()->create())->get(route('admin.content.edit', $stage))->assertForbidden();
     $this->put(route('admin.content.guide.update', $stage), guideForm(['deleted_resources' => [$resource->id]]))->assertForbidden();
+    $this->assertModelExists($resource);
+});
+
+it('has the seeded text and resources as the original of every guide', function () {
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class]);
+
+    foreach (Stage::guides()->with(['template', 'guide', 'resources' => fn ($query) => $query->orderBy('sort_order')])->get() as $stage) {
+        $original = StageGuideSeeder::original($stage);
+
+        foreach (['objective', 'concepts', 'requirements'] as $field) {
+            foreach (['en', 'ar'] as $locale) {
+                expect($original['guide']["{$field}_{$locale}"])->toBe($stage->guide->{"{$field}_{$locale}"});
+            }
+        }
+
+        expect($stage->resources->map->only(['title_en', 'title_ar', 'url', 'type'])->all())->toEqual($original['resources']);
+
+        // Nothing is edited yet: nothing to restore
+        $html = $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertOk()->getContent();
+        expect($html)->not->toContain('name="restore_resources"')
+            ->and(preg_match_all('/data-edited-badge="(objective|concepts|requirements)_/', $html))->toBe(6)
+            ->and(preg_match_all('/<span class="[^"]*\bhidden\b[^"]*" data-edited-badge="(objective|concepts|requirements)_/', $html))->toBe(6);
+    }
+
+    expect(StageGuideSeeder::original(Stage::builds()->firstOrFail()))->toBeNull()
+        ->and(StageGuideSeeder::original(Stage::guides()->firstOrFail()->forceFill(['slug' => 'new-guide'])))->toBeNull();
+});
+
+it('offers the original of a text the admin changed', function () {
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class]);
+    $stage = Stage::guides()->where('slug', 'navbar-guide')->firstOrFail();
+    $original = $stage->guide->objective_en;
+    $stage->guide->update(['objective_en' => 'Something else.']);
+
+    $html = $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertOk()
+        ->assertSee('data-default="'.e($original).'"', false)->getContent();
+
+    expect($html)->toMatch('/<button type="button" data-reset-text="objective_en" class="(?![^"]*\bhidden\b)/')
+        ->toMatch('/<button type="button" data-reset-text="objective_ar" class="[^"]*\bhidden\b/');
+});
+
+it('restores the original resources and only them', function () {
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class]);
+    $stage = Stage::guides()->where('slug', 'navbar-guide')->firstOrFail();
+    $saved = fn () => $stage->resources()->orderBy('sort_order')->get()->map->only(['id', 'title_en', 'title_ar', 'url', 'type', 'sort_order'])->all();
+    $before = $saved();
+    $kept = $stage->resources()->orderBy('sort_order')->first();
+    $kept->update(['title_en' => 'Changed', 'sort_order' => 9]);
+    $stage->resources()->whereKeyNot($kept->id)->first()->delete();
+    $added = StageResource::factory()->create(['stage_id' => $stage->id, 'url' => 'https://example.com/added']);
+    $elsewhere = StageResource::query()->where('stage_id', '!=', $stage->id)->count();
+
+    $this->actingAs($this->admin)->get(route('admin.content.edit', $stage))->assertSee('name="restore_resources"', false);
+    $this->put(route('admin.content.guide.update', $stage), guideForm(['restore_resources' => '1', 'resources' => ['x' => ['title_en' => 'Ignored', 'title_ar' => 'Ignored', 'url' => 'https://example.com/ignored', 'type' => 'article']]]))
+        ->assertSessionHasNoErrors();
+
+    expect(array_map(fn (array $row) => Arr::except($row, 'id'), $saved()))->toBe(array_map(fn (array $row) => Arr::except($row, 'id'), $before))
+        ->and($saved()[0]['id'])->toBe($kept->id)
+        ->and(StageResource::query()->where('stage_id', '!=', $stage->id)->count())->toBe($elsewhere)
+        ->and($stage->guide()->first()->objective_en)->toBe('Build the page header.');
+    $this->assertModelMissing($added);
+});
+
+it('leaves the resources alone when a stage has no original', function () {
+    $this->seed([TemplateSeeder::class, StageSeeder::class]);
+    $stage = tap(Stage::guides()->firstOrFail())->update(['slug' => 'new-guide']);
+    $resource = StageResource::factory()->create(['stage_id' => $stage->id]);
+
+    $this->actingAs($this->admin)->put(route('admin.content.guide.update', $stage), guideForm(['restore_resources' => '1']))->assertSessionHasNoErrors();
+
     $this->assertModelExists($resource);
 });
