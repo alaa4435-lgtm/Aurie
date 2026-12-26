@@ -441,11 +441,11 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'text-align', 'value' => 'center'],
+                            self::HERO_TEXT_PLACE,
                             ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => ['padding', 'padding-block', 'padding-inline', 'padding-top', 'padding-bottom', 'padding-left', 'padding-right', 'padding-inline-start', 'padding-inline-end']],
                         ],
-                        'message_en' => 'Put the hero text in the middle and add space inside: `.hero { text-align: center; padding: 40px 20px; }`',
-                        'message_ar' => 'ضع نص القسم الرئيسي في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 40px 20px; }`',
+                        'message_en' => 'Choose where the hero text sits (`center` or `left`) and add space inside, for example `.hero { text-align: center; padding: 40px 20px; }`',
+                        'message_ar' => 'اختر مكان نص القسم الرئيسي (`center` أو `right`) وأضف مسافة داخلية، مثلاً `.hero { text-align: center; padding: 40px 20px; }`',
                     ],
                     [
                         'type' => 'css_selector_matches', 'target' => '.hero h1', 'property' => 'font-size',
@@ -590,6 +590,13 @@ class StageBuildSeeder extends Seeder
     /**
      * Padding written any way: the shorthand, logical or one side.
      */
+    /** The hero text has a place the learner chose: text-align (center, left, …), or words and picture side by side. */
+    private const HERO_TEXT_PLACE = ['type' => 'any_of', 'checks' => [
+        ['type' => 'css_selector_matches', 'target' => ['.hero', '.hero div', '.hero h1', '.hero p'], 'property' => 'text-align', 'allow_media' => true],
+        ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'display', 'value' => 'flex', 'allow_media' => true],
+        ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'display', 'value' => 'grid', 'allow_media' => true],
+    ]];
+
     /** A footer link with a full web address (http:// or https://): any website counts. */
     private const FULL_LINK = 'footer a[href^="http://"], footer a[href^="https://"]';
 
@@ -728,16 +735,16 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => ['border', 'border-style']],
+                            ['type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => ['border', 'border-style', 'border-top', 'border-bottom', 'border-left', 'border-right', 'border-block', 'border-inline', 'border-inline-start', 'border-inline-end', 'outline', 'box-shadow', ...self::ANY_BACKGROUND]],
                             ['type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => 'border-radius'],
                         ],
-                        'message_en' => 'Give each card a border and round corners, for example `.card { border: 1px solid lightgray; border-radius: 12px; }`',
-                        'message_ar' => 'أعطِ كل بطاقة إطاراً وزوايا مدورة، مثلاً `.card { border: 1px solid lightgray; border-radius: 12px; }`',
+                        'message_en' => 'Make each card stand out with a border, a shadow or a background, and give it round corners, for example `.card { border: 1px solid lightgray; border-radius: 12px; }`',
+                        'message_ar' => 'اجعل كل بطاقة بارزة بإطار أو ظل أو خلفية، مع زوايا مدورة، مثلاً `.card { border: 1px solid lightgray; border-radius: 12px; }`',
                     ],
                     [
-                        'type' => 'css_selector_matches', 'target' => '#projects .card', 'property' => self::PADDING,
-                        'message_en' => 'Add space inside each card, for example `.card { padding: 16px; }`',
-                        'message_ar' => 'أضف مسافة داخل كل بطاقة، مثلاً `.card { padding: 16px; }`',
+                        'type' => 'css_selector_matches', 'target' => ['#projects .card', '#projects .card div'], 'property' => self::PADDING,
+                        'message_en' => 'Add space inside each card, for example `.card { padding: 16px; }`. If a photo reaches the edges of the card, give the padding to a `<div>` around the words.',
+                        'message_ar' => 'أضف مسافة داخل كل بطاقة، مثلاً `.card { padding: 16px; }`. إذا كانت الصورة تصل إلى حواف البطاقة، فضع المسافة على `<div>` حول الكلمات.',
                     ],
                     [
                         'type' => 'css_selector_matches', 'target' => '#projects .card', 'state' => 'hover', 'property' => ['border', 'border-color', ...self::ANY_BACKGROUND, 'box-shadow'],
@@ -1155,11 +1162,11 @@ class StageBuildSeeder extends Seeder
                     [
                         'type' => 'all_of',
                         'checks' => [
-                            ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => 'text-align', 'value' => 'center'],
+                            self::HERO_TEXT_PLACE,
                             ['type' => 'css_selector_matches', 'target' => '.hero', 'property' => self::PADDING],
                         ],
-                        'message_en' => 'Put the text in the middle and add space inside: `.hero { text-align: center; padding: 48px 20px; }`',
-                        'message_ar' => 'ضع النص في الوسط وأضف مسافة داخلية: `.hero { text-align: center; padding: 48px 20px; }`',
+                        'message_en' => 'Choose where the text sits (`center` or `left`) and add space inside, for example `.hero { text-align: center; padding: 48px 20px; }`',
+                        'message_ar' => 'اختر مكان النص (`center` أو `right`) وأضف مسافة داخلية، مثلاً `.hero { text-align: center; padding: 48px 20px; }`',
                     ],
                     [
                         'type' => 'css_selector_matches', 'target' => '.hero h1', 'property' => 'font-size',
@@ -1272,10 +1279,14 @@ class StageBuildSeeder extends Seeder
                         'type' => 'all_of',
                         'checks' => [
                             ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns'],
-                            ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns', 'media_only' => true],
+                            // One line that fits the columns to the screen does the work of the media query
+                            ['type' => 'any_of', 'checks' => [
+                                ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns', 'media_only' => true],
+                                ['type' => 'css_selector_matches', 'target' => '#features', 'property' => 'grid-template-columns', 'contains' => ['auto-fit', 'auto-fill']],
+                            ]],
                         ],
-                        'message_en' => 'One column on phones, three on wide screens: `.features { grid-template-columns: 1fr; }` and `@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`',
-                        'message_ar' => 'عمود واحد على الهاتف وثلاثة أعمدة على الشاشات العريضة: `.features { grid-template-columns: 1fr; }` و`@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`',
+                        'message_en' => 'One column on phones, three on wide screens: `.features { grid-template-columns: 1fr; }` and `@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`. Or one line that does both: `.features { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }`',
+                        'message_ar' => 'عمود واحد على الهاتف وثلاثة أعمدة على الشاشات العريضة: `.features { grid-template-columns: 1fr; }` و`@media (min-width: 600px) { .features { grid-template-columns: repeat(3, 1fr); } }`. أو سطر واحد يقوم بالأمرين: `.features { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }`',
                     ],
                 ],
             ],

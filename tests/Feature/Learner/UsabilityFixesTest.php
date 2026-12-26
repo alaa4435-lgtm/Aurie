@@ -372,3 +372,22 @@ it('gives the workspace the waiting text in english and arabic', function (strin
     ['en', 'Saving your work…'],
     ['ar', 'جارٍ حفظ عملك…'],
 ]);
+
+it('reads a ; { or } inside quotes or url() as part of the value, and still finds a real mistake after it', function () {
+    $font = 'https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500&display=swap';
+    $results = runCodeCheck([
+        ['fn' => 'checkCss', 'args' => ["@import url('{$font}');\nh1 { color: red; }"]],
+        ['fn' => 'checkCss', 'args' => ["@import url(\"{$font}\");"]],
+        ['fn' => 'checkCss', 'args' => ["@import url({$font});\nh1 { color: red; }"]],
+        ['fn' => 'checkCss', 'args' => ["@import '{$font}';"]],
+        ['fn' => 'checkCss', 'args' => ['.quote::before { content: "}{;"; }']],
+        ['fn' => 'checkHtml', 'args' => ["<head><link href=\"{$font}\" rel=\"stylesheet\"></head>"]],
+        ['fn' => 'checkCss', 'args' => ["@import url('{$font}');\ncolor: red;"]],
+        ['fn' => 'checkCss', 'args' => ["@import url('{$font}');\nh1 { color: red;"]],
+    ]);
+
+    expect(array_slice($results, 0, 6))->each->toBe([])
+        ->and(array_column($results[6], 'key'))->toBe(['css_missing_braces'])
+        ->and($results[6][0]['line'])->toBe(2)
+        ->and(array_column($results[7], 'key'))->toBe(['css_not_closed']);
+});

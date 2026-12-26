@@ -127,8 +127,9 @@ it('does nothing on a fresh install: the seeders already wrote the new values', 
     lessonUpdates()->up();
     $output = ob_get_clean();
 
-    // A later update (PART G: the checks accept the logical sides) moved some values on: this one leaves them alone
-    $later = collect(json_decode(file_get_contents(database_path('migrations/data/lesson-updates/arabic-websites.json')), true))
+    // Later updates (the checks accept the logical sides, then more valid CSS) moved some values on: this one leaves them alone
+    $later = collect(['arabic-websites', 'accept-valid-css'])
+        ->flatMap(fn (string $file) => json_decode(file_get_contents(database_path("migrations/data/lesson-updates/{$file}.json")), true))
         ->map(fn (array $entry) => $entry['stage'].' '.($entry['column'] ?? ''))->all();
     $kept = collect(explode("\n", trim($output)))->filter()->map(fn (string $line) => trim(preg_replace('/^.*?: /', '', $line)));
 

@@ -11,6 +11,7 @@ use DOMDocument;
 use DOMNode;
 use DOMXPath;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Sabberworm\CSS\CSSList\AtRuleBlockList;
 use Sabberworm\CSS\CSSList\CSSList;
 use Sabberworm\CSS\OutputFormat;
@@ -148,9 +149,11 @@ class StageBuildVerifier
                 ['css', 'readable_text'] => $this->readableText($build, $source, $html, $check),
                 ['js', 'js_pattern'] => $this->jsPattern($source, $check),
                 ['js', 'js_selector_matches'] => $this->jsSelectorMatches($build, $source, $html, $check),
-                default => ($check['type'] ?? null) === 'all_of'
-                    ? $this->allOf($build, $tab, $check, $source, $html)
-                    : $this->unknownCheck($build, $tab, $check),
+                default => match ($check['type'] ?? null) {
+                    'all_of' => $this->allOf($build, $tab, $check, $source, $html),
+                    'any_of' => $this->anyOf($build, $tab, $check, $source, $html),
+                    default => $this->unknownCheck($build, $tab, $check),
+                },
             };
         } catch (Throwable $exception) {
             // Broken learner code or a bad selector/pattern: the check simply fails
@@ -176,6 +179,18 @@ class StageBuildVerifier
         $parts = (array) ($check['checks'] ?? []);
 
         return $parts !== [] && collect($parts)->every(
+            fn (mixed $part): bool => $this->runCheck($build, $tab, (array) $part, $source, $html),
+        );
+    }
+
+    /**
+     * Several valid ways to reach the same goal: it passes when one check in `checks` passes. An empty list fails closed.
+     *
+     * @param  array<string, mixed>  $check
+     */
+    private function anyOf(StageBuild $build, string $tab, array $check, string $source, string $html): bool
+    {
+        return collect((array) ($check['checks'] ?? []))->contains(
             fn (mixed $part): bool => $this->runCheck($build, $tab, (array) $part, $source, $html),
         );
     }
@@ -668,7 +683,8 @@ class StageBuildVerifier
      * target and property may each be one string or a list. With state (for example "hover"), only
      * rules for that state count (`.menu a:hover`); without it, rules for a state never count.
      * Rules inside @media count only with allow_media; with media_only, ONLY rules inside @media count
-     * (for example "three columns on wide screens").
+     * (for example "three columns on wide screens"). With contains, the value must hold one of these words
+     * (for example "auto-fit" inside a repeat()).
      *
      * @param  array<string, mixed>  $check
      */
@@ -686,16 +702,18 @@ class StageBuildVerifier
         $properties = array_map(fn (string $property): string => strtolower(trim($property)), (array) $check['property']);
         $value = isset($check['value']) ? $this->normalizeValue((string) $check['value']) : null;
         $values = isset($check['values']) ? array_map(fn (string $item): string => $this->compactValue($item), (array) $check['values']) : null;
+        $contains = isset($check['contains']) ? array_map(fn (string $item): string => $this->compactValue($item), (array) $check['contains']) : null;
         $colorOnly = (bool) ($check['color_only'] ?? false);
         $state = isset($check['state']) ? strtolower(trim((string) $check['state'])) : null;
 
         $stylesheet = (new CssParser($css))->parse();
+        $variables = $colorOnly ? $this->customProperties($stylesheet) : [];
         $blocks = ($check['media_only'] ?? false)
             ? $this->mediaBlocks($stylesheet)
             : $this->declarationBlocks($stylesheet, (bool) ($check['allow_media'] ?? false));
 
         foreach ($blocks as $block) {
-            if (! $this->blockDeclares($block, $properties, $value, $values, $colorOnly)) {
+            if (! $this->blockDeclares($block, $properties, $value, $values, $colorOnly, $variables, $contains)) {
                 continue;
             }
 
@@ -753,8 +771,10 @@ class StageBuildVerifier
      * @param  list<string>  $properties
      * @param  list<string>|null  $values  one of these, spaces ignored (1 / -1 = 1/-1)
      * @param  bool  $colorOnly  a background must be a colour: a picture (url, gradient) does not count
+     * @param  array<string, string>  $variables  the values of the stylesheet's own variables (for colorOnly)
+     * @param  list<string>|null  $contains  the value holds one of these
      */
-    private function blockDeclares(DeclarationBlock $block, array $properties, ?string $value, ?array $values = null, bool $colorOnly = false): bool
+    private function blockDeclares(DeclarationBlock $block, array $properties, ?string $value, ?array $values = null, bool $colorOnly = false, array $variables = [], ?array $contains = null): bool
     {
         foreach ($block->getDeclarations() as $declaration) {
             $property = strtolower(trim($declaration->getPropertyName()));
@@ -773,8 +793,11 @@ class StageBuildVerifier
                 continue;
             }
 
-            if ($colorOnly && str_starts_with($property, 'background')
-                && (CssColor::isPicture($rendered) || ($property === 'background' && CssColor::inShorthand($rendered) === null))) {
+            if ($contains !== null && ! Str::contains($this->compactValue($rendered), $contains)) {
+                continue;
+            }
+
+            if ($colorOnly && str_starts_with($property, 'background') && ! $this->paintsColor($property, $this->withVariables($rendered, $variables))) {
                 continue;
             }
 
@@ -782,6 +805,61 @@ class StageBuildVerifier
         }
 
         return false;
+    }
+
+    /**
+     * The background is a colour, not a picture. A colour this cannot read (a variable from another section,
+     * oklch()) counts: the browser knows it.
+     */
+    private function paintsColor(string $property, string $value): bool
+    {
+        if (CssColor::isPicture($value)) {
+            return false;
+        }
+
+        return $property !== 'background' || CssColor::inShorthand($value) !== null || CssColor::isUnreadable($value);
+    }
+
+    /**
+     * The variables (--sand: …) the stylesheet gives one value. A variable with several values (a theme, a
+     * media query) is left out: which one applies depends on the page.
+     *
+     * @return array<string, string>
+     */
+    private function customProperties(CSSList $stylesheet): array
+    {
+        $values = [];
+
+        foreach ($this->declarationBlocks($stylesheet, true) as $block) {
+            foreach ($block->getDeclarations() as $declaration) {
+                $name = strtolower(trim($declaration->getPropertyName()));
+
+                if (str_starts_with($name, '--')) {
+                    $values[$name][$this->normalizeValue($this->declarationValue($declaration))] = true;
+                }
+            }
+        }
+
+        return array_map(fn (array $found): string => (string) array_key_first($found), array_filter($values, fn (array $found): bool => count($found) === 1));
+    }
+
+    /**
+     * A value with the stylesheet's own variables filled in; a variable it does not know stays as it is written.
+     *
+     * @param  array<string, string>  $variables
+     */
+    private function withVariables(string $value, array $variables): string
+    {
+        // A variable may hold another one; five steps also end a variable that names itself
+        for ($step = 0; $step < 5 && str_contains($value, 'var('); $step++) {
+            $value = preg_replace_callback(
+                '/var\(\s*(--[^\s,()]+)\s*(?:,(?:[^()]|\((?:[^()]|\([^()]*\))*\))*)?\)/u',
+                fn (array $match): string => $variables[$match[1]] ?? $match[0],
+                $value,
+            ) ?? $value;
+        }
+
+        return $value;
     }
 
     private function declarationValue(object $declaration): string
@@ -894,7 +972,8 @@ class StageBuildVerifier
      * The text of every element the `target` selectors find is easy to read on its background: a contrast of at
      * least `min` (4.5 by default). Colours come from the learner's CSS the way the browser applies them
      * (specificity, order, inherited text colour, the nearest background). Text on a picture (url, gradient)
-     * or on a colour this cannot read (var(), currentColor) always passes: there is nothing to measure.
+     * or on a colour this cannot read (a variable from another section, currentColor) always passes: there is
+     * nothing to measure.
      *
      * @param  array<string, mixed>  $check
      */
@@ -938,10 +1017,12 @@ class StageBuildVerifier
     {
         $rules = [];
         $order = 0;
+        $stylesheet = (new CssParser($css))->parse();
+        $variables = $this->customProperties($stylesheet);
 
-        foreach ($this->declarationBlocks((new CssParser($css))->parse(), false) as $block) {
+        foreach ($this->declarationBlocks($stylesheet, false) as $block) {
             $declarations = array_map(
-                fn (object $declaration): array => [strtolower(trim($declaration->getPropertyName())), $this->normalizeValue($this->declarationValue($declaration)), $declaration->getIsImportant()],
+                fn (object $declaration): array => [strtolower(trim($declaration->getPropertyName())), $this->withVariables($this->normalizeValue($this->declarationValue($declaration)), $variables), $declaration->getIsImportant()],
                 $block->getDeclarations(),
             );
 
@@ -1032,7 +1113,7 @@ class StageBuildVerifier
             foreach ($this->declarationsFor($node, $rules, ['background', 'background-color', 'background-image']) as [$property, $value]) {
                 if ($property === 'background') {
                     $picture = CssColor::isPicture($value);
-                    $written = CssColor::inShorthand($value) === null ? null : $value;
+                    $written = CssColor::inShorthand($value) === null && ! CssColor::isUnreadable($value) ? null : $value;
                     $shorthand = true;
                 } elseif ($property === 'background-color') {
                     $written = $value;

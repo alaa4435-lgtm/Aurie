@@ -104,6 +104,12 @@ final class CssColor
         return null;
     }
 
+    /** True when a value holds a colour CSS knows but this cannot read: var(--x), currentcolor, oklch(…), color-mix(…). */
+    public static function isUnreadable(string $value): bool
+    {
+        return preg_match('/(?<![\w-])(?:(?:var|color|color-mix|light-dark|hwb|lab|lch|oklab|oklch)\s*\(|currentcolor(?![\w-]))/i', $value) === 1;
+    }
+
     /** True when a background value paints a picture: url(…) or a gradient. */
     public static function isPicture(string $value): bool
     {

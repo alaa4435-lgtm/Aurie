@@ -197,6 +197,8 @@
     function checkCss(source) {
         const problems = [];
         const text = String(source || '').replace(/\/\*[\s\S]*?(\*\/|$)/g, blank);
+        // A ; { or } inside quotes or url(…) belongs to the value: @import url('…wght@500;600')
+        const structure = text.replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\burl\(\s*[^'"\s)][^)\n]*\)/gi, blank);
         const blocks = []; // open blocks: { kind: 'rule' | 'at', line }
         let chunkStart = 0;
 
@@ -259,7 +261,7 @@
         };
 
         for (let i = 0; i < text.length; i++) {
-            const char = text[i];
+            const char = structure[i];
             if (char === '{') {
                 const prelude = text.slice(chunkStart, i).trim();
                 blocks.push({ kind: prelude.startsWith('@') ? 'at' : 'rule', line: lineAt(text, i) });
