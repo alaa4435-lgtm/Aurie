@@ -70,6 +70,7 @@ export function createPictures({ config, onMap }) {
             place();
         }
         panel.classList.toggle('hidden', !open);
+        loadTiles();
         toggle.setAttribute('aria-expanded', String(open));
         if (!open) {
             hideConfirm();
@@ -98,6 +99,17 @@ export function createPictures({ config, onMap }) {
 
     // ───────── Grid ─────────
 
+    // A tile gets its picture when the panel is open: loading="lazy" alone lets some browsers fetch every picture
+    // of the closed panel each time a workspace opens
+    function loadTiles() {
+        if (isOpen()) {
+            grid.querySelectorAll('img[data-src]').forEach((picture) => {
+                picture.src = picture.dataset.src;
+                picture.removeAttribute('data-src');
+            });
+        }
+    }
+
     function render() {
         grid.querySelectorAll('.ws-pic').forEach((tile) => tile.remove());
 
@@ -122,7 +134,9 @@ export function createPictures({ config, onMap }) {
             tile.setAttribute('aria-pressed', String(picture.name === state.selected));
             tile.setAttribute('aria-label', picture.starter ? `${picture.name} (${labels.starter})` : picture.name);
             tile.title = picture.starter ? `${picture.name} · ${labels.starter}` : picture.name;
-            tile.append(Object.assign(document.createElement('img'), { src: picture.url, alt: '', loading: 'lazy', decoding: 'async' }));
+            const image = Object.assign(document.createElement('img'), { alt: '', loading: 'lazy', decoding: 'async' });
+            image.dataset.src = picture.url;
+            tile.append(image);
             if (picture.starter) {
                 tile.append(Object.assign(document.createElement('span'), { className: 'ws-pic-starter' }));
             }
@@ -131,6 +145,7 @@ export function createPictures({ config, onMap }) {
             tile.addEventListener('pointerleave', () => zoom.classList.add('hidden'));
             grid.append(tile);
         });
+        loadTiles();
 
         const own = state.own.length;
         count.textContent = String(own);
