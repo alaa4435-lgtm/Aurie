@@ -73,3 +73,19 @@ it('changes nothing when a learner tries an admin action', function () {
     expect($target->fresh())->not->toBeNull()
         ->and($target->fresh()->isSuspended())->toBeFalse();
 });
+
+it('answers a learner the same for something missing as for something that exists, and an administrator with 404', function (string $method, string $route, array $parameters) {
+    $url = route($route, $parameters);
+
+    $this->{$method}($url)->assertRedirect(route('login'));
+    $this->actingAs(User::factory()->create())->{$method}($url)->assertForbidden();
+    $this->actingAs(User::factory()->admin()->create())->{$method}($url)->assertNotFound();
+})->with([
+    'user' => ['get', 'admin.users.show', [999999]],
+    'suspend' => ['patch', 'admin.users.suspend', [999999]],
+    'delete user' => ['delete', 'admin.users.destroy', [999999]],
+    'message' => ['get', 'admin.messages.show', [999999]],
+    'delete message' => ['delete', 'admin.messages.destroy', [999999]],
+    'stage' => ['get', 'admin.content.edit', [999999]],
+    'resource' => ['delete', 'admin.content.resources.destroy', [999999, 999999]],
+]);
