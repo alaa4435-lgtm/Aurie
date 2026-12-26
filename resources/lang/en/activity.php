@@ -6,6 +6,7 @@ return [
     'actions' => [
         'user_registered' => 'Signed up',
         'user_login' => 'Logged in',
+        'user_login_failed' => 'Failed login',
         'user_logout' => 'Logged out',
         'email_verified' => 'Verified email',
         'password_reset' => 'Reset password',
@@ -34,6 +35,7 @@ return [
     'sentences' => [
         'user_registered' => ':user signed up',
         'user_login' => ':user logged in',
+        'user_login_failed' => 'Failed login: :target',
         'user_logout' => ':user logged out',
         'email_verified' => ':user verified their email',
         'password_reset' => ':user reset their password',

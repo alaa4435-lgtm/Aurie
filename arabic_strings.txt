@@ -8072,3 +8072,11 @@ admin.settings.pictures_max_count_help = من 1 إلى 50، دون الصور ا
 # Admin fixes (2026-12-27): new Arabic texts, live on the branch admin-fixes, for the owner to review
 activity.actions.guide_completed = أكمل شرح مرحلة
 activity.sentences.guide_completed = :user أكمل شرح مرحلة
+admin.activity.groups.projects = المشاريع
+admin.activity.groups.stages = المراحل
+admin.activity.groups.websites = المواقع
+admin.activity.previous = الصفحة السابقة
+admin.activity.oldest = الانتقال إلى الأقدم
+admin.activity.date = انتقل إلى تاريخ
+activity.actions.user_login_failed = محاولة دخول فاشلة
+activity.sentences.user_login_failed = محاولة دخول فاشلة: :target

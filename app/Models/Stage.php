@@ -101,6 +101,26 @@ class Stage extends Model
         return Lang::has($key) ? __($key) : $this->title;
     }
 
+    /**
+     * Stored title => title in the current language, for texts that keep only the stored one (the activity log).
+     * Read once per request.
+     *
+     * @return array<string, string>
+     */
+    public static function localizedTitles(): array
+    {
+        $read = app(self::class.'.titles');
+        $locale = app()->getLocale();
+
+        return $read[$locale] ??= static::query()->with('template:id,name,slug')->get(['id', 'template_id', 'title', 'slug'])
+            ->mapWithKeys(fn (Stage $stage): array => array_filter([
+                $stage->title => $stage->localizedTitle(),
+                // Workspace edits name the template too: "Footer (Portfolio Website)"
+                "{$stage->title} ({$stage->template?->name})" => $stage->template ? $stage->localizedTitle().' ('.__('catalog.templates.'.$stage->template->slug.'.name').')' : null,
+            ]))
+            ->all();
+    }
+
     public function guide()
     {
         return $this->hasOne(StageGuide::class);

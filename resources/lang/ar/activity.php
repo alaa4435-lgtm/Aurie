@@ -6,6 +6,7 @@ return [
     'actions' => [
         'user_registered' => 'أنشأ حسابًا',
         'user_login' => 'سجّل الدخول',
+        'user_login_failed' => 'محاولة دخول فاشلة',
         'user_logout' => 'سجّل الخروج',
         'email_verified' => 'أكّد بريده الإلكتروني',
         'password_reset' => 'غيّر كلمة المرور',
@@ -34,6 +35,7 @@ return [
     'sentences' => [
         'user_registered' => ':user أنشأ حسابًا',
         'user_login' => ':user سجّل الدخول',
+        'user_login_failed' => 'محاولة دخول فاشلة: :target',
         'user_logout' => ':user سجّل الخروج',
         'email_verified' => ':user أكّد بريده الإلكتروني',
         'password_reset' => ':user غيّر كلمة المرور',

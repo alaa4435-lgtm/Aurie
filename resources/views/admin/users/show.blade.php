@@ -154,7 +154,9 @@
                         <li class="flex flex-wrap items-center justify-between gap-2 py-2.5">
                             <span class="text-[#2B1730]">
                                 {{ \App\ActivityAction::tryFrom($log->action)?->label() ?? $log->action }}
-                                @if ($log->user_id !== $user->id)
+                                @if ($log->action === \App\ActivityAction::UserLoginFailed->value)
+                                    {{-- Nobody's row: the label says it all --}}
+                                @elseif ($log->user_id !== $user->id)
                                     {{-- An admin's action on this account --}}
                                     <span class="text-[#6E5B70]" data-by-admin>· {{ __('admin.users.by', ['name' => $log->user?->name ?? __('admin.deleted_user')]) }}</span>
                                 @elseif ($log->details())

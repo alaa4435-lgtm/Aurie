@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -48,6 +49,7 @@ class LoginRequest extends FormRequest
 
         if ($user && Hash::check($this->string('password'), $user->password) && $user->isSuspended()) {
             RateLimiter::hit($this->throttleKey());
+            event(new Failed('web', $user, $this->only('email')));
 
             throw ValidationException::withMessages([
                 'email' => __('auth.account_suspended'),

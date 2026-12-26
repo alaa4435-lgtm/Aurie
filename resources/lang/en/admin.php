@@ -129,6 +129,9 @@ return [
         'empty' => 'No activity matches these filters.',
         'groups' => [
             'signins' => 'Sign-ins',
+            'projects' => 'Projects',
+            'stages' => 'Stages',
+            'websites' => 'Websites',
             'content' => 'Content edits',
             'accounts' => 'Account changes',
         ],
@@ -144,6 +147,9 @@ return [
         'yesterday' => 'Yesterday',
         'load_more' => 'Load more',
         'newest' => 'Back to the newest',
+        'previous' => 'Previous page',
+        'oldest' => 'Go to the oldest',
+        'date' => 'Go to date',
     ],
 
     'content' => [

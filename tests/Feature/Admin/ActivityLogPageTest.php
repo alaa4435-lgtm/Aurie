@@ -143,7 +143,8 @@ it('has a sentence for every action in both languages', function (ActivityAction
         $key = 'activity.sentences.'.$action->value;
 
         expect(Lang::hasForLocale($key, $locale))->toBeTrue()
-            ->and(__($key, [], $locale))->toContain(':user')
+            // A failed login belongs to nobody
+            ->and(str_contains(__($key, [], $locale), ':user'))->toBe($action !== ActivityAction::UserLoginFailed)
             ->and(str_contains(__($key, [], $locale), ':target'))->toBe(in_array($action, ActivityAction::accountActions(), true));
     }
 
@@ -206,6 +207,7 @@ it('filters by the quick chips', function (string $group, array $shown) {
     'sign-ins' => ['signins', ['user_login']],
     'content edits' => ['content', ['guide_updated']],
     'account changes' => ['accounts', ['user_suspended']],
+    'projects' => ['projects', ['project_created']],
 ]);
 
 it('filters by a date range that counts today', function () {
@@ -231,4 +233,95 @@ it('offers to clear the filters only when one is active', function () {
     $this->actingAs($this->admin)->get(route('admin.activity.index', ['group' => 'signins']))->assertSee('data-clear-filters', false);
     $this->actingAs($this->admin)->get(route('admin.activity.index', ['user' => 'nobody']))
         ->assertSee(__('admin.activity.empty'))->assertSee('data-empty', false);
+});
+
+it('filters project, stage and website events', function (string $group, array $shown) {
+    foreach ([ActivityAction::UserLogin, ActivityAction::ProjectCreated, ActivityAction::ProjectDeleted, ActivityAction::GuideCompleted, ActivityAction::StageCompleted, ActivityAction::ProjectPublished, ActivityAction::ProjectUnpublished] as $minute => $action) {
+        logRow($this->admin, $action, "2026-12-01 10:0{$minute}:00", 'x');
+    }
+
+    $rows = $this->actingAs($this->admin)->get(route('admin.activity.index', ['group' => $group]))->assertOk()->viewData('logs');
+
+    expect($rows->pluck('action')->all())->toBe($shown);
+})->with([
+    ['projects', ['project_deleted', 'project_created']],
+    ['stages', ['stage_completed', 'guide_completed']],
+    ['websites', ['project_unpublished', 'project_published']],
+]);
+
+it('has every quick filter in both languages', function () {
+    foreach (['en', 'ar'] as $locale) {
+        expect(array_keys(__('admin.activity.groups', [], $locale)))->toBe(array_keys(ActivityAction::groups()));
+    }
+});
+
+it('shows stage titles in the interface language and leaves the project title alone', function () {
+    $this->seed([TemplateSeeder::class, StageSeeder::class]);
+    $learner = User::factory()->create();
+    logRow($learner, ActivityAction::StageCompleted, '2026-12-01 10:00:00', 'Footer · Contact · Footer');
+    logRow($this->admin, ActivityAction::ResourceAdded, '2026-12-01 11:00:00', 'Footer · Footer');
+    logRow($learner, ActivityAction::ProjectCreated, '2026-12-01 12:00:00', 'Footer');
+    $template = Template::where('slug', 'portfolio')->firstOrFail();
+    logRow($this->admin, ActivityAction::WorkspaceUpdated, '2026-12-01 13:00:00', "Footer ({$template->name}) · Step 1");
+    $footer = __('catalog.stages.footer', [], 'ar');
+
+    $this->actingAs($this->admin)->withSession(['locale' => 'ar'])->get(route('admin.activity.index'))
+        ->assertSeeInOrder(["<bdi>{$footer} (".__('catalog.templates.portfolio.name', [], 'ar').') · Step 1</bdi>', '<bdi>Footer</bdi>', "<bdi>{$footer} · Footer</bdi>", "<bdi>Footer · Contact · {$footer}</bdi>"], false);
+    $this->withSession(['locale' => 'ar'])->get(route('admin.users.show', $learner))->assertSee("Footer · Contact · {$footer}");
+
+    $this->withSession(['locale' => 'en'])->get(route('admin.activity.index'))->assertSee('<bdi>Footer · Contact · Footer</bdi>', false);
+});
+
+it('logs a failed login with the email only, for nobody', function () {
+    $learner = User::factory()->create(['name' => 'Layla Haddad', 'email' => 'layla@example.com']);
+
+    $this->post('/login', ['email' => 'layla@example.com', 'password' => 'my-secret-guess']);
+    $this->post('/login', ['email' => 'nobody@example.com', 'password' => 'my-secret-guess']);
+
+    $rows = ActivityLog::query()->orderBy('id')->get();
+    expect($rows->pluck('action')->all())->toBe(['user_login_failed', 'user_login_failed'])
+        ->and($rows->pluck('user_id')->all())->toBe([null, null])
+        ->and($rows->pluck('subject_user_id')->all())->toBe([$learner->id, null])
+        ->and($rows->pluck('description')->all())->toBe(['layla@example.com', 'nobody@example.com'])
+        ->and($rows->toJson())->not->toContain('my-secret-guess');
+
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['group' => 'signins']))
+        ->assertSeeText('Failed login: Layla Haddad')
+        ->assertSeeText('Failed login: nobody@example.com')
+        ->assertDontSeeText(__('admin.deleted_user'));
+    $this->get(route('admin.users.show', $learner))
+        ->assertSeeText(__('activity.actions.user_login_failed'))
+        ->assertDontSee('data-by-admin', false);
+});
+
+it('logs a suspended account that is refused at the login', function () {
+    $learner = User::factory()->suspended()->create(['password' => 'right-password']);
+
+    $this->post('/login', ['email' => $learner->email, 'password' => 'right-password']);
+
+    $this->assertGuest();
+    expect(ActivityLog::query()->sole())->action->toBe('user_login_failed')->subject_user_id->toBe($learner->id)
+        ->and(ActivityLog::query()->sole()->toJson())->not->toContain('right-password');
+});
+
+it('reaches the oldest entries in one step', function () {
+    foreach (range(1, 60) as $number) {
+        logRow($this->admin, ActivityAction::UserLogin, now()->subDays($number)->toDateTimeString(), "row-{$number}-");
+    }
+
+    $this->actingAs($this->admin)->get(route('admin.activity.index', ['group' => 'signins']))
+        ->assertSee('group=signins&amp;page=3', false)
+        ->assertSee('data-oldest', false)
+        ->assertDontSee('row-60-');
+    $this->get(route('admin.activity.index', ['page' => 3]))
+        ->assertSee('row-60-')
+        ->assertDontSee('data-oldest', false)
+        ->assertSee(__('admin.activity.previous'));
+
+    // "Go to date": that day first, then everything before it
+    $rows = $this->get(route('admin.activity.index', ['date' => now()->subDays(40)->toDateString()]))->assertOk()->viewData('logs');
+    expect($rows->first()->description)->toBe('row-40-')->and($rows->total())->toBe(21);
+
+    $this->get(route('admin.activity.index', ['date' => 'someday']))
+        ->assertRedirect(route('admin.activity.index'))->assertSessionHasErrors('date');
 });

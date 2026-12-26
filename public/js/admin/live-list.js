@@ -161,6 +161,7 @@
                 link.removeAttribute('aria-busy');
             } else {
                 link.remove();
+                document.querySelector('[data-oldest]')?.remove();
                 firstNew?.querySelector('a, [data-log-toggle]').focus({ preventScroll: true });
             }
         } catch (error) {
