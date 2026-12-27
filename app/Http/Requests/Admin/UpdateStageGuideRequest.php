@@ -365,6 +365,17 @@ class UpdateStageGuideRequest extends FormRequest
             }
         }
 
+        // Without :missing the learner would not read which links are missing
+        foreach ((array) $this->input('workspace.checks', []) as $file => $checks) {
+            foreach ((array) $checks as $index => $texts) {
+                foreach (Arr::only((array) $texts, ['missing_en', 'missing_ar']) as $field => $text) {
+                    if (is_string($text) && $text !== '' && ! str_contains($text, ':missing')) {
+                        $validator->errors()->add("workspace.checks.{$file}.{$index}.{$field}", __('validation.regex', ['attribute' => ':missing']));
+                    }
+                }
+            }
+        }
+
         $build = $this->route('stage')->build?->buildSpec;
 
         foreach ((array) $this->input('workspace.added', []) as $file => $json) {

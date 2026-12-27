@@ -5,6 +5,7 @@ use App\Models\Stage;
 use App\Models\StageBuild;
 use App\Models\StageProgress;
 use App\Models\User;
+use App\Services\StageBuildVerifier;
 use App\Support\AddedTodos;
 use App\Support\StageEditorVersion;
 use Database\Seeders\StageBuildSeeder;
@@ -341,4 +342,44 @@ it('shows learners nothing of a refused to-do, and never touches their code', fu
 it('is closed to learners', function () {
     $this->actingAs(workspaceLearner())->put(route('admin.content.guide.update', $this->stage), todoForm(['html' => [guidanceTodo()]]))->assertForbidden();
     expect(todoSpec()->added_todos)->toBeNull();
+});
+
+// ───────────────────────── The "missing link" messages ─────────────────────────
+
+it('lets the admin edit the missing-link message of a links check, and learners read it', function (string $guide, string $template, string $missing) {
+    $this->stage = todoStage($guide, $template);
+    $before = todoSpec()->checks;
+    $index = collect($before['html'])->search(fn (array $check): bool => isset($check['missing_en']));
+
+    $this->actingAs($this->admin)->get(route('admin.content.edit', $this->stage))->assertOk()
+        ->assertSee("name=\"workspace[checks][html][{$index}][missing_en]\"", false)->assertSee("name=\"workspace[checks][html][{$index}][missing_ar]\"", false);
+    saveTodos([], ['checks' => ['html' => [$index => ['missing_en' => 'Not there yet: :missing.', 'missing_ar' => 'لم تُكتب بعد: :missing.']]]])->assertSessionHasNoErrors();
+
+    $expected = $before;
+    $expected['html'][$index]['missing_en'] = 'Not there yet: :missing.';
+    $expected['html'][$index]['missing_ar'] = 'لم تُكتب بعد: :missing.';
+    expect(todoSpec()->checks)->toEqual($expected);
+
+    $result = app(StageBuildVerifier::class)->verify(todoSpec(), ['html' => '<nav></nav>', 'css' => '', 'js' => '']);
+    expect($result['tabs']['html']['checks'][$index]['message'])->toContain('Not there yet: ')->toContain($missing);
+
+    // "Restore original" brings it back
+    saveTodos([], ['restore' => ['html']])->assertSessionHasNoErrors();
+    expect(todoSpec()->checks)->toEqual($before);
+})->with([
+    ['navbar-guide', 'portfolio', '`#about`'],
+    ['footer-guide', 'landing-page', '`#signup`'],
+]);
+
+it('refuses a missing-link message without :missing, an empty one, and one for another check', function () {
+    $this->stage = todoStage('navbar-guide');
+    $checks = todoSpec()->checks;
+    $index = collect($checks['html'])->search(fn (array $check): bool => isset($check['missing_en']));
+    $other = $index === 0 ? 1 : 0;
+
+    saveTodos([], ['checks' => ['html' => [$index => ['missing_en' => 'Some links are missing.']]]])->assertSessionHasErrors("workspace.checks.html.{$index}.missing_en");
+    saveTodos([], ['checks' => ['html' => [$index => ['missing_ar' => '']]]])->assertSessionHasErrors("workspace.checks.html.{$index}.missing_ar");
+    saveTodos([], ['checks' => ['html' => [$other => ['missing_en' => 'Mine: :missing']]]]);
+
+    expect(todoSpec()->checks)->toEqual($checks);
 });

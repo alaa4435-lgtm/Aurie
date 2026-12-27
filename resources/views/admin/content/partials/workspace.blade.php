@@ -106,6 +106,11 @@
                                                         <li class="break-words">{{ \App\Support\GuideText::format($check) }}</li>
                                                     @endforeach
                                                 </ul>
+                                                @if ($todo['missing'])
+                                                    <div class="mt-4">
+                                                        @include('admin.content.partials.workspace-text', ['label' => __('ai.still_missing'), 'texts' => $todo['missing'], 'disabled' => $isRestoring])
+                                                    </div>
+                                                @endif
                                             </li>
                                         @endforeach
                                     </ol>

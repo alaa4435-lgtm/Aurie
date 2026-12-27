@@ -241,6 +241,10 @@ class WorkspaceContentService
 
             foreach (array_keys($type === 'step' && $file !== null ? ($values['checks'][$file] ?? []) : []) as $index) {
                 $fields[] = ["checks.{$file}.{$index}.message_{$locale}", "checks.{$file}.{$index}.{$locale}", $this->name($section).' to-do '.($index + 1)." ({$locale})"];
+
+                if (isset($values['checks'][$file][$index]['missing_en'])) {
+                    $fields[] = ["checks.{$file}.{$index}.missing_{$locale}", "checks.{$file}.{$index}.missing_{$locale}", $this->name($section).' to-do '.($index + 1)." missing links ({$locale})"];
+                }
             }
 
             foreach (array_keys($type === 'extras' ? $values['extras'][$file] : []) as $index) {

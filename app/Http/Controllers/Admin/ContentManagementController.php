@@ -312,6 +312,10 @@ class ContentManagementController extends Controller
                 'todos' => array_map(fn (array $check, int $index): array => [
                     'texts' => $box("checks.{$file}.{$index}.{locale}", ['en' => $check['message_en'] ?? '', 'ar' => $check['message_ar'] ?? '']),
                     'checks' => WorkspaceChecks::describe($check),
+                    // "Still missing: #about." after the to-do of a links check
+                    'missing' => isset($check['missing_en'])
+                        ? $box("checks.{$file}.{$index}.missing_{locale}", ['en' => $check['missing_en'], 'ar' => $check['missing_ar'] ?? ''])
+                        : null,
                 ], $checks, array_keys($checks)),
                 'names' => WorkspaceChecks::names($checks),
                 'added' => $type === 'step' && $file !== null ? $this->addedTodos($build, $file, count($checks)) : null,
