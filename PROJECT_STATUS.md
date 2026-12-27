@@ -616,4 +616,7 @@ Originals never change (`stage_guides.lessons`, the language files); only the ad
 - **Confirmation:** `admin.content.guide.check` returns `required` (learners in the stage, names no lesson teaches, a fingerprint); the save is refused without that fingerprint in `workspace[confirmed]`. A new text or example needs none.
 - The form sends `workspace[added][file]` as JSON ("[]" = none, not sent = unchanged). Script: `added-todos.js`. "Restore original" of a file deletes its added to-dos (confirmation first). The "still missing" message of a links check is editable (must keep `:missing`).
 - Tests: `Learner/AddedTodosTest`, `Admin/AddedTodosEditorTest`.
-- Next: Phase 4 (stage names only), only when the owner says so.
+- **Phase 4, stage names:** `stages.name_en` / `name_ar` (migration `2026_12_27_222138_add_names_to_stages_table`, **not run on the owner's database yet**); empty = the original in `catalog.stages.<part>`. `Stage::localizedTitle()` is the only way to show a name (no extra query); pages without a stage (home, login) use `StageNames::of()`. A test forbids `catalog.stages` anywhere else in `app` and `resources/views`.
+- A name belongs to a part: "hero" and "footer" are in both projects, so `StageNames::save()` writes every step of the part and the editor says where the name is used. At most 60 letters. `stages.title` stays the original: the activity log stores it and shows today's name.
+- The stage names inside other texts (last-screen titles "Build the hero section", lessons, home page sentences) are separate texts and do not follow a new name.
+- Tests: `StageNamesTest`, `Admin/StageNameEditorTest`. The 250 shared texts are not editable (owner's decision).

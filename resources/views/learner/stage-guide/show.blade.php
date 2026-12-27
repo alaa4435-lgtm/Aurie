@@ -56,8 +56,9 @@
     html[data-guide-welcome] [data-guide-player] { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; padding: 0; }
     html[data-guide-welcome] [data-slides] { flex: 1 1 auto; min-height: 0; }
     html[data-guide-welcome] [data-slide-intro] { height: 100%; padding: clamp(12px, 3vh, 28px); }
-    html[data-guide-welcome] [data-slide-intro] > .guide-band { height: 100%; align-content: center; overflow: hidden; padding-block: clamp(16px, 4vh, 56px); }
+    html[data-guide-welcome] [data-slide-intro] > .guide-band { height: 100%; align-content: center; overflow: hidden; padding-block: clamp(16px, 4vh, 56px); align-content: safe center; }
     html[data-guide-welcome] [data-guide-player] > [data-player-chrome] { position: static; flex-shrink: 0; }
+    /* "safe": on a small phone the end of the drawing is cut, never the name of the stage */
     .welcome-title { font-size: clamp(32px, 6vh, 52px); }
     /* The blueprint's blocks have fixed heights: slides.js shrinks it (zoom) until the card fits, so the card never scrolls */
     /* Without JavaScript: every screen one under the other, the player-only bits stay hidden */

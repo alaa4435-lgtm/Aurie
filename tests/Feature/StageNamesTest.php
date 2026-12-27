@@ -206,3 +206,8 @@ it('names stages through StageNames only, never straight from the language files
 
     expect($direct)->toBe([]);
 });
+
+it('never cuts the name on the first screen of a guide: what does not fit is cut at the end', function () {
+    $this->actingAs($this->admin)->get(route('admin.content.preview', partStage('navbar')))->assertOk()
+        ->assertSee('padding-block: clamp(16px, 4vh, 56px); align-content: safe center; }', false);
+});
