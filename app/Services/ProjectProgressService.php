@@ -178,7 +178,7 @@ class ProjectProgressService
             throw ValidationException::withMessages(['workspace' => __('workspace.no_workspace')]);
         }
 
-        $result = $this->verifier->verify($build, $build->codeFor($progress));
+        $result = $this->verifier->verify($build->forLearner($progress), $build->codeFor($progress));
 
         if (! $result['all_passed']) {
             throw ValidationException::withMessages(['workspace' => $this->verifier->failingMessages($result)]);

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Stage;
 use InvalidArgumentException;
 
 /**
@@ -34,6 +35,20 @@ class GuideSolutions
         $code = self::all()[$template][$part] ?? throw new InvalidArgumentException("No guide solution for [{$template}:{$part}].");
 
         return ['html_code' => $code[0], 'css_code' => $code[1], 'js_code' => $code[2] ?? null];
+    }
+
+    /**
+     * The code of a build step; null when it has none (a stage without a guide in this file).
+     *
+     * @return array{html_code: string, css_code: string, js_code: string|null}|null
+     */
+    public static function ofStage(Stage $stage): ?array
+    {
+        if ($stage->template_id === null) {
+            return $stage->partSlug() === 'intro-web-dev' ? self::stageZero() : null;
+        }
+
+        return isset(self::all()[$stage->template->slug][$stage->partSlug()]) ? self::for($stage->template->slug, $stage->partSlug()) : null;
     }
 
     /**

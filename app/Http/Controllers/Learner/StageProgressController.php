@@ -127,6 +127,6 @@ class StageProgressController extends Controller
 
         abort_if($build === null, 404);
 
-        return $build;
+        return $build->forLearner($stageProgress);
     }
 }

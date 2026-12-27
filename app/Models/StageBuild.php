@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\AddedTodos;
 use App\Support\SiteLanguage;
 use Database\Factories\StageBuildFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -65,6 +66,41 @@ class StageBuild extends Model
             ->filter()
             ->values()
             ->all();
+    }
+
+    /**
+     * The workspace as this learner's code is checked: the original checks, and until they complete the stage also the
+     * required to-dos the admin added. A finished stage stays finished. For checking only, never to be saved.
+     */
+    public function forLearner(StageProgress $progress): self
+    {
+        if (blank($this->added_todos) || $progress->isCompleted()) {
+            return $this;
+        }
+
+        $checks = $this->checks ?? [];
+
+        foreach ($this->visibleTabs() as $tab) {
+            if (($added = AddedTodos::checks($this, $tab)) !== []) {
+                $checks[$tab] = [...array_values($checks[$tab] ?? []), ...$added];
+            }
+        }
+
+        $build = clone $this;
+        $build->checks = $checks;
+
+        return $build;
+    }
+
+    /**
+     * What the learner reads under the to-do list of one file: the optional steps, then the admin's own to-dos that
+     * are not checked for them.
+     *
+     * @return list<string>
+     */
+    public function optionalFor(string $tab, string $locale, StageProgress $progress): array
+    {
+        return [...$this->extrasFor($tab, $locale), ...AddedTodos::optionalTexts($this, $tab, $locale, $progress->isCompleted())];
     }
 
     public function stage(): BelongsTo

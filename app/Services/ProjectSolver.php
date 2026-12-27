@@ -3,7 +3,8 @@
 namespace App\Services;
 
 use App\Models\Project;
-use App\Support\GuideSolutions;
+use App\Support\AddedTodos;
+use LogicException;
 
 /**
  * Finishes a project's steps like a learner would (every challenge tried, the guide's code saved and checked).
@@ -30,9 +31,7 @@ class ProjectSolver
             }
 
             if ($step->stage->isBuild()) {
-                $step->update($step->stage->template_id === null
-                    ? GuideSolutions::stageZero()
-                    : GuideSolutions::for($step->stage->template->slug, $step->stage->partSlug()));
+                $step->update(AddedTodos::solution($step->stage->buildSpec) ?? throw new LogicException("No guide solution for [{$step->stage->slug}]."));
             }
 
             $this->progress->completeStage($step->fresh());

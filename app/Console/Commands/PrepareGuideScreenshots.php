@@ -10,7 +10,7 @@ use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
 use App\Services\ProjectSolver;
-use App\Support\GuideSolutions;
+use App\Support\AddedTodos;
 use App\Support\SiteLanguage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -85,7 +85,7 @@ class PrepareGuideScreenshots extends Command
             $almost = $generator->generate($sara, $portfolio, $arabic ? 'معرض الصور' : 'Photo portfolio');
             $solver->solve($almost, 'about-build');
             $almostStep = $this->step($almost, 'about-build');
-            $almostStep->update(GuideSolutions::for('portfolio', 'about'));
+            $almostStep->update(AddedTodos::solution($almostStep->stage->buildSpec));
 
             // In the middle of the Hero: index.html passes, style.css still misses the button's hover
             $current = $generator->generate($sara, $portfolio, $arabic ? 'موقع سارة' : 'Sara\'s portfolio');

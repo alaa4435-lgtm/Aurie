@@ -608,7 +608,7 @@
             <ul class="ws-steps mt-2 text-[15px]" data-checks></ul>
             {{-- Optional "make it yours" steps of the open file (a picture, for example): never checked, never counted --}}
             @foreach ($tabs as $tab)
-                @php $extras = $build->extrasFor($tab, app()->getLocale()); @endphp
+                @php $extras = $build->optionalFor($tab, app()->getLocale(), $progress); @endphp
                 @if ($extras !== [])
                     <div class="mt-3 hidden border-t border-[#ECE4DC] pt-3" data-extras="{{ $tab }}">
                         <p class="text-xs font-semibold text-[#935073]">{{ __('workspace.extras_title') }}</p>
