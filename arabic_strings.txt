@@ -8125,3 +8125,8 @@ welcome.php line 37 (title) = مرشد ذكي
 welcome.php line 57 (assistant_modes) = أوضاع المرشد الذكي
 welcome.php line 69 (text) = اقرأ الدليل، ثم اكتب الكود بنفسك والمرشد الذكي قريب منك.
 welcome.php line 97 (text) = تكتب كل سطر بنفسك. المرشد يرشدك ولا يكتب عنك.
+
+# The mentor's name in the admin Settings (2026-12-27): only the name changed
+admin.settings.no_key = لم يُضبط مفتاح الواجهة البرمجية (AI_API_KEY في ملف .env)، لذلك لا يستطيع المرشد الإجابة بعد.
+admin.settings.enabled = تفعيل المرشد الذكي
+admin.settings.enabled_help = عند إيقافه تتوقف أزرار المرشد في مساحة العمل ولا يُرسل شيء إلى Gemini. يبقى «تحقق من عملي» يعمل.
