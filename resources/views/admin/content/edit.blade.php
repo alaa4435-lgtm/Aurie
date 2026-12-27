@@ -249,16 +249,28 @@
         </template>
     @endif
 
-    {{-- Before a save that removes a name the workspace checks look for (stage-editor.js fills the list) --}}
+    {{-- Before a save that removes a name the workspace checks look for, or makes a to-do required (stage-editor.js fills it) --}}
     @if ($workspace !== [])
     <dialog id="mismatch" aria-labelledby="mismatch-title" aria-describedby="mismatch-text" data-mismatch-dialog
             class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#ECE4DC] bg-white p-0 text-start shadow-xl backdrop:bg-[#2B1730]/50">
-        <div class="p-6 sm:p-8">
+        <div class="flex max-h-[calc(100dvh-4rem)] flex-col gap-6 overflow-y-auto p-6 sm:p-8">
+            <section class="hidden" data-required-part>
+                <h2 id="required-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.workspace.added.required') }}</h2>
+                <p class="mt-2 text-sm leading-6 text-[#6E5B70]">{{ __('admin.workspace.added.required_note') }}</p>
+                <ul class="mt-4 flex flex-col gap-3 rounded-lg bg-[#F8F4E9] px-4 py-3" data-required-list></ul>
+                <p class="mt-4 text-sm leading-6 text-[#2B1730]" data-required-learners></p>
+                <label class="mt-3 flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-semibold text-[#2B1730]">
+                    <input type="checkbox" data-required-confirm class="h-5 w-5 shrink-0 accent-[#502D55] focus:ring-2 focus:ring-[#935073] focus:ring-offset-2">
+                    {{ __('admin.workspace.added.confirm') }}
+                </label>
+            </section>
+            <section data-mismatch-part>
             <h2 id="mismatch-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.content.mismatch.title') }}</h2>
             <p id="mismatch-text" class="mt-2 text-sm leading-6 text-[#6E5B70]">{{ __('admin.content.mismatch.text') }}</p>
             <dl class="mt-4 flex max-h-[40vh] flex-col gap-3 overflow-y-auto rounded-lg bg-[#F8F4E9] px-4 py-3" data-mismatch-list></dl>
-            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                <button type="button" data-mismatch-save class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.content.mismatch.save') }}</button>
+            </section>
+            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" data-mismatch-save class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] disabled:cursor-not-allowed disabled:opacity-60 {{ $focusRing }}">{{ __('admin.content.mismatch.save') }}</button>
                 <button type="button" data-mismatch-back autofocus class="min-h-[44px] rounded-lg bg-[#502D55] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F2244] {{ $focusRing }}">{{ __('admin.content.mismatch.back') }}</button>
             </div>
         </div>
@@ -269,6 +281,29 @@
             <dd class="mt-1.5 flex flex-wrap gap-1.5"></dd>
         </div>
     </template>
+    <template id="required-todo">
+        <li class="text-sm leading-6 text-[#2B1730]"><p dir="auto" class="break-words"></p><p class="mt-0.5 break-words text-[#935073]"></p></li>
+    </template>
+    {{-- "Restore original" of a file with to-dos the admin added (added-todos.js) --}}
+    <dialog id="restore-todos" aria-labelledby="restore-todos-title" aria-describedby="restore-todos-text" data-restore-todos-dialog
+            class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#ECE4DC] bg-white p-0 text-start shadow-xl backdrop:bg-[#2B1730]/50">
+        <div class="p-6 sm:p-8">
+            <h2 id="restore-todos-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.workspace.restore') }}</h2>
+            <p id="restore-todos-text" class="mt-2 text-sm leading-6 text-[#6E5B70]">{{ __('admin.workspace.added.deleted_too') }}</p>
+            <ul class="mt-4 flex max-h-[40vh] flex-col gap-3 overflow-y-auto rounded-lg bg-[#F8F4E9] px-4 py-3 text-sm font-semibold text-[#2B1730]" data-restore-todos-list></ul>
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" data-restore-todos-confirm class="min-h-[44px] rounded-lg bg-[#B91C1C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#991B1B] {{ $focusRing }}">{{ __('admin.workspace.restore') }}</button>
+                <button type="button" data-restore-todos-cancel autofocus class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.cancel') }}</button>
+            </div>
+        </div>
+    </dialog>
+    @foreach ($workspace as $section)
+        @if ($section['added'] !== null)
+            <template id="added-todo-template-{{ $section['file'] }}">
+                @include('admin.content.partials.added-todo', ['file' => $section['file'], 'index' => '__TODO__', 'todo' => [], 'types' => $section['added']['types'], 'firstNumber' => 0, 'ring' => $focusRing])
+            </template>
+        @endif
+    @endforeach
     <template id="mismatch-name"><bdi dir="ltr" class="rounded border border-[#ECE4DC] bg-white px-1.5 font-mono text-xs leading-6 text-[#502D55]"></bdi></template>
     @endif
 
@@ -320,4 +355,5 @@
     <script type="module" src="{{ asset('js/admin/lesson-steps.js') }}?v={{ filemtime(public_path('js/admin/lesson-steps.js')) }}"></script>
     <script type="module" src="{{ asset('js/admin/lesson-plan.js') }}?v={{ filemtime(public_path('js/admin/lesson-plan.js')) }}"></script>
     <script type="module" src="{{ asset('js/admin/gate-checklist.js') }}?v={{ filemtime(public_path('js/admin/gate-checklist.js')) }}"></script>
+    <script type="module" src="{{ asset('js/admin/added-todos.js') }}?v={{ filemtime(public_path('js/admin/added-todos.js')) }}"></script>
 @endpush

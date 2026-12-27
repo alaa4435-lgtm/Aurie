@@ -74,7 +74,15 @@ class StageBuild extends Model
      */
     public function forLearner(StageProgress $progress): self
     {
-        if (blank($this->added_todos) || $progress->isCompleted()) {
+        return $progress->isCompleted() ? $this : $this->withAddedChecks();
+    }
+
+    /**
+     * A copy whose checks hold the required to-dos of the admin too, after the original ones. Never to be saved.
+     */
+    public function withAddedChecks(): self
+    {
+        if (blank($this->added_todos)) {
             return $this;
         }
 

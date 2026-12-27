@@ -12,6 +12,7 @@ use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
 use App\Models\Project;
 use App\Models\Stage;
+use App\Models\StageBuild;
 use App\Models\StageGuide;
 use App\Models\StageProgress;
 use App\Models\StageResource;
@@ -20,10 +21,12 @@ use App\Services\ActivityLogService;
 use App\Services\ProjectProgressService;
 use App\Services\StageCheckMatchService;
 use App\Services\StageContentService;
+use App\Support\AddedTodos;
 use App\Support\GuideGateTexts;
 use App\Support\GuideLessonPlan;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
+use App\Support\GuideText;
 use App\Support\GuideTryGoals;
 use App\Support\StageEditorVersion;
 use App\Support\WorkspaceChecks;
@@ -33,6 +36,7 @@ use Database\Seeders\StageGuideSeeder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -153,15 +157,31 @@ class ContentManagementController extends Controller
 
     /**
      * Asked by the editor just before "Save all" (stage-editor.js): the names the checks look for that this save would
-     * remove. Nothing is saved here.
+     * remove, and the to-dos it makes required. Nothing is saved here.
      */
     public function checkGuide(UpdateStageGuideRequest $request, Stage $stage, StageCheckMatchService $matches): JsonResponse
     {
         abort_unless($stage->isGuide(), 404);
 
-        $lost = $matches->lostBy($stage, fn () => $this->saveFrom($request, $stage));
+        try {
+            ['lost' => $lost, 'required' => $required] = $matches->review($stage, fn () => $this->saveFrom($request, $stage));
+        } catch (ValidationException $exception) {
+            // Like the form's own errors: the save that follows shows them
+            return response()->json(['errors' => $exception->errors()], 422);
+        }
 
-        return response()->json(['lost' => array_map(fn (string $place): array => [
+        if ($required !== null) {
+            $required = [
+                'confirmation' => $required['confirmation'],
+                'learners' => __('admin.workspace.added.learners_now', ['count' => $required['learners']]),
+                'todos' => array_map(fn (array $todo): array => [
+                    'html' => (string) GuideText::format($todo['text']),
+                    'untaught' => $todo['names'] === [] ? null : (string) GuideText::format(__('admin.workspace.added.untaught', ['names' => implode(' ', array_map(fn (string $name): string => '`'.$name.'`', $todo['names']))])),
+                ], $required['todos']),
+            ];
+        }
+
+        return response()->json([...($required === null ? [] : ['required' => $required]), 'lost' => array_map(fn (string $place): array => [
             'place' => __('admin.content.mismatch.'.$place),
             'names' => $lost[$place],
         ], array_keys($lost))]);
@@ -294,6 +314,7 @@ class ContentManagementController extends Controller
                     'checks' => WorkspaceChecks::describe($check),
                 ], $checks, array_keys($checks)),
                 'names' => WorkspaceChecks::names($checks),
+                'added' => $type === 'step' && $file !== null ? $this->addedTodos($build, $file, count($checks)) : null,
                 'extras' => $type === 'extras'
                     ? array_map(fn (array $extra, int $index): array => $box("extras.{$file}.{$index}.{locale}", ['en' => $extra['en'] ?? '', 'ar' => $extra['ar'] ?? '']), $build->extras[$file], array_keys($build->extras[$file]))
                     : [],
@@ -303,6 +324,24 @@ class ContentManagementController extends Controller
                 ] : null,
             ];
         }, WorkspaceSections::of($build));
+    }
+
+    /**
+     * The admin's own to-dos of one file: the saved ones, the ones to show (unsaved after a failed save), the checks a
+     * new one can use and how many can be required.
+     *
+     * @return array{saved: list<array<string, mixed>>, items: list<array<string, mixed>>, types: list<string>, required_room: int}
+     */
+    private function addedTodos(StageBuild $build, string $file, int $originals): array
+    {
+        $saved = array_map(fn (array $todo): array => AddedTodos::clean($file, $todo), AddedTodos::of($build, $file));
+
+        return [
+            'saved' => $saved,
+            'items' => AddedTodos::decode($file, old("workspace.added.{$file}")) ?? $saved,
+            'types' => AddedTodos::typesFor($build, $file),
+            'required_room' => max(0, AddedTodos::MAX_REQUIRED - $originals),
+        ];
     }
 
     /**

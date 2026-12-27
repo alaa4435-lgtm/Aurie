@@ -20,6 +20,8 @@ final class AddedTodos
 
     public const MAX_GUIDANCE = 5;
 
+    private const MAX_COUNT = 50;
+
     /**
      * What a required to-do of each file can check, and the fields of each check.
      */
@@ -179,6 +181,129 @@ final class AddedTodos
         }
 
         return $code;
+    }
+
+    /**
+     * One to-do with only the fields its kind has, always in the same order (added-todos.js writes the same).
+     *
+     * @param  array<string, mixed>  $todo
+     * @return array<string, mixed>
+     */
+    public static function clean(string $file, array $todo): array
+    {
+        $text = fn (string $field): string => is_scalar($todo[$field] ?? null) ? trim(WorkspaceSections::text((string) $todo[$field])) : '';
+        $clean = ['id' => $text('id'), 'en' => $text('en'), 'ar' => $text('ar'), 'required' => (bool) ($todo['required'] ?? false)];
+
+        if (! $clean['required']) {
+            return $clean;
+        }
+
+        $clean['type'] = $text('type');
+
+        foreach (self::TYPES[$file][$clean['type']] ?? [] as $field) {
+            $clean[$field] = $field === 'min' ? (int) $text('min') : $text($field);
+        }
+
+        return [...$clean, 'example' => $text('example')];
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $todos
+     */
+    public static function encode(array $todos): string
+    {
+        return json_encode($todos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /**
+     * The sent list of one file; null when it is not such a list.
+     *
+     * @return list<array<string, mixed>>|null
+     */
+    public static function decode(string $file, mixed $json): ?array
+    {
+        $todos = is_string($json) ? json_decode($json, true) : null;
+
+        if (! is_array($todos) || ! array_is_list($todos) || array_filter($todos, is_array(...)) !== $todos) {
+            return null;
+        }
+
+        $todos = array_map(fn (array $todo): array => self::clean($file, $todo), $todos);
+        $ids = array_column($todos, 'id');
+
+        return $ids === array_unique($ids) && preg_grep('/^added-[a-z0-9]{1,20}$/D', $ids) === $ids ? $todos : null;
+    }
+
+    /**
+     * What is wrong with the fields of one to-do: field => message.
+     *
+     * @param  array<string, mixed>  $todo
+     * @return array<string, string>
+     */
+    public static function errors(StageBuild $build, string $file, array $todo): array
+    {
+        $errors = [];
+        $limits = ['en' => 2000, 'ar' => 2000, 'example' => 2000, 'selector' => 200, 'href' => 200, 'property' => 100, 'value' => 200];
+
+        foreach ($todo as $field => $value) {
+            if (isset($limits[$field]) && $value === '' && $field !== 'value') {
+                $errors[$field] = __('admin.content.lessons.required');
+            } elseif (isset($limits[$field]) && mb_strlen($value) > $limits[$field]) {
+                $errors[$field] = __('admin.content.lessons.too_long', ['max' => $limits[$field]]);
+            }
+        }
+
+        if (! $todo['required']) {
+            return $errors;
+        }
+
+        if (! in_array($todo['type'], self::typesFor($build, $file), true)) {
+            return ['type' => __('validation.in', ['attribute' => __('admin.workspace.added.type')]), ...$errors];
+        }
+
+        if (isset($todo['min']) && ($todo['min'] < 1 || $todo['min'] > self::MAX_COUNT)) {
+            $errors['min'] = __('validation.between.numeric', ['attribute' => __('admin.workspace.added.min'), 'min' => 1, 'max' => self::MAX_COUNT]);
+        }
+
+        if (isset($todo['selector']) && ! isset($errors['selector']) && ! self::isSelector($todo['selector'])) {
+            $errors['selector'] = __('admin.workspace.added.selector_error');
+        }
+
+        if (isset($todo['property']) && ! isset($errors['property']) && preg_match('/^-{0,2}[a-z][a-z-]*$/iD', $todo['property']) !== 1) {
+            $errors['property'] = __('validation.regex', ['attribute' => __('admin.workspace.added.property')]);
+        }
+
+        return $errors;
+    }
+
+    /**
+     * The to-dos that become required with this change: new ones, guidance made required, and a required one whose
+     * check is another one now. A new text or example asks nothing new of learners.
+     *
+     * @return array<string, list<array<string, mixed>>> file => to-dos
+     */
+    public static function newlyRequired(?StageBuild $before, StageBuild $after): array
+    {
+        $rule = fn (array $todo): string => LessonUpdater::fingerprint(array_diff_key(self::check($todo), ['message_en' => true, 'message_ar' => true]));
+        $found = [];
+
+        foreach ($after->visibleTabs() as $file) {
+            $required = fn (StageBuild $build) => collect(self::of($build, $file))->filter(fn (array $todo): bool => ($todo['required'] ?? false) && self::fits($build, $file, $todo));
+            $known = $before === null ? collect() : $required($before)->mapWithKeys(fn (array $todo): array => [$todo['id'] => $rule($todo)]);
+            $found[$file] = $required($after)->reject(fn (array $todo): bool => $known->get($todo['id']) === $rule($todo))->values()->all();
+        }
+
+        return array_filter($found);
+    }
+
+    /**
+     * What the admin confirms before these to-dos become required: another list needs another confirmation.
+     *
+     * @param  array<string, list<array<string, mixed>>>  $todos
+     */
+    public static function confirmation(array $todos): string
+    {
+        return LessonUpdater::fingerprint(array_map(fn (array $list): array => array_map(fn (array $todo): array => [$todo['id'], self::check($todo)], $list), $todos));
     }
 
     /**

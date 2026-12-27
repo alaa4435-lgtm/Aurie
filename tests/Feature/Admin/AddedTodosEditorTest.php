@@ -1,0 +1,344 @@
+<?php
+
+use App\Models\ActivityLog;
+use App\Models\Stage;
+use App\Models\StageBuild;
+use App\Models\StageProgress;
+use App\Models\User;
+use App\Support\AddedTodos;
+use App\Support\StageEditorVersion;
+use Database\Seeders\StageBuildSeeder;
+use Database\Seeders\StageGuideSeeder;
+use Database\Seeders\StageSeeder;
+use Database\Seeders\TemplateSeeder;
+use Illuminate\Testing\TestResponse;
+
+/**
+ * The to-dos the admin adds in the "Workspace" tab: guidance, or required after the safety test and a confirmation.
+ */
+beforeEach(function () {
+    $this->withoutVite();
+    $this->seed([TemplateSeeder::class, StageSeeder::class, StageGuideSeeder::class, StageBuildSeeder::class]);
+    $this->admin = User::factory()->admin()->create();
+    $this->stage = todoStage('hero-guide');
+});
+
+function todoStage(string $slug, string $template = 'portfolio'): Stage
+{
+    return Stage::query()->where('slug', $slug)
+        ->when($slug !== 'intro-web-dev-guide', fn ($query) => $query->whereHas('template', fn ($query) => $query->where('slug', $template)))->firstOrFail();
+}
+
+function todoSpec(): StageBuild
+{
+    return StageBuild::query()->where('stage_id', test()->stage->build->id)->firstOrFail();
+}
+
+/**
+ * @param  array<string, mixed>  $fields
+ * @return array<string, mixed>
+ */
+function smallTodo(array $fields = []): array
+{
+    return ['id' => 'added-a', 'en' => 'Add a `<small>` note.', 'ar' => 'أضف ملاحظة `<small>`.', 'required' => true, 'type' => 'count', 'selector' => 'small', 'min' => 1, 'example' => '<small>Note</small>', ...$fields];
+}
+
+/**
+ * @return array<string, mixed>
+ */
+function guidanceTodo(string $id = 'added-g'): array
+{
+    return ['id' => $id, 'en' => 'Read it aloud.', 'ar' => 'اقرأه بصوت مسموع.', 'required' => false];
+}
+
+/**
+ * @param  array<string, list<array<string, mixed>>>  $added
+ * @param  array<string, mixed>  $workspace
+ * @return array<string, mixed>
+ */
+function todoForm(array $added, array $workspace = [], array $fields = []): array
+{
+    $guide = test()->stage->guide()->firstOrFail();
+
+    return [
+        ...$guide->only(['objective_en', 'objective_ar', 'estimated_minutes']),
+        ...collect(['concepts_en', 'concepts_ar', 'requirements_en', 'requirements_ar'])->mapWithKeys(fn (string $field): array => [$field => implode("\n", $guide->{$field})])->all(),
+        ...$fields,
+        'workspace' => ['added' => array_map(json_encode(...), $added), ...$workspace],
+    ];
+}
+
+function askTodos(array $added, array $workspace = [], array $fields = []): TestResponse
+{
+    return test()->actingAs(test()->admin)->putJson(route('admin.content.guide.check', test()->stage), todoForm($added, $workspace, $fields));
+}
+
+function saveTodos(array $added, array $workspace = [], array $fields = []): TestResponse
+{
+    return test()->actingAs(test()->admin)->from(route('admin.content.edit', test()->stage))->put(route('admin.content.guide.update', test()->stage), todoForm($added, $workspace, $fields));
+}
+
+/** Saves like the editor: asks first, and confirms what it is asked. */
+function confirmTodos(array $added, array $workspace = [], array $fields = []): TestResponse
+{
+    return saveTodos($added, [...$workspace, 'confirmed' => askTodos($added, $workspace, $fields)->json('required.confirmation')], $fields);
+}
+
+const UNSAFE_FIELD = 'workspace.added.html.0';
+
+// ───────────────────────── The page ─────────────────────────
+
+it('offers to add a to-do in every file, with checks for HTML and CSS only', function (string $locale) {
+    $this->actingAs($this->admin)->withSession(['locale' => $locale]);
+
+    foreach (Stage::guides()->with('build.buildSpec')->get() as $stage) {
+        $page = $this->get(route('admin.content.edit', $stage))->assertOk()->assertDontSee('admin.workspace.')->getContent();
+
+        foreach ($stage->build->buildSpec->visibleTabs() as $file) {
+            preg_match('/<template id="added-todo-template-'.$file.'">.*?<\/template>/s', $page, $template);
+            expect($page)->toContain('data-added-todos="'.$file.'"')
+                ->and(str_contains($template[0], 'data-kind="required"'))->toBe($file !== 'js')
+                ->and(str_contains($template[0], 'value="title"'))->toBe($file === 'html' && $stage->is_global);
+        }
+    }
+})->with(['en', 'ar']);
+
+// ───────────────────────── Saving ─────────────────────────
+
+it('saves guidance without a question, and removes it again', function () {
+    $before = todoSpec()->toArray();
+    askTodos(['html' => [guidanceTodo()], 'css' => []])->assertExactJson(['lost' => []]);
+
+    saveTodos(['html' => [guidanceTodo()], 'css' => []])->assertSessionHasNoErrors();
+    expect(todoSpec()->added_todos)->toEqual(['html' => [guidanceTodo()]])
+        ->and(todoSpec()->checks)->toEqual($before['checks'])
+        ->and(json_encode(ActivityLog::query()->latest('id')->first()))->toContain('index.html added to-dos');
+
+    // Without the list nothing changes; an empty list removes them
+    saveTodos([])->assertSessionHasNoErrors();
+    expect(todoSpec()->added_todos)->not->toBeNull();
+    saveTodos(['html' => []])->assertSessionHasNoErrors();
+    expect(todoSpec()->added_todos)->toBeNull();
+});
+
+it('asks before a to-do becomes required: learners in the middle of the stage, and names no lesson teaches', function () {
+    foreach (['hero-guide', 'hero-build', 'about-guide'] as $slug) {
+        $project = workspaceProject(workspaceLearner());
+        $project->stageProgress()->update(['status' => StageProgress::STATUS_LOCKED]);
+        workspaceStep($project, $slug)->update(['status' => StageProgress::STATUS_IN_PROGRESS]);
+    }
+    $twice = workspaceProject($project->user);
+    $twice->stageProgress()->update(['status' => StageProgress::STATUS_LOCKED]);
+
+    $todos = ['html' => [smallTodo()], 'css' => [smallTodo(['id' => 'added-b', 'type' => 'css', 'selector' => 'h1', 'property' => 'opacity', 'example' => 'h1 { opacity: 1; }'])]];
+    unset($todos['css']);
+    $answer = askTodos($todos)->assertOk();
+
+    expect($answer->json('required.learners'))->toBe(__('admin.workspace.added.learners_now', ['count' => 2]))
+        ->and($answer->json('required.todos.0.untaught'))->toContain('&lt;small&gt;')
+        ->and($answer->json('lost'))->toBe([])
+        ->and(todoSpec()->added_todos)->toBeNull();
+});
+
+it('names an untaught CSS property, and nothing when the lessons teach it all', function () {
+    $this->stage = todoStage('features-guide', 'landing-page');
+    $css = fn (string $property, string $example): array => ['css' => [smallTodo(['type' => 'css', 'selector' => 'h2', 'property' => $property, 'example' => $example])]];
+
+    expect(askTodos($css('opacity', 'h2 { opacity: 1; }'))->assertOk()->json('required.todos.0.untaught'))->toContain('opacity')
+        ->and(askTodos($css('padding', 'h2 { padding: 0; }'))->assertOk()->json('required.todos.0.untaught') ?? '')->not->toContain('padding');
+});
+
+it('refuses a required to-do that was not confirmed, and one confirmed for another check', function () {
+    saveTodos(['html' => [smallTodo()]])->assertSessionHasErrors(UNSAFE_FIELD);
+
+    $confirmation = askTodos(['html' => [smallTodo()]])->json('required.confirmation');
+    saveTodos(['html' => [smallTodo(['selector' => 'em', 'example' => '<em>a</em>'])]], ['confirmed' => $confirmation])->assertSessionHasErrors(UNSAFE_FIELD);
+    expect(todoSpec()->added_todos)->toBeNull();
+
+    saveTodos(['html' => [smallTodo()]], ['confirmed' => $confirmation])->assertSessionHasNoErrors()->assertSessionHas('toast', __('admin.saved'));
+    expect(todoSpec()->added_todos)->toEqual(['html' => [smallTodo()]]);
+});
+
+it('asks again only when the check changes, not for a new text', function () {
+    confirmTodos(['html' => [smallTodo()]])->assertSessionHasNoErrors();
+
+    askTodos(['html' => [smallTodo(['en' => 'New words for `<small>`.'])]])->assertExactJson(['lost' => []]);
+    saveTodos(['html' => [smallTodo(['en' => 'New words for `<small>`.'])]])->assertSessionHasNoErrors();
+    expect(todoSpec()->added_todos['html'][0]['en'])->toBe('New words for `<small>`.');
+
+    saveTodos(['html' => [smallTodo(['min' => 2, 'example' => '<small>a</small><small>b</small>'])]])->assertSessionHasErrors(UNSAFE_FIELD);
+    // Guidance that becomes required asks too
+    saveTodos(['html' => [guidanceTodo('added-a')]])->assertSessionHasNoErrors();
+    saveTodos(['html' => [smallTodo()]])->assertSessionHasErrors(UNSAFE_FIELD);
+});
+
+// ───────────────────────── The safety test ─────────────────────────
+
+it('refuses a required to-do when the sample solution with its example fails', function (array $fields) {
+    $answer = askTodos(['html' => [smallTodo($fields)]]);
+    expect($answer->status())->toBe(422, (string) $answer->getContent());
+    saveTodos(['html' => [smallTodo($fields)]])->assertSessionHasErrors([UNSAFE_FIELD => __('admin.workspace.added.unsafe')]);
+
+    expect(todoSpec()->added_todos)->toBeNull();
+})->with([
+    'the example does not pass its own check' => [['example' => '<b>Note</b>']],
+    'against an original check (one hero only)' => [['selector' => 'section.hero', 'min' => 2, 'example' => '<section class="hero">Second</section>']],
+    'the example is hidden in a comment' => [['example' => '<!-- <small>Note</small> -->']],
+    'a state no page is in' => [['selector' => 'small:hover']],
+]);
+
+it('refuses CSS that does not belong to an element of the solution, and code of another language', function (string $selector, string $example) {
+    $this->stage = todoStage('about-guide');
+    saveTodos(['css' => [smallTodo(['type' => 'css', 'selector' => $selector, 'property' => 'opacity', 'example' => $example])]])
+        ->assertSessionHasErrors(['workspace.added.css.0' => __('admin.workspace.added.unsafe')]);
+})->with([
+    'no such element' => ['.badge', '.badge { opacity: 1; }'],
+    'HTML in style.css' => ['h1', '<h1>opacity</h1>'],
+]);
+
+it('tries the whole stage: a to-do that needs another one\'s example keeps it', function (string $change) {
+    $badge = smallTodo(['selector' => '.badge', 'example' => '<b class="badge">New</b>']);
+    $style = smallTodo(['id' => 'added-b', 'type' => 'css', 'selector' => '.badge', 'property' => 'opacity', 'example' => '.badge { opacity: 1; }']);
+    // Landing page hero: its style.css still has room for a required to-do
+    $this->stage = todoStage('features-guide', 'landing-page');
+    todoSpec()->update(['checks' => ['html' => todoSpec()->checks['html'], 'css' => array_slice(todoSpec()->checks['css'], 0, 3)]]);
+    confirmTodos(['html' => [$badge], 'css' => [$style]])->assertSessionHasNoErrors();
+    $saved = todoSpec()->added_todos;
+
+    $response = match ($change) {
+        'removed' => saveTodos(['html' => []]),
+        'guidance' => saveTodos(['html' => [guidanceTodo('added-a')]]),
+        'restored' => saveTodos([], ['restore' => ['html']]),
+    };
+
+    $response->assertSessionHasErrors(['workspace.added.css.0' => __('admin.workspace.added.unsafe')]);
+    expect(todoSpec()->added_todos)->toEqual($saved);
+})->with(['removed', 'guidance', 'restored']);
+
+it('refuses a required to-do in a stage without a sample solution', function () {
+    $this->stage->build->update(['slug' => 'my-own-build']);
+
+    saveTodos(['html' => [smallTodo()]])->assertSessionHasErrors([UNSAFE_FIELD => __('admin.workspace.added.unsafe')]);
+    saveTodos(['html' => [guidanceTodo()]])->assertSessionHasNoErrors();
+});
+
+it('does not refuse another change because of a to-do that no longer passes', function () {
+    // An update of the original checks can do this; the admin must still be able to save a text
+    todoSpec()->update(['added_todos' => ['html' => [smallTodo(['example' => ''])]]]);
+
+    saveTodos([], ['instructions' => ['en' => [0 => 'In index.html, my own words.']]])->assertSessionHasNoErrors();
+    expect(todoSpec()->instructions_en[0])->toBe('In index.html, my own words.');
+});
+
+// ───────────────────────── Limits and fields ─────────────────────────
+
+it('keeps at most five required to-dos in a file, the original ones included', function () {
+    foreach (StageBuild::query()->with('stage.pair')->get() as $build) {
+        $this->stage = $build->stage->pair;
+
+        foreach (array_intersect(['html', 'css'], $build->visibleTabs()) as $file) {
+            $room = AddedTodos::MAX_REQUIRED - count($build->checks[$file]);
+            $todos = array_map(fn (int $number): array => smallTodo($file === 'html'
+                ? ['id' => "added-{$number}"]
+                : ['id' => "added-{$number}", 'type' => 'css', 'selector' => '*', 'property' => 'orphans', 'example' => '* { orphans: 2; }']), range(0, $room));
+
+            askTodos([$file => $todos])->assertUnprocessable()->assertJsonValidationErrors(["workspace.added.{$file}.{$room}" => __('admin.workspace.added.required_full')]);
+
+            if ($room > 0) {
+                askTodos([$file => array_slice($todos, 0, $room)])->assertOk()->assertJsonCount($room, 'required.todos');
+            }
+        }
+    }
+});
+
+it('keeps at most five guidance to-dos in a file', function () {
+    $todos = array_map(fn (int $number): array => guidanceTodo("added-{$number}"), range(1, 6));
+
+    saveTodos(['html' => $todos])->assertSessionHasErrors(['workspace.added.html.5' => __('admin.workspace.added.guidance_full', ['max' => 5])]);
+    saveTodos(['html' => array_slice($todos, 0, 5)])->assertSessionHasNoErrors();
+});
+
+it('takes guidance only in script.js, and no title check in a part of a page', function () {
+    $this->stage = todoStage('footer-guide');
+    saveTodos(['js' => [smallTodo()]])->assertSessionHasErrors('workspace.added.js.0.type');
+    saveTodos(['html' => [smallTodo(['type' => 'title', 'example' => '<title>a</title>'])]])->assertSessionHasErrors('workspace.added.html.0.type');
+    saveTodos(['js' => [guidanceTodo()]])->assertSessionHasNoErrors();
+    expect(todoSpec()->added_todos)->toEqual(['js' => [guidanceTodo()]]);
+});
+
+it('says what is wrong with a field', function (array $fields, string $field) {
+    saveTodos(['html' => [smallTodo($fields)]])->assertSessionHasErrors("workspace.added.html.0.{$field}");
+    expect(session('errors')->first("workspace.added.html.0.{$field}"))->not->toContain('validation.')
+        ->and(todoSpec()->added_todos)->toBeNull();
+})->with([
+    'no English' => [['en' => ' '], 'en'],
+    'no Arabic' => [['ar' => ''], 'ar'],
+    'no selector' => [['selector' => ''], 'selector'],
+    'a broken selector' => [['selector' => 'h1['], 'selector'],
+    'zero elements' => [['min' => 0], 'min'],
+    'no example' => [['example' => ''], 'example'],
+    'an unknown check' => [['type' => 'js_pattern'], 'type'],
+]);
+
+it('refuses a list that is not one', function (string $json) {
+    $this->actingAs($this->admin)->put(route('admin.content.guide.update', $this->stage), [...todoForm([]), 'workspace' => ['added' => ['html' => $json]]])
+        ->assertSessionHasErrors('workspace.added.html');
+    expect(todoSpec()->added_todos)->toBeNull();
+})->with(['not json', '{"a":1}', '["a"]', '[{"id":"<b>"}]', '[{"id":"added-a"},{"id":"added-a"}]']);
+
+it('keeps the unsaved to-dos in the form after a failed save', function () {
+    saveTodos(['html' => [smallTodo(['example' => '<b>My unsaved example</b>'])]]);
+
+    $this->get(route('admin.content.edit', $this->stage))->assertOk()
+        ->assertSee('&lt;b&gt;My unsaved example&lt;/b&gt;', false)
+        ->assertSee(__('admin.workspace.added.unsafe'));
+});
+
+// ───────────────────────── Originals, restore, two admins, learners ─────────────────────────
+
+it('never lets the form change or remove an original check', function () {
+    $checks = todoSpec()->checks;
+    saveTodos(['html' => [['id' => 'added-a', 'en' => 'x', 'ar' => 'س', 'required' => false, 'type' => 'count', 'message_en' => 'mine']]], [
+        'checks' => ['html' => [0 => ['en' => $checks['html'][0]['message_en'], 'ar' => $checks['html'][0]['message_ar'], 'type' => 'title_not_empty', 'selector' => 'b']]],
+    ])->assertSessionHasNoErrors();
+
+    expect(todoSpec()->checks)->toEqual($checks)
+        ->and(array_keys(todoSpec()->added_todos['html'][0]))->toEqualCanonicalizing(['id', 'en', 'ar', 'required']);
+});
+
+it('deletes the added to-dos of a file with "Restore original", after a confirmation in the page', function () {
+    confirmTodos(['html' => [smallTodo()], 'css' => [guidanceTodo()]])->assertSessionHasNoErrors();
+
+    $this->get(route('admin.content.edit', $this->stage))->assertOk()
+        ->assertSee('data-restore-todos-dialog', false)->assertSee(__('admin.workspace.added.deleted_too'))
+        ->assertSeeInOrder(['value="html" data-saved="" data-restore-input', 'data-restore-section'], false);
+
+    saveTodos([], ['restore' => ['html']])->assertSessionHasNoErrors();
+    expect(todoSpec()->added_todos)->toEqual(['css' => [guidanceTodo()]])
+        ->and(todoSpec()->checks)->toEqual(StageBuildSeeder::original($this->stage->build)['checks']);
+});
+
+it('does not overwrite the to-dos another admin saved in between', function () {
+    $version = StageEditorVersion::of($this->stage);
+    saveTodos(['html' => [guidanceTodo('added-first')]])->assertSessionHasNoErrors();
+
+    saveTodos(['html' => [guidanceTodo('added-second')]], [], ['loaded_version' => $version])->assertSessionHas('stage_changed');
+    expect(todoSpec()->added_todos['html'][0]['id'])->toBe('added-first');
+});
+
+it('shows learners nothing of a refused to-do, and never touches their code', function () {
+    $learner = workspaceLearner();
+    $step = workspaceStep(workspaceProject($learner), 'hero-build');
+    $step->update(['status' => StageProgress::STATUS_IN_PROGRESS, ...partPassingCode('portfolio', 'hero')]);
+    $before = $step->fresh()->toArray();
+
+    saveTodos(['html' => [smallTodo(['example' => '<b>x</b>', 'en' => 'Never seen.'])]])->assertSessionHasErrors();
+    confirmTodos(['html' => [smallTodo()]])->assertSessionHasNoErrors();
+
+    expect($step->fresh()->toArray())->toBe($before);
+});
+
+it('is closed to learners', function () {
+    $this->actingAs(workspaceLearner())->put(route('admin.content.guide.update', $this->stage), todoForm(['html' => [guidanceTodo()]]))->assertForbidden();
+    expect(todoSpec()->added_todos)->toBeNull();
+});

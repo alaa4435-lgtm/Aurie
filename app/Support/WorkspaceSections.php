@@ -6,7 +6,8 @@ use App\Models\StageBuild;
 
 /**
  * The parts of a stage's workspace (stage_builds) the admin edits one by one:
- *   html, css, js   a step: the file's instruction line and its to-do labels (checks.<file>[i].message_en / _ar)
+ *   html, css, js   a step: the file's instruction line and its to-do labels (checks.<file>[i].message_en / _ar),
+ *                   and the to-dos the admin added (added_todos.<file>, App\Support\AddedTodos)
  *   line-3          an instruction line without a file (Stage 0: "Watch the preview…")
  *   extras-css      the optional "make it yours" steps of a file
  *   starter-css     the starter code of a file
@@ -55,6 +56,7 @@ final class WorkspaceSections
             default => [
                 $section['line'] === null ? null : [$values['instructions_en'][$section['line']] ?? null, $values['instructions_ar'][$section['line']] ?? null],
                 $section['file'] === null ? [] : ($values['checks'][$section['file']] ?? []),
+                $section['file'] === null ? [] : ($values['added_todos'][$section['file']] ?? []),
             ],
         };
     }

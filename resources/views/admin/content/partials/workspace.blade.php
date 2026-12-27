@@ -20,6 +20,7 @@
     };
 @endphp
 
+<input type="hidden" name="workspace[confirmed]" value="" data-confirmed-input>
 <div class="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
     <nav aria-label="{{ __('admin.workspace.list') }}" class="border-b border-[#ECE4DC] p-3 lg:border-b-0 lg:border-e">
         <ul class="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible">
@@ -109,6 +110,10 @@
                                         @endforeach
                                     </ol>
                                 </div>
+                            @endif
+
+                            @if ($section['added'] !== null)
+                                @include('admin.content.partials.added-todos')
                             @endif
 
                             @if ($section['type'] === 'step' && $section['todos'] !== [])

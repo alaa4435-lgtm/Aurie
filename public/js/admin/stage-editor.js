@@ -158,7 +158,7 @@
         }
 
         box.querySelector('[data-restore-input]').disabled = !isRestoring;
-        box.querySelectorAll('[data-restore-body] textarea').forEach((area) => { area.disabled = isRestoring; });
+        box.querySelectorAll('[data-restore-body] textarea, [data-restore-body] [data-added-input]').forEach((area) => { area.disabled = isRestoring; });
         fitTextareas();
         refresh();
         box.querySelector(isRestoring ? '[data-undo-section]' : '[data-restore-section]').focus();
@@ -575,14 +575,15 @@
 
     /* ---------- Leaving the page ---------- */
 
-    /* Before a save: does it remove a name the workspace checks look for? Then ask first ("Save anyway" always saves).
+    /* Before a save: does it remove a name the workspace checks look for, or make a to-do required? Then ask first (a
+       required to-do has to be confirmed; the server refuses it otherwise).
        Without an answer from the server (offline, an error in a field, a slow answer) the form is simply sent */
     const mismatch = document.querySelector('[data-mismatch-dialog]');
     const CHECK_TIMEOUT = 8000;
     let isChecked = false;
     let isChecking = false;
 
-    async function lostNames() {
+    async function review() {
         const stop = new AbortController();
         const timer = setTimeout(() => stop.abort(), CHECK_TIMEOUT);
 
@@ -595,16 +596,40 @@
                 signal: stop.signal,
             });
 
-            return response.ok ? (await response.json()).lost : [];
+            return response.ok ? await response.json() : { lost: [] };
         } catch (error) {
-            return [];
+            return { lost: [] };
         } finally {
             clearTimeout(timer);
         }
     }
 
-    function showMismatch(lost) {
+    const confirmBox = mismatch?.querySelector('[data-required-confirm]');
+    const confirmed = form.querySelector('[data-confirmed-input]');
+
+    function showQuestion({ lost, required }) {
         const copy = (id) => document.getElementById(id).content.firstElementChild.cloneNode(true);
+
+        mismatch.querySelector('[data-mismatch-part]').classList.toggle('hidden', lost.length === 0);
+        mismatch.querySelector('[data-required-part]').classList.toggle('hidden', !required);
+        mismatch.setAttribute('aria-labelledby', required ? 'required-title' : 'mismatch-title');
+        mismatch.toggleAttribute('aria-describedby', false);
+        mismatch.querySelector('[data-mismatch-save]').disabled = Boolean(required);
+        confirmBox.checked = false;
+        confirmBox.value = required?.confirmation ?? '';
+
+        if (required) {
+            mismatch.querySelector('[data-required-learners]').textContent = required.learners;
+            mismatch.querySelector('[data-required-list]').replaceChildren(...required.todos.map((todo) => {
+                const item = copy('required-todo');
+                const [text, untaught] = item.children;
+                /* Escaped by the server (GuideText) */
+                text.innerHTML = todo.html;
+                untaught.innerHTML = todo.untaught ?? '';
+
+                return item;
+            }));
+        }
 
         mismatch.querySelector('[data-mismatch-list]').replaceChildren(...lost.map(({ place, names }) => {
             const item = copy('mismatch-place');
@@ -621,6 +646,8 @@
         mismatch.showModal();
     }
 
+    confirmBox?.addEventListener('change', () => { mismatch.querySelector('[data-mismatch-save]').disabled = !confirmBox.checked; });
+
     function saveNow() {
         isChecked = true;
         form.requestSubmit(form.querySelector('[data-save-all]'));
@@ -628,6 +655,7 @@
 
     mismatch?.querySelector('[data-mismatch-back]').addEventListener('click', () => mismatch.close());
     mismatch?.querySelector('[data-mismatch-save]').addEventListener('click', () => {
+        confirmed.value = confirmBox.checked ? confirmBox.value : '';
         mismatch.close();
         saveNow();
     });
@@ -648,11 +676,11 @@
         }
 
         isChecking = true;
-        const lost = await lostNames();
+        const answer = await review();
         isChecking = false;
 
-        if (lost.length > 0) {
-            showMismatch(lost);
+        if (answer.lost.length > 0 || answer.required) {
+            showQuestion(answer);
         } else {
             saveNow();
         }

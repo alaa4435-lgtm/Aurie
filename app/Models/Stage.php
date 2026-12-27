@@ -92,6 +92,18 @@ class Stage extends Model
     }
 
     /**
+     * How many learners are in the middle of this stage now: its guide or its workspace is open in one of their projects.
+     */
+    public function learnersWorkingOnIt(): int
+    {
+        return Project::query()
+            ->whereHas('stageProgress', fn (Builder $steps) => $steps
+                ->where('status', StageProgress::STATUS_IN_PROGRESS)
+                ->whereIn('stage_id', array_filter([$this->id, $this->pair_id, $this->build?->id])))
+            ->distinct()->count('user_id');
+    }
+
+    /**
      * The title in the current language (lang: catalog.stages.<part>), else the stored English title.
      */
     public function localizedTitle(): string

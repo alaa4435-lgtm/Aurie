@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\SaveStageCodeRequest;
 use App\Models\GuideLessonStructure;
+use App\Support\AddedTodos;
 use App\Support\GuideGateTexts;
 use App\Support\GuideLessonPlan;
 use App\Support\GuideLessonSteps;
@@ -33,6 +34,8 @@ use Illuminate\Validation\Validator;
  * "restore_resources" puts the original list back instead.
  * The workspace of the paired build step comes in as workspace[instructions|checks|extras|starter] (texts and starter
  * code, never a check rule) and workspace[restore][] = the sections to put back (App\Support\WorkspaceSections).
+ * workspace[added][file] is the JSON list of the to-dos the admin added to that file (App\Support\AddedTodos), and
+ * workspace[confirmed] what the admin confirmed in the question before the save.
  * Examples and illustrations are not part of this form.
  */
 class UpdateStageGuideRequest extends FormRequest
@@ -56,6 +59,11 @@ class UpdateStageGuideRequest extends FormRequest
      * @var array{state: array<string, mixed>, added: array<string, array<string, mixed>>}|null
      */
     private ?array $lessonPlan = null;
+
+    /**
+     * @var array<string, list<array<string, mixed>>>
+     */
+    private array $addedTodos = [];
 
     public function authorize(): bool
     {
@@ -120,7 +128,7 @@ class UpdateStageGuideRequest extends FormRequest
         $rules['lesson_code.*'] = ['nullable', 'string', 'max:'.GuideLessonSteps::MAX_MANUAL_CODE_LENGTH];
         $rules['lesson_preview'] = ['sometimes', 'array'];
         $rules['lesson_preview.*'] = ['nullable', 'string', 'max:'.GuideLessonSteps::MAX_MANUAL_CODE_LENGTH];
-        $rules['workspace'] = ['sometimes', 'array:instructions,checks,extras,starter,restore'];
+        $rules['workspace'] = ['sometimes', 'array:instructions,checks,extras,starter,restore,added,confirmed'];
 
         foreach (['instructions' => '*.*', 'checks' => '*.*.*', 'extras' => '*.*.*'] as $part => $texts) {
             $rules["workspace.{$part}"] = ['sometimes', 'array'];
@@ -131,6 +139,9 @@ class UpdateStageGuideRequest extends FormRequest
         $rules['workspace.starter.*'] = ['nullable', 'string'];
         $rules['workspace.restore'] = ['sometimes', 'array'];
         $rules['workspace.restore.*'] = ['string'];
+        $rules['workspace.added'] = ['sometimes', 'array:html,css,js'];
+        $rules['workspace.added.*'] = ['string', 'max:100000'];
+        $rules['workspace.confirmed'] = ['sometimes', 'nullable', 'string', 'max:40'];
         $rules['loaded_version'] = ['sometimes', 'nullable', 'string', 'max:40'];
         $rules['restore_resources'] = ['sometimes', 'boolean'];
         $rules['deleted_resources'] = ['sometimes', 'array'];
@@ -356,6 +367,24 @@ class UpdateStageGuideRequest extends FormRequest
 
         $build = $this->route('stage')->build?->buildSpec;
 
+        foreach ((array) $this->input('workspace.added', []) as $file => $json) {
+            $todos = $build !== null && in_array($file, $build->visibleTabs(), true) ? AddedTodos::decode($file, $json) : null;
+
+            if ($todos === null) {
+                $validator->errors()->add("workspace.added.{$file}", __('validation.array', ['attribute' => __('admin.workspace.todos')]));
+
+                continue;
+            }
+
+            foreach ($todos as $index => $todo) {
+                foreach (AddedTodos::errors($build, $file, $todo) as $field => $message) {
+                    $validator->errors()->add("workspace.added.{$file}.{$index}.{$field}", $message);
+                }
+            }
+
+            $this->addedTodos[$file] = $todos;
+        }
+
         foreach ($build?->visibleTabs() ?? [] as $line => $file) {
             $name = __('workspace.focus.files')[$file];
 
@@ -509,7 +538,9 @@ class UpdateStageGuideRequest extends FormRequest
      */
     public function workspace(): ?array
     {
-        return $this->has('workspace') ? $this->validated('workspace') : null;
+        return $this->has('workspace')
+            ? [...$this->validated('workspace'), 'added' => $this->addedTodos, 'is_trial' => $this->routeIs('admin.content.guide.check')]
+            : null;
     }
 
     /**
