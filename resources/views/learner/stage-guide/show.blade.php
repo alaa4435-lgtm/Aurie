@@ -6,6 +6,8 @@
     $partTitle = Lang::has($titleKey) ? __($titleKey) : $stage->title;
     $hasLessons = $guide?->hasLessons() ?? false;
     $lessons = $hasLessons ? $guide->lessons : [];
+    // Another list of lessons is another place to come back to; the original list keeps the learner's saved place
+    $placeKey = $hasLessons && ($signature = \App\Support\GuideLessonPlan::signature($guide)) !== '' ? '.'.$signature : '';
     $examples = $guide?->examples ?? [];
     // Optional lessons sit at the end and stay outside the count
     $countedLessons = count(array_filter($lessons, fn (array $lesson) => ! ($lesson['optional'] ?? false)));
@@ -148,7 +150,10 @@
 
             <ol class="mt-4 space-y-1">
                 @foreach ($lessons as $index => $lesson)
-                    @php $needsTry = in_array($index, $requiredTries, true); @endphp
+                    @php
+                        $lessonNumber = \App\Support\GuideLessonPlan::number($lesson, $index);
+                        $needsTry = in_array($lessonNumber, $requiredTries, true);
+                    @endphp
                     <li>
                         <a href="#lesson-{{ $index + 1 }}" data-rail-item="{{ $index }}" data-goto="{{ $index }}"
                             class="rail-link flex min-h-[48px] items-center gap-3 rounded-xl px-3 py-2 text-[15px] leading-snug text-[#2B1730] transition-colors hover:bg-[#F8F4E9] hover:text-[#502D55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#935073]">
@@ -156,7 +161,7 @@
                             <span class="flex-1">{{ $lessonTitles[$index] }}@if ($lesson['optional'] ?? false)<span class="ms-1.5 text-xs font-medium text-[#6E5B70]">({{ __('stages.optional') }})</span>@endif</span>
                             <span class="sr-only" data-visited-label hidden>({{ __('stages.visited') }})</span>
                             @if ($needsTry)
-                                <svg data-rail-tick @class(['h-5 w-5 shrink-0 text-[#935073]', 'hidden' => ! in_array($index, $tried, true)]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="{{ __('stages.challenge_done') }}"><polyline points="20 6 9 17 4 12"/></svg>
+                                <svg data-rail-tick @class(['h-5 w-5 shrink-0 text-[#935073]', 'hidden' => ! in_array($lessonNumber, $tried, true)]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-label="{{ __('stages.challenge_done') }}"><polyline points="20 6 9 17 4 12"/></svg>
                             @endif
                         </a>
                     </li>
@@ -176,7 +181,7 @@
     </dialog>
 
     <div class="mx-auto max-w-6xl px-5 pb-28 pt-6 text-[#2B1730] sm:px-8 sm:pt-8" data-guide-player
-        data-storage-key="aurie.guide.{{ $progress->id ?? 'preview-'.$stage->id }}"
+        data-storage-key="aurie.guide.{{ $progress->id ?? 'preview-'.$stage->id }}{{ $placeKey }}"
         aria-roledescription="carousel" aria-label="{{ __('stages.lessons') }}">
 
         @if (session('guide-error'))
@@ -215,7 +220,7 @@
                 <section class="guide-slide" data-slide="{{ $index }}" data-title="{{ $lessonTitles[$index] }}" @if ($lesson['optional'] ?? false) data-optional-slide @endif
                     aria-roledescription="slide" aria-label="{{ ($lesson['optional'] ?? false) ? __('stages.optional').' · '.$lessonTitles[$index] : __('stages.lesson_of', ['current' => $index + 1, 'total' => $countedLessons]) }}">
                     <x-guide.lesson :lesson="$lesson" :number="$index + 1" :count="$countedLessons" :guide="$guide"
-                        :tried="in_array($index, $tried, true)" :try-url="$tryUrl" />
+                        :tried="in_array(\App\Support\GuideLessonPlan::number($lesson, $index), $tried, true)" :try-url="$tryUrl" />
                 </section>
             @endforeach
 

@@ -29,7 +29,7 @@ class StageBuild extends Model
         'stage_id',
         'instructions_en', 'instructions_ar',
         'starter_html', 'starter_css', 'starter_js',
-        'tabs', 'mode', 'include_in_site', 'checks', 'extras',
+        'tabs', 'mode', 'include_in_site', 'checks', 'extras', 'added_todos',
     ];
 
     protected $attributes = [
@@ -47,6 +47,7 @@ class StageBuild extends Model
             'tabs' => 'array',
             'checks' => 'array',
             'extras' => 'array',
+            'added_todos' => 'array',
             'include_in_site' => 'boolean',
         ];
     }

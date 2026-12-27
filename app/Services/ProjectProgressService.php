@@ -6,6 +6,7 @@ use App\ActivityAction;
 use App\Models\Certificate;
 use App\Models\Project;
 use App\Models\StageProgress;
+use App\Support\GuideLessonPlan;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -63,18 +64,22 @@ class ProjectProgressService
      * Lessons of a guide step whose "Try it yourself" challenge must be run before the workspace opens:
      * every lesson that has a live result (a lesson with preview = false has no editor).
      *
-     * @return list<int> zero-based lesson indexes
+     * @return list<int> lesson numbers (GuideLessonPlan::number(): the place in the original list, 1000 and up for added lessons)
      */
     public function requiredTries(StageProgress $progress): array
     {
-        $lessons = $progress->stage->isGuide() ? ($progress->stage->guide?->lessons ?? []) : [];
+        $guide = $progress->stage->isGuide() ? $progress->stage->guide : null;
+        $lessons = GuideLessonPlan::apply($guide?->lessons ?? [], $guide?->lesson_plan);
 
         // An optional lesson (a picture) never counts: skipping it changes nothing
-        return array_keys(array_filter($lessons, fn (array $lesson): bool => (bool) ($lesson['preview'] ?? true) && ! ($lesson['optional'] ?? false)));
+        return array_keys(array_filter(
+            array_combine(array_map(GuideLessonPlan::number(...), $lessons, array_keys($lessons)), $lessons),
+            GuideLessonPlan::countsTry(...),
+        ));
     }
 
     /**
-     * @return list<int> zero-based lesson indexes still to try, in lesson order
+     * @return list<int> lesson numbers still to try, in lesson order
      */
     public function missingTries(StageProgress $progress): array
     {

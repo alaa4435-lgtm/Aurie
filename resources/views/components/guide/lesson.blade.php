@@ -39,9 +39,9 @@
 @endphp
 
 <section id="{{ $id }}" aria-labelledby="{{ $id }}-title" data-lesson
-    data-lesson-index="{{ $number - 1 }}"
+    data-lesson-index="{{ $number - 1 }}" data-lesson-number="{{ \App\Support\GuideLessonPlan::number($lesson, $number - 1) }}"
     @if ($isOptional) data-optional @endif
-    @if ($hasPreview && ! $isOptional) data-requires-try data-tried="{{ $tried ? '1' : '0' }}" data-try-url="{{ $tryUrl }}" @endif
+    @if (\App\Support\GuideLessonPlan::countsTry($lesson)) data-requires-try data-tried="{{ $tried ? '1' : '0' }}" data-try-url="{{ $tryUrl }}" @endif
     @if ($tryGoal) data-try-goal="{{ json_encode($tryGoal, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) }}" @endif>
 
     {{-- Without steps: learn first (the title, the code, what it shows, what each line does) --}}

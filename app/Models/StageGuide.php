@@ -107,6 +107,8 @@ JS;
         'examples',
         'illustrations',
         'lessons',
+        'lesson_plan',
+        'gate_texts',
         'estimated_minutes',
     ];
 
@@ -118,6 +120,8 @@ JS;
         'examples' => 'array',
         'illustrations' => 'array',
         'lessons' => 'array',
+        'lesson_plan' => 'array',
+        'gate_texts' => 'array',
         'estimated_minutes' => 'integer',
     ];
 
