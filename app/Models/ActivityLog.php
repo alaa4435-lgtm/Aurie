@@ -79,7 +79,7 @@ class ActivityLog extends Model
     }
 
     /**
-     * Rows keep the stage's stored (English) title; in another language its own title is shown instead.
+     * Rows keep the stage's stored (English) title; its name in the interface language, or the admin's own, is shown instead.
      * It stands last after the project ("My site · Footer") and first on content edits ("Footer · MDN").
      */
     private function withLocalizedStage(?string $details): ?string
@@ -91,7 +91,7 @@ class ActivityLog extends Model
             ActivityAction::ResourceAdded, ActivityAction::ResourceUpdated, ActivityAction::ResourceDeleted,
         ], true);
 
-        if ($details === null || app()->isLocale('en') || ! ($isLast || $isFirst)) {
+        if ($details === null || ! ($isLast || $isFirst)) {
             return $details;
         }
 

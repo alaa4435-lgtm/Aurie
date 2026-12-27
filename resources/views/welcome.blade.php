@@ -610,7 +610,7 @@
                             <li class="build-block build-{{ $stage }}" style="--step: {{ $loop->index }}">
                                 <span class="build-tag">
                                     <span class="build-num">{{ $loop->iteration }}</span>
-                                    {{ __("catalog.stages.{$stage}") }}
+                                    {{ \App\Support\StageNames::of($stage) }}
                                 </span>
 
                                 <div class="build-body" aria-hidden="true">

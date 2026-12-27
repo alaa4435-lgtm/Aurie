@@ -1,8 +1,7 @@
 @extends('layouts.project')
 
 @php
-    $titleKey = 'catalog.stages.' . $stage->partSlug();
-    $partTitle = Lang::has($titleKey) ? __($titleKey) : $stage->title;
+    $partTitle = $stage->localizedTitle();
     $templateKey = 'catalog.templates.' . $project->template?->slug . '.name';
     $projectLabel = Lang::has($templateKey) ? __($templateKey) : $project->title;
     $tabLabels = [

@@ -2,8 +2,7 @@
 
 @php
     $locale = app()->getLocale();
-    $titleKey = 'catalog.stages.' . $stage->partSlug();
-    $partTitle = Lang::has($titleKey) ? __($titleKey) : $stage->title;
+    $partTitle = $stage->localizedTitle();
     $hasLessons = $guide?->hasLessons() ?? false;
     $lessons = $hasLessons ? $guide->lessons : [];
     // Another list of lessons is another place to come back to; the original list keeps the learner's saved place

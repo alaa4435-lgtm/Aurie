@@ -10,8 +10,7 @@
     $isIntro = $current['is_intro'] ?? true;
     $templateParts = $parts->where('is_intro', false)->values();
     $currentSlug = $current['slug'] ?? null;
-    $titleKey = 'catalog.stages.' . $currentSlug;
-    $currentTitle = ! $isIntro && $currentSlug && Lang::has($titleKey) ? __($titleKey) : null;
+    $currentTitle = $isIntro ? null : ($current['guide'] ?? $current['build'])?->stage->localizedTitle();
 
     $bar = 'rounded-full bg-current';
 @endphp

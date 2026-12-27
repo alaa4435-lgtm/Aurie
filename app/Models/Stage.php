@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
+use App\Support\StageNames;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Facades\Lang;
 
 class Stage extends Model
 {
@@ -13,7 +13,7 @@ class Stage extends Model
 
     public const KIND_BUILD = 'build';
 
-    protected $fillable = ['template_id', 'title', 'slug', 'kind', 'pair_id', 'order', 'description', 'is_global'];
+    protected $fillable = ['template_id', 'title', 'name_en', 'name_ar', 'slug', 'kind', 'pair_id', 'order', 'description', 'is_global'];
 
     protected function casts(): array
     {
@@ -104,18 +104,18 @@ class Stage extends Model
     }
 
     /**
-     * The title in the current language (lang: catalog.stages.<part>), else the stored English title.
+     * The name in the current language: the admin's own or the original (StageNames), else the stored English title.
      */
     public function localizedTitle(): string
     {
-        $key = 'catalog.stages.'.$this->partSlug();
+        $locale = app()->getLocale();
 
-        return Lang::has($key) ? __($key) : $this->title;
+        return $this->{'name_'.$locale} ?? StageNames::original($this->partSlug(), $locale) ?? $this->title;
     }
 
     /**
      * Stored title => title in the current language, for texts that keep only the stored one (the activity log).
-     * Read once per request.
+     * In English the stored one is right, unless the admin wrote another name. Read once per request.
      *
      * @return array<string, string>
      */
@@ -124,7 +124,8 @@ class Stage extends Model
         $read = app(self::class.'.titles');
         $locale = app()->getLocale();
 
-        return $read[$locale] ??= static::query()->with('template:id,name,slug')->get(['id', 'template_id', 'title', 'slug'])
+        return $read[$locale] ??= static::query()->with('template:id,name,slug')->get()
+            ->filter(fn (Stage $stage): bool => $locale !== 'en' || $stage->name_en !== null)
             ->mapWithKeys(fn (Stage $stage): array => array_filter([
                 $stage->title => $stage->localizedTitle(),
                 // Workspace edits name the template too: "Footer (Portfolio Website)"

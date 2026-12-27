@@ -9,7 +9,6 @@ use App\Services\SitePublisher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Lang;
 
 /**
  * The ready page sends these requests in the background and gets JSON, so it never reloads.
@@ -64,10 +63,8 @@ class PublishProjectController extends Controller
      */
     private function fixMessage(Project $project, Stage $stage): array
     {
-        $titleKey = 'catalog.stages.'.$stage->partSlug();
-
         return [
-            'message' => __('project.complete.fix_stage', ['stage' => Lang::has($titleKey) ? __($titleKey) : $stage->title]),
+            'message' => __('project.complete.fix_stage', ['stage' => $stage->localizedTitle()]),
             'url' => route('workspace.show', [$project, $stage]),
         ];
     }
