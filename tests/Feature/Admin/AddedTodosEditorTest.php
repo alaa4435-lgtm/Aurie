@@ -225,9 +225,11 @@ it('refuses a required to-do in a stage without a sample solution', function () 
 
 it('does not refuse another change because of a to-do that no longer passes', function () {
     // An update of the original checks can do this; the admin must still be able to save a text
-    todoSpec()->update(['added_todos' => ['html' => [smallTodo(['example' => ''])]]]);
+    $todos = ['html' => [smallTodo(['example' => '<b>No small here</b>'])]];
+    todoSpec()->update(['added_todos' => $todos]);
 
-    saveTodos([], ['instructions' => ['en' => [0 => 'In index.html, my own words.']]])->assertSessionHasNoErrors();
+    // The browser always sends the whole list, changed or not
+    saveTodos($todos, ['instructions' => ['en' => [0 => 'In index.html, my own words.']]])->assertSessionHasNoErrors();
     expect(todoSpec()->instructions_en[0])->toBe('In index.html, my own words.');
 });
 
