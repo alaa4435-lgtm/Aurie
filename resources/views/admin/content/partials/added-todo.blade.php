@@ -81,9 +81,9 @@
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 @foreach (array_unique(array_merge([], ...array_values($offered))) as $field)
                     <div @class(['min-w-0', 'hidden' => ! in_array($field, $offered[$type] ?? [], true)]) data-check-field="{{ $field }}">
-                        <x-admin.field :for="$id.'-'.$field" :label="$fields[$field]['label']" :error="$error($field)">
+                        <x-admin.field :for="$id.'-'.$field" :label="$fields[$field]['label']" :help="in_array($field, ['href', 'value'], true) ? __('admin.workspace.added.exact_value') : null" :error="$error($field)">
                             <x-admin.input :id="$id.'-'.$field" :value="$todo[$field] ?? ($field === 'min' ? 1 : '')" :maxlength="$fields[$field]['max']" dir="ltr" spellcheck="false" autocapitalize="off" autocomplete="off" class="font-mono text-left"
-                                           :inputmode="$field === 'min' ? 'numeric' : null" :data-todo-field="$field" :aria-describedby="$error($field) ? $id.'-'.$field.'-error' : null" :invalid="(bool) $error($field)" />
+                                           :inputmode="$field === 'min' ? 'numeric' : null" :data-todo-field="$field" :aria-describedby="trim((in_array($field, ['href', 'value'], true) ? $id.'-'.$field.'-help ' : '').($error($field) ? $id.'-'.$field.'-error' : '')) ?: null" :invalid="(bool) $error($field)" />
                         </x-admin.field>
                     </div>
                 @endforeach

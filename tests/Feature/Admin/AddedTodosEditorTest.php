@@ -385,3 +385,16 @@ it('refuses a missing-link message without :missing, an empty one, and one for a
 
     expect(todoSpec()->checks)->toEqual($checks);
 });
+
+it('says under the value of a CSS check and the address of a link check that it must be written exactly', function (string $locale) {
+    $html = $this->withSession(['locale' => $locale])->actingAs($this->admin)->get(route('admin.content.edit', $this->stage))->assertOk()->getContent();
+    $line = __('admin.workspace.added.exact_value', [], $locale);
+
+    foreach (['html' => 'href', 'css' => 'value'] as $file => $field) {
+        $id = "added-{$file}-__TODO__-{$field}";
+        expect($html)->toContain('<p id="'.$id.'-help" class="text-xs text-[#6E5B70]">'.$line.'</p>')->toContain('aria-describedby="'.$id.'-help"');
+    }
+
+    // Only there: not under the selector, the smallest number or the property
+    expect(substr_count($html, $line))->toBe(2);
+})->with(['en', 'ar']);

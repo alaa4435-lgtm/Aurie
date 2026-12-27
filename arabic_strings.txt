@@ -8181,3 +8181,4 @@ admin.workspace.added.learners_now = عدد المتعلّمين الذين يع
 admin.workspace.added.untaught = أسماء لا يشرحها أي درس في هذه المرحلة: :names
 admin.workspace.added.confirm = أؤكد أن هذه المهمة مطلوبة
 admin.workspace.added.deleted_too = تُحذف المهام المضافة أيضًا عند الحفظ.
+admin.workspace.added.exact_value = يجب أن يكتب المتعلّم هذه القيمة بالضبط.

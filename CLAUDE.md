@@ -45,7 +45,7 @@
 - `layouts/project` (learner pages) loads **no Alpine and no app.js**: use plain JS there, and toggle visibility with the `hidden` class (the `hidden` attribute loses to `flex`/`grid`).
 - Learner pages use `resources/css/learner.css`; run `npm run build` after changing classes on them.
 - Workspace CSS and JS checks are semantic: `css_selector_matches` / `js_selector_matches` (the selector must match the target element in the learner's HTML), never a fixed selector list.
-- A workspace file never has more than 5 to-do items; merge related checks (`all_of`, `links_to`).
+- A workspace file has at most 5 required and 5 guidance to-do items; merge related checks (`all_of`, `links_to`).
 - Every code editor is syntax-coloured: Monaco, or a textarea with `public/js/editor/colored-textarea.js`; never plain text.
 - Guide lessons play the steps first, then "The full code", then "Your turn".
 - Every guide code + result screen uses `x-guide.panels` (code | result side by side, same h-10 header strip, beige card under both); no per-lesson styles.

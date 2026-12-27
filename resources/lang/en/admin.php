@@ -414,6 +414,7 @@ return [
             'href' => 'Address the link opens',
             'property' => 'Property',
             'value' => 'Value (optional)',
+            'exact_value' => 'The learner must write exactly this value.',
             'example' => 'A short example that passes this check',
             'selector_error' => 'Write a valid selector, like h1 or .card.',
             'unsafe' => 'This to-do cannot be required: with your example, the full solution of the stage does not pass every check. Correct the example or make it guidance.',
