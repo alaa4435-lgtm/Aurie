@@ -467,8 +467,7 @@ class ContentManagementController extends Controller
         $unsaved = is_string($old) ? GuideLessonSteps::decode($old, $lesson, $savedStructure['steps']) : null;
         $shown = $unsaved ?? $savedStructure;
         $isRestoring = $old === GuideLessonSteps::ORIGINAL;
-        $oldCode = old('lesson_code.'.GuideLessonTexts::key($lesson));
-        $manual = $isRestoring ? '' : (string) (is_string($oldCode) || session()->hasOldInput('lesson_code') ? $oldCode : $saved?->manual_code);
+        $manual = $isRestoring ? '' : $this->shownManualCode(GuideLessonTexts::key($lesson), (string) $saved?->manual_code);
 
         return [
             'lesson' => $shown === $original ? $lesson : GuideLessonSteps::build($lesson, $shown, $saved?->details() ?? []),
@@ -485,6 +484,17 @@ class ContentManagementController extends Controller
     }
 
     /**
+     * The full code written by hand: the unsaved one after a failed save, but only of a lesson that was in the form.
+     * A hidden or removed lesson is not sent, so it keeps its saved code.
+     */
+    private function shownManualCode(string $key, string $saved): string
+    {
+        $wasSent = is_string(old('lesson_steps.'.$key)) || array_key_exists($key, (array) old('lesson_code', []));
+
+        return $wasSent ? (string) old('lesson_code.'.$key) : $saved;
+    }
+
+    /**
      * The same for a lesson the admin added: its steps are its own, so there is no original to go back to.
      *
      * @param  array<string, mixed>  $lesson
@@ -497,7 +507,6 @@ class ContentManagementController extends Controller
         $key = GuideLessonTexts::key($lesson);
         $old = old('lesson_steps.'.$key);
         $shown = (is_string($old) ? GuideLessonSteps::decode($old, $lesson, $saved['steps']) : null) ?? $saved;
-        $oldCode = old('lesson_code.'.$key);
         $manual = (string) ($lesson['manual_code'] ?? '');
 
         return [
@@ -509,7 +518,7 @@ class ContentManagementController extends Controller
             'is_saved' => false,
             'saved_keys' => $saved['steps'],
             'is_edited' => false,
-            'manual' => (string) (is_string($oldCode) || session()->hasOldInput('lesson_code') ? $oldCode : $manual),
+            'manual' => $this->shownManualCode($key, $manual),
             'manual_saved' => $manual,
         ];
     }

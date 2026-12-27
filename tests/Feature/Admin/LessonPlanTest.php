@@ -3,6 +3,7 @@
 use App\Models\Stage;
 use App\Models\User;
 use App\Support\GuideLessonPlan;
+use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
 use App\Support\GuideTryGoals;
 use App\Support\StageEditorVersion;
@@ -223,4 +224,35 @@ it('writes neither new column in an ordinary save', function () {
     $writes = collect(DB::getQueryLog())->pluck('query')->filter(fn (string $query): bool => str_starts_with($query, 'update `stage_guides`'))->implode("\n");
 
     expect($writes)->toContain('objective_en')->not->toContain('lesson_plan')->not->toContain('gate_texts');
+});
+
+it('keeps the code, page and texts of a hidden lesson through a failed save', function () {
+    $key = $this->keys[1]; // a CSS lesson
+    $steps = GuideLessonSteps::encode(GuideLessonSteps::structure($this->lessons[1]));
+    savePlan(planForm([
+        'lesson_steps' => [$key => $steps], 'lesson_code' => [$key => '/* my own code */'], 'lesson_preview' => [$key => '<p>My own page</p>'],
+        'lesson_texts' => [$key => ['lesson' => ['intro' => ['en' => 'My own intro']]]],
+    ]))->assertSessionHasNoErrors();
+
+    // Hidden: its fields are not sent, like a disabled fieldset, while another lesson's are
+    $hidden = [
+        'lesson_plan' => planJson(['order' => array_values(array_diff($this->keys, [$key])), 'hidden' => [$key]]),
+        'lesson_steps' => [$this->keys[0] => GuideLessonSteps::encode(GuideLessonSteps::structure($this->lessons[0]))],
+        'lesson_code' => [$this->keys[0] => ''],
+    ];
+    savePlan(planForm($hidden))->assertSessionHasNoErrors();
+
+    $this->followingRedirects();
+    $html = savePlan(planForm([...$hidden, 'objective_en' => '']))->assertOk()->getContent();
+    $panel = Str::before(Str::after($html, 'data-lesson-panel="'.$key.'"'), '</section>');
+    expect($panel)->toContain('/* my own code */')->toContain('&lt;p&gt;My own page&lt;/p&gt;')->toContain('My own intro');
+});
+
+it('keeps an added lesson\'s own code when it is removed in a save that fails', function () {
+    savePlan([...newLessonForm(), 'lesson_code' => ['added-lesson-one' => '/* my own code */']])->assertSessionHasNoErrors();
+
+    $this->followingRedirects();
+    $html = savePlan(planForm(['objective_en' => '', 'lesson_plan' => planJson(), 'lesson_code' => [$this->keys[0] => '']]))->assertOk()->getContent();
+    $panel = Str::before(Str::after($html, 'data-lesson-panel="added-lesson-one"'), '</section>');
+    expect($panel)->toContain('/* my own code */')->toContain(__('admin.content.lessons.deleted_note'));
 });

@@ -114,3 +114,11 @@ it('says that learners do not see the old requirements and concepts', function (
     $html = $this->withSession(['locale' => $locale])->get(route('admin.content.edit', $this->stage))->assertOk()->getContent();
     expect(substr_count($html, __('admin.content.not_shown', [], $locale)))->toBe(4);
 })->with(['en', 'ar']);
+
+it('writes nothing for an untouched last screen, in every guide', function () {
+    foreach (Stage::query()->has('guide')->with(['guide', 'template'])->get() as $stage) {
+        $this->stage = $stage;
+        saveGate()->assertSessionHasNoErrors();
+        expect(savedGate())->toBeNull($stage->slug);
+    }
+});

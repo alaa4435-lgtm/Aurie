@@ -97,5 +97,7 @@ function start(root) {
     /* Before the form's own listener counts the changes */
     root.addEventListener('input', render);
 
+    /* PHP and JavaScript write the same JSON differently (\/ and /) */
+    state.dataset.saved = JSON.stringify(JSON.parse(state.dataset.saved));
     render();
 }
