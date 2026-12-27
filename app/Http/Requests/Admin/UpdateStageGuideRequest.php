@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\SaveStageCodeRequest;
 use App\Models\GuideLessonStructure;
+use App\Support\GuideLessonPlan;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
 use App\Support\WorkspaceSections;
@@ -22,6 +23,8 @@ use Illuminate\Validation\Validator;
  * the code and steps of a lesson as lesson_steps[lesson key] = JSON (App\Support\GuideLessonSteps), or "original";
  * its full code written by hand as lesson_code[lesson key] (empty = built from the steps).
  * Both are kept beside the guide: the lessons in the guide's own row are never changed here.
+ * Which lessons the guide shows, their order and the admin's own lessons come in as lesson_plan = JSON
+ * (App\Support\GuideLessonPlan); an added lesson's texts, steps, code and result page use the same fields as the others.
  * A resource is deleted only when its id is in "deleted_resources"; without "resources" they all stay as they are.
  * "restore_resources" puts the original list back instead.
  * The workspace of the paired build step comes in as workspace[instructions|checks|extras|starter] (texts and starter
@@ -45,6 +48,11 @@ class UpdateStageGuideRequest extends FormRequest
      */
     private array $lessonCodes = [];
 
+    /**
+     * @var array{state: array<string, mixed>, added: array<string, array<string, mixed>>}|null
+     */
+    private ?array $lessonPlan = null;
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->isAdmin();
@@ -65,6 +73,7 @@ class UpdateStageGuideRequest extends FormRequest
         }
 
         $this->merge($lists);
+        $this->dropEmptyHints();
 
         if (is_array($this->input('resources'))) {
             $this->merge(['resources' => array_filter($this->input('resources'), fn (mixed $row): bool => ! $this->isUntouchedNewRow($row))]);
@@ -95,6 +104,7 @@ class UpdateStageGuideRequest extends FormRequest
         ];
         $rules['lesson_texts'] = ['sometimes', 'array'];
         $rules['lesson_texts.*.*.*.*'] = ['required', 'string', 'max:2000'];
+        $rules['lesson_plan'] = ['sometimes', 'string', 'max:20000'];
         $rules['lesson_steps'] = ['sometimes', 'array'];
         $rules['lesson_steps.*'] = ['string'];
         $rules['lesson_code'] = ['sometimes', 'array'];
@@ -125,8 +135,7 @@ class UpdateStageGuideRequest extends FormRequest
     }
 
     /**
-     * Reads the steps of every sent lesson: each step needs code, an added step its text and an added note its title
-     * and text, in both languages.
+     * Reads the steps of every sent lesson, then the plan of the lessons and the workspace.
      *
      * @return list<callable(Validator): void>
      */
@@ -159,37 +168,151 @@ class UpdateStageGuideRequest extends FormRequest
                 $structure = GuideLessonSteps::decode($sent[$key], $lesson, $saved->get($key)?->structure()['steps'] ?? []);
 
                 if ($structure === null) {
-                    $validator->errors()->add("lesson_steps.{$key}", __('admin.content.lessons.steps_broken', ['steps' => GuideLessonSteps::MAX_STEPS, 'lines' => GuideLessonSteps::MAX_LINES, 'length' => GuideLessonSteps::MAX_LINE_LENGTH]));
+                    $validator->errors()->add("lesson_steps.{$key}", $this->brokenSteps());
 
                     continue;
                 }
 
-                foreach (GuideLessonSteps::stepsWithoutCode($structure) as $step) {
-                    $validator->errors()->add("lesson_steps.{$key}.{$step}", __('admin.content.lessons.step_code_required'));
-                }
-
-                foreach (array_filter($structure['steps'], GuideLessonSteps::isAdded(...)) as $step) {
-                    foreach (GuideLessonSteps::isNote($step) ? ['title', 'text'] : ['text'] as $name) {
-                        foreach (GuideLessonTexts::LOCALES as $locale) {
-                            $field = "lesson_texts.{$key}.{$step}.{$name}.{$locale}";
-                            $value = $this->input($field);
-
-                            if ($validator->errors()->has($field)) {
-                                continue;
-                            }
-
-                            if (blank($value)) {
-                                $validator->errors()->add($field, __('admin.content.lessons.required'));
-                            } elseif ($name === 'title' && mb_strlen((string) $value) > GuideLessonSteps::MAX_TITLE_LENGTH) {
-                                $validator->errors()->add($field, __('admin.content.lessons.title_too_long', ['max' => GuideLessonSteps::MAX_TITLE_LENGTH]));
-                            }
-                        }
-                    }
-                }
-
+                $this->checkSteps($validator, $key, $structure);
                 $this->lessonSteps[$key] = $structure;
             }
-        }, $this->checkWorkspace(...)];
+        }, $this->checkLessonPlan(...), $this->checkWorkspace(...)];
+    }
+
+    /**
+     * Each step needs code, an added step its text and an added note its title and text, in both languages.
+     *
+     * @param  array{steps: list<string>, lines: list<array{0: string, 1: string}>}  $structure
+     */
+    private function checkSteps(Validator $validator, string $key, array $structure): void
+    {
+        foreach (GuideLessonSteps::stepsWithoutCode($structure) as $step) {
+            $validator->errors()->add("lesson_steps.{$key}.{$step}", __('admin.content.lessons.step_code_required'));
+        }
+
+        foreach (array_filter($structure['steps'], GuideLessonSteps::isAdded(...)) as $step) {
+            foreach (GuideLessonSteps::isNote($step) ? ['title', 'text'] : ['text'] as $name) {
+                foreach (GuideLessonTexts::LOCALES as $locale) {
+                    $field = "lesson_texts.{$key}.{$step}.{$name}.{$locale}";
+                    $value = $this->input($field);
+
+                    if ($validator->errors()->has($field)) {
+                        continue;
+                    }
+
+                    if (blank($value)) {
+                        $validator->errors()->add($field, __('admin.content.lessons.required'));
+                    } elseif ($name === 'title' && mb_strlen((string) $value) > GuideLessonSteps::MAX_TITLE_LENGTH) {
+                        $validator->errors()->add($field, __('admin.content.lessons.title_too_long', ['max' => GuideLessonSteps::MAX_TITLE_LENGTH]));
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The lessons of the guide: 1 to 12 of them, and every lesson the admin added is complete. Its hint, and the page of
+     * an HTML lesson, are optional; so is "Your turn" (no_try).
+     */
+    private function checkLessonPlan(Validator $validator): void
+    {
+        if (! is_string($this->input('lesson_plan'))) {
+            return;
+        }
+
+        $guide = $this->route('stage')->guide;
+        $state = GuideLessonPlan::decode($this->input('lesson_plan'), $guide?->lessons ?? []);
+
+        if ($state === null) {
+            $validator->errors()->add('lesson_plan', __('validation.json', ['attribute' => __('admin.content.tabs.lessons')]));
+
+            return;
+        }
+
+        if (count($state['order']) < GuideLessonPlan::MIN_LESSONS || count($state['order']) > GuideLessonPlan::MAX_LESSONS) {
+            $validator->errors()->add('lesson_plan', __('admin.content.lessons.lesson_count_limit', ['max' => GuideLessonPlan::MAX_LESSONS]));
+        }
+
+        $added = [];
+
+        foreach ($state['added'] as ['key' => $key, 'language' => $language]) {
+            if (! in_array($language, GuideLessonPlan::LANGUAGES, true)) {
+                $validator->errors()->add("lesson_language.{$key}", __('validation.in', ['attribute' => __('admin.content.lessons.code_language')]));
+            }
+
+            foreach (in_array($key, $state['no_try'], true) ? ['title', 'intro'] : ['title', 'intro', 'try'] as $field) {
+                foreach (GuideLessonTexts::LOCALES as $locale) {
+                    $this->requireText($validator, "lesson_texts.{$key}.lesson.{$field}.{$locale}");
+                }
+            }
+
+            if ($language !== 'html') {
+                $this->requireText($validator, "lesson_preview.{$key}");
+            }
+
+            $json = $this->input("lesson_steps.{$key}");
+            $sent = is_string($json) ? json_decode($json, true) : null;
+
+            if (! is_array($sent) || ($sent['steps'] ?? []) === []) {
+                $validator->errors()->add("lesson_steps.{$key}", __('admin.content.lessons.step_required'));
+
+                continue;
+            }
+
+            $structure = GuideLessonSteps::decode($json, GuideLessonPlan::blank($key, $language));
+
+            if ($structure === null) {
+                $validator->errors()->add("lesson_steps.{$key}", $this->brokenSteps());
+
+                continue;
+            }
+
+            $this->checkSteps($validator, $key, $structure);
+            $texts = $this->input("lesson_texts.{$key}");
+            $code = $this->input("lesson_code.{$key}");
+            $preview = $this->input("lesson_preview.{$key}");
+
+            // A field that is no text (only a made-up request has one) fails its own rule
+            if ($validator->errors()->isEmpty()) {
+                $added[$key] = GuideLessonPlan::lesson($key, $language, $structure, $texts, GuideLessonSteps::manualCode($code), (string) $preview);
+            }
+        }
+
+        $this->lessonPlan = ['state' => $state, 'added' => $added];
+    }
+
+    private function requireText(Validator $validator, string $field): void
+    {
+        if (! $validator->errors()->has($field) && blank($this->input($field))) {
+            $validator->errors()->add($field, __('admin.content.lessons.required'));
+        }
+    }
+
+    private function brokenSteps(): string
+    {
+        return __('admin.content.lessons.steps_broken', ['steps' => GuideLessonSteps::MAX_STEPS, 'lines' => GuideLessonSteps::MAX_LINES, 'length' => GuideLessonSteps::MAX_LINE_LENGTH]);
+    }
+
+    /**
+     * The hint of an added lesson is optional: empty in both languages, it is not sent at all.
+     */
+    private function dropEmptyHints(): void
+    {
+        $texts = $this->input('lesson_texts');
+
+        if (! is_array($texts)) {
+            return;
+        }
+
+        foreach ($texts as $key => $blocks) {
+            $hint = $blocks['lesson']['logic'] ?? null;
+
+            if (GuideLessonPlan::isAdded((string) $key) && is_array($hint) && array_filter($hint, filled(...)) === []) {
+                unset($texts[$key]['lesson']['logic']);
+            }
+        }
+
+        $this->merge(['lesson_texts' => $texts]);
     }
 
     /**
@@ -308,6 +431,16 @@ class UpdateStageGuideRequest extends FormRequest
     public function lessonCodes(): array
     {
         return $this->lessonCodes;
+    }
+
+    /**
+     * The guide's lessons as arranged in the editor, with the admin's own ones; null when the form has none.
+     *
+     * @return array{state: array<string, mixed>, added: array<string, array<string, mixed>>}|null
+     */
+    public function lessonPlan(): ?array
+    {
+        return $this->lessonPlan;
     }
 
     /**

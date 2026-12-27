@@ -8130,3 +8130,20 @@ welcome.php line 97 (text) = تكتب كل سطر بنفسك. المرشد ير�
 admin.settings.no_key = لم يُضبط مفتاح الواجهة البرمجية (AI_API_KEY في ملف .env)، لذلك لا يستطيع المرشد الإجابة بعد.
 admin.settings.enabled = تفعيل المرشد الذكي
 admin.settings.enabled_help = عند إيقافه تتوقف أزرار المرشد في مساحة العمل ولا يُرسل شيء إلى Gemini. يبقى «تحقق من عملي» يعمل.
+
+# Content editor, lessons (2026-12-27): approved by the owner
+admin.content.lessons.add_lesson = إضافة درس
+admin.content.lessons.move_up = نقل إلى الأعلى
+admin.content.lessons.move_down = نقل إلى الأسفل
+admin.content.lessons.remove_lesson = حذف الدرس
+admin.content.lessons.hidden_note = يُخفى هذا الدرس عن المتعلّمين عند الحفظ. يمكنك استعادته لاحقًا.
+admin.content.lessons.deleted_note = يُحذف هذا الدرس نهائيًا عند الحفظ.
+admin.content.lessons.hidden_lessons = الدروس المخفية
+admin.content.lessons.restore_lesson = استعادة الدرس
+admin.content.lessons.code_language = لغة الكود
+admin.content.lessons.add_try = إضافة تمرين «دورك»
+admin.content.lessons.remove_try = حذف تمرين «دورك»
+admin.content.lessons.try_goal_fixed = هدف هذا التمرين ثابت ولا يتغيّر مع النص. تأكد من أن النص يطلب الشيء نفسه.
+admin.content.lessons.try_any_change = أي تعديل على الكود يُكمل هذا التمرين.
+admin.content.lessons.lesson_count_limit = يجب أن يبقى في الدليل درس واحد على الأقل، و:max درسًا على الأكثر.
+admin.content.lessons.step_required = أضف خطوة واحدة على الأقل إلى هذا الدرس.

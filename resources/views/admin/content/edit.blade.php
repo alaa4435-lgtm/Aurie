@@ -96,7 +96,7 @@
                                 @if ($section === 'resources')
                                     <span class="{{ $countBadge }}" data-resource-count>{{ $resourceCount }}</span>
                                 @elseif ($section === 'lessons')
-                                    <span class="{{ $countBadge }}">{{ count($lessons) }}</span>
+                                    <span class="{{ $countBadge }}" data-lesson-count>{{ count($lessonPlan['shown']['order']) }}</span>
                                 @endif
                             </button>
                         @endforeach
@@ -224,6 +224,27 @@
         <p class="sr-only" aria-live="polite" data-announce></p>
     </form>
 
+    {{-- Before "Restore original" deletes the lessons the admin added (lesson-plan.js fills the list) --}}
+    @if ($lessons !== [])
+        <dialog id="restore-plan" aria-labelledby="restore-plan-title" data-restore-plan-dialog
+                class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#ECE4DC] bg-white p-0 text-start shadow-xl backdrop:bg-[#2B1730]/50">
+            <div class="p-6 sm:p-8">
+                <h2 id="restore-plan-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.workspace.restore') }}</h2>
+                <ul class="mt-4 flex max-h-[40vh] flex-col gap-3 overflow-y-auto rounded-lg bg-[#F8F4E9] px-4 py-3" data-restore-plan-list></ul>
+                <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <button type="button" data-restore-plan-confirm class="min-h-[44px] rounded-lg bg-[#B91C1C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#991B1B] {{ $focusRing }}">{{ __('admin.workspace.restore') }}</button>
+                    <button type="button" data-restore-plan-cancel autofocus class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.cancel') }}</button>
+                </div>
+            </div>
+        </dialog>
+        <template id="restore-plan-item">
+            <li>
+                <p class="text-sm font-semibold text-[#2B1730]"><bdi></bdi></p>
+                <p class="mt-0.5 text-xs leading-5 text-[#6E5B70]">{{ __('admin.content.lessons.deleted_note') }}</p>
+            </li>
+        </template>
+    @endif
+
     {{-- Before a save that removes a name the workspace checks look for (stage-editor.js fills the list) --}}
     @if ($workspace !== [])
     <dialog id="mismatch" aria-labelledby="mismatch-title" aria-describedby="mismatch-text" data-mismatch-dialog
@@ -248,7 +269,9 @@
     @endif
 
     @if ($lessons !== [])
-        @php($emptyTexts = array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, ['default' => '', 'saved' => '', 'value' => '', 'is_edited' => false]))
+        @php
+            $emptyTexts = array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, ['default' => '', 'saved' => '', 'value' => '', 'is_edited' => false]);
+        @endphp
         @foreach (['step' => false, 'note' => true] as $kind => $isNoteTemplate)
             <template id="lesson-{{ $kind }}-template">
                 @include('admin.content.partials.lesson-block', [
@@ -258,6 +281,25 @@
                 ])
             </template>
         @endforeach
+        {{-- A new lesson: every text empty, no step yet (lesson-plan.js adds the first one) --}}
+        @php
+            $emptyLocales = array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, '');
+            $noSteps = \App\Support\GuideLessonSteps::encode(['steps' => [], 'lines' => []]);
+            $newLesson = [
+                'key' => '__LESSON__', 'is_added' => true, 'is_new' => true, 'is_optional' => false, 'is_removed' => false, 'is_hidden' => false,
+                'saved_number' => null, 'original_index' => null, 'has_try' => false, 'goal' => [], 'file' => 'index.html', 'language' => 'html', 'code' => '',
+                'has_steps' => true, 'titles' => $emptyLocales, 'states' => array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, 'missing'), 'is_manual' => false,
+                'steps' => ['value' => $noSteps, 'shown' => $noSteps, 'saved' => $noSteps, 'original' => '', 'is_saved' => false, 'manual' => '', 'manual_saved' => ''],
+                'blocks' => array_map(fn (string $field): array => ['block' => 'lesson', 'field' => $field, 'type' => $field, 'number' => null, 'code' => '', 'texts' => $emptyTexts, 'titles' => []], ['title', 'intro', 'try', 'logic']),
+                'preview' => ['default' => '', 'value' => '', 'is_saved' => false],
+            ];
+        @endphp
+        <template id="lesson-tab-template">
+            @include('admin.content.partials.lesson-tab', ['lesson' => $newLesson, 'number' => 0])
+        </template>
+        <template id="lesson-panel-template">
+            @include('admin.content.partials.lesson-panel', ['lesson' => $newLesson, 'number' => 0, 'isOpen' => false])
+        </template>
     @endif
 
     <template id="resource-row-template">
@@ -272,4 +314,5 @@
     <script type="module" src="{{ asset('js/guide/code-colors.js') }}"></script>
     <script src="{{ asset('js/admin/stage-editor.js') }}?v={{ filemtime(public_path('js/admin/stage-editor.js')) }}"></script>
     <script type="module" src="{{ asset('js/admin/lesson-steps.js') }}?v={{ filemtime(public_path('js/admin/lesson-steps.js')) }}"></script>
+    <script type="module" src="{{ asset('js/admin/lesson-plan.js') }}?v={{ filemtime(public_path('js/admin/lesson-plan.js')) }}"></script>
 @endpush

@@ -12,6 +12,7 @@ use App\Models\GuideLessonStructure;
 use App\Models\GuideTextOverride;
 use App\Models\Project;
 use App\Models\Stage;
+use App\Models\StageGuide;
 use App\Models\StageProgress;
 use App\Models\StageResource;
 use App\Models\Template;
@@ -19,8 +20,10 @@ use App\Services\ActivityLogService;
 use App\Services\ProjectProgressService;
 use App\Services\StageCheckMatchService;
 use App\Services\StageContentService;
+use App\Support\GuideLessonPlan;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
+use App\Support\GuideTryGoals;
 use App\Support\StageEditorVersion;
 use App\Support\WorkspaceChecks;
 use App\Support\WorkspaceSections;
@@ -60,7 +63,7 @@ class ContentManagementController extends Controller
 
         $original = StageGuideSeeder::original($stage);
 
-        return view('admin.content.edit', ['stage' => $stage, 'version' => StageEditorVersion::of($stage), 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'workspace' => $this->workspaceSections($stage)]);
+        return view('admin.content.edit', ['stage' => $stage, 'version' => StageEditorVersion::of($stage), 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'lessonPlan' => $this->lessonPlan($stage), 'workspace' => $this->workspaceSections($stage)]);
     }
 
     /**
@@ -138,7 +141,7 @@ class ContentManagementController extends Controller
 
     private function saveFrom(UpdateStageGuideRequest $request, Stage $stage, ?string $loadedVersion = null): void
     {
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources(), $loadedVersion);
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources(), $loadedVersion, $request->lessonPlan());
     }
 
     public function storeResource(StageResourceRequest $request, Stage $stage): RedirectResponse
@@ -288,14 +291,21 @@ class ContentManagementController extends Controller
             return [];
         }
 
+        $plan = $this->lessonPlan($stage);
         $overrides = GuideTextOverride::query()->where('stage_id', $stage->id)->get()
             ->mapWithKeys(fn (GuideTextOverride $override): array => [GuideLessonTexts::id($override->lesson_key, $override->block_key, $override->field, $override->locale) => $override->text]);
 
         $structures = GuideLessonStructure::query()->where('stage_id', $stage->id)->get()->keyBy('lesson_key');
         $previews = GuideLessonPreview::query()->where('stage_id', $stage->id)->pluck('preview_html', 'lesson_key');
 
-        return array_map(function (array $lesson) use ($overrides, $structures, $previews): array {
-            $steps = ($lesson['steps'] ?? []) !== [] ? $this->stepsState($lesson, $structures->get(GuideLessonTexts::key($lesson))) : null;
+        return array_map(function (array $lesson) use ($overrides, $structures, $previews, $guide, $plan): array {
+            $isAddedLesson = GuideLessonPlan::isAdded(GuideLessonTexts::key($lesson));
+            $steps = match (true) {
+                $isAddedLesson => $this->addedStepsState($lesson),
+                ($lesson['steps'] ?? []) !== [] => $this->stepsState($lesson, $structures->get(GuideLessonTexts::key($lesson))),
+                default => null,
+            };
+            $goal = $isAddedLesson ? [] : GuideTryGoals::describe($guide, $lesson);
             $lesson = $steps['lesson'] ?? $lesson;
             $language = $lesson['language'] ?? 'html';
             $text = function (string $block, string $field, string $locale) use ($lesson, $overrides): array {
@@ -327,8 +337,22 @@ class ContentManagementController extends Controller
                     : [],
             ], GuideLessonTexts::blocks($lesson));
 
+            $key = GuideLessonTexts::key($lesson);
+            $hasTry = ! in_array($key, $plan['shown']['no_try'], true);
+
             return [
-                'key' => GuideLessonTexts::key($lesson),
+                'key' => $key,
+                'is_added' => $isAddedLesson,
+                'is_new' => $isAddedLesson && ! in_array($key, $plan['saved']['order'], true),
+                'is_optional' => (bool) ($lesson['optional'] ?? false),
+                // Not among the lessons learners will see: hidden, or an added lesson that this save deletes
+                'is_removed' => ! in_array($key, $plan['shown']['order'], true),
+                'is_hidden' => in_array($key, $plan['saved']['hidden'], true),
+                // Its place on the learner's page as it is now; the preview opens there
+                'saved_number' => ($place = array_search($key, $plan['saved']['order'], true)) === false ? null : $place + 1,
+                'original_index' => ($place = array_search($key, array_map(GuideLessonTexts::key(...), $guide->lessons), true)) === false ? null : $place,
+                'has_try' => $hasTry,
+                'goal' => $goal,
                 'file' => ['css' => 'style.css', 'javascript' => 'script.js'][$language] ?? 'index.html',
                 'language' => $language,
                 // The full code as the learner's "The full code" screen shows it (lesson-steps.js rebuilds it the same way)
@@ -336,17 +360,69 @@ class ContentManagementController extends Controller
                 'has_steps' => $steps !== null,
                 'steps' => $steps,
                 'titles' => collect(GuideLessonTexts::LOCALES)->mapWithKeys(fn (string $locale): array => [$locale => $text('lesson', 'title', $locale)['saved']])->all(),
-                'states' => $this->lessonStates($blocks, ($steps['is_edited'] ?? false) || ($steps['manual'] ?? '') !== ''),
+                'states' => $this->lessonStates($this->countedBlocks($blocks, $hasTry, $isAddedLesson), ! $isAddedLesson, ($steps['is_edited'] ?? false) || ($steps['manual'] ?? '') !== ''),
                 'is_manual' => ($steps['manual'] ?? '') !== '',
                 'blocks' => $blocks,
                 // The page a CSS or JavaScript lesson's code runs in (null: an HTML lesson, which is its own page)
-                'preview' => array_key_exists('preview_html', $lesson) && $language !== 'html' && ($lesson['preview'] ?? true) ? [
+                // An added lesson always has the box: its language can change
+                'preview' => $isAddedLesson || (array_key_exists('preview_html', $lesson) && $language !== 'html' && ($lesson['preview'] ?? true)) ? [
                     'default' => (string) $lesson['preview_html'],
                     'value' => (string) old('lesson_preview.'.GuideLessonTexts::key($lesson), $previews->get(GuideLessonTexts::key($lesson), (string) $lesson['preview_html'])),
                     'is_saved' => $previews->has(GuideLessonTexts::key($lesson)),
                 ] : null,
             ];
-        }, $guide->lessons);
+        }, $this->plannedLessons($guide, $plan));
+    }
+
+    /**
+     * The guide's lessons in the editor's order: the ones learners see, then the hidden ones, then the added ones that
+     * are not in the unsaved plan (this save deletes them).
+     *
+     * @param  array{shown: array<string, mixed>, saved: array<string, mixed>}  $plan
+     * @return list<array<string, mixed>>
+     */
+    private function plannedLessons(StageGuide $guide, array $plan): array
+    {
+        $lessons = collect($guide->lessons)->keyBy(GuideLessonTexts::key(...))->all();
+        $saved = array_column($guide->lesson_plan['added'] ?? [], null, 'key');
+
+        foreach ($plan['shown']['added'] as ['key' => $key, 'language' => $language]) {
+            $lessons[$key] = [...($saved[$key] ?? GuideLessonPlan::blank($key, $language)), 'language' => $language];
+        }
+
+        $lessons += $saved;
+        $keys = array_unique([...$plan['shown']['order'], ...$plan['shown']['hidden'], ...array_keys($lessons)]);
+
+        return array_values(array_map(fn (string $key): array => $lessons[$key], $keys));
+    }
+
+    /**
+     * The plan the editor opens with (the unsaved one after a failed save) and the saved one.
+     *
+     * @return array{shown: array<string, mixed>, saved: array<string, mixed>}
+     */
+    private function lessonPlan(Stage $stage): array
+    {
+        $lessons = $stage->guide?->lessons ?? [];
+        $saved = GuideLessonPlan::state($lessons, $stage->guide?->lesson_plan);
+        $old = old('lesson_plan');
+
+        return ['shown' => (is_string($old) ? GuideLessonPlan::decode($old, $lessons) : null) ?? $saved, 'saved' => $saved];
+    }
+
+    /**
+     * The blocks a lesson's dot looks at: not "Your turn" when it is taken out, nor an added lesson's empty hint.
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     * @return list<array<string, mixed>>
+     */
+    private function countedBlocks(array $blocks, bool $hasTry, bool $isAdded): array
+    {
+        return array_values(array_filter($blocks, fn (array $block): bool => match ($block['type']) {
+            'try' => $hasTry,
+            'logic' => $hasTry && ! ($isAdded && collect($block['texts'])->every(fn (array $text): bool => blank($text['value']))),
+            default => true,
+        }));
     }
 
     /**
@@ -381,6 +457,36 @@ class ContentManagementController extends Controller
     }
 
     /**
+     * The same for a lesson the admin added: its steps are its own, so there is no original to go back to.
+     *
+     * @param  array<string, mixed>  $lesson
+     * @return array<string, mixed>
+     */
+    private function addedStepsState(array $lesson): array
+    {
+        $empty = ['steps' => [], 'lines' => []];
+        $saved = $lesson['steps'] === [] ? $empty : GuideLessonSteps::structure($lesson);
+        $key = GuideLessonTexts::key($lesson);
+        $old = old('lesson_steps.'.$key);
+        $shown = (is_string($old) ? GuideLessonSteps::decode($old, $lesson, $saved['steps']) : null) ?? $saved;
+        $oldCode = old('lesson_code.'.$key);
+        $manual = (string) ($lesson['manual_code'] ?? '');
+
+        return [
+            'lesson' => $shown === $saved ? $lesson : GuideLessonSteps::build($lesson, $shown, []),
+            'value' => GuideLessonSteps::encode($shown),
+            'shown' => GuideLessonSteps::encode($shown),
+            'saved' => GuideLessonSteps::encode($saved),
+            'original' => '',
+            'is_saved' => false,
+            'saved_keys' => $saved['steps'],
+            'is_edited' => false,
+            'manual' => (string) (is_string($oldCode) || session()->hasOldInput('lesson_code') ? $oldCode : $manual),
+            'manual_saved' => $manual,
+        ];
+    }
+
+    /**
      * The lines a step adds, as they stand in the lesson's code.
      *
      * @param  array<string, mixed>  $lesson
@@ -395,15 +501,16 @@ class ContentManagementController extends Controller
     /**
      * The dot of a lesson per language: "missing" when a text of that language is empty,
      * else "edited" when the lesson has an edited text in either language or edited steps, else "none".
+     * An added lesson has no original, so it is never "edited".
      *
      * @param  list<array<string, mixed>>  $blocks
      * @return array<string, string>
      */
-    private function lessonStates(array $blocks, bool $areStepsEdited): array
+    private function lessonStates(array $blocks, bool $canBeEdited, bool $areStepsEdited): array
     {
         // A note's title counts like a text: an empty one is missing too
         $texts = collect($blocks)->flatMap(fn (array $block): array => [$block['texts'], ...($block['titles'] !== [] ? [$block['titles']] : [])]);
-        $isEdited = $areStepsEdited || $texts->flatten(1)->contains('is_edited', true);
+        $isEdited = $canBeEdited && ($areStepsEdited || $texts->flatten(1)->contains('is_edited', true));
 
         return collect(GuideLessonTexts::LOCALES)->mapWithKeys(fn (string $locale): array => [$locale => match (true) {
             $texts->pluck($locale)->contains(fn (array $text): bool => trim($text['value']) === '') => 'missing',

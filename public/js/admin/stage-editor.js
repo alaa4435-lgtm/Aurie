@@ -84,26 +84,43 @@
     /* ---------- Lessons tab: one lesson at a time ---------- */
 
     const LESSON_KEY = 'admin.editor.lesson.' + form.dataset.stageEditor;
-    const lessonButtons = [...form.querySelectorAll('[data-show-lesson]')];
+    /* Asked each time: lesson-plan.js adds and moves lessons */
+    const lessonButtons = () => [...form.querySelectorAll('[data-show-lesson]')];
 
     function showLesson(key) {
-        const button = lessonButtons.find((item) => item.dataset.showLesson === key) ?? lessonButtons[0];
+        const button = lessonButtons().find((item) => item.dataset.showLesson === key) ?? lessonButtons()[0];
 
         if (!button) {
             return;
         }
 
-        lessonButtons.forEach((item) => item.setAttribute('aria-current', String(item === button)));
+        lessonButtons().forEach((item) => item.setAttribute('aria-current', String(item === button)));
         form.querySelectorAll('[data-lesson-panel]').forEach((panel) => {
             showFlex(panel, panel.dataset.lessonPanel === button.dataset.showLesson);
         });
         fitTextareas();
     }
 
-    lessonButtons.forEach((button) => button.addEventListener('click', () => {
-        showLesson(button.dataset.showLesson);
-        remember('sessionStorage', LESSON_KEY, button.dataset.showLesson);
-    }));
+    function openLesson(key) {
+        showLesson(key);
+        remember('sessionStorage', LESSON_KEY, key);
+    }
+
+    form.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-show-lesson]');
+
+        if (button) {
+            openLesson(button.dataset.showLesson);
+        }
+    });
+
+    /* From lesson-plan.js: a new lesson opens; a lesson was removed, restored, or lost or got its "Your turn" */
+    form.addEventListener('lesson:open', (event) => openLesson(event.detail));
+    form.addEventListener('lesson:changed', (event) => {
+        markLesson(event.target);
+        fitTextareas();
+        refresh();
+    });
 
     /* ---------- Workspace tab: one step, or the starter files, at a time ---------- */
 
@@ -173,7 +190,7 @@
 
         if (area.dataset.titleOf) {
             form.querySelectorAll(`[data-lesson-title="${area.dataset.titleOf}"]`).forEach((title) => {
-                title.textContent = area.value.trim() || area.dataset.default;
+                title.textContent = area.value.trim() || area.dataset.default || form.dataset.untitled;
             });
         }
 
@@ -188,16 +205,27 @@
         return clean(area.value) !== clean(area.dataset.default);
     }
 
+    /* Empty, unless it may be: the hint of an added lesson is optional while it is empty in both languages */
+    function isMissingText(area) {
+        if (area.value.trim() !== '') {
+            return false;
+        }
+
+        return !area.hasAttribute('data-optional-text')
+            || [...area.closest('[data-text-block]').querySelectorAll('[data-optional-text]')].some((other) => other.value.trim() !== '');
+    }
+
     /* The lesson's dot, per language (the same rule as ContentManagementController::lessonStates) */
     function markLesson(panel) {
-        const areas = [...panel.querySelectorAll('[data-default]')].filter((area) => !area.disabled);
+        const areas = [...panel.querySelectorAll('[data-default]')].filter((area) => !area.matches(':disabled'));
         const steps = panel.querySelector('[data-steps-input]');
         const code = panel.querySelector('[data-code-input]');
-        const hasEdits = areas.some(isEdited) || (steps !== null && ![steps.dataset.original, 'original'].includes(steps.value))
-            || (code !== null && !code.disabled && code.value !== '');
+        /* A lesson the admin added has no original: it is never "edited" */
+        const hasEdits = !panel.hasAttribute('data-added-lesson') && (areas.some(isEdited) || (steps !== null && ![steps.dataset.original, 'original'].includes(steps.value))
+            || (code !== null && !code.disabled && code.value !== ''));
 
         ['en', 'ar'].forEach((language) => {
-            const isMissing = areas.some((area) => area.lang === language && area.value.trim() === '');
+            const isMissing = areas.some((area) => area.lang === language && isMissingText(area));
             const state = isMissing ? 'missing' : (hasEdits ? 'edited' : 'none');
             const dot = form.querySelector(`[data-lesson-dot="${panel.dataset.lessonPanel}-${language}"]`);
 
@@ -278,7 +306,8 @@
         const changed = [...form.querySelectorAll('[data-saved]')].filter((field) => {
             const row = field.closest('[data-resource-row]');
 
-            return !field.matches(':disabled') && !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
+            /* A new lesson counts once, in the lesson plan */
+            return !field.matches(':disabled') && !field.closest('[data-new-lesson]') && !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
         }).length;
         const order = keptRows().map((row) => row.dataset.resourceId).filter(Boolean);
         const isMoved = !isRestoringList && savedOrder.filter((id) => order.includes(id)).join() !== order.join();
@@ -299,7 +328,7 @@
 
         ['en', 'ar'].forEach((language) => {
             const isEmpty = [...form.querySelectorAll(`textarea[lang="${language}"], [data-title-input="${language}"], [data-note-title="${language}"]`)]
-                .some((field) => !field.matches(':disabled') && field.value.trim() === '');
+                .some((field) => !field.matches(':disabled') && isMissingText(field));
 
             form.querySelector(`[data-empty-dot="${language}"]`).classList.toggle('hidden', !isEmpty);
         });

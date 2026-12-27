@@ -25,7 +25,7 @@ const CARET_FALLBACK = '#F3ECE4';
 /**
  * @param {HTMLTextAreaElement} textarea
  * @param {string} language html, css, js or javascript
- * @returns {{ refresh(): void }}
+ * @returns {{ refresh(): void, setLanguage(language: string): void }}
  */
 export function colorTextarea(textarea, language) {
     if (textarea.coloredCode) {
@@ -147,7 +147,13 @@ export function colorTextarea(textarea, language) {
 
     paint();
 
-    textarea.coloredCode = { refresh: paint };
+    textarea.coloredCode = {
+        refresh: paint,
+        setLanguage(name) {
+            language = name;
+            paint();
+        },
+    };
 
     return textarea.coloredCode;
 }
