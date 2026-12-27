@@ -188,6 +188,13 @@ return [
             'workspace' => 'Workspace',
             'resources' => 'Resources',
         ],
+        'not_shown' => 'Learners do not see this field at the moment.',
+        // The last screen of the guide (stage editor, Requirements)
+        'gate' => [
+            'title' => 'Title of the last screen',
+            'checklist' => 'Checklist at the end of the guide',
+            'add_line' => 'Add line',
+        ],
         'lessons' => [
             'list' => 'Lessons of this stage',
             'lesson' => 'Lesson :number',

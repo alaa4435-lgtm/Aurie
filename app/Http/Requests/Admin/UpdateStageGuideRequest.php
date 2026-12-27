@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\SaveStageCodeRequest;
 use App\Models\GuideLessonStructure;
+use App\Support\GuideGateTexts;
 use App\Support\GuideLessonPlan;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
@@ -13,6 +14,7 @@ use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
@@ -25,6 +27,8 @@ use Illuminate\Validation\Validator;
  * Both are kept beside the guide: the lessons in the guide's own row are never changed here.
  * Which lessons the guide shows, their order and the admin's own lessons come in as lesson_plan = JSON
  * (App\Support\GuideLessonPlan); an added lesson's texts, steps, code and result page use the same fields as the others.
+ * The title and checklist of the guide's last screen come in as gate_title_en, gate_title_ar and gate_checklist[][en|ar]
+ * (App\Support\GuideGateTexts), always together.
  * A resource is deleted only when its id is in "deleted_resources"; without "resources" they all stay as they are.
  * "restore_resources" puts the original list back instead.
  * The workspace of the paired build step comes in as workspace[instructions|checks|extras|starter] (texts and starter
@@ -74,6 +78,7 @@ class UpdateStageGuideRequest extends FormRequest
 
         $this->merge($lists);
         $this->dropEmptyHints();
+        $this->cleanGateTexts();
 
         if (is_array($this->input('resources'))) {
             $this->merge(['resources' => array_filter($this->input('resources'), fn (mixed $row): bool => ! $this->isUntouchedNewRow($row))]);
@@ -96,6 +101,10 @@ class UpdateStageGuideRequest extends FormRequest
             $rules[$field.'.*'] = ['string', 'max:500'];
         }
 
+        $rules['gate_title_en'] = $rules['gate_title_ar'] = ['sometimes', 'required', 'string', 'max:'.GuideGateTexts::MAX_TITLE_LENGTH];
+        $rules['gate_checklist'] = ['required_with:gate_title_en', 'array', 'min:1', 'max:'.GuideGateTexts::MAX_LINES];
+        $rules['gate_checklist.*'] = ['array:en,ar'];
+        $rules['gate_checklist.*.en'] = $rules['gate_checklist.*.ar'] = ['required', 'string', 'max:'.GuideGateTexts::MAX_LINE_LENGTH];
         $rules['resources'] = ['sometimes', 'array', 'max:100'];
         $rules['resources.*'] = ['array'];
         $rules['resources.*.id'] = [
@@ -294,6 +303,24 @@ class UpdateStageGuideRequest extends FormRequest
     }
 
     /**
+     * Each text of the last screen is one line; the checklist lines are numbered in the order they were sent.
+     */
+    private function cleanGateTexts(): void
+    {
+        $clean = fn (mixed $text): mixed => is_string($text) ? Str::squish($text) : $text;
+
+        foreach (['gate_title_en', 'gate_title_ar'] as $field) {
+            if ($this->has($field)) {
+                $this->merge([$field => $clean($this->input($field))]);
+            }
+        }
+
+        if (is_array($this->input('gate_checklist'))) {
+            $this->merge(['gate_checklist' => array_map(fn (mixed $line): mixed => is_array($line) ? array_map($clean, $line) : $line, array_values($this->input('gate_checklist')))]);
+        }
+    }
+
+    /**
      * The hint of an added lesson is optional: empty in both languages, it is not sent at all.
      */
     private function dropEmptyHints(): void
@@ -366,6 +393,9 @@ class UpdateStageGuideRequest extends FormRequest
             $names[$field] = __('admin.fields.'.$field);
         }
 
+        $names['gate_title_en'] = $names['gate_title_ar'] = __('admin.content.gate.title');
+        $names['gate_checklist'] = $names['gate_checklist.*.en'] = $names['gate_checklist.*.ar'] = __('admin.content.gate.checklist');
+
         foreach (self::LIST_FIELDS as $field) {
             $names[$field.'.*'] = __('admin.fields.'.$field);
         }
@@ -383,6 +413,8 @@ class UpdateStageGuideRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'gate_checklist.*.*.required' => __('admin.content.lessons.required'),
+            'gate_checklist.required_with' => __('admin.content.lessons.required'),
             'resources.*.id.exists' => __('admin.content.resource_gone'),
             'lesson_texts.*.*.*.*.required' => __('admin.content.lessons.required'),
             ...collect(['instructions.*.*', 'checks.*.*.*', 'extras.*.*.*'])->flatMap(fn (string $field): array => [
@@ -431,6 +463,23 @@ class UpdateStageGuideRequest extends FormRequest
     public function lessonCodes(): array
     {
         return $this->lessonCodes;
+    }
+
+    /**
+     * The guide's last screen as sent; null when the form has none.
+     *
+     * @return array{title: array<string, string>, checklist: list<array<string, string>>}|null
+     */
+    public function gateTexts(): ?array
+    {
+        if (! $this->has(['gate_title_en', 'gate_title_ar', 'gate_checklist'])) {
+            return null;
+        }
+
+        return [
+            'title' => ['en' => $this->validated('gate_title_en'), 'ar' => $this->validated('gate_title_ar')],
+            'checklist' => array_map(fn (array $line): array => ['en' => $line['en'], 'ar' => $line['ar']], $this->validated('gate_checklist')),
+        ];
     }
 
     /**

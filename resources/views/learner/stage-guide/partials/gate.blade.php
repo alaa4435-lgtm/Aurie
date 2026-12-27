@@ -7,7 +7,8 @@
     $gateInPlayer ??= false;
     $isIntroPart = ! $part || $part['is_intro'];
     $headingKey = $isIntroPart ? null : 'stages.gate_headings.'.$part['slug'];
-    $gateHeading = match (true) {
+    // What the admin wrote (App\Support\GuideGateTexts) comes first
+    $gateHeading = \App\Support\GuideGateTexts::title($guide) ?? match (true) {
         $isIntroPart => __('stages.guide_page.gate_heading_intro'),
         Lang::has($headingKey) => __($headingKey),
         default => __('stages.guide_page.gate_heading', ['part' => \Illuminate\Support\Str::lower($partTitle)]),
@@ -16,7 +17,7 @@
     $checklistKey = 'stages.checklist.'.($isIntroPart ? 'intro-web-dev' : $part['slug']);
     $templateChecklistKey = "stages.checklist.{$project->template->slug}-".($part['slug'] ?? '');
     $checklistKey = ! $isIntroPart && Lang::has($templateChecklistKey) ? $templateChecklistKey : $checklistKey;
-    $requirements = Lang::has($checklistKey) ? __($checklistKey) : ($guide?->localized('requirements') ?: []);
+    $requirements = \App\Support\GuideGateTexts::checklist($guide) ?? (Lang::has($checklistKey) ? __($checklistKey) : ($guide?->localized('requirements') ?: []));
     $line = 'mt-2 max-w-[52ch] text-[17px] leading-7 text-[#6E5B70]';
 @endphp
 <section id="workspace" class="scroll-mt-24" aria-labelledby="workspace-heading"

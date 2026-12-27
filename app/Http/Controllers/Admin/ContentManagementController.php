@@ -20,6 +20,7 @@ use App\Services\ActivityLogService;
 use App\Services\ProjectProgressService;
 use App\Services\StageCheckMatchService;
 use App\Services\StageContentService;
+use App\Support\GuideGateTexts;
 use App\Support\GuideLessonPlan;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
@@ -63,7 +64,34 @@ class ContentManagementController extends Controller
 
         $original = StageGuideSeeder::original($stage);
 
-        return view('admin.content.edit', ['stage' => $stage, 'version' => StageEditorVersion::of($stage), 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'lessonPlan' => $this->lessonPlan($stage), 'workspace' => $this->workspaceSections($stage)]);
+        return view('admin.content.edit', ['stage' => $stage, 'version' => StageEditorVersion::of($stage), 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'lessonPlan' => $this->lessonPlan($stage), 'gate' => $this->gateTexts($stage), 'workspace' => $this->workspaceSections($stage)]);
+    }
+
+    /**
+     * The last screen of the guide for the "Requirements" tab: the originals, the saved texts and the ones to show
+     * (the unsaved ones after a failed save).
+     *
+     * @return array<string, array{title: array<string, string>, checklist: list<array<string, string>>}>|null
+     */
+    private function gateTexts(Stage $stage): ?array
+    {
+        if ($stage->guide === null) {
+            return null;
+        }
+
+        $saved = GuideGateTexts::current($stage->guide);
+        $lines = old('gate_checklist');
+
+        return [
+            'originals' => GuideGateTexts::originals($stage->guide),
+            'saved' => $saved,
+            'shown' => [
+                'title' => collect($saved['title'])->map(fn (string $title, string $locale): string => session()->hasOldInput('gate_title_'.$locale) ? (string) old('gate_title_'.$locale) : $title)->all(),
+                'checklist' => is_array($lines) && $lines !== []
+                    ? array_map(fn (mixed $line): array => ['en' => (string) ($line['en'] ?? ''), 'ar' => (string) ($line['ar'] ?? '')], array_values($lines))
+                    : $saved['checklist'],
+            ],
+        ];
     }
 
     /**
@@ -141,7 +169,7 @@ class ContentManagementController extends Controller
 
     private function saveFrom(UpdateStageGuideRequest $request, Stage $stage, ?string $loadedVersion = null): void
     {
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources(), $loadedVersion, $request->lessonPlan());
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources(), $loadedVersion, $request->lessonPlan(), $request->gateTexts());
     }
 
     public function storeResource(StageResourceRequest $request, Stage $stage): RedirectResponse

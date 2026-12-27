@@ -8147,3 +8147,9 @@ admin.content.lessons.try_goal_fixed = هدف هذا التمرين ثابت و�
 admin.content.lessons.try_any_change = أي تعديل على الكود يُكمل هذا التمرين.
 admin.content.lessons.lesson_count_limit = يجب أن يبقى في الدليل درس واحد على الأقل، و:max درسًا على الأكثر.
 admin.content.lessons.step_required = أضف خطوة واحدة على الأقل إلى هذا الدرس.
+
+# Content editor, last screen of the guide (2026-12-27): approved by the owner
+admin.content.gate.title = عنوان الشاشة الأخيرة
+admin.content.gate.checklist = قائمة المراجعة في نهاية الدليل
+admin.content.gate.add_line = إضافة سطر
+admin.content.not_shown = لا يظهر هذا الحقل للمتعلّمين حاليًا.

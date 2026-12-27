@@ -11,6 +11,7 @@ use App\Models\Stage;
 use App\Models\StageGuide;
 use App\Models\StageResource;
 use App\Models\User;
+use App\Support\GuideGateTexts;
 use App\Support\GuideLessonPlan;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
@@ -38,13 +39,14 @@ class StageContentService
      * @param  array<string, mixed>|null  $workspace  the texts and starter code of the paired build step (WorkspaceContentService)
      * @param  bool  $restoreResources  put the original resources back; the sent rows are then ignored
      * @param  array{state: array<string, mixed>, added: array<string, array<string, mixed>>}|null  $lessonPlan  which lessons, in which order, and the admin's own ones (GuideLessonPlan)
+     * @param  array{title: array<string, string>, checklist: list<array<string, string>>}|null  $gateTexts  the last screen of the guide (GuideGateTexts)
      * @param  string|null  $loadedVersion  StageEditorVersion of the page the admin edited; null = not compared
      *
      * @throws StageChangedMeanwhile when someone else saved in between and this save would change something
      */
-    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = [], ?array $workspace = null, bool $restoreResources = false, ?string $loadedVersion = null, ?array $lessonPlan = null): void
+    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = [], ?array $workspace = null, bool $restoreResources = false, ?string $loadedVersion = null, ?array $lessonPlan = null, ?array $gateTexts = null): void
     {
-        DB::transaction(function () use ($lessonPlan, $stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews, $workspace, $restoreResources, $loadedVersion): void {
+        DB::transaction(function () use ($gateTexts, $lessonPlan, $stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews, $workspace, $restoreResources, $loadedVersion): void {
             // One save of a stage at a time: the second one waits here, then compares with what the first one wrote
             Stage::query()->whereKey($stage->id)->lockForUpdate()->first();
             $current = StageEditorVersion::of($stage);
@@ -56,8 +58,9 @@ class StageContentService
             $arePreviewsChanged = $this->saveLessonPreviews($savedGuide, $lessonPreviews, $admin);
 
             $isPlanChanged = $lessonPlan !== null && $this->saveLessonPlan($savedGuide, $lessonPlan);
+            $isGateChanged = $gateTexts !== null && $this->saveGateTexts($savedGuide, $gateTexts);
 
-            if ($isGuideChanged || $areStepsChanged || $areTextsChanged || $arePreviewsChanged || $isPlanChanged) {
+            if ($isGuideChanged || $areStepsChanged || $areTextsChanged || $arePreviewsChanged || $isPlanChanged || $isGateChanged) {
                 $this->activity->log(ActivityAction::GuideUpdated, $admin, $stage->title);
             }
 
@@ -111,6 +114,22 @@ class StageContentService
         }
 
         return $guide->update(['lesson_plan' => $plan]);
+    }
+
+    /**
+     * The title and checklist of the guide's last screen, where they differ from the originals in the language files.
+     *
+     * @param  array{title: array<string, string>, checklist: list<array<string, string>>}  $sent
+     */
+    private function saveGateTexts(StageGuide $guide, array $sent): bool
+    {
+        $texts = GuideGateTexts::store($guide, $sent);
+
+        if (LessonUpdater::fingerprint($texts) === LessonUpdater::fingerprint($guide->gate_texts)) {
+            return false;
+        }
+
+        return $guide->update(['gate_texts' => $texts]);
     }
 
     /**

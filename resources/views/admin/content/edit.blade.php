@@ -131,6 +131,10 @@
                     <p class="text-sm text-[#6E5B70]">{{ __('admin.content.no_guide') }}</p>
                 @endunless
 
+                @if ($section === 'requirements' && $gate)
+                    @include('admin.content.partials.gate-texts')
+                @endif
+
                 @foreach ($fields as $name)
                     @foreach ($locales as $locale => $language)
                         @php
@@ -145,7 +149,7 @@
                             $describedBy = trim(($isList ? $field.'-help ' : '').($error ? $field.'-error' : ''));
                         @endphp
                         <div data-locale="{{ $locale }}" data-text-block="{{ $name }}">
-                            <x-admin.field :for="$field" :label="__('admin.labels.'.$name)" :help="$isList ? __('admin.content.one_per_line') : null" :error="$error">
+                            <x-admin.field :for="$field" :label="__('admin.labels.'.$name)" :help="$isList ? __('admin.content.one_per_line').' '.__('admin.content.not_shown') : null" :error="$error">
                                 @if ($default !== null)
                                     <x-slot:actions>
                                         <button type="button" data-reset-text="{{ $field }}" @class(['text-xs font-semibold text-[#502D55] transition-colors hover:text-[#935073]', $focusRing, 'hidden' => ! $isEdited])>{{ __('admin.workspace.restore') }}<span class="sr-only">: {{ __('admin.labels.'.$name) }}</span></button>
@@ -315,4 +319,5 @@
     <script src="{{ asset('js/admin/stage-editor.js') }}?v={{ filemtime(public_path('js/admin/stage-editor.js')) }}"></script>
     <script type="module" src="{{ asset('js/admin/lesson-steps.js') }}?v={{ filemtime(public_path('js/admin/lesson-steps.js')) }}"></script>
     <script type="module" src="{{ asset('js/admin/lesson-plan.js') }}?v={{ filemtime(public_path('js/admin/lesson-plan.js')) }}"></script>
+    <script type="module" src="{{ asset('js/admin/gate-checklist.js') }}?v={{ filemtime(public_path('js/admin/gate-checklist.js')) }}"></script>
 @endpush

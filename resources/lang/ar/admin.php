@@ -188,6 +188,13 @@ return [
             'workspace' => 'مساحة العمل',
             'resources' => 'المصادر',
         ],
+        'not_shown' => 'لا يظهر هذا الحقل للمتعلّمين حاليًا.',
+        // The last screen of the guide (stage editor, Requirements)
+        'gate' => [
+            'title' => 'عنوان الشاشة الأخيرة',
+            'checklist' => 'قائمة المراجعة في نهاية الدليل',
+            'add_line' => 'إضافة سطر',
+        ],
         'lessons' => [
             'list' => 'دروس هذه المرحلة',
             'lesson' => 'الدرس :number',
