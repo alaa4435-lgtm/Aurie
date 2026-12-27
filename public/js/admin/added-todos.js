@@ -16,6 +16,7 @@ function start(root) {
     const list = root.querySelector('[data-added-list]');
     const state = root.querySelector('[data-added-input]');
     const addButton = root.querySelector('[data-add-todo]');
+    const topButton = form.querySelector(`[data-add-todo-top="${file}"]`); // on the "To-do list" line
     const requiredRoom = Number(root.dataset.requiredRoom);
     const guidanceRoom = Number(root.dataset.guidanceRoom);
     const items = () => [...list.children];
@@ -72,7 +73,7 @@ function start(root) {
 
         root.querySelector('[data-required-full]')?.classList.toggle('hidden', !isRequiredFull);
         root.querySelector('[data-guidance-full]').classList.toggle('hidden', !isGuidanceFull);
-        addButton.disabled = isGuidanceFull;
+        [addButton, topButton].forEach((button) => { if (button) { button.disabled = isGuidanceFull; } });
     }
 
     /* stage-editor.js counts the changes and fits the boxes on every input event */
@@ -89,7 +90,17 @@ function start(root) {
         list.append(item);
         color(item);
         save();
-        fieldOf(item, form.dataset.lang).focus();
+        fieldOf(item, form.dataset.lang).focus({ preventScroll: true });
+        showUnderHeader(item);
+    }
+
+    /* The whole new to-do, under the sticky header of the editor; it stays where it is when it already shows */
+    function showUnderHeader(item) {
+        const bar = form.querySelector('[data-save-bar]');
+        const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        item.style.scrollMarginTop = `${parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + 16}px`;
+        item.style.scrollMarginBottom = '16px';
+        item.scrollIntoView({ block: 'nearest', behavior: isReduced ? 'auto' : 'smooth' });
     }
 
     function remove(item) {
@@ -116,6 +127,8 @@ function start(root) {
             remove(button.closest('[data-added-todo]'));
         }
     });
+
+    topButton?.addEventListener('click', add);
 
     /* Before the form's own listener counts the changes */
     root.addEventListener('input', render);

@@ -95,7 +95,16 @@
 
                             @if ($section['todos'] !== [])
                                 <div>
-                                    <h3 class="{{ $smallTitle }}">{{ __('admin.workspace.todos') }}</h3>
+                                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                                        <h3 class="{{ $smallTitle }}">{{ __('admin.workspace.todos') }}</h3>
+                                        @if ($section['added'] !== null)
+                                            {{-- The same as the button under the list (added-todos.js), without scrolling past the original to-dos --}}
+                                            <button type="button" data-add-todo-top="{{ $section['file'] }}" class="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#502D55] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#3F2244] disabled:pointer-events-none disabled:opacity-40 {{ $ring }}">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                                                {{ __('admin.workspace.added.add') }}
+                                            </button>
+                                        @endif
+                                    </div>
                                     <ol class="mt-3 flex flex-col divide-y divide-[#ECE4DC] border-y border-[#ECE4DC]">
                                         @foreach ($section['todos'] as $todo)
                                             <li class="py-4" data-todo>
