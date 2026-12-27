@@ -9,6 +9,7 @@ use App\Support\GuideGateTexts;
 use App\Support\GuideLessonPlan;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
+use App\Support\StageNames;
 use App\Support\WorkspaceSections;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
@@ -28,6 +29,7 @@ use Illuminate\Validation\Validator;
  * Both are kept beside the guide: the lessons in the guide's own row are never changed here.
  * Which lessons the guide shows, their order and the admin's own lessons come in as lesson_plan = JSON
  * (App\Support\GuideLessonPlan); an added lesson's texts, steps, code and result page use the same fields as the others.
+ * The name of the stage comes in as stage_name_en and stage_name_ar; an empty one is the original again.
  * The title and checklist of the guide's last screen come in as gate_title_en, gate_title_ar and gate_checklist[][en|ar]
  * (App\Support\GuideGateTexts), always together.
  * A resource is deleted only when its id is in "deleted_resources"; without "resources" they all stay as they are.
@@ -109,6 +111,7 @@ class UpdateStageGuideRequest extends FormRequest
             $rules[$field.'.*'] = ['string', 'max:500'];
         }
 
+        $rules['stage_name_en'] = $rules['stage_name_ar'] = ['sometimes', 'nullable', 'string', 'max:'.StageNames::MAX_LENGTH];
         $rules['gate_title_en'] = $rules['gate_title_ar'] = ['sometimes', 'required', 'string', 'max:'.GuideGateTexts::MAX_TITLE_LENGTH];
         $rules['gate_checklist'] = ['required_with:gate_title_en', 'array', 'min:1', 'max:'.GuideGateTexts::MAX_LINES];
         $rules['gate_checklist.*'] = ['array:en,ar'];
@@ -314,13 +317,13 @@ class UpdateStageGuideRequest extends FormRequest
     }
 
     /**
-     * Each text of the last screen is one line; the checklist lines are numbered in the order they were sent.
+     * The name of the stage and each text of the last screen are one line; the checklist lines are numbered in the order they were sent.
      */
     private function cleanGateTexts(): void
     {
         $clean = fn (mixed $text): mixed => is_string($text) ? Str::squish($text) : $text;
 
-        foreach (['gate_title_en', 'gate_title_ar'] as $field) {
+        foreach (['stage_name_en', 'stage_name_ar', 'gate_title_en', 'gate_title_ar'] as $field) {
             if ($this->has($field)) {
                 $this->merge([$field => $clean($this->input($field))]);
             }
@@ -433,6 +436,7 @@ class UpdateStageGuideRequest extends FormRequest
             $names[$field] = __('admin.fields.'.$field);
         }
 
+        $names['stage_name_en'] = $names['stage_name_ar'] = __('admin.content.stage_name');
         $names['gate_title_en'] = $names['gate_title_ar'] = __('admin.content.gate.title');
         $names['gate_checklist'] = $names['gate_checklist.*.en'] = $names['gate_checklist.*.ar'] = __('admin.content.gate.checklist');
 
@@ -503,6 +507,19 @@ class UpdateStageGuideRequest extends FormRequest
     public function lessonCodes(): array
     {
         return $this->lessonCodes;
+    }
+
+    /**
+     * The names of the stage that were sent; null when the form has none.
+     *
+     * @return array<string, string|null>|null locale => name
+     */
+    public function stageNames(): ?array
+    {
+        $names = collect(StageNames::LOCALES)->filter(fn (string $locale): bool => $this->has("stage_name_{$locale}"))
+            ->mapWithKeys(fn (string $locale): array => [$locale => $this->validated("stage_name_{$locale}")])->all();
+
+        return $names === [] ? null : $names;
     }
 
     /**

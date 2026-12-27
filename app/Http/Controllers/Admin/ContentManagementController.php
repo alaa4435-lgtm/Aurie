@@ -29,6 +29,7 @@ use App\Support\GuideLessonTexts;
 use App\Support\GuideText;
 use App\Support\GuideTryGoals;
 use App\Support\StageEditorVersion;
+use App\Support\StageNames;
 use App\Support\WorkspaceChecks;
 use App\Support\WorkspaceSections;
 use Database\Seeders\StageBuildSeeder;
@@ -68,7 +69,30 @@ class ContentManagementController extends Controller
 
         $original = StageGuideSeeder::original($stage);
 
-        return view('admin.content.edit', ['stage' => $stage, 'version' => StageEditorVersion::of($stage), 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'lessonPlan' => $this->lessonPlan($stage), 'gate' => $this->gateTexts($stage), 'workspace' => $this->workspaceSections($stage)]);
+        return view('admin.content.edit', ['stage' => $stage, 'version' => StageEditorVersion::of($stage), 'originalGuide' => $stage->guide ? $original['guide'] ?? null : null, 'originalResources' => $this->originalResources($stage, $original['resources'] ?? null), 'resourceRows' => $this->editorRows($stage), 'lessons' => $this->lessonRows($stage), 'lessonPlan' => $this->lessonPlan($stage), 'gate' => $this->gateTexts($stage), 'stageName' => $this->stageName($stage), 'workspace' => $this->workspaceSections($stage)]);
+    }
+
+    /**
+     * The name of the stage per language: the original, the saved one and the one to show (unsaved after a failed save);
+     * and the projects it is used in, when they are more than one.
+     *
+     * @return array{names: array<string, array{original: string, saved: string, value: string}>, projects: list<string>}
+     */
+    private function stageName(Stage $stage): array
+    {
+        $part = $stage->partSlug();
+        $names = [];
+
+        foreach (StageNames::LOCALES as $locale) {
+            $original = StageNames::original($part, $locale) ?? $stage->title;
+            $saved = $stage->{'name_'.$locale} ?? $original;
+            $names[$locale] = ['original' => $original, 'saved' => $saved, 'value' => session()->hasOldInput("stage_name_{$locale}") ? (string) old("stage_name_{$locale}") : $saved];
+        }
+
+        $projects = Stage::query()->guides()->whereNotNull('template_id')->where('slug', $stage->slug)->with('template:id,slug')->orderBy('template_id')->get()
+            ->map(fn (Stage $same): string => __('catalog.templates.'.$same->template->slug.'.name'))->all();
+
+        return ['names' => $names, 'projects' => count($projects) > 1 ? $projects : []];
     }
 
     /**
@@ -189,7 +213,7 @@ class ContentManagementController extends Controller
 
     private function saveFrom(UpdateStageGuideRequest $request, Stage $stage, ?string $loadedVersion = null): void
     {
-        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources(), $loadedVersion, $request->lessonPlan(), $request->gateTexts());
+        $this->content->save($stage, $request->guideData(), $request->resourceRows(), $request->deletedResourceIds(), $request->user(), $request->lessonTexts(), $request->lessonSteps(), $request->lessonCodes(), $request->lessonPreviews(), $request->workspace(), $request->restoresResources(), $loadedVersion, $request->lessonPlan(), $request->gateTexts(), $request->stageNames());
     }
 
     public function storeResource(StageResourceRequest $request, Stage $stage): RedirectResponse

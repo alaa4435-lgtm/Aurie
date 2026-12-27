@@ -189,6 +189,9 @@ return [
             'resources' => 'Resources',
         ],
         'not_shown' => 'Learners do not see this field at the moment.',
+        'stage_name' => 'Stage name',
+        // A name that belongs to a stage of both projects
+        'stage_name_shared' => 'This name is used in: :projects.',
         // The last screen of the guide (stage editor, Requirements)
         'gate' => [
             'title' => 'Title of the last screen',

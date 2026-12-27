@@ -8182,3 +8182,5 @@ admin.workspace.added.untaught = أسماء لا يشرحها أي درس في �
 admin.workspace.added.confirm = أؤكد أن هذه المهمة مطلوبة
 admin.workspace.added.deleted_too = تُحذف المهام المضافة أيضًا عند الحفظ.
 admin.workspace.added.exact_value = يجب أن يكتب المتعلّم هذه القيمة بالضبط.
+admin.content.stage_name = اسم المرحلة
+admin.content.stage_name_shared = يُستخدم هذا الاسم في: :projects.

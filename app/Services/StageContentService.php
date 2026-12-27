@@ -17,6 +17,7 @@ use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
 use App\Support\LessonUpdater;
 use App\Support\StageEditorVersion;
+use App\Support\StageNames;
 use Database\Seeders\StageGuideSeeder;
 use Illuminate\Support\Facades\DB;
 
@@ -40,13 +41,14 @@ class StageContentService
      * @param  bool  $restoreResources  put the original resources back; the sent rows are then ignored
      * @param  array{state: array<string, mixed>, added: array<string, array<string, mixed>>}|null  $lessonPlan  which lessons, in which order, and the admin's own ones (GuideLessonPlan)
      * @param  array{title: array<string, string>, checklist: list<array<string, string>>}|null  $gateTexts  the last screen of the guide (GuideGateTexts)
+     * @param  array<string, string|null>|null  $stageNames  locale => name; empty = the original (StageNames)
      * @param  string|null  $loadedVersion  StageEditorVersion of the page the admin edited; null = not compared
      *
      * @throws StageChangedMeanwhile when someone else saved in between and this save would change something
      */
-    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = [], ?array $workspace = null, bool $restoreResources = false, ?string $loadedVersion = null, ?array $lessonPlan = null, ?array $gateTexts = null): void
+    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = [], ?array $workspace = null, bool $restoreResources = false, ?string $loadedVersion = null, ?array $lessonPlan = null, ?array $gateTexts = null, ?array $stageNames = null): void
     {
-        DB::transaction(function () use ($gateTexts, $lessonPlan, $stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews, $workspace, $restoreResources, $loadedVersion): void {
+        DB::transaction(function () use ($stageNames, $gateTexts, $lessonPlan, $stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews, $workspace, $restoreResources, $loadedVersion): void {
             // One save of a stage at a time: the second one waits here, then compares with what the first one wrote
             Stage::query()->whereKey($stage->id)->lockForUpdate()->first();
             $current = StageEditorVersion::of($stage);
@@ -59,8 +61,9 @@ class StageContentService
 
             $isPlanChanged = $lessonPlan !== null && $this->saveLessonPlan($savedGuide, $lessonPlan);
             $isGateChanged = $gateTexts !== null && $this->saveGateTexts($savedGuide, $gateTexts);
+            $isNameChanged = $stageNames !== null && StageNames::save($stage, $stageNames);
 
-            if ($isGuideChanged || $areStepsChanged || $areTextsChanged || $arePreviewsChanged || $isPlanChanged || $isGateChanged) {
+            if ($isGuideChanged || $areStepsChanged || $areTextsChanged || $arePreviewsChanged || $isPlanChanged || $isGateChanged || $isNameChanged) {
                 $this->activity->log(ActivityAction::GuideUpdated, $admin, $stage->title);
             }
 

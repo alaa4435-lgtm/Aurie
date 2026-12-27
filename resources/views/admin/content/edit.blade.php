@@ -131,6 +131,10 @@
                     <p class="text-sm text-[#6E5B70]">{{ __('admin.content.no_guide') }}</p>
                 @endunless
 
+                @if ($section === 'objective')
+                    @include('admin.content.partials.stage-name')
+                @endif
+
                 @if ($section === 'requirements' && $gate)
                     @include('admin.content.partials.gate-texts')
                 @endif

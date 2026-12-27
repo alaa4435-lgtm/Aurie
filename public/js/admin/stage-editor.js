@@ -202,7 +202,10 @@
     }
 
     function isEdited(area) {
-        return clean(area.value) !== clean(area.dataset.default);
+        /* An empty stage name is the original one */
+        const isOriginal = area.hasAttribute('data-empty-is-original') && area.value.trim() === '';
+
+        return !isOriginal && clean(area.value) !== clean(area.dataset.default);
     }
 
     /* Empty, unless it may be: the hint of an added lesson is optional while it is empty in both languages */

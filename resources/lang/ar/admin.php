@@ -190,6 +190,8 @@ return [
         ],
         'not_shown' => 'لا يظهر هذا الحقل للمتعلّمين حاليًا.',
         // The last screen of the guide (stage editor, Requirements)
+        'stage_name' => 'اسم المرحلة',
+        'stage_name_shared' => 'يُستخدم هذا الاسم في: :projects.',
         'gate' => [
             'title' => 'عنوان الشاشة الأخيرة',
             'checklist' => 'قائمة المراجعة في نهاية الدليل',

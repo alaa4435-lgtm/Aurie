@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * A fingerprint of everything the stage editor saves: the guide, its lesson texts, steps and previews, the workspace of
- * the paired build step, and the resources. The page carries the one it was opened with; when it differs at the save,
+ * the paired build step, the resources, and the name of the stage. The page carries the one it was opened with; when it differs at the save,
  * someone else saved in between. Two saves in the same second differ too, which a last-updated time would miss.
  */
 final class StageEditorVersion
@@ -18,6 +18,9 @@ final class StageEditorVersion
     {
         $rows = array_map(fn (string $table): array => self::rows($table, $stage->id), self::TABLES);
         $rows[] = $stage->build ? self::rows('stage_builds', $stage->build->id) : [];
+
+        // A name shared by two projects may be changed from the other project's editor
+        $rows[] = StageNames::saved($stage->partSlug());
 
         return sha1(serialize($rows));
     }
