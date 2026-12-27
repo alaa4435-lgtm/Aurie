@@ -155,3 +155,11 @@ it('never changes the file names, and is closed to learners', function () {
     saveName(['stage_name_en' => 'Hacked'])->assertForbidden();
     expect(storedNames()[0])->toBe('Site Menu');
 });
+
+it('puts the unsaved count under "Save all" on a phone, so it never covers a long stage name', function () {
+    $page = $this->actingAs($this->admin)->get(route('admin.content.edit', $this->stage))->assertOk()->getContent();
+    $group = Str::before(Str::after($page, '<div class="flex shrink-0 flex-col-reverse items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3" data-save-group>'), '</button>');
+
+    expect($group)->toContain('data-unsaved')->toContain('data-save-all')
+        ->and($page)->toContain('<h1 class="break-words ');
+});

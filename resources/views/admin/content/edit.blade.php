@@ -70,10 +70,11 @@
             {{-- Row 2: title and save --}}
             <div class="mt-2 flex items-center justify-between gap-4">
                 <div class="min-w-0">
-                    <h1 class="font-serif text-[22px] leading-7 text-[#2B1730]">{{ $stage->localizedTitle() }}</h1>
+                    <h1 class="break-words font-serif text-[22px] leading-7 text-[#2B1730]">{{ $stage->localizedTitle() }}</h1>
                     <p class="mt-0.5 text-xs text-[#6E5B70]">{{ $project }} · {{ __('admin.content.stage_number', ['number' => $stageNumber]) }}</p>
                 </div>
-                <div class="flex shrink-0 items-center gap-3">
+                {{-- On a phone the count goes under "Save all": beside it, it covered a long stage name --}}
+                <div class="flex shrink-0 flex-col-reverse items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3" data-save-group>
                     <span role="status">
                         <span class="rounded-full bg-[#F6DBC0]/70 px-2.5 py-1 text-xs font-medium text-[#502D55] empty:hidden" data-unsaved></span>
                     </span>
