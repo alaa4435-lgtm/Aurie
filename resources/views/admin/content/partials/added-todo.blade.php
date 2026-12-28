@@ -89,11 +89,13 @@
             </div>
             <div class="mt-3">
                 <label for="{{ $id }}-example" class="mb-1.5 block text-sm font-medium text-[#2B1730]">{{ __('admin.workspace.added.example') }}</label>
-                <div @class(['overflow-hidden rounded-lg bg-[#2A1630] text-left', 'ring-2 ring-[#B91C1C]' => $error('example')]) dir="ltr">
+                {{-- Left to right in Arabic too. added-todos.js puts a ready example of the chosen check under the placeholder's sentence --}}
+                <div @class(['cursor-text overflow-hidden rounded-lg border-2 bg-[#2A1630] text-left transition-shadow focus-within:ring-2 focus-within:ring-[#935073] focus-within:ring-offset-2', 'border-[#B9A5BA]' => ! $error('example'), 'border-[#B91C1C]' => $error('example')]) dir="ltr" data-example-box>
                     <textarea id="{{ $id }}-example" rows="2" maxlength="2000" spellcheck="false" autocapitalize="off" autocomplete="off" dir="ltr" wrap="off" data-auto-height data-todo-field="example" data-example-editor="{{ $file }}"
-                              @if ($error('example')) aria-invalid="true" aria-describedby="{{ $id }}-example-error" @endif
-                              class="code-font code-input block w-full resize-none overflow-x-auto overflow-y-hidden !whitespace-pre !break-normal border-0 bg-[#2A1630] px-4 py-3 text-left text-[#F3ECE4]">{{ "\n".($todo['example'] ?? '') }}</textarea>
+                              placeholder="{{ __('admin.workspace.added.example_placeholder') }}" aria-describedby="{{ $id }}-example-help{{ $error('example') ? " {$id}-example-error" : '' }}" @if ($error('example')) aria-invalid="true" @endif
+                              class="code-font code-input block w-full resize-none overflow-x-auto overflow-y-hidden !whitespace-pre !break-normal border-0 bg-[#2A1630] px-4 py-3 text-left text-[#F3ECE4] placeholder:whitespace-pre-wrap placeholder:text-[#B9A5BA] placeholder:opacity-100 placeholder:[-webkit-text-fill-color:#B9A5BA] focus:outline-none focus:ring-0">{{ "\n".($todo['example'] ?? '') }}</textarea>
                 </div>
+                <p id="{{ $id }}-example-help" class="mt-1.5 text-xs text-[#6E5B70]">{{ __('admin.workspace.added.example_help') }}</p>
                 @if ($error('example'))
                     <p id="{{ $id }}-example-error" class="mt-1.5 text-xs font-medium text-[#B91C1C]">{{ $error('example') }}</p>
                 @endif

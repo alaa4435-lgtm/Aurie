@@ -12,6 +12,8 @@ use Database\Seeders\StageBuildSeeder;
 use Database\Seeders\StageGuideSeeder;
 use Database\Seeders\StageSeeder;
 use Database\Seeders\TemplateSeeder;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 
@@ -419,3 +421,81 @@ it('shows "Required" as a labelled switch: on for a required to-do, off for guid
     preg_match('/<template id="added-todo-template-js">.*?<\/template>/s', $this->get(route('admin.content.edit', todoStage('footer-guide')))->getContent(), $template);
     expect($template[0])->not->toContain('role="switch"')->toContain(trans('admin.workspace.added.guidance_note', locale: $locale));
 })->with(['en', 'ar']);
+
+it('shows the example box as a place to type: a placeholder and a help line, left to right', function (string $locale, string $placeholder, string $help) {
+    $page = $this->actingAs($this->admin)->withSession(['locale' => $locale])->get(route('admin.content.edit', $this->stage))->assertOk()->getContent();
+
+    foreach (['html', 'css'] as $file) {
+        $id = "added-{$file}-__TODO__-example";
+        preg_match('/<textarea id="'.$id.'"[^>]*>/', $page, $box);
+
+        expect($box[0])->toContain('placeholder="'.$placeholder.'"')->toContain('dir="ltr"')->toContain('aria-describedby="'.$id.'-help"')->not->toContain('aria-invalid')
+            ->and($page)->toMatch('/<p id="'.$id.'-help"[^>]*>'.preg_quote($help, '/').'<\/p>/');
+    }
+
+    // With an error both lines describe the box, and the message is the same as before
+    saveTodos(['html' => [smallTodo(['example' => ''])]]);
+    $page = $this->get(route('admin.content.edit', $this->stage))->getContent();
+    preg_match('/<textarea id="added-html-0-example"[^>]*>/', $page, $box);
+    expect($box[0])->toContain('aria-describedby="added-html-0-example-help added-html-0-example-error"')->toContain('aria-invalid="true"')
+        ->and($page)->toMatch('/<p id="added-html-0-example-error"[^>]*>'.preg_quote(__('admin.content.lessons.required', [], $locale), '/').'<\/p>/');
+})->with([
+    ['en', 'Write a short code example here that passes this check.', 'This example is only used to test the check. Learners do not see it.'],
+    ['ar', 'اكتب هنا مثالاً قصيراً من الكود ينجح في هذا الفحص.', 'يُستخدم هذا المثال لاختبار الفحص فقط، ولا يراه المتعلّمون.'],
+]);
+
+it('hints at a ready example of the chosen check, built from the filled fields when that is simple', function () {
+    $cases = [
+        ['title', [], '<title>My page</title>'],
+        ['count', ['min' => '1'], '<h2>One</h2> <h2>Two</h2>'],
+        ['count', ['selector' => 'li', 'min' => '3'], '<li>One</li> <li>Two</li> <li>Three</li>'],
+        ['count', ['selector' => 'li', 'min' => '9'], '<li>One</li> <li>Two</li> <li>Three</li> <li>Four</li> …'],
+        ['count', ['selector' => 'img', 'min' => '1'], '<img>'],
+        ['text', [], '<h1>Hello</h1>'],
+        ['text', ['selector' => 'a.btn.big'], '<a class="btn big">Hello</a>'],
+        ['text', ['selector' => '#top'], '<div id="top">Hello</div>'],
+        ['text', ['selector' => '.hero > p'], '<h1>Hello</h1>'],
+        ['link', [], '<a href="about.html">About</a>'],
+        ['link', ['href' => '#contact'], '<a href="#contact">My link</a>'],
+        ['css', [], 'h1 { color: red; }'],
+        ['css', ['selector' => '.card', 'property' => 'padding'], '.card { padding: …; }'],
+        ['css', ['selector' => '.card', 'property' => 'color', 'value' => 'purple'], '.card { color: purple; }'],
+    ];
+    $script = "import { exampleHint } from './public/js/admin/example-hint.js'; let text = ''; process.stdin.on('data', (part) => text += part).on('end', () => console.log(JSON.stringify(JSON.parse(text).map(([type, fields]) => exampleHint(type, Array.isArray(fields) ? {} : fields)))));";
+    $run = Process::path(base_path())->input(json_encode($cases))->run(['node', '--input-type=module', '-e', $script]);
+
+    expect($run->successful())->toBeTrue($run->errorOutput())
+        ->and(json_decode($run->output(), true))->toBe(array_column($cases, 2));
+});
+
+it('never sends the example to a learner or to the AI mentor', function () {
+    config(['ai.api_key' => 'test-key-1234567890', 'ai.enabled' => true, 'ai.daily_limit' => 30, 'ai.fake' => false]);
+    Http::fake(['*' => Http::response(['candidates' => [['content' => ['role' => 'model', 'parts' => [['text' => 'Look at the title.']]], 'finishReason' => 'STOP']]])]);
+    confirmTodos(['html' => [smallTodo(['example' => '<small>SECRETEXAMPLE</small>'])]])->assertSessionHasNoErrors();
+    expect(todoSpec()->added_todos['html'][0]['example'])->toContain('SECRETEXAMPLE');
+
+    $project = workspaceProject($learner = workspaceLearner());
+    $step = workspaceStep($project, 'hero-build');
+    $project->stageProgress()->where('id', '<', $step->id)->update(['status' => StageProgress::STATUS_COMPLETED]);
+    $step->update(['status' => StageProgress::STATUS_IN_PROGRESS]);
+    $this->actingAs($learner);
+    $code = ['html_code' => '<p>Hi</p>', 'css_code' => 'p { color: red; }', 'js_code' => ''];
+
+    $pages = [
+        $this->get(route('workspace.show', [$project, $step->stage]))->assertOk()->assertSee('Add a', false),
+        $this->get(route('stage-guide.show', [$project, $this->stage]))->assertOk(),
+        $this->get(route('projects.show', $project))->assertOk(),
+        $this->postJson(route('stage-progress.verify', $step), $code)->assertOk(),
+        $this->postJson(route('ai.hint', $step), ['tab' => 'html', 'html' => $code['html_code'], 'css' => $code['css_code'], 'js' => ''])->assertOk(),
+    ];
+
+    foreach ($pages as $page) {
+        expect($page->getContent())->not->toContain('SECRETEXAMPLE');
+    }
+
+    Http::assertSentCount(1);
+
+    foreach (Http::recorded() as [$request]) {
+        expect($request->body())->not->toContain('SECRETEXAMPLE');
+    }
+});

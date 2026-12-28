@@ -3,6 +3,7 @@
 // sent, and the editor counts it as one unsaved change. "Restore original" asks first when it also deletes added to-dos.
 
 import { colorTextarea } from '../editor/colored-textarea.js';
+import { exampleHint } from './example-hint.js';
 
 const form = document.querySelector('[data-stage-editor]');
 
@@ -71,12 +72,22 @@ function start(root) {
                 const wanted = wantedFields(item);
                 check.classList.toggle('hidden', kind !== 'required');
                 check.querySelectorAll('[data-check-field]').forEach((box) => box.classList.toggle('hidden', !wanted.includes(box.dataset.checkField)));
+                hint(item, wanted);
             }
         });
 
         root.querySelector('[data-required-full]')?.classList.toggle('hidden', !isRequiredFull);
         root.querySelector('[data-guidance-full]').classList.toggle('hidden', !isGuidanceFull);
         addButton.disabled = isGuidanceFull;
+    }
+
+    /* The empty example box: what to write, then a ready example of the chosen check */
+    function hint(item, wanted) {
+        const example = fieldOf(item, 'example');
+        example.dataset.sentence ??= example.placeholder;
+        const fields = Object.fromEntries(wanted.map((name) => [name, fieldOf(item, name).value]));
+        // The marks (first strong isolate) keep the full stop of an Arabic sentence at its end in this left-to-right box
+        example.placeholder = `\u2068${example.dataset.sentence}\u2069\n${exampleHint(fieldOf(item, 'type').value, fields)}`;
     }
 
     /* stage-editor.js counts the changes and fits the boxes on every input event */
