@@ -6,6 +6,7 @@
         @section('lead')      optional short hero line (pages without a date, e.g. Contact)
         $sections             optional: the page's sections (lang array of heading / toc / paragraphs):
                               a section may also hold intro / steps (numbered) / image + alt (public/images/guide) / faq
+        $origin               optional: where the breadcrumb starts (App\Support\LegalOrigin; default: ?from=)
         $legalNav             optional: false hides the Terms / Privacy / Contact icon tabs (the User Guide page)
         @section('top')       optional: full-width block above the reading area (the guide's video)
                               rendered as numbered sections plus an "On this page" list of their short `toc` labels
@@ -17,7 +18,7 @@
 
 @php
     $isArabic = app()->getLocale() === 'ar';
-    $origin = \App\Support\LegalOrigin::fromRequest(request());
+    $origin = $origin ?? \App\Support\LegalOrigin::fromRequest(request());
     $pageTitle = trim($__env->yieldContent('title'));
     $sections = $sections ?? null;
     $legalNav = $legalNav ?? true;

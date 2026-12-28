@@ -1,15 +1,17 @@
 """
-Retakes every User Guide screenshot, in English and Arabic, from a clean demo state.
+Retakes every User Guide and Admin Guide screenshot, in English and Arabic, from a clean demo state.
 
     python tools/guide-screenshots/shoot.py                          all screenshots
     python tools/guide-screenshots/shoot.py --only workspace-check   some of them (comma separated), --locale en|ar
+    python tools/guide-screenshots/shoot.py --guide admin            one guide: user or admin
 
 Run it from PowerShell, in the project folder. How it works and what it needs: PROJECT_STATUS.md, "User Guide, PART J".
 
 The two languages run side by side. Neither touches the site's database: each makes its own (aurie_guide_screenshots_en,
 _ar), starts its own server (port 8123, 8124) and removes both at the end. No request to the AI mentor leaves the browser.
 Each step below says which page to open and which elements to ring; their places are measured on the page and written, in
-percent, to resources/guide/screenshots-{en,ar}.json.
+percent, to resources/guide/screenshots-{en,ar}.json. The Admin Guide's go to resources/guide/admin-screenshots-{en,ar}.json and
+its pictures to resources/guide/admin/, outside public/: only admins may see them.
 """
 
 import argparse
@@ -30,6 +32,8 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 PICTURES = ROOT / 'public' / 'images' / 'guide'
 PLACES = ROOT / 'resources' / 'guide'
+ADMIN_PICTURES = PLACES / 'admin'
+ADMIN_EMAIL = 'admin@example.com'  # never the real one from .env: it is in the pictures
 PORTS = {'en': 8123, 'ar': 8124}
 BASE = 'http://aurie.test'  # shown in the pictures; the browser below maps it to our own server
 MAX_BYTES = 150_000
@@ -48,6 +52,10 @@ ENV = {
     'AI_FAKE': 'true',
     'AI_API_KEY': 'not-a-key',
     'GUIDE_SCREENSHOTS_PASSWORD': PASSWORD,
+    'ADMIN_EMAIL': ADMIN_EMAIL,
+    'ADMIN_NAME': 'Aurie Admin',
+    'ADMIN_PASSWORD': PASSWORD,
+    'CONTACT_EMAIL': 'hello@example.com',
 }
 
 
@@ -248,6 +256,82 @@ def pins(s):
     s.page.wait_for_selector('[data-pin-toggle]')
 
 
+# ───────────────────────── The admin area ─────────────────────────
+
+ARABIC_TEXT = '[data-lesson-panel]:visible [data-text-block="intro"] [data-locale="ar"]:has(textarea)'
+
+
+def account_menu(s):
+    s.go('/admin')
+    s.page.locator('header details summary').click()
+
+
+def ask(s, action):
+    """A learner's page with the question before an action; nothing is confirmed."""
+    s.go(f"/admin/users/{s.demo['learner']}")
+    s.page.click(f'[data-open-dialog="{action}-user"]')
+
+
+def stage(s, tab='objective', language=None):
+    s.go(f"/admin/content/stages/{s.demo['currentGuide']}")
+    s.page.click(f'[data-set-section="{tab}"]')
+    if language:
+        s.page.click(f'[data-set-lang="{language}"]')
+    s.page.wait_for_timeout(300)
+
+
+def scroll_to(s, selector, place='center'):
+    """Name this element first among a step's targets: a first target in the sticky header would scroll the page back."""
+    s.page.locator(selector).first.evaluate('(item, place) => { item.scrollIntoView({ block: place }); if (place === "end") scrollBy(0, 24); }', place)
+
+
+def arabic_lesson(s):
+    stage(s, 'lessons', 'ar')
+    scroll_to(s, ARABIC_TEXT)
+
+
+def edited_stage(s):
+    stage(s)
+    box = s.page.locator('textarea[name^="objective_"]:visible')
+    box.fill(box.input_value() + (' وتضيف زرًا.' if s.locale == 'ar' else ' You also add a button.'))
+
+
+def lesson_menu(s):
+    stage(s, 'lessons')
+    s.page.click('[data-add-toggle]:visible')
+
+
+def build(s, file, add=False, required=False):
+    stage(s, 'workspace')
+    s.page.click(f'[data-show-workspace="{file}"]')
+    if not add:
+        return
+    s.page.click('[data-add-todo]:visible')
+    card = s.page.locator('[data-added-todo]:visible')
+    arabic = s.locale == 'ar'
+    if not required:
+        card.locator('textarea:visible').first.fill('اقرأ النص بصوت مسموع مرة واحدة.' if arabic else 'Read your text aloud once.')
+        scroll_to(s, '[data-add-todo]:visible', 'end')
+        return
+    card.locator('textarea:visible').first.fill('أضف سطرًا صغيرًا تحت الزر.' if arabic else 'Add a small line under the button.')
+    card.locator('[data-kind="required"]').focus()
+    s.page.keyboard.press('Space')
+    card.locator('[data-todo-field="type"]').select_option('count')
+    card.locator('[data-todo-field="selector"]').fill('small')
+    card.locator('[data-todo-field="min"]').fill('1')
+    card.locator('[data-todo-field="example"]').fill('<small>Free for students</small>')
+    scroll_to(s, '[data-check-fields]:visible', 'end')
+
+
+def open_resource(s):
+    stage(s, 'resources')
+    s.page.locator('[data-toggle-row]').first.click()
+
+
+LESSONS = lambda s: stage(s, 'lessons')  # noqa: E731
+RESOURCES = lambda s: stage(s, 'resources')  # noqa: E731
+EDITOR = lambda s: stage(s)  # noqa: E731
+
 SUBMIT = 'main form button[type=submit], form button[type=submit]'
 MAIN = lambda path: (lambda s: s.go(path.format(**s.demo)))  # noqa: E731
 
@@ -300,6 +384,44 @@ LEARNER = {
     'arabic-page': (lambda s: s.workspace('arabic', tab='html'), ['.monaco-editor .view-line:has-text("lang=") > span']),
     'arabic-write': (lambda s: s.workspace('arabic', tab='html'), [['.monaco-editor .view-line:has-text("h1") > span', '.monaco-editor .view-line:has-text("<p>") > span'], '[data-preview-box]']),
 }
+_admin, _users, _person, _log = MAIN('/admin'), MAIN('/admin/users'), MAIN('/admin/users/{learner}'), MAIN('/admin/activity')
+_settings, _message = MAIN('/admin/settings'), MAIN('/admin/messages/{message}')
+ADMIN = {
+    'start-sections': (_admin, ['aside nav ul']),
+    'start-help': (_admin, ['header nav:has(a[hreflang="ar"])', '[data-admin-help]']),
+    'start-account': (account_menu, ['header details > div']),
+    'overview-cards': (_admin, ['[data-stats]']),
+    'overview-charts': (_admin, ['[data-chart="signups"]']),
+    'users-find': (_users, ['#q', '[data-swap="chips"]']),
+    'users-open': (_users, ['[data-user-row]:has-text("omar@example.com")']),
+    'users-details': (_person, ['section[aria-labelledby="account-heading"]']),
+    'users-pictures': (_person, ['[data-user-pictures]']),
+    'users-suspend': (lambda s: ask(s, 'suspend'), ['#suspend-user button[type=submit]']),
+    'users-delete': (lambda s: ask(s, 'delete'), ['#delete-user-email', '#delete-user button[type=submit]']),
+    'activity-find': (_log, ['#user', '[data-swap="chips"]']),
+    'activity-dates': (_log, ['#range', '[data-go-to-date]']),
+    'content-open': (MAIN('/admin/content'), ['[data-content-stage="{currentGuide}"]']),
+    'content-editor': (EDITOR, [('[data-section-tabs]', 0.99, 0.5), ('[data-language-switch]', 1, 0.5), ('[data-save-all]', 0, 0.5), ('[data-panel="objective"]', 0.5, 0.6)]),
+    'content-arabic': (arabic_lesson, [ARABIC_TEXT, '[data-language-switch]']),
+    'content-save': (edited_stage, ['[data-unsaved]', '[data-save-all]']),
+    'content-restore': (edited_stage, [['[data-reset-text^="objective_"]:visible', '[data-edited-badge^="objective_"]:visible']]),
+    'lessons-choose': (LESSONS, ['[data-lesson-list]']),
+    'lessons-arrange': (LESSONS, ['[data-add-lesson]', '[data-lesson-actions]:visible']),
+    'lessons-preview': (LESSONS, ['[data-preview-link]:visible']),
+    'lessons-code': (LESSONS, ['[data-code-switch]:visible']),
+    'lessons-steps': (lesson_menu, ['[data-add-list]:visible']),
+    'build-file': (lambda s: build(s, 'html'), ['[data-panel="workspace"] nav ul']),
+    'build-checks': (lambda s: build(s, 'css'), ['[data-workspace-panel="css"] [data-todo]']),
+    'build-add': (lambda s: build(s, 'html', add=True), ['[data-add-todo]:visible', '[data-required-switch]:visible']),
+    'build-required': (lambda s: build(s, 'html', add=True, required=True), ['[data-check-fields]:visible', '[data-required-switch]:visible']),
+    'build-starter': (lambda s: build(s, 'starter'), ['[data-starter-editor]:visible']),
+    'resources-edit': (open_resource, ['[data-row-fields]:visible']),
+    'resources-add': (RESOURCES, ['[data-ask-delete]', '[data-add-resource]']),
+    'messages-open': (MAIN('/admin/messages'), ['[data-message-row]', '[data-unread-count]']),
+    'messages-reply': (_message, ['form[action$="/read"] button', '[data-message] a[href^="mailto:"]']),
+    'settings-mentor': (_settings, ['#ai_enabled', '#ai_daily_limit', '[data-settings-form] button[type=submit]']),
+    'settings-pictures': (_settings, ['[data-picture-settings] button[type=submit]']),
+}
 PHONE_GUEST = {'phone-login': (log_in_page, [SUBMIT])}
 PHONE_LEARNER = {'phone-projects': (MAIN('/projects'), ['[data-new-project]'])}
 PHONE_GUIDE = {'phone-guide': (MAIN('/guide'), ['[data-toc-fab]'])}  # last: the guide shows the other pictures
@@ -340,8 +462,9 @@ def measure(page, targets):
     return boxes
 
 
-def shoot(shooter, name, open_page, targets, places):
+def shoot(shooter, name, open_page, targets, places, pictures):
     page = shooter.page
+    targets = [target.format(**shooter.demo) if isinstance(target, str) and '{' in target else target for target in targets]
     if open_page is not shooter.opened:
         shooter.opened = None
         open_page(shooter)
@@ -368,21 +491,28 @@ def shoot(shooter, name, open_page, targets, places):
         raise RuntimeError(f'{name} is larger than {MAX_BYTES} bytes')
     session.detach()
 
-    (PICTURES / f'{name}-{shooter.locale}.webp').write_bytes(picture)
+    pictures.mkdir(parents=True, exist_ok=True)
+    (pictures / f'{name}-{shooter.locale}.webp').write_bytes(picture)
     places[name] = boxes
     print(f'{name}-{shooter.locale}  {len(picture) // 1024} KB', flush=True)
 
 
 GROUPS = [(GUEST, DESKTOP, None), (UNCONFIRMED, DESKTOP, None), (LEARNER, DESKTOP, 'demo@aurie.test'),
           (PHONE_GUEST, PHONE, None), (PHONE_LEARNER, PHONE, 'demo@aurie.test'), (PHONE_GUIDE, PHONE, None)]
+ADMIN_GROUPS = [(ADMIN, DESKTOP, ADMIN_EMAIL)]
+# guide: its groups, where its pictures go, the start of its places file
+GUIDES = {'user': (GROUPS, PICTURES, 'screenshots'), 'admin': (ADMIN_GROUPS, ADMIN_PICTURES, 'admin-screenshots')}
 
 
-def shoot_language(locale, wanted):
+def save_places(file, places, order):
+    lines = [f'    {json.dumps(name)}: {json.dumps(places[name])}' for name in order if name in places]
+    file.write_text('{\n' + ',\n'.join(lines) + '\n}\n', encoding='utf-8', newline='\n')
+
+
+def shoot_language(locale, wanted, guides):
     """Every wanted screenshot in one language, with its own database and server. Returns the ones that failed."""
     ENV['DB_DATABASE'] = f'aurie_guide_screenshots_{locale}'
     port = PORTS[locale]
-    places_file = PLACES / f'screenshots-{locale}.json'
-    places = json.loads(places_file.read_text(encoding='utf-8')) if places_file.exists() else {}
     php = php_binary()
     failed = []
     server = None
@@ -392,21 +522,26 @@ def shoot_language(locale, wanted):
         server = start_server(php, port)
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(args=[f'--host-resolver-rules=MAP aurie.test:80 127.0.0.1:{port}'])
-            for group, device, email in GROUPS:
-                steps = {name: step for name, step in group.items() if not wanted or name in wanted}
-                if not steps:
-                    continue
-                shooter = Shooter(browser, locale, demo, device)
-                if email:
-                    shooter.log_in(email)
-                for name, (open_page, targets) in steps.items():
-                    try:
-                        shoot(shooter, name, open_page, targets, places)
-                    except Exception as error:  # the others still go on; the run ends with an error
-                        seen = Path(tempfile.gettempdir()) / f'guide-failed-{name}-{locale}.png'
-                        shooter.page.screenshot(path=seen)
-                        failed.append(f'{name}-{locale}: {str(error).splitlines()[0]} (the page: {seen})')
-                shooter.context.close()
+            for guide in guides:
+                groups, pictures, file = GUIDES[guide]
+                places_file = PLACES / f'{file}-{locale}.json'
+                places = json.loads(places_file.read_text(encoding='utf-8')) if places_file.exists() else {}
+                for group, device, email in groups:
+                    steps = {name: step for name, step in group.items() if not wanted or name in wanted}
+                    if not steps:
+                        continue
+                    shooter = Shooter(browser, locale, demo, device)
+                    if email:
+                        shooter.log_in(email)
+                    for name, (open_page, targets) in steps.items():
+                        try:
+                            shoot(shooter, name, open_page, targets, places, pictures)
+                        except Exception as error:  # the others still go on; the run ends with an error
+                            seen = Path(tempfile.gettempdir()) / f'guide-failed-{name}-{locale}.png'
+                            shooter.page.screenshot(path=seen)
+                            failed.append(f'{name}-{locale}: {str(error).splitlines()[0]} (the page: {seen})')
+                    shooter.context.close()
+                save_places(places_file, places, [name for group, _, _ in groups for name in group])
             browser.close()
     finally:
         if server:
@@ -414,10 +549,6 @@ def shoot_language(locale, wanted):
             server.wait()
         artisan(php, 'guide:screenshots-demo', '--drop')
 
-    PLACES.mkdir(parents=True, exist_ok=True)
-    order = [name for group, _, _ in GROUPS for name in group]
-    lines = [f'    {json.dumps(name)}: {json.dumps(places[name])}' for name in order if name in places]
-    places_file.write_text('{\n' + ',\n'.join(lines) + '\n}\n', encoding='utf-8', newline='\n')
     return failed
 
 
@@ -425,17 +556,20 @@ def main():
     options = argparse.ArgumentParser()
     options.add_argument('--only', default='', help='names, comma separated')
     options.add_argument('--locale', choices=['en', 'ar'])
+    options.add_argument('--guide', choices=list(GUIDES), help='one guide only')
     options = options.parse_args()
     wanted = [name for name in options.only.split(',') if name]
-    unknown = [name for name in wanted if not any(name in group for group, _, _ in GROUPS)]
+    unknown = [name for name in wanted if not any(name in group for groups, _, _ in GUIDES.values() for group, _, _ in groups)]
     if unknown:
         sys.exit(f'Unknown: {", ".join(unknown)}')
 
+    guides = [guide for guide, (groups, _, _) in GUIDES.items()
+              if options.guide in (None, guide) and (not wanted or any(name in group for group, _, _ in groups for name in wanted))]
     if options.locale:
-        failed = shoot_language(options.locale, wanted)
+        failed = shoot_language(options.locale, wanted, guides)
         sys.exit('\n'.join(['Not taken:', *failed]) if failed else 0)
 
-    runs = [subprocess.Popen([sys.executable, __file__, '--locale', locale, '--only', options.only]) for locale in PORTS]
+    runs = [subprocess.Popen([sys.executable, __file__, '--locale', locale, '--only', options.only, *(['--guide', options.guide] if options.guide else [])]) for locale in PORTS]
     sys.exit(max([run.wait() for run in runs]))
 
 

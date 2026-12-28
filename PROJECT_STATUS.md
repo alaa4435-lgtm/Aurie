@@ -575,6 +575,13 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - **Phone screenshots**: three (login, My projects, the guide); the workspace steps show the desktop only. None of the three shows the workspace, so the phone workspace (PART D) needed no retake.
 - `App\Services\ProjectSolver` (finish a project's steps like a learner) is shared by `demo:learner` and `guide:screenshots-demo`.
 
+## Admin Guide (2026-12-28, branch `content-editor-v2`)
+- `/admin/guide` (`admin.guide`, `AdminGuideController`, view `admin/guide`) = 11 sections, 34 steps, one screenshot per step and language. Same page design as `/guide` (`legal/layout`), texts in `lang/{en,ar}/admin_guide.php`; `App\Support\AdminGuide` reuses `UserGuide::withPictures()`.
+- **Each side sees its own guide only:** learners get 403 and visitors the login page on `/admin/guide` and its pictures. `SendAdminsToTheirGuide` sends an admin from `/guide` and `/help-sheet` to `/admin/guide`. Links use `UserGuide::urlFor($user)` (both footers); `x-layout.help-link` is a plain link for admins (no help sheet), also in the admin top bar.
+- Pictures are outside `public/` (`resources/guide/admin/{step}-{en,ar}.webp`, sent by `admin.guide.picture`); places in `resources/guide/admin-screenshots-{en,ar}.json`.
+- Retake after a change in the admin area: `python tools/guide-screenshots/shoot.py --guide admin` (about 2 minutes), or `--only users-find`. The tool sets its own admin email, so the one from `.env` is never in a picture.
+- The Arabic is a draft (end of `arabic_strings.txt`). It calls an admin «المدير» like the Users page; the chip beside the logo says «المشرف». Tests: `Admin/AdminGuideTest`.
+
 ## Phone workspace, PART D (2026-12-25)
 - 640px and below; wider screens are unchanged (compared pixel by pixel at 1440, 768, 641 and sideways phones). One query, `PHONE` in `public/js/workspace/robot-menu.js`, the same one in the "Workspace on phones" block of `learner.css`. A short phone turned sideways keeps its own layout. Rules there start with `.ws-page`, because the page's inline styles come later.
 - Bottom bar: chip (ring + "0/2"), robot, one filling button ("Open style.css" instead of "Next: style.css"). The robot opens a menu (`[data-robot-panel]`): Explain this step, Give me a hint, Last answer, N left today.
