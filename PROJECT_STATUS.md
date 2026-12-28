@@ -580,7 +580,7 @@ Welcome "Why Choose Aurie" redesign (2026-11-30): `#about` is now a white two-co
 - **Each side sees its own guide only:** learners get 403 and visitors the login page on `/admin/guide` and its pictures. `SendAdminsToTheirGuide` sends an admin from `/guide` and `/help-sheet` to `/admin/guide`. Links use `UserGuide::urlFor($user)` (both footers); `x-layout.help-link` is a plain link for admins (no help sheet), also in the admin top bar.
 - Pictures are outside `public/` (`resources/guide/admin/{step}-{en,ar}.webp`, sent by `admin.guide.picture`); places in `resources/guide/admin-screenshots-{en,ar}.json`.
 - Retake after a change in the admin area: `python tools/guide-screenshots/shoot.py --guide admin` (about 2 minutes), or `--only users-find`. The tool sets its own admin email, so the one from `.env` is never in a picture.
-- The Arabic is a draft (end of `arabic_strings.txt`). It calls an admin «المدير» like the Users page; the chip beside the logo says «المشرف». Tests: `Admin/AdminGuideTest`.
+- The Arabic is a draft (end of `arabic_strings.txt`). The admin role is «المشرف» everywhere in Arabic (guarded by `ArabicAdminNameTest`). Tests: `Admin/AdminGuideTest`.
 
 ## Phone workspace, PART D (2026-12-25)
 - 640px and below; wider screens are unchanged (compared pixel by pixel at 1440, 768, 641 and sideways phones). One query, `PHONE` in `public/js/workspace/robot-menu.js`, the same one in the "Workspace on phones" block of `learner.css`. A short phone turned sideways keeps its own layout. Rules there start with `.ws-page`, because the page's inline styles come later.
