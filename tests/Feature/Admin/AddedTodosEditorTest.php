@@ -400,37 +400,6 @@ it('says under the value of a CSS check and the address of a link check that it 
     expect(substr_count($html, $line))->toBe(2);
 })->with(['en', 'ar']);
 
-it('has "Add to-do" on the heading line of every file too, above its original to-dos', function (string $slug, string $template, array $files, string $locale) {
-    $page = $this->actingAs($this->admin)->withSession(['locale' => $locale])->get(route('admin.content.edit', todoStage($slug, $template)))->assertOk()->getContent();
-
-    foreach ($files as $file) {
-        $panel = Str::before(Str::after($page, 'data-workspace-panel="'.$file.'"'), '</section>');
-        $button = Str::before(Str::after($panel, 'data-add-todo-top="'.$file.'"'), '</button>');
-
-        expect(substr_count($panel, 'data-add-todo-top='))->toBe(1)
-            ->and(substr_count($panel, 'data-add-todo '))->toBe(1)
-            ->and($button)->toContain('bg-[#502D55]')->toContain(trans('admin.workspace.added.add', locale: $locale))
-            ->and(strpos($panel, 'data-add-todo-top='))->toBeGreaterThan(strpos($panel, trans('admin.workspace.todos', locale: $locale)))
-            ->toBeLessThan(strpos($panel, 'data-todo>'))
-            ->and(strpos($panel, 'data-add-todo '))->toBeGreaterThan(strrpos($panel, 'data-todo>'));
-    }
-
-    // Not in the parts without to-dos: a step without a file, the optional ideas, the starter files
-    expect(substr_count($page, 'data-add-todo-top='))->toBe(count($files));
-})->with([
-    ['intro-web-dev-guide', 'portfolio', ['html', 'css', 'js']],
-    ['about-guide', 'portfolio', ['html', 'css']],
-    ['footer-guide', 'landing-page', ['html', 'css', 'js']],
-])->with(['en', 'ar']);
-
-it('adds from both buttons the same way, and switches both off at the guidance limit', function () {
-    expect(file_get_contents(public_path('js/admin/added-todos.js')))
-        ->toContain("topButton?.addEventListener('click', add);")
-        ->toContain('[addButton, topButton].forEach((button) => { if (button) { button.disabled = isGuidanceFull; } });')
-        ->toContain('list.append(item);')
-        ->toContain('item.scrollIntoView(');
-});
-
 it('shows "Required" as a labelled switch: on for a required to-do, off for guidance, none in script.js', function (string $locale) {
     todoSpec()->update(['added_todos' => ['html' => [guidanceTodo(), smallTodo()]]]);
     $page = $this->actingAs($this->admin)->withSession(['locale' => $locale])->get(route('admin.content.edit', $this->stage))->assertOk()->getContent();

@@ -16,7 +16,6 @@ function start(root) {
     const list = root.querySelector('[data-added-list]');
     const state = root.querySelector('[data-added-input]');
     const addButton = root.querySelector('[data-add-todo]');
-    const topButton = form.querySelector(`[data-add-todo-top="${file}"]`); // on the "To-do list" line
     const requiredRoom = Number(root.dataset.requiredRoom);
     const guidanceRoom = Number(root.dataset.guidanceRoom);
     const items = () => [...list.children];
@@ -77,7 +76,7 @@ function start(root) {
 
         root.querySelector('[data-required-full]')?.classList.toggle('hidden', !isRequiredFull);
         root.querySelector('[data-guidance-full]').classList.toggle('hidden', !isGuidanceFull);
-        [addButton, topButton].forEach((button) => { if (button) { button.disabled = isGuidanceFull; } });
+        addButton.disabled = isGuidanceFull;
     }
 
     /* stage-editor.js counts the changes and fits the boxes on every input event */
@@ -131,8 +130,6 @@ function start(root) {
             remove(button.closest('[data-added-todo]'));
         }
     });
-
-    topButton?.addEventListener('click', add);
 
     /* Space works by itself; Enter in a checkbox would save the whole form */
     root.addEventListener('keydown', (event) => {
