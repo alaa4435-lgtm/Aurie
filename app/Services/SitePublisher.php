@@ -27,6 +27,7 @@ class SitePublisher
 
     /**
      * The first part whose saved code no longer passes its checks (a finished part can still be edited), or null.
+     * Only the original checks: a to-do the admin added later never blocks a finished website.
      */
     public function partToFix(Project $project): ?StageProgress
     {

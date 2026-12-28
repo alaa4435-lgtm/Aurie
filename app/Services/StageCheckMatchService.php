@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Stage;
 use App\Models\StageBuild;
 use App\Models\StageGuide;
+use App\Support\AddedTodos;
 use App\Support\GuideLessonTexts;
 use App\Support\WorkspaceChecks;
 use Illuminate\Support\Facades\DB;
@@ -26,13 +27,28 @@ class StageCheckMatchService
      */
     public function lostBy(Stage $stage, callable $save): array
     {
+        return $this->review($stage, $save)['lost'];
+    }
+
+    /**
+     * What the admin is asked before the save: the names it loses, and the to-dos it makes required (null when none).
+     *
+     * @param  callable(): mixed  $save
+     * @return array{lost: array<string, list<string>>, required: array{confirmation: string, learners: int, todos: list<array{text: string, names: list<string>}>}|null}
+     */
+    public function review(Stage $stage, callable $save): array
+    {
         $before = $this->found($stage);
+        $buildBefore = $this->build($stage);
         DB::beginTransaction();
 
         try {
             $save();
             $after = $this->found($stage);
-            $wanted = $this->names($this->build($stage));
+            $build = $this->build($stage);
+            $wanted = $this->names($build);
+            // Before the undo: a lesson added or hidden in the same save counts
+            $required = $build === null ? null : $this->newlyRequired($stage, $buildBefore, $build);
         } finally {
             DB::rollBack();
         }
@@ -47,7 +63,44 @@ class StageCheckMatchService
             }
         }
 
-        return array_filter($lost);
+        return ['lost' => array_filter($lost), 'required' => $required];
+    }
+
+    /**
+     * @return array{confirmation: string, learners: int, todos: list<array{text: string, names: list<string>}>}|null
+     */
+    private function newlyRequired(Stage $stage, ?StageBuild $before, StageBuild $after): ?array
+    {
+        $new = AddedTodos::newlyRequired($before, $after);
+
+        if ($new === []) {
+            return null;
+        }
+
+        $guide = StageGuide::query()->where('stage_id', $stage->id)->first();
+        $lessons = collect($guide?->hasLessons() ? GuideLessonTexts::applyTo($guide)->lessons : [])
+            ->map(fn (array $lesson): array => ['file' => $this->fileOf($lesson), 'code' => (string) ($lesson['manual_code'] ?? $lesson['code'] ?? '')]);
+        $todos = [];
+
+        foreach ($new as $file => $list) {
+            // A CSS rule may use a name the HTML lessons teach; a tag or class of index.html has to be in an HTML lesson
+            $code = $lessons->when($file === 'html', fn ($lessons) => $lessons->where('file', 'html'))->implode('code', "\n");
+            $css = $lessons->where('file', 'css')->implode('code', "\n");
+
+            foreach ($list as $todo) {
+                $check = AddedTodos::check($todo);
+                $names = array_filter(WorkspaceChecks::names([$check]), fn (string $name): bool => ! WorkspaceChecks::isInCode($name, $code, $file === 'html' ? 'html' : 'all'));
+                $properties = (array) ($check['property'] ?? []);
+
+                if ($properties !== [] && preg_match('/(?<![\w-])(?:'.implode('|', array_map(preg_quote(...), $properties)).')\s*:/i', $css) !== 1) {
+                    $names[] = $properties[0];
+                }
+
+                $todos[] = ['text' => $todo[app()->getLocale() === 'ar' ? 'ar' : 'en'], 'names' => array_values($names)];
+            }
+        }
+
+        return ['confirmation' => AddedTodos::confirmation($new), 'learners' => $stage->learnersWorkingOnIt(), 'todos' => $todos];
     }
 
     /**
@@ -112,6 +165,6 @@ class StageCheckMatchService
 
     private function build(Stage $stage): ?StageBuild
     {
-        return $stage->build ? StageBuild::query()->where('stage_id', $stage->build->id)->first() : null;
+        return $stage->build ? StageBuild::query()->where('stage_id', $stage->build->id)->first()?->withAddedChecks() : null;
     }
 }

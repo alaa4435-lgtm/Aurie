@@ -70,10 +70,11 @@
             {{-- Row 2: title and save --}}
             <div class="mt-2 flex items-center justify-between gap-4">
                 <div class="min-w-0">
-                    <h1 class="font-serif text-[22px] leading-7 text-[#2B1730]">{{ $stage->localizedTitle() }}</h1>
+                    <h1 class="break-words font-serif text-[22px] leading-7 text-[#2B1730]">{{ $stage->localizedTitle() }}</h1>
                     <p class="mt-0.5 text-xs text-[#6E5B70]">{{ $project }} · {{ __('admin.content.stage_number', ['number' => $stageNumber]) }}</p>
                 </div>
-                <div class="flex shrink-0 items-center gap-3">
+                {{-- On a phone the count goes under "Save all": beside it, it covered a long stage name --}}
+                <div class="flex shrink-0 flex-col-reverse items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3" data-save-group>
                     <span role="status">
                         <span class="rounded-full bg-[#F6DBC0]/70 px-2.5 py-1 text-xs font-medium text-[#502D55] empty:hidden" data-unsaved></span>
                     </span>
@@ -96,7 +97,7 @@
                                 @if ($section === 'resources')
                                     <span class="{{ $countBadge }}" data-resource-count>{{ $resourceCount }}</span>
                                 @elseif ($section === 'lessons')
-                                    <span class="{{ $countBadge }}">{{ count($lessons) }}</span>
+                                    <span class="{{ $countBadge }}" data-lesson-count>{{ count($lessonPlan['shown']['order']) }}</span>
                                 @endif
                             </button>
                         @endforeach
@@ -131,6 +132,14 @@
                     <p class="text-sm text-[#6E5B70]">{{ __('admin.content.no_guide') }}</p>
                 @endunless
 
+                @if ($section === 'objective')
+                    @include('admin.content.partials.stage-name')
+                @endif
+
+                @if ($section === 'requirements' && $gate)
+                    @include('admin.content.partials.gate-texts')
+                @endif
+
                 @foreach ($fields as $name)
                     @foreach ($locales as $locale => $language)
                         @php
@@ -145,7 +154,7 @@
                             $describedBy = trim(($isList ? $field.'-help ' : '').($error ? $field.'-error' : ''));
                         @endphp
                         <div data-locale="{{ $locale }}" data-text-block="{{ $name }}">
-                            <x-admin.field :for="$field" :label="__('admin.labels.'.$name)" :help="$isList ? __('admin.content.one_per_line') : null" :error="$error">
+                            <x-admin.field :for="$field" :label="__('admin.labels.'.$name)" :help="$isList ? __('admin.content.one_per_line').' '.__('admin.content.not_shown') : null" :error="$error">
                                 @if ($default !== null)
                                     <x-slot:actions>
                                         <button type="button" data-reset-text="{{ $field }}" @class(['text-xs font-semibold text-[#502D55] transition-colors hover:text-[#935073]', $focusRing, 'hidden' => ! $isEdited])>{{ __('admin.workspace.restore') }}<span class="sr-only">: {{ __('admin.labels.'.$name) }}</span></button>
@@ -224,16 +233,49 @@
         <p class="sr-only" aria-live="polite" data-announce></p>
     </form>
 
-    {{-- Before a save that removes a name the workspace checks look for (stage-editor.js fills the list) --}}
+    {{-- Before "Restore original" deletes the lessons the admin added (lesson-plan.js fills the list) --}}
+    @if ($lessons !== [])
+        <dialog id="restore-plan" aria-labelledby="restore-plan-title" data-restore-plan-dialog
+                class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#ECE4DC] bg-white p-0 text-start shadow-xl backdrop:bg-[#2B1730]/50">
+            <div class="p-6 sm:p-8">
+                <h2 id="restore-plan-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.workspace.restore') }}</h2>
+                <ul class="mt-4 flex max-h-[40vh] flex-col gap-3 overflow-y-auto rounded-lg bg-[#F8F4E9] px-4 py-3" data-restore-plan-list></ul>
+                <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                    <button type="button" data-restore-plan-confirm class="min-h-[44px] rounded-lg bg-[#B91C1C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#991B1B] {{ $focusRing }}">{{ __('admin.workspace.restore') }}</button>
+                    <button type="button" data-restore-plan-cancel autofocus class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.cancel') }}</button>
+                </div>
+            </div>
+        </dialog>
+        <template id="restore-plan-item">
+            <li>
+                <p class="text-sm font-semibold text-[#2B1730]"><bdi></bdi></p>
+                <p class="mt-0.5 text-xs leading-5 text-[#6E5B70]">{{ __('admin.content.lessons.deleted_note') }}</p>
+            </li>
+        </template>
+    @endif
+
+    {{-- Before a save that removes a name the workspace checks look for, or makes a to-do required (stage-editor.js fills it) --}}
     @if ($workspace !== [])
     <dialog id="mismatch" aria-labelledby="mismatch-title" aria-describedby="mismatch-text" data-mismatch-dialog
             class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#ECE4DC] bg-white p-0 text-start shadow-xl backdrop:bg-[#2B1730]/50">
-        <div class="p-6 sm:p-8">
+        <div class="flex max-h-[calc(100dvh-4rem)] flex-col gap-6 overflow-y-auto p-6 sm:p-8">
+            <section class="hidden" data-required-part>
+                <h2 id="required-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.workspace.added.required') }}</h2>
+                <p class="mt-2 text-sm leading-6 text-[#6E5B70]">{{ __('admin.workspace.added.required_note') }}</p>
+                <ul class="mt-4 flex flex-col gap-3 rounded-lg bg-[#F8F4E9] px-4 py-3" data-required-list></ul>
+                <p class="mt-4 text-sm leading-6 text-[#2B1730]" data-required-learners></p>
+                <label class="mt-3 flex min-h-[44px] cursor-pointer items-center gap-3 text-sm font-semibold text-[#2B1730]">
+                    <input type="checkbox" data-required-confirm class="h-5 w-5 shrink-0 accent-[#502D55] focus:ring-2 focus:ring-[#935073] focus:ring-offset-2">
+                    {{ __('admin.workspace.added.confirm') }}
+                </label>
+            </section>
+            <section data-mismatch-part>
             <h2 id="mismatch-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.content.mismatch.title') }}</h2>
             <p id="mismatch-text" class="mt-2 text-sm leading-6 text-[#6E5B70]">{{ __('admin.content.mismatch.text') }}</p>
             <dl class="mt-4 flex max-h-[40vh] flex-col gap-3 overflow-y-auto rounded-lg bg-[#F8F4E9] px-4 py-3" data-mismatch-list></dl>
-            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                <button type="button" data-mismatch-save class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.content.mismatch.save') }}</button>
+            </section>
+            <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" data-mismatch-save class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] disabled:cursor-not-allowed disabled:opacity-60 {{ $focusRing }}">{{ __('admin.content.mismatch.save') }}</button>
                 <button type="button" data-mismatch-back autofocus class="min-h-[44px] rounded-lg bg-[#502D55] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#3F2244] {{ $focusRing }}">{{ __('admin.content.mismatch.back') }}</button>
             </div>
         </div>
@@ -244,11 +286,36 @@
             <dd class="mt-1.5 flex flex-wrap gap-1.5"></dd>
         </div>
     </template>
+    <template id="required-todo">
+        <li class="text-sm leading-6 text-[#2B1730]"><p dir="auto" class="break-words"></p><p class="mt-0.5 break-words text-[#935073]"></p></li>
+    </template>
+    {{-- "Restore original" of a file with to-dos the admin added (added-todos.js) --}}
+    <dialog id="restore-todos" aria-labelledby="restore-todos-title" aria-describedby="restore-todos-text" data-restore-todos-dialog
+            class="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#ECE4DC] bg-white p-0 text-start shadow-xl backdrop:bg-[#2B1730]/50">
+        <div class="p-6 sm:p-8">
+            <h2 id="restore-todos-title" class="font-serif text-2xl text-[#2B1730]">{{ __('admin.workspace.restore') }}</h2>
+            <p id="restore-todos-text" class="mt-2 text-sm leading-6 text-[#6E5B70]">{{ __('admin.workspace.added.deleted_too') }}</p>
+            <ul class="mt-4 flex max-h-[40vh] flex-col gap-3 overflow-y-auto rounded-lg bg-[#F8F4E9] px-4 py-3 text-sm font-semibold text-[#2B1730]" data-restore-todos-list></ul>
+            <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <button type="button" data-restore-todos-confirm class="min-h-[44px] rounded-lg bg-[#B91C1C] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#991B1B] {{ $focusRing }}">{{ __('admin.workspace.restore') }}</button>
+                <button type="button" data-restore-todos-cancel autofocus class="min-h-[44px] rounded-lg border border-[#ECE4DC] bg-white px-5 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] {{ $focusRing }}">{{ __('admin.cancel') }}</button>
+            </div>
+        </div>
+    </dialog>
+    @foreach ($workspace as $section)
+        @if ($section['added'] !== null)
+            <template id="added-todo-template-{{ $section['file'] }}">
+                @include('admin.content.partials.added-todo', ['file' => $section['file'], 'index' => '__TODO__', 'todo' => [], 'types' => $section['added']['types'], 'firstNumber' => 0, 'ring' => $focusRing])
+            </template>
+        @endif
+    @endforeach
     <template id="mismatch-name"><bdi dir="ltr" class="rounded border border-[#ECE4DC] bg-white px-1.5 font-mono text-xs leading-6 text-[#502D55]"></bdi></template>
     @endif
 
     @if ($lessons !== [])
-        @php($emptyTexts = array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, ['default' => '', 'saved' => '', 'value' => '', 'is_edited' => false]))
+        @php
+            $emptyTexts = array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, ['default' => '', 'saved' => '', 'value' => '', 'is_edited' => false]);
+        @endphp
         @foreach (['step' => false, 'note' => true] as $kind => $isNoteTemplate)
             <template id="lesson-{{ $kind }}-template">
                 @include('admin.content.partials.lesson-block', [
@@ -258,6 +325,25 @@
                 ])
             </template>
         @endforeach
+        {{-- A new lesson: every text empty, no step yet (lesson-plan.js adds the first one) --}}
+        @php
+            $emptyLocales = array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, '');
+            $noSteps = \App\Support\GuideLessonSteps::encode(['steps' => [], 'lines' => []]);
+            $newLesson = [
+                'key' => '__LESSON__', 'is_added' => true, 'is_new' => true, 'is_optional' => false, 'is_removed' => false, 'is_hidden' => false,
+                'saved_number' => null, 'original_index' => null, 'has_try' => false, 'goal' => [], 'file' => 'index.html', 'language' => 'html', 'code' => '',
+                'has_steps' => true, 'titles' => $emptyLocales, 'states' => array_fill_keys(\App\Support\GuideLessonTexts::LOCALES, 'missing'), 'is_manual' => false,
+                'steps' => ['value' => $noSteps, 'shown' => $noSteps, 'saved' => $noSteps, 'original' => '', 'is_saved' => false, 'manual' => '', 'manual_saved' => ''],
+                'blocks' => array_map(fn (string $field): array => ['block' => 'lesson', 'field' => $field, 'type' => $field, 'number' => null, 'code' => '', 'texts' => $emptyTexts, 'titles' => []], ['title', 'intro', 'try', 'logic']),
+                'preview' => ['default' => '', 'value' => '', 'is_saved' => false],
+            ];
+        @endphp
+        <template id="lesson-tab-template">
+            @include('admin.content.partials.lesson-tab', ['lesson' => $newLesson, 'number' => 0])
+        </template>
+        <template id="lesson-panel-template">
+            @include('admin.content.partials.lesson-panel', ['lesson' => $newLesson, 'number' => 0, 'isOpen' => false])
+        </template>
     @endif
 
     <template id="resource-row-template">
@@ -272,4 +358,7 @@
     <script type="module" src="{{ asset('js/guide/code-colors.js') }}"></script>
     <script src="{{ asset('js/admin/stage-editor.js') }}?v={{ filemtime(public_path('js/admin/stage-editor.js')) }}"></script>
     <script type="module" src="{{ asset('js/admin/lesson-steps.js') }}?v={{ filemtime(public_path('js/admin/lesson-steps.js')) }}"></script>
+    <script type="module" src="{{ asset('js/admin/lesson-plan.js') }}?v={{ filemtime(public_path('js/admin/lesson-plan.js')) }}"></script>
+    <script type="module" src="{{ asset('js/admin/gate-checklist.js') }}?v={{ filemtime(public_path('js/admin/gate-checklist.js')) }}"></script>
+    <script type="module" src="{{ asset('js/admin/added-todos.js') }}?v={{ filemtime(public_path('js/admin/added-todos.js')) }}"></script>
 @endpush

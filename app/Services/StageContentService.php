@@ -11,9 +11,13 @@ use App\Models\Stage;
 use App\Models\StageGuide;
 use App\Models\StageResource;
 use App\Models\User;
+use App\Support\GuideGateTexts;
+use App\Support\GuideLessonPlan;
 use App\Support\GuideLessonSteps;
 use App\Support\GuideLessonTexts;
+use App\Support\LessonUpdater;
 use App\Support\StageEditorVersion;
+use App\Support\StageNames;
 use Database\Seeders\StageGuideSeeder;
 use Illuminate\Support\Facades\DB;
 
@@ -35,13 +39,16 @@ class StageContentService
      * @param  array<string, string>  $lessonPreviews  lesson key => the preview HTML its CSS or JavaScript runs in
      * @param  array<string, mixed>|null  $workspace  the texts and starter code of the paired build step (WorkspaceContentService)
      * @param  bool  $restoreResources  put the original resources back; the sent rows are then ignored
+     * @param  array{state: array<string, mixed>, added: array<string, array<string, mixed>>}|null  $lessonPlan  which lessons, in which order, and the admin's own ones (GuideLessonPlan)
+     * @param  array{title: array<string, string>, checklist: list<array<string, string>>}|null  $gateTexts  the last screen of the guide (GuideGateTexts)
+     * @param  array<string, string|null>|null  $stageNames  locale => name; empty = the original (StageNames)
      * @param  string|null  $loadedVersion  StageEditorVersion of the page the admin edited; null = not compared
      *
      * @throws StageChangedMeanwhile when someone else saved in between and this save would change something
      */
-    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = [], ?array $workspace = null, bool $restoreResources = false, ?string $loadedVersion = null): void
+    public function save(Stage $stage, array $guide, ?array $resources, array $deletedIds, User $admin, ?array $lessonTexts = null, array $lessonSteps = [], array $lessonCodes = [], array $lessonPreviews = [], ?array $workspace = null, bool $restoreResources = false, ?string $loadedVersion = null, ?array $lessonPlan = null, ?array $gateTexts = null, ?array $stageNames = null): void
     {
-        DB::transaction(function () use ($stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews, $workspace, $restoreResources, $loadedVersion): void {
+        DB::transaction(function () use ($stageNames, $gateTexts, $lessonPlan, $stage, $guide, $resources, $deletedIds, $admin, $lessonTexts, $lessonSteps, $lessonCodes, $lessonPreviews, $workspace, $restoreResources, $loadedVersion): void {
             // One save of a stage at a time: the second one waits here, then compares with what the first one wrote
             Stage::query()->whereKey($stage->id)->lockForUpdate()->first();
             $current = StageEditorVersion::of($stage);
@@ -52,7 +59,11 @@ class StageContentService
             $areTextsChanged = $lessonTexts !== null && $this->saveLessonTexts($savedGuide, $lessonTexts, $admin);
             $arePreviewsChanged = $this->saveLessonPreviews($savedGuide, $lessonPreviews, $admin);
 
-            if ($isGuideChanged || $areStepsChanged || $areTextsChanged || $arePreviewsChanged) {
+            $isPlanChanged = $lessonPlan !== null && $this->saveLessonPlan($savedGuide, $lessonPlan);
+            $isGateChanged = $gateTexts !== null && $this->saveGateTexts($savedGuide, $gateTexts);
+            $isNameChanged = $stageNames !== null && StageNames::save($stage, $stageNames);
+
+            if ($isGuideChanged || $areStepsChanged || $areTextsChanged || $arePreviewsChanged || $isPlanChanged || $isGateChanged || $isNameChanged) {
                 $this->activity->log(ActivityAction::GuideUpdated, $admin, $stage->title);
             }
 
@@ -89,6 +100,39 @@ class StageContentService
         }
 
         return $guide->save();
+    }
+
+    /**
+     * Which lessons the guide shows, their order, and the admin's own lessons. The seeder's lessons stay as they are.
+     *
+     * @param  array{state: array<string, mixed>, added: array<string, array<string, mixed>>}  $sent
+     */
+    private function saveLessonPlan(StageGuide $guide, array $sent): bool
+    {
+        $plan = GuideLessonPlan::store($guide->lessons ?? [], $sent['state'], $sent['added'], $guide->lesson_plan);
+
+        // The database may give the keys of the saved JSON back in another order
+        if (LessonUpdater::fingerprint($plan) === LessonUpdater::fingerprint($guide->lesson_plan)) {
+            return false;
+        }
+
+        return $guide->update(['lesson_plan' => $plan]);
+    }
+
+    /**
+     * The title and checklist of the guide's last screen, where they differ from the originals in the language files.
+     *
+     * @param  array{title: array<string, string>, checklist: list<array<string, string>>}  $sent
+     */
+    private function saveGateTexts(StageGuide $guide, array $sent): bool
+    {
+        $texts = GuideGateTexts::store($guide, $sent);
+
+        if (LessonUpdater::fingerprint($texts) === LessonUpdater::fingerprint($guide->gate_texts)) {
+            return false;
+        }
+
+        return $guide->update(['gate_texts' => $texts]);
     }
 
     /**

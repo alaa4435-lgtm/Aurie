@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminGuideController;
 use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Admin\ContentManagementController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfilePageController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\WelcomeController;
+use App\Http\Middleware\SendAdminsToTheirGuide;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -74,6 +76,9 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         throw $exception;
     })->group(function () {
         Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+        Route::get('/guide', [AdminGuideController::class, 'show'])->name('guide');
+        Route::get('/guide/pictures/{picture}', [AdminGuideController::class, 'picture'])->where('picture', '[a-z-]+')->name('guide.picture');
 
         Route::controller(UserManagementController::class)->prefix('users')->name('users.')->group(function () {
             Route::get('/', 'index')->name('index');
@@ -132,9 +137,10 @@ Route::get('/pictures/file/{path}', PictureFileController::class)
 Route::view('/terms', 'legal.terms')->name('terms');
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/contact', 'legal.contact')->name('contact');
-Route::view('/guide', 'legal.guide')->name('guide');
+// Learners and visitors only: admins have /admin/guide
+Route::view('/guide', 'legal.guide')->middleware(SendAdminsToTheirGuide::class)->name('guide');
 // The help sheet behind the "?" icon, fetched by public/js/help-sheet.js when it is first opened
-Route::view('/help-sheet', 'legal.help-sheet')->name('help-sheet');
+Route::view('/help-sheet', 'legal.help-sheet')->middleware(SendAdminsToTheirGuide::class)->name('help-sheet');
 Route::post('/contact', [ContactMessageController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('contact.store');

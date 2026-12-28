@@ -11,6 +11,10 @@
     $blockLabel = 'text-[11px] font-semibold uppercase tracking-[0.08em] text-[#502D55] rtl:text-[13px] rtl:tracking-normal';
     $isStep = $block['type'] === 'step';
     $isAdded = \App\Support\GuideLessonSteps::isAdded($block['block']) || $block['block'] === '__KEY__';
+    // Every text of a lesson the admin added is the admin's own: no original to go back to
+    $isOwn = $isAdded || ($lesson['is_added'] ?? false);
+    // Its hint may stay empty
+    $isOptionalText = ($lesson['is_added'] ?? false) && $block['type'] === 'logic';
     $isNote = $block['is_note'] ?? false;
     $isNew = ($block['is_new'] ?? false) || $block['block'] === '__KEY__';
     $stepLabel = $isNote ? __('admin.content.lessons.note_label') : __('admin.content.lessons.types.step', ['number' => $block['number']]);
@@ -29,7 +33,7 @@
                 <div class="flex min-h-[22px] min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1" data-locale="{{ $locale }}">
                     <label for="{{ $id }}-{{ $locale }}" class="{{ $blockLabel }}" data-block-label><span @if ($isStep && ! $isNote) data-step-label @endif>{{ $isStep ? $stepLabel : __('admin.content.lessons.types.'.$block['type'], ['number' => $block['number']]) }}</span>@if ($isStep && ! $isNote)<span class="font-normal normal-case tracking-normal text-[#6E5B70]"> · {{ __('admin.content.lessons.explanation') }}</span>@endif</label>
                     <span class="ms-auto flex items-center gap-3">
-                        @if ($isAdded)
+                        @if ($isOwn)
                             {{-- Until it is saved --}}
                             @if ($isNew)
                                 <x-admin.badge tone="green">{{ __('admin.content.lessons.new') }}</x-admin.badge>
@@ -94,7 +98,7 @@
                 $error = $errors->first("lesson_texts.{$lesson['key']}.{$block['block']}.{$block['field']}.{$locale}") ?: null;
                 $isArabic = $locale === 'ar';
                 $describedBy = trim(($isArabic ? $id.'-reference ' : '').($error ? $field.'-error' : ''));
-                $placeholder = $isArabic ? $writeArabic : ($isAdded ? __('admin.content.lessons.write_english') : null);
+                $placeholder = $isArabic ? $writeArabic : ($isOwn ? __('admin.content.lessons.write_english') : null);
             @endphp
             <div data-locale="{{ $locale }}">
                 @if ($isNote)
@@ -121,9 +125,9 @@
                         <p class="min-w-0 whitespace-pre-line break-words" data-reference-of="{{ $id }}-en">{{ $block['texts']['en']['value'] }}</p>
                     </div>
                 @endif
-                <x-admin.textarea :id="$field" :name="$name.'['.$locale.']'" :lang="$locale" :dir="$isArabic ? 'rtl' : 'ltr'" rows="2" required maxlength="2000"
+                <x-admin.textarea :id="$field" :name="$name.'['.$locale.']'" :lang="$locale" :dir="$isArabic ? 'rtl' : 'ltr'" rows="2" :required="! $isOptionalText" maxlength="2000" :data-optional-text="$isOptionalText"
                                   :placeholder="$placeholder"
-                                  :class="'block resize-none overflow-hidden'.($placeholder ? ' placeholder:!text-[#6E5B70] placeholder-shown:border-[#935073]' : '')" data-auto-height :data-saved="$text['saved']" :data-default="$text['default']"
+                                  :class="'block resize-none overflow-hidden'.($placeholder ? ' placeholder:!text-[#6E5B70]'.($isOptionalText ? '' : ' placeholder-shown:border-[#935073]') : '')" data-auto-height :data-saved="$text['saved']" :data-default="$text['default']"
                                   :data-title-of="$block['type'] === 'title' ? $lesson['key'].'-'.$locale : null"
                                   :aria-describedby="$describedBy ?: null" :invalid="(bool) $error">{{ $text['value'] }}</x-admin.textarea>
                 @if ($error)

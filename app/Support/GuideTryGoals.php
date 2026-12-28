@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\StageGuide;
+use Illuminate\Support\Str;
 
 /**
  * What each "Your turn" challenge asks for, so Run says "Done" only when the learner did that
@@ -42,6 +43,20 @@ final class GuideTryGoals
         $task = (string) (StageGuide::lessonText($lesson, 'try') ?? '');
 
         return array_map(fn (array $part): array => [...$part, 'message' => self::message($part, $task)], $parts);
+    }
+
+    /**
+     * The goal in words, for the stage editor: the "Not yet: …" message learners get, without "Not yet". A code pattern has no message of its
+     * own (theirs repeats the text of the task, which the admin can edit), so the pattern itself is put into words.
+     *
+     * @param  array<string, mixed>  $lesson
+     * @return list<string>
+     */
+    public static function describe(StageGuide $guide, array $lesson): array
+    {
+        return array_map(fn (array $part): string => $part['type'] === 'code'
+            ? str_replace('`', '', WorkspaceChecks::describe(['type' => 'js_pattern', 'pattern' => $part['pattern']])[0])
+            : Str::ucfirst(Str::after($part['message'], ': ')), self::for($guide, $lesson) ?? []);
     }
 
     /**

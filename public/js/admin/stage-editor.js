@@ -84,26 +84,43 @@
     /* ---------- Lessons tab: one lesson at a time ---------- */
 
     const LESSON_KEY = 'admin.editor.lesson.' + form.dataset.stageEditor;
-    const lessonButtons = [...form.querySelectorAll('[data-show-lesson]')];
+    /* Asked each time: lesson-plan.js adds and moves lessons */
+    const lessonButtons = () => [...form.querySelectorAll('[data-show-lesson]')];
 
     function showLesson(key) {
-        const button = lessonButtons.find((item) => item.dataset.showLesson === key) ?? lessonButtons[0];
+        const button = lessonButtons().find((item) => item.dataset.showLesson === key) ?? lessonButtons()[0];
 
         if (!button) {
             return;
         }
 
-        lessonButtons.forEach((item) => item.setAttribute('aria-current', String(item === button)));
+        lessonButtons().forEach((item) => item.setAttribute('aria-current', String(item === button)));
         form.querySelectorAll('[data-lesson-panel]').forEach((panel) => {
             showFlex(panel, panel.dataset.lessonPanel === button.dataset.showLesson);
         });
         fitTextareas();
     }
 
-    lessonButtons.forEach((button) => button.addEventListener('click', () => {
-        showLesson(button.dataset.showLesson);
-        remember('sessionStorage', LESSON_KEY, button.dataset.showLesson);
-    }));
+    function openLesson(key) {
+        showLesson(key);
+        remember('sessionStorage', LESSON_KEY, key);
+    }
+
+    form.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-show-lesson]');
+
+        if (button) {
+            openLesson(button.dataset.showLesson);
+        }
+    });
+
+    /* From lesson-plan.js: a new lesson opens; a lesson was removed, restored, or lost or got its "Your turn" */
+    form.addEventListener('lesson:open', (event) => openLesson(event.detail));
+    form.addEventListener('lesson:changed', (event) => {
+        markLesson(event.target);
+        fitTextareas();
+        refresh();
+    });
 
     /* ---------- Workspace tab: one step, or the starter files, at a time ---------- */
 
@@ -141,7 +158,7 @@
         }
 
         box.querySelector('[data-restore-input]').disabled = !isRestoring;
-        box.querySelectorAll('[data-restore-body] textarea').forEach((area) => { area.disabled = isRestoring; });
+        box.querySelectorAll('[data-restore-body] textarea, [data-restore-body] [data-added-input]').forEach((area) => { area.disabled = isRestoring; });
         fitTextareas();
         refresh();
         box.querySelector(isRestoring ? '[data-undo-section]' : '[data-restore-section]').focus();
@@ -173,7 +190,7 @@
 
         if (area.dataset.titleOf) {
             form.querySelectorAll(`[data-lesson-title="${area.dataset.titleOf}"]`).forEach((title) => {
-                title.textContent = area.value.trim() || area.dataset.default;
+                title.textContent = area.value.trim() || area.dataset.default || form.dataset.untitled;
             });
         }
 
@@ -185,19 +202,33 @@
     }
 
     function isEdited(area) {
-        return clean(area.value) !== clean(area.dataset.default);
+        /* An empty stage name is the original one */
+        const isOriginal = area.hasAttribute('data-empty-is-original') && area.value.trim() === '';
+
+        return !isOriginal && clean(area.value) !== clean(area.dataset.default);
+    }
+
+    /* Empty, unless it may be: the hint of an added lesson is optional while it is empty in both languages */
+    function isMissingText(area) {
+        if (area.value.trim() !== '') {
+            return false;
+        }
+
+        return !area.hasAttribute('data-optional-text')
+            || [...area.closest('[data-text-block]').querySelectorAll('[data-optional-text]')].some((other) => other.value.trim() !== '');
     }
 
     /* The lesson's dot, per language (the same rule as ContentManagementController::lessonStates) */
     function markLesson(panel) {
-        const areas = [...panel.querySelectorAll('[data-default]')].filter((area) => !area.disabled);
+        const areas = [...panel.querySelectorAll('[data-default]')].filter((area) => !area.matches(':disabled'));
         const steps = panel.querySelector('[data-steps-input]');
         const code = panel.querySelector('[data-code-input]');
-        const hasEdits = areas.some(isEdited) || (steps !== null && ![steps.dataset.original, 'original'].includes(steps.value))
-            || (code !== null && !code.disabled && code.value !== '');
+        /* A lesson the admin added has no original: it is never "edited" */
+        const hasEdits = !panel.hasAttribute('data-added-lesson') && (areas.some(isEdited) || (steps !== null && ![steps.dataset.original, 'original'].includes(steps.value))
+            || (code !== null && !code.disabled && code.value !== ''));
 
         ['en', 'ar'].forEach((language) => {
-            const isMissing = areas.some((area) => area.lang === language && area.value.trim() === '');
+            const isMissing = areas.some((area) => area.lang === language && isMissingText(area));
             const state = isMissing ? 'missing' : (hasEdits ? 'edited' : 'none');
             const dot = form.querySelector(`[data-lesson-dot="${panel.dataset.lessonPanel}-${language}"]`);
 
@@ -278,7 +309,8 @@
         const changed = [...form.querySelectorAll('[data-saved]')].filter((field) => {
             const row = field.closest('[data-resource-row]');
 
-            return !field.matches(':disabled') && !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
+            /* A new lesson counts once, in the lesson plan */
+            return !field.matches(':disabled') && !field.closest('[data-new-lesson]') && !(row && (isDeleted(row) || !row.dataset.resourceId)) && clean(field.value) !== clean(field.dataset.saved);
         }).length;
         const order = keptRows().map((row) => row.dataset.resourceId).filter(Boolean);
         const isMoved = !isRestoringList && savedOrder.filter((id) => order.includes(id)).join() !== order.join();
@@ -299,7 +331,7 @@
 
         ['en', 'ar'].forEach((language) => {
             const isEmpty = [...form.querySelectorAll(`textarea[lang="${language}"], [data-title-input="${language}"], [data-note-title="${language}"]`)]
-                .some((field) => !field.matches(':disabled') && field.value.trim() === '');
+                .some((field) => !field.matches(':disabled') && isMissingText(field));
 
             form.querySelector(`[data-empty-dot="${language}"]`).classList.toggle('hidden', !isEmpty);
         });
@@ -546,14 +578,15 @@
 
     /* ---------- Leaving the page ---------- */
 
-    /* Before a save: does it remove a name the workspace checks look for? Then ask first ("Save anyway" always saves).
+    /* Before a save: does it remove a name the workspace checks look for, or make a to-do required? Then ask first (a
+       required to-do has to be confirmed; the server refuses it otherwise).
        Without an answer from the server (offline, an error in a field, a slow answer) the form is simply sent */
     const mismatch = document.querySelector('[data-mismatch-dialog]');
     const CHECK_TIMEOUT = 8000;
     let isChecked = false;
     let isChecking = false;
 
-    async function lostNames() {
+    async function review() {
         const stop = new AbortController();
         const timer = setTimeout(() => stop.abort(), CHECK_TIMEOUT);
 
@@ -566,16 +599,40 @@
                 signal: stop.signal,
             });
 
-            return response.ok ? (await response.json()).lost : [];
+            return response.ok ? await response.json() : { lost: [] };
         } catch (error) {
-            return [];
+            return { lost: [] };
         } finally {
             clearTimeout(timer);
         }
     }
 
-    function showMismatch(lost) {
+    const confirmBox = mismatch?.querySelector('[data-required-confirm]');
+    const confirmed = form.querySelector('[data-confirmed-input]');
+
+    function showQuestion({ lost, required }) {
         const copy = (id) => document.getElementById(id).content.firstElementChild.cloneNode(true);
+
+        mismatch.querySelector('[data-mismatch-part]').classList.toggle('hidden', lost.length === 0);
+        mismatch.querySelector('[data-required-part]').classList.toggle('hidden', !required);
+        mismatch.setAttribute('aria-labelledby', required ? 'required-title' : 'mismatch-title');
+        mismatch.toggleAttribute('aria-describedby', false);
+        mismatch.querySelector('[data-mismatch-save]').disabled = Boolean(required);
+        confirmBox.checked = false;
+        confirmBox.value = required?.confirmation ?? '';
+
+        if (required) {
+            mismatch.querySelector('[data-required-learners]').textContent = required.learners;
+            mismatch.querySelector('[data-required-list]').replaceChildren(...required.todos.map((todo) => {
+                const item = copy('required-todo');
+                const [text, untaught] = item.children;
+                /* Escaped by the server (GuideText) */
+                text.innerHTML = todo.html;
+                untaught.innerHTML = todo.untaught ?? '';
+
+                return item;
+            }));
+        }
 
         mismatch.querySelector('[data-mismatch-list]').replaceChildren(...lost.map(({ place, names }) => {
             const item = copy('mismatch-place');
@@ -592,6 +649,8 @@
         mismatch.showModal();
     }
 
+    confirmBox?.addEventListener('change', () => { mismatch.querySelector('[data-mismatch-save]').disabled = !confirmBox.checked; });
+
     function saveNow() {
         isChecked = true;
         form.requestSubmit(form.querySelector('[data-save-all]'));
@@ -599,6 +658,7 @@
 
     mismatch?.querySelector('[data-mismatch-back]').addEventListener('click', () => mismatch.close());
     mismatch?.querySelector('[data-mismatch-save]').addEventListener('click', () => {
+        confirmed.value = confirmBox.checked ? confirmBox.value : '';
         mismatch.close();
         saveNow();
     });
@@ -619,11 +679,11 @@
         }
 
         isChecking = true;
-        const lost = await lostNames();
+        const answer = await review();
         isChecking = false;
 
-        if (lost.length > 0) {
-            showMismatch(lost);
+        if (answer.lost.length > 0 || answer.required) {
+            showQuestion(answer);
         } else {
             saveNow();
         }

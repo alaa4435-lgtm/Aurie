@@ -146,6 +146,12 @@ final class GuideLessonTexts
             $guide->syncOriginalAttribute('lessons');
         }
 
+        // Last: the order, hidden and added lessons (an added lesson holds its own texts and steps)
+        if (filled($guide->lesson_plan)) {
+            $guide->lessons = GuideLessonPlan::apply($guide->lessons, $guide->lesson_plan);
+            $guide->syncOriginalAttribute('lessons');
+        }
+
         return $guide;
     }
 

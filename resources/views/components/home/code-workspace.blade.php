@@ -9,7 +9,7 @@
 <span class="w-2.5 h-2.5 rounded-full bg-green-400"></span>
 
 <p class="ms-3 text-xs sm:text-sm font-semibold text-white font-mono tracking-wide">
-    {{ __('workspace.demo_stage', ['number' => 1, 'name' => __('catalog.stages.navbar')]) }}
+    {{ __('workspace.demo_stage', ['number' => 1, 'name' => \App\Support\StageNames::of('navbar')]) }}
 </p>
 
 </div>

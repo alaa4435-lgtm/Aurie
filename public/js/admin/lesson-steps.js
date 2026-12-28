@@ -22,6 +22,15 @@ const isNote = (key) => key.startsWith('added-note-');
 
 form?.querySelectorAll('[data-lesson-steps]').forEach(start);
 
+// A lesson the admin adds (lesson-plan.js): the same editor, with one empty step to begin with
+form?.addEventListener('lesson:added', (event) => {
+    const root = event.target.querySelector('[data-lesson-steps]');
+
+    start(root);
+    root.querySelector('[data-add-step]').click();
+    colorTextarea(event.target.querySelector('[data-preview-editor]'), 'html');
+});
+
 if (form) {
     window.dispatchEvent(new Event('resize')); // the coloured boxes have their final padding: fit their height again
 }
@@ -53,7 +62,8 @@ function start(root) {
         confirm: panel.querySelector('[data-code-confirm]'),
         dot: form.querySelector(`[data-manual-dot="${root.dataset.lessonSteps}"]`),
     };
-    const { language, file, lessonSteps: lessonKey } = root.dataset;
+    const { lessonSteps: lessonKey } = root.dataset;
+    let { language, file } = root.dataset; // an added lesson can change its language
     const deleted = new Set();
     let lines = JSON.parse(root.dataset.state).lines.map(([step, text]) => ({ step, text }));
     let isRestoring = input.value === 'original';
@@ -309,7 +319,13 @@ function start(root) {
         holder.innerHTML = templates[kind].innerHTML.replaceAll('__LESSON__', lessonKey).replaceAll('__KEY__', key).trim();
 
         const block = holder.content.firstElementChild;
-        keptBlocks().at(-1).after(block);
+        const last = keptBlocks().at(-1);
+
+        if (last) {
+            last.after(block);
+        } else {
+            list.append(block);
+        }
 
         return block;
     }
@@ -476,6 +492,16 @@ function start(root) {
             save();
             root.querySelector('[data-restore-steps]').focus();
         }
+    });
+
+    panel.addEventListener('lesson:language', (event) => {
+        language = event.detail;
+        file = { css: 'style.css', javascript: 'script.js' }[language] ?? 'index.html';
+        panel.querySelectorAll('[data-step-file], [data-full-file]').forEach((label) => { label.textContent = file; });
+        list.querySelectorAll('[data-step-code]').forEach((area) => area.coloredCode?.setLanguage(language));
+        full.editor.coloredCode?.setLanguage(language);
+        drawn = null;
+        drawFull(null);
     });
 
     blocks().filter((block) => !isNote(block.dataset.step)).forEach((block) => colorTextarea(block.querySelector('[data-step-code]'), language));

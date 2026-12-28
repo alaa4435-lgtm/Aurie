@@ -2,23 +2,27 @@
 
 namespace App\Console\Commands;
 
+use App\ActivityAction;
+use App\Models\ActivityLog;
 use App\Models\AiMessage;
 use App\Models\Certificate;
+use App\Models\ContactMessage;
 use App\Models\Project;
 use App\Models\StageProgress;
 use App\Models\Template;
 use App\Models\User;
 use App\Services\ProjectGeneratorService;
 use App\Services\ProjectSolver;
-use App\Support\GuideSolutions;
+use App\Support\AddedTodos;
 use App\Support\SiteLanguage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 
 /**
- * The clean demo state behind the User Guide screenshots (tools/guide-screenshots/shoot.py). It only ever works in its own
+ * The clean demo state behind the User Guide and Admin Guide screenshots (tools/guide-screenshots/shoot.py). It only ever works in its own
  * throwaway database, never in the site's: the learner here is a copy of the demo account named "Sara Ahmed".
  */
 class PrepareGuideScreenshots extends Command
@@ -85,7 +89,7 @@ class PrepareGuideScreenshots extends Command
             $almost = $generator->generate($sara, $portfolio, $arabic ? 'معرض الصور' : 'Photo portfolio');
             $solver->solve($almost, 'about-build');
             $almostStep = $this->step($almost, 'about-build');
-            $almostStep->update(GuideSolutions::for('portfolio', 'about'));
+            $almostStep->update(AddedTodos::solution($almostStep->stage->buildSpec));
 
             // In the middle of the Hero: index.html passes, style.css still misses the button's hover
             $current = $generator->generate($sara, $portfolio, $arabic ? 'موقع سارة' : 'Sara\'s portfolio');
@@ -113,7 +117,11 @@ class PrepareGuideScreenshots extends Command
             Certificate::where('user_id', $sara->id)->orderBy('id')->take(2)->get()
                 ->each(fn (Certificate $certificate) => $certificate->forceFill(['pinned' => true, 'pinned_at' => now()])->save());
 
+            $omar = $this->adminArea($generator, $solver, $password, $arabic, $portfolio);
+
             return [
+                'learner' => $omar->id,
+                'message' => ContactMessage::whereNull('read_at')->latest()->firstOrFail()->id,
                 'finished' => $finished->id,
                 'almost' => $almost->id,
                 'almostStage' => $almostStep->stage_id,
@@ -129,6 +137,74 @@ class PrepareGuideScreenshots extends Command
         $this->line((string) json_encode($urls));
 
         return self::SUCCESS;
+    }
+
+    /**
+     * What the Admin Guide's pictures show: a few more learners, activity and messages. Returns the learner whose page is opened.
+     */
+    private function adminArea(ProjectGeneratorService $generator, ProjectSolver $solver, string $password, bool $arabic, Template $template): User
+    {
+        User::where('email', 'test@example.com')->delete(); // the seeder's test account
+
+        // name, days since the sign-up, the stage they stopped before, suspended
+        $learners = [
+            'omar@example.com' => [$arabic ? 'عمر خالد' : 'Omar Khaled', 12, 'about-guide', false],
+            'lina@example.com' => [$arabic ? 'لينا حسن' : 'Lina Hassan', 9, 'hero-guide', false],
+            'yousef@example.com' => [$arabic ? 'يوسف سالم' : 'Yousef Salem', 6, 'navbar-guide', true],
+            'maryam@example.com' => [$arabic ? 'مريم علي' : 'Maryam Ali', 2, null, false],
+        ];
+        User::whereIn('email', array_keys($learners))->get()->each->delete();
+        ContactMessage::query()->delete();
+
+        foreach ($learners as $email => [$name, $days, $stop, $isSuspended]) {
+            $user = $this->account($email, Str::before($email, '@').'_demo', $password, verified: true);
+            $user->forceFill(['name' => $name, 'status' => $isSuspended ? 'suspended' : 'active', 'created_at' => now()->subDays($days)])->save();
+            $this->activity($user, ActivityAction::UserRegistered, $days * 1440);
+
+            if ($stop !== null) {
+                $project = $generator->generate($user, $template, $arabic ? 'معرض أعمالي' : 'My portfolio');
+                $solver->solve($project, $stop);
+                $this->activity($user, ActivityAction::ProjectCreated, $days * 1440 - 20, $project->title);
+
+                foreach ($project->stageProgress()->with('stage')->where('status', StageProgress::STATUS_COMPLETED)->orderBy('id')->get()->values() as $index => $step) {
+                    $minutesAgo = max(30, $days * 1440 - 1440 * ($index + 1));
+                    $step->forceFill(['completed_at' => now()->subMinutes($minutesAgo)])->save();
+                    $this->activity($user, $step->stage->isBuild() ? ActivityAction::StageCompleted : ActivityAction::GuideCompleted, $minutesAgo, $project->title.' · '.$step->stage->title);
+                }
+            }
+
+            $this->activity($user, ActivityAction::UserLogin, 45 * $days);
+        }
+
+        $messages = [
+            ['lina@example.com', $arabic ? ['لينا', 'حسن'] : ['Lina', 'Hassan'], $arabic ? 'مرحبًا، هل يمكنني تغيير لغة موقعي بعد أن بدأت المشروع؟' : 'Hello, can I change the language of my website after I started the project?', 3, false],
+            ['noor@example.com', $arabic ? ['نور', 'إبراهيم'] : ['Noor', 'Ibrahim'], $arabic ? 'أنا معلّمة وأريد أن أستخدم Aurie مع طلابي. هل هو مجاني؟' : 'I am a teacher and I want to use Aurie with my students. Is it free?', 26, false],
+            ['omar@example.com', $arabic ? ['عمر', 'خالد'] : ['Omar', 'Khaled'], $arabic ? 'شكرًا لكم، موقعي الأول جاهز الآن.' : 'Thank you, my first website is ready now.', 70, true],
+        ];
+
+        foreach ($messages as [$email, [$first, $last], $text, $hours, $isRead]) {
+            (new ContactMessage)->forceFill([
+                'user_id' => User::where('email', $email)->value('id'),
+                'first_name' => $first,
+                'last_name' => $last,
+                'email' => $email,
+                'message' => $text,
+                'read_at' => $isRead ? now() : null,
+                'created_at' => now()->subHours($hours),
+            ])->save();
+        }
+
+        return User::where('email', 'omar@example.com')->firstOrFail();
+    }
+
+    private function activity(User $user, ActivityAction $action, int $minutesAgo, ?string $description = null): void
+    {
+        (new ActivityLog)->forceFill([
+            'user_id' => $user->id,
+            'action' => $action->value,
+            'description' => $description,
+            'created_at' => now()->subMinutes($minutesAgo),
+        ])->save();
     }
 
     private function account(string $email, string $username, string $password, bool $verified): User

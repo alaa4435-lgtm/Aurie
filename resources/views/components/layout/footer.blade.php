@@ -48,7 +48,7 @@
                 <ul class="mt-4 space-y-3 text-sm">
                     <li><a href="{{ route('terms') }}" class="text-[#F8F4E9]/85 transition-colors hover:text-[#F6DBC0] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6DBC0]">{{ __('terms.terms_title') }}</a></li>
                     <li><a href="{{ route('privacy') }}" class="text-[#F8F4E9]/85 transition-colors hover:text-[#F6DBC0] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6DBC0]">{{ __('privacy.privacy_title') }}</a></li>
-                    <li><a href="{{ route('guide') }}" class="text-[#F8F4E9]/85 transition-colors hover:text-[#F6DBC0] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6DBC0]">{{ __('guide.footer_link') }}</a></li>
+                    <li><a href="{{ \App\Support\UserGuide::urlFor(auth()->user()) }}" class="text-[#F8F4E9]/85 transition-colors hover:text-[#F6DBC0] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F6DBC0]">{{ __('guide.footer_link') }}</a></li>
                 </ul>
             </nav>
 

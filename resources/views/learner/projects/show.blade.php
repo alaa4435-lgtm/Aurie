@@ -62,10 +62,9 @@
 
         @foreach ($parts as $part)
             @php
-                $titleKey = 'catalog.stages.' . $part['slug'];
                 $descKey = 'catalog.stage_descriptions.' . $part['slug'];
                 $firstStage = ($part['guide'] ?? $part['build'])->stage;
-                $partTitle = Lang::has($titleKey) ? __($titleKey) : $firstStage->title;
+                $partTitle = $firstStage->localizedTitle();
                 $partDesc = Lang::has($descKey) ? __($descKey) : $firstStage->description;
                 $isCurrent = $part['status'] === 'in_progress';
                 $isDone = $part['status'] === 'completed';

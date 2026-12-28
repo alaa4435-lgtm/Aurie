@@ -22,7 +22,7 @@
         <nav aria-label="{{ __('auth.legal_links') }}" class="flex flex-wrap items-center justify-center gap-x-6">
             <a href="{{ route('terms', ['from' => $from]) }}" class="{{ $linkClass }}">{{ __('terms.terms_title') }}</a>
             <a href="{{ route('privacy', ['from' => $from]) }}" class="{{ $linkClass }}">{{ __('privacy.privacy_title') }}</a>
-            <a href="{{ route('guide', ['from' => $from]) }}" class="{{ $linkClass }}">{{ __('guide.footer_link') }}</a>
+            <a href="{{ \App\Support\UserGuide::urlFor(auth()->user(), ['from' => $from]) }}" class="{{ $linkClass }}">{{ __('guide.footer_link') }}</a>
             <a href="{{ route('contact', ['from' => $from]) }}" class="{{ $linkClass }}">{{ __('footer.contact') }}</a>
         </nav>
     </div>

@@ -16,9 +16,9 @@
 <div data-full-code-section>
     <p id="{{ $id }}-label" class="mb-2 {{ $blockLabel }}">{{ __('admin.content.lessons.full_code') }}</p>
 
-    <div class="overflow-hidden rounded-lg bg-[#2A1630] text-left" dir="ltr" data-locked-code="" data-full-code>
+    <div class="overflow-hidden rounded-lg bg-[#2A1630] text-left" dir="ltr" @if ($lesson['key'] !== '__LESSON__') data-locked-code="" @endif data-full-code>
         <div class="flex min-h-[40px] flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-white/10 px-4 py-1.5">
-            <span class="font-mono text-xs font-semibold text-[#F8F4E9]">{{ $lesson['file'] }}</span>
+            <span class="font-mono text-xs font-semibold text-[#F8F4E9]" data-full-file>{{ $lesson['file'] }}</span>
             <span class="ms-auto inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider data-[mode=auto]:bg-white/10 data-[mode=auto]:text-[#F6DBC0] data-[mode=manual]:bg-[#F6DBC0] data-[mode=manual]:text-[#502D55]"
                   data-code-chip data-mode="{{ $isManual ? 'manual' : 'auto' }}" data-auto="{{ __('admin.content.lessons.chip_auto') }}" data-manual="{{ __('admin.content.lessons.chip_manual') }}">{{ __('admin.content.lessons.chip_'.($isManual ? 'manual' : 'auto')) }}</span>
             <div role="group" aria-labelledby="{{ $id }}-label" class="inline-flex rounded-md border border-white/20 p-0.5" data-code-switch>

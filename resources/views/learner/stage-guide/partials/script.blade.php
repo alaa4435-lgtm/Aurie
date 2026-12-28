@@ -270,7 +270,7 @@
         fetch(lesson.dataset.tryUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
-            body: JSON.stringify({ lesson: Number(lesson.dataset.lessonIndex) }),
+            body: JSON.stringify({ lesson: Number(lesson.dataset.lessonNumber) }),
         })
             .then((response) => (response.ok ? response.json() : null))
             .then((data) => {

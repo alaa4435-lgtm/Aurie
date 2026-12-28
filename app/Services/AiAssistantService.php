@@ -368,7 +368,7 @@ class AiAssistantService
 
         abort_if($build === null, 404);
 
-        return $build;
+        return $build->forLearner($progress);
     }
 
     /**

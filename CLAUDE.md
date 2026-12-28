@@ -33,7 +33,7 @@
 - Every user-facing string exists in **English and Arabic** (`resources/lang/{en,ar}`), including validation and flash messages. Check RTL: logical properties (`ms-/me-/ps-/pe-`, `text-start/end`, `inset-inline-*`), mirrored arrows/slides.
 - English UI text names the code files ("index.html", "this file"), never "tab".
 - Do not rewrite Arabic yourself: list new or changed Arabic strings in `arabic_strings.txt` as "key = text" for the owner to rewrite.
-- Arabic text is simple Modern Standard Arabic that readers in every Arab country understand: no Gulf/local dialect (شنو، عشان، الحين، يخلي، اللي…). Header = "رأس الصفحة", phone = "الهاتف", dark = "داكن", hero = «القسم الرئيسي» (never «قسم hero»). The AI mentor = «المرشد الذكي» (never «المساعد الذكي»). No «الـ» before a Latin word (not «الـ id»); a code file is «الملف», never «التبويب».
+- Arabic text is simple Modern Standard Arabic that readers in every Arab country understand: no Gulf/local dialect (شنو، عشان، الحين، يخلي، اللي…). Header = "رأس الصفحة", phone = "الهاتف", dark = "داكن", hero = «القسم الرئيسي» (never «قسم hero»). The AI mentor = «المرشد الذكي» (never «المساعد الذكي»). The admin role = «المشرف» (never «المدير»). No «الـ» before a Latin word (not «الـ id»); a code file is «الملف», never «التبويب».
 
 ## How to work
 - For design work use the `ui-ux-pro-max` skill. When a style choice is genuinely open, ask with 2–4 concrete options (with previews); otherwise pick and proceed.
@@ -45,7 +45,7 @@
 - `layouts/project` (learner pages) loads **no Alpine and no app.js**: use plain JS there, and toggle visibility with the `hidden` class (the `hidden` attribute loses to `flex`/`grid`).
 - Learner pages use `resources/css/learner.css`; run `npm run build` after changing classes on them.
 - Workspace CSS and JS checks are semantic: `css_selector_matches` / `js_selector_matches` (the selector must match the target element in the learner's HTML), never a fixed selector list.
-- A workspace file never has more than 5 to-do items; merge related checks (`all_of`, `links_to`).
+- A workspace file has at most 5 required and 5 guidance to-do items; merge related checks (`all_of`, `links_to`).
 - Every code editor is syntax-coloured: Monaco, or a textarea with `public/js/editor/colored-textarea.js`; never plain text.
 - Guide lessons play the steps first, then "The full code", then "Your turn".
 - Every guide code + result screen uses `x-guide.panels` (code | result side by side, same h-10 header strip, beige card under both); no per-lesson styles.

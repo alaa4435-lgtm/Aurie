@@ -41,6 +41,7 @@
 
     <x-slot:end>
         <x-layout.language-switcher />
+        <x-layout.help-link />
         <x-layout.user-menu />
     </x-slot:end>
 </x-layout.header>
