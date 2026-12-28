@@ -430,3 +430,23 @@ it('adds from both buttons the same way, and switches both off at the guidance l
         ->toContain('list.append(item);')
         ->toContain('item.scrollIntoView(');
 });
+
+it('shows "Required" as a labelled switch: on for a required to-do, off for guidance, none in script.js', function (string $locale) {
+    todoSpec()->update(['added_todos' => ['html' => [guidanceTodo(), smallTodo()]]]);
+    $page = $this->actingAs($this->admin)->withSession(['locale' => $locale])->get(route('admin.content.edit', $this->stage))->assertOk()->getContent();
+    $card = fn (int $index): string => Str::before(Str::after($page, 'id="added-html-'.$index.'-title"'), 'data-remove-todo');
+
+    foreach ([0 => 'guidance', 1 => 'required'] as $index => $kind) {
+        preg_match('/<input[^>]*data-kind="required"[^>]*>/', $card($index), $switch);
+        expect($switch[0])->toContain('type="checkbox" role="switch"')
+            ->toContain('aria-labelledby="added-html-'.$index.'-switch added-html-'.$index.'-title"')
+            ->toContain('aria-describedby="added-html-'.$index.'-'.$kind.'"')
+            ->and((bool) preg_match('/\schecked\b/', $switch[0]))->toBe($kind === 'required')
+            ->and($card($index))->toContain('id="added-html-'.$index.'-switch">'.trans('admin.workspace.added.required', locale: $locale).'</span>');
+    }
+
+    expect($page)->toContain(trans('admin.workspace.added.required_note', locale: $locale))->not->toContain('type="radio" name="added-');
+
+    preg_match('/<template id="added-todo-template-js">.*?<\/template>/s', $this->get(route('admin.content.edit', todoStage('footer-guide')))->getContent(), $template);
+    expect($template[0])->not->toContain('role="switch"')->toContain(trans('admin.workspace.added.guidance_note', locale: $locale));
+})->with(['en', 'ar']);

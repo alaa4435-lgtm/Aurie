@@ -11,11 +11,13 @@
             @include('admin.content.partials.added-todo', ['file' => $section['file'], 'index' => $index, 'todo' => $todo, 'types' => $added['types'], 'firstNumber' => count($section['todos']) + 1])
         @endforeach
     </ol>
-    <button type="button" data-add-todo class="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#ECE4DC] bg-white px-4 text-sm font-semibold text-[#502D55] transition-colors hover:bg-[#F8F4E9] disabled:cursor-not-allowed disabled:opacity-60 {{ $ring }}">
-        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        {{ __('admin.workspace.added.add') }}
-    </button>
-    <div aria-live="polite" class="text-sm leading-6 text-[#6E5B70]">
+    <div class="mt-4 flex justify-center">
+        <button type="button" data-add-todo class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#502D55] bg-white px-4 text-[13px] font-semibold text-[#502D55] transition-colors hover:bg-[#EFE7F1] focus-visible:bg-[#EFE7F1] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-white {{ $ring }}">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            {{ __('admin.workspace.added.add') }}
+        </button>
+    </div>
+    <div aria-live="polite" class="text-center text-sm leading-6 text-[#6E5B70]">
         @if ($added['types'] !== [])
             <p class="mt-3 hidden" data-required-full>{{ __('admin.workspace.added.required_full') }}</p>
         @endif

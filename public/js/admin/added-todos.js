@@ -58,9 +58,13 @@ function start(root) {
             const kind = isRequired(item) ? 'required' : 'guidance';
 
             item.querySelectorAll('[data-kind-note]').forEach((note) => note.classList.toggle('hidden', note.dataset.kindNote !== kind));
-            item.querySelectorAll('[data-kind]').forEach((radio) => {
-                radio.disabled = !radio.checked && (radio.dataset.kind === 'required' ? isRequiredFull : isGuidanceFull);
-            });
+            const toggle = item.querySelector('[data-kind="required"]');
+
+            if (toggle) {
+                toggle.disabled = toggle.checked ? isGuidanceFull : isRequiredFull;
+                toggle.setAttribute('aria-describedby', item.querySelector(`[data-kind-note="${kind}"]`).id);
+                toggle.closest('[data-required-switch]').title = toggle.disabled ? root.querySelector(toggle.checked ? '[data-guidance-full]' : '[data-required-full]').textContent.trim() : '';
+            }
 
             const check = item.querySelector('[data-check-fields]');
 
@@ -129,6 +133,17 @@ function start(root) {
     });
 
     topButton?.addEventListener('click', add);
+
+    /* Space works by itself; Enter in a checkbox would save the whole form */
+    root.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && event.target.matches('[data-kind="required"]')) {
+            event.preventDefault();
+
+            if (!event.repeat) {
+                event.target.click();
+            }
+        }
+    });
 
     /* Before the form's own listener counts the changes */
     root.addEventListener('input', render);

@@ -18,41 +18,40 @@
         'value' => ['label' => __('admin.workspace.added.value'), 'max' => 200],
     ];
     $offered = array_intersect_key(\App\Support\AddedTodos::TYPES[$file] ?? [], array_flip($types));
-    $kindStyle = 'flex min-h-[44px] cursor-pointer items-center gap-2 rounded-lg border border-[#ECE4DC] bg-white px-3 text-sm font-medium text-[#2B1730] transition-colors hover:bg-[#F8F4E9] has-[:checked]:border-[#502D55] has-[:checked]:bg-[#F8F4E9] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60';
 @endphp
-<li class="rounded-lg border border-[#ECE4DC] p-4" data-added-todo data-todo-id="{{ $todo['id'] ?? '' }}">
+<li class="rounded-xl border border-[#ECE4DC] bg-white p-3 sm:p-4" data-added-todo data-todo-id="{{ $todo['id'] ?? '' }}">
     @if ($errors->has($path))
         <p class="mb-4 text-sm font-medium leading-6 text-[#B91C1C]" data-row-error>{{ $errors->first($path) }}</p>
     @endif
 
-    <div class="flex items-start justify-between gap-3">
-        <fieldset class="min-w-0">
-            <legend class="sr-only">{{ __('admin.workspace.todos') }}</legend>
-            <div class="flex flex-wrap gap-2">
-                @foreach ($types === [] ? ['guidance'] : ['guidance', 'required'] as $kind)
-                    <label class="{{ $kindStyle }}">
-                        <input type="radio" name="{{ $id }}-kind" value="{{ $kind }}" data-kind="{{ $kind }}" aria-describedby="{{ $id }}-{{ $kind }}" @checked($isRequired === ($kind === 'required'))
-                               class="h-4 w-4 accent-[#502D55] focus:ring-2 focus:ring-[#935073] focus:ring-offset-2">
-                        {{ __("admin.workspace.added.{$kind}") }}
-                    </label>
-                @endforeach
-            </div>
-        </fieldset>
-        <button type="button" data-remove-todo title="{{ __('admin.workspace.added.remove') }}" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[#6E5B70] transition-colors hover:bg-[#FEE2E2] hover:text-[#B91C1C] {{ $ring }}">
-            <span class="sr-only">{{ __('admin.workspace.added.remove') }}</span>
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-        </button>
+    {{-- Header: the number, "Required" (off = guidance; script.js has no checks, so no switch), delete --}}
+    <div class="flex items-center gap-2">
+        <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#502D55] text-xs font-semibold leading-none text-white" aria-hidden="true" data-todo-number>{{ is_int($index) ? $firstNumber + $index : '' }}</span>
+        <span id="{{ $id }}-title" class="min-w-0 text-sm font-semibold text-[#2B1730]">{!! str_replace('__N__', '<span data-todo-number>'.(is_int($index) ? $firstNumber + $index : '').'</span>', e(__('admin.workspace.todo', ['number' => '__N__']))) !!}</span>
+        <div class="ms-auto flex shrink-0 items-center gap-1">
+            @if ($types !== [])
+                <label class="relative inline-flex min-h-[36px] cursor-pointer items-center gap-2 px-1 text-[13px] font-medium text-[#2B1730] has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60" data-required-switch>
+                    <span id="{{ $id }}-switch">{{ __('admin.workspace.added.required') }}</span>
+                    <input type="checkbox" role="switch" data-kind="required" aria-labelledby="{{ $id }}-switch {{ $id }}-title" aria-describedby="{{ $id }}-{{ $isRequired ? 'required' : 'guidance' }}" @checked($isRequired) class="peer sr-only">
+                    <span aria-hidden="true" class="relative h-5 w-9 shrink-0 rounded-full border border-[#6E5B70] bg-white transition-colors after:absolute after:start-[3px] after:top-[3px] after:h-3 after:w-3 after:rounded-full after:bg-[#6E5B70] after:transition-transform after:content-[''] peer-checked:border-[#502D55] peer-checked:bg-[#502D55] peer-checked:after:translate-x-4 peer-checked:after:bg-white rtl:peer-checked:after:-translate-x-4 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#502D55] motion-reduce:transition-none motion-reduce:after:transition-none"></span>
+                </label>
+            @endif
+            <button type="button" data-remove-todo title="{{ __('admin.workspace.added.remove') }}" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#B91C1C]/80 transition-colors hover:bg-[#FEE2E2] hover:text-[#B91C1C] {{ $ring }}">
+                <span class="sr-only">{{ __('admin.workspace.added.remove') }}</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+        </div>
     </div>
-    <p id="{{ $id }}-guidance" @class(['mt-2 text-sm leading-6 text-[#6E5B70]', 'hidden' => $isRequired]) data-kind-note="guidance">{{ __('admin.workspace.added.guidance_note') }}</p>
+    <p id="{{ $id }}-guidance" @class(['mt-1.5 text-xs leading-5 text-[#6E5B70]', 'hidden' => $isRequired]) data-kind-note="guidance">{{ __('admin.workspace.added.guidance_note') }}</p>
     @if ($types !== [])
-        <p id="{{ $id }}-required" @class(['mt-2 text-sm leading-6 text-[#6E5B70]', 'hidden' => ! $isRequired]) data-kind-note="required">{{ __('admin.workspace.added.required_note') }}</p>
+        <p id="{{ $id }}-required" @class(['mt-1.5 text-xs leading-5 text-[#6E5B70]', 'hidden' => ! $isRequired]) data-kind-note="required">{{ __('admin.workspace.added.required_note') }}</p>
     @endif
 
-    <div class="mt-4">
+    <div class="mt-3">
         @foreach (\App\Support\GuideLessonTexts::LOCALES as $locale)
             @php($isArabic = $locale === 'ar')
             <div data-locale="{{ $locale }}">
-                <label for="{{ $id }}-{{ $locale }}" class="mb-1.5 block text-sm font-medium text-[#2B1730]">{!! str_replace('__N__', '<span data-todo-number>'.(is_int($index) ? $firstNumber + $index : '').'</span>', e(__('admin.workspace.todo', ['number' => '__N__']))) !!}</label>
+                <label for="{{ $id }}-{{ $locale }}" class="sr-only">{!! str_replace('__N__', '<span data-todo-number>'.(is_int($index) ? $firstNumber + $index : '').'</span>', e(__('admin.workspace.todo', ['number' => '__N__']))) !!}</label>
                 @if ($isArabic)
                     <div id="{{ $id }}-reference" dir="ltr" lang="en" class="mb-2 flex items-start gap-2.5 rounded-lg border border-dashed border-[#B9A5BA] px-3 py-2 text-left text-sm leading-6 text-[#6E5B70]">
                         <span class="mt-1 shrink-0 rounded bg-[#EFE7F1] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-[#502D55]">EN</span>
@@ -70,7 +69,7 @@
     </div>
 
     @if ($types !== [])
-        <div @class(['mt-4 border-t border-[#ECE4DC] pt-4', 'hidden' => ! $isRequired]) data-check-fields>
+        <div @class(['mt-3 border-t border-[#ECE4DC] pt-3', 'hidden' => ! $isRequired]) data-check-fields>
             <x-admin.field :for="$id.'-type'" :label="__('admin.workspace.added.type')" :error="$error('type')">
                 <x-admin.select :id="$id.'-type'" data-todo-field="type" :invalid="(bool) $error('type')">
                     @foreach ($offered as $name => $wanted)
@@ -78,7 +77,7 @@
                     @endforeach
                 </x-admin.select>
             </x-admin.field>
-            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
                 @foreach (array_unique(array_merge([], ...array_values($offered))) as $field)
                     <div @class(['min-w-0', 'hidden' => ! in_array($field, $offered[$type] ?? [], true)]) data-check-field="{{ $field }}">
                         <x-admin.field :for="$id.'-'.$field" :label="$fields[$field]['label']" :help="in_array($field, ['href', 'value'], true) ? __('admin.workspace.added.exact_value') : null" :error="$error($field)">
@@ -88,7 +87,7 @@
                     </div>
                 @endforeach
             </div>
-            <div class="mt-4">
+            <div class="mt-3">
                 <label for="{{ $id }}-example" class="mb-1.5 block text-sm font-medium text-[#2B1730]">{{ __('admin.workspace.added.example') }}</label>
                 <div @class(['overflow-hidden rounded-lg bg-[#2A1630] text-left', 'ring-2 ring-[#B91C1C]' => $error('example')]) dir="ltr">
                     <textarea id="{{ $id }}-example" rows="2" maxlength="2000" spellcheck="false" autocapitalize="off" autocomplete="off" dir="ltr" wrap="off" data-auto-height data-todo-field="example" data-example-editor="{{ $file }}"
